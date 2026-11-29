@@ -31,7 +31,7 @@ int cScenario_startCamMotion(cScenario *self, int camData) {
     }
     D_00747A78 = D_00747A78 | 0x200000;
     cCamManager_setMotCamera(&D_00463050, 0);
-    cam = &D_00463050.motion;
+    cam = &D_00463050.motionCam;
     cMotCamera_setMotion(cam, camData, 0, 0, 0.0f, 0, 0);
     *(float *)((char *)cam + 0x3A8) = 0.0f;
     cCamera_move(cam);

@@ -25,11 +25,11 @@ void cCamManager_setMotCamera(cCamManager *self, unsigned char blend)
 {
     if (self->mode != CAMMGR_MODE_MOTION && self->mode != CAMMGR_MODE_HOLD) {
         if (blend) {
-            func_00138CA8(self, &self->motion, D_005CAFF0, blend);
+            func_00138CA8(self, &self->motionCam, D_005CAFF0, blend);
         }
         self->prevMode = self->mode;
         self->prevCamera = (struct cCamera *)CAMMGR_CUR_CAMERA_WORD;
-        D_005CAFF0 = &self->motion;
+        D_005CAFF0 = &self->motionCam;
         self->mode = CAMMGR_MODE_MOTION;
     }
 }

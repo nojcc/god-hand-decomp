@@ -88,7 +88,7 @@ __attribute__((section(".text.func_0025FA18"))) void func_0025FA18(cEm00 *self)
         case 3:
             mgr = &D_00463050;
             cCamManager_setPartsCamera(mgr, 0);
-            parts = &mgr->parts;
+            parts = &mgr->partsCam;
             a2v = cOmBase_childAt((cOmBase *)self, spill, 0x1B);
             a3v = cOmBase_childAt((cOmBase *)self, spill, 0x1C);
             one = 1.0f;

@@ -224,6 +224,9 @@ static __inline__ unsigned char cGameObjSortEnt_less(const cGameObjSortEnt *a, c
 
 
 extern void func_002831C8(struct cGameObj *self, unsigned int kind, unsigned char arg);
+/* See-through fade: while self stands between the camera and the player, draw it see-through. ref is the
+ * point to test, self's position when 0. */
+void func_002A87E8(struct cGameObj *self, cVec *ref);
 
 /* cGameObj::SetTgtTurn: turn rot.y toward target by at most rate (scaled by
  * D_007479FC), through Turn_dest and Adjust_theta. */

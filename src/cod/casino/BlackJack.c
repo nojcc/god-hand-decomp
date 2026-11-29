@@ -9,8 +9,6 @@ void BlackJack_Release(BlackJack *self) {
     func_001D4F48(self);
 }
 
-
-
 typedef struct BlackJackStateEnt {
     short delta;
     short pad;
@@ -83,14 +81,14 @@ void BlackJack_SetBlackJackCamera(BlackJack *self, float *a1, float *a2) {
     float *dst2;
 
     cCamManager_setSubScrCamera(&D_00463050, 0);
-    self->camera = (char *)&D_00463050.subScr;
+    self->camera = &D_00463050.subScr;
     dst1 = &D_00463050.subScr.eye.x;
     if (a1 != dst1) {
         dst1[0] = a1[0];
         dst1[1] = a1[1];
         dst1[2] = a1[2];
     }
-    dst2 = (float *)(self->camera + 0x200);
+    dst2 = &self->camera->target.x;
     if (dst2 != a2) {
         dst2[0] = a2[0];
         dst2[1] = a2[1];

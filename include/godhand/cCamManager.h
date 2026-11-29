@@ -1,7 +1,9 @@
 /* include/godhand/cCamManager.h - cCamManager, the owner of the game cameras.
  *
  * A cCamManager holds four cameras back to back (player at 0, motion at
- * 0x530, parts at 0x920, sub-screen at 0xC90), each starting with a cCamera (the player's is a cPlCamera), the camera that was current before the last switch (0xFF0), and
+ * 0x530, parts at 0x920, sub-screen at 0xC90), each starting with a cCamera
+ * (the player's is a cPlCamera), the camera that was current before the last
+ * switch (0xFF0), and
  * a mode word (0x1028) that says which camera is current. The setXxxCamera
  * methods in camera/cCamManager.c switch the mode and publish the new camera
  * in the global D_005CAFF0.
@@ -25,11 +27,11 @@
 
 typedef struct cCamManager {
     struct cPlCamera player;            /* 0x000 */
-    struct cCamera motion;              /* 0x530 */
+    struct cCamera motionCam;           /* 0x530 the motion camera */
     char unk890[0x920 - 0x890];
-    struct cCamera parts;               /* 0x920 */
+    struct cCamera partsCam;            /* 0x920 the parts camera; setPartsCamera makes it current */
     char unkC80[0xC90 - 0xC80];
-    struct cCamera subScr;              /* 0xC90 */
+    struct cCamera subScr;              /* 0xC90 the sub-screen camera; setSubScrCamera makes it current */
     struct cCamera *prevCamera;         /* 0xFF0 camera that was current before the switch */
     cAreaCamManager areaCam;            /* 0xFF4 the area camera; SetData__15cAreaCamManagerUi writes it */
     int mode;                           /* 0x1028 CAMMGR_MODE_* */
@@ -37,6 +39,8 @@ typedef struct cCamManager {
 } cCamManager;
 
 extern cCamManager D_00463050;         /* the game's camera manager */
+
+struct cCamera;
 extern struct cCamera *D_005CAFF0;     /* the current camera */
 /* The setters read the current camera as a word: read through the pointer type,
  * the load moves above their prevMode store. */

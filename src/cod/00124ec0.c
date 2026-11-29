@@ -1,7 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCamManager.h"
 
-
 typedef unsigned char unsigned char;
 
 typedef struct Sub {
@@ -35,7 +34,7 @@ void func_00124EC0(Obj_00124ec0 *obj) {
 
     mgr = &D_00463050;
     cCamManager_setPartsCamera(mgr, 0);
-    parts = &mgr->parts;
+    parts = &mgr->partsCam;
 
     b = obj->unk2B4;
     spill[0] = b;

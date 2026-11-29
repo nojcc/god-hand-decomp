@@ -5,20 +5,19 @@
 #include "godhand/motion.h"
 #include "godhand/globals.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cCamManager.h"
 
 extern void *Getplayer(void);
 extern int Obj0000_Get_Byte_17C3_NZ_2_276468(void *a0);
 extern int moveMotion(void *a0);
 extern void cEm00_attachToTarget(void *a0, void *a1);
 
-extern void cCamManager_setPartsCamera(void *cam, int mode);
 extern void cPartsCamera_SetParts(void *parts, void *obj, int a2, int a3);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern void ReleaseObj(void *a0);
 extern void func_00275DA8(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
 extern void cObjBase_addNullSpeed(void *a0, float f);
-extern int D_00463050;
 
 
 /* Phase machine on the step byte, 4 case labels. Calls Getplayer,
@@ -31,8 +30,8 @@ __attribute__((section(".text.func_00247B18"))) void func_00247B18(cEm00 *self)
     int spill[2];
     cEffectParam s;
     char *v;
-    char *base;
-    char *parts;
+    cCamManager *base;
+    struct cCamera *parts;
     int nb, b, lim, a2v, a3v;
     float one;
     float *fp;
@@ -56,9 +55,9 @@ __attribute__((section(".text.func_00247B18"))) void func_00247B18(cEm00 *self)
             *(unsigned char *)(s1 + 0x2F6) = *(unsigned char *)(s1 + 0x2F6) + 1;
         case 1:
             *(float *)(s1 + 0x54C) = 3.0f;
-            base = (char *)&D_00463050;
+            base = &D_00463050;
             cCamManager_setPartsCamera(base, 0);
-            parts = base + 0x920;
+            parts = &base->partsCam;
             b = *(unsigned char *)(s1 + 0x2B4);
             spill[0] = b;
             lim = 0x24;
