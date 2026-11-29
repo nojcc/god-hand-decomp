@@ -200,6 +200,22 @@ class TestCiNoGameData:
         subprocess.run(["git", "commit", "-q", "-m", f"add {rel}"], cwd=root,
                        env=env, check=True)
 
+    def _run(self, root: Path, env_extra: dict[str, str]):
+        """Run the guard on its git-range path.  On work the script reads git
+        only under GODHAND_ALLOW_GIT=1 (or in GitHub Actions); these tests are
+        about that path, so they opt in."""
+        return _sh(root / self.SCRIPT, root, {"GODHAND_ALLOW_GIT": "1", **env_extra})
+
+    def test_git_range_needs_opt_in(self, tmp_path):
+        """Without GODHAND_ALLOW_GIT (and outside GitHub Actions) the guard
+        reads no git and, given no paths, skips with 77."""
+        root, env = self._repo(tmp_path)
+        r = _sh(root / self.SCRIPT, root,
+                {"DIFF_BASE": self._sha(root, env), "GODHAND_ALLOW_GIT": "",
+                 "GITHUB_ACTIONS": ""})
+        assert r.returncode == 77, r.stdout + r.stderr
+        assert "git not allowed here" in r.stdout
+
     def test_push_to_main_shape_is_void_not_pass(self, tmp_path):
         """THE live CI hole.  ``DIFF_BASE`` is the empty string on a push
         event, the script falls back to ``origin/main``, and in a push-to-main
@@ -211,7 +227,7 @@ class TestCiNoGameData:
         head = self._sha(root, env)
         subprocess.run(["git", "update-ref", "refs/remotes/origin/main", head],
                        cwd=root, env=env, check=True)
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": ""})
+        r = self._run(root, {"DIFF_BASE": ""})
         assert r.returncode == 2, r.stdout + r.stderr
         assert "degenerate range" in r.stdout
         assert "not a pass" in r.stdout
@@ -219,12 +235,12 @@ class TestCiNoGameData:
     def test_base_equal_to_head_is_void(self, tmp_path):
         root, env = self._repo(tmp_path)
         head = self._sha(root, env)
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": head})
+        r = self._run(root, {"DIFF_BASE": head})
         assert r.returncode == 2, r.stdout + r.stderr
 
     def test_unresolvable_base_is_void(self, tmp_path):
         root, _env = self._repo(tmp_path)
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": "no/such/ref"})
+        r = self._run(root, {"DIFF_BASE": "no/such/ref"})
         assert r.returncode == 2, r.stdout + r.stderr
         assert "UNDETERMINABLE" in r.stdout
 
@@ -237,7 +253,7 @@ class TestCiNoGameData:
         base = self._sha(root, env)
         subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "empty"],
                        cwd=root, env=env, check=True)
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": base})
+        r = self._run(root, {"DIFF_BASE": base})
         assert r.returncode == 0, r.stdout + r.stderr
         assert "vacuous pass" in r.stdout
 
@@ -248,7 +264,7 @@ class TestCiNoGameData:
         # entry of the fake root is a symlink, and git refuses a pathspec
         # "beyond a symbolic link".
         self._commit(root, env, "fixture_src/note.c", "int x;\n")
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": base})
+        r = self._run(root, {"DIFF_BASE": base})
         assert r.returncode == 0, r.stdout + r.stderr
         assert "no game data" in r.stdout
 
@@ -256,7 +272,7 @@ class TestCiNoGameData:
         root, env = self._repo(tmp_path)
         base = self._sha(root, env)
         self._commit(root, env, "data/rip.iso", "not really an iso\n")
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": base})
+        r = self._run(root, {"DIFF_BASE": base})
         assert r.returncode == 1, r.stdout + r.stderr
         assert "disallowed file" in r.stdout
 
@@ -271,7 +287,7 @@ class TestCiNoGameData:
     def test_not_a_git_repo_is_a_skip(self, tmp_path):
         _need(self.SCRIPT)
         root = _fake_root(tmp_path, self.SCRIPT)
-        r = _sh(root / self.SCRIPT, root, {"DIFF_BASE": ""})
+        r = self._run(root, {"DIFF_BASE": ""})
         assert r.returncode == 77, r.stdout + r.stderr
 
     def test_mutation_smoke_empty_set_as_pass_hides_the_hole(self, tmp_path):
@@ -289,7 +305,7 @@ class TestCiNoGameData:
         assert anchor in text, "mutation anchor missing"
         broken = root / "scripts" / "checks" / "ci_broken.sh"
         broken.write_text(text.replace(anchor, "if false; then", 1))
-        r = _sh(broken, root, {"DIFF_BASE": ""})
+        r = _sh(broken, root, {"GODHAND_ALLOW_GIT": "1", "DIFF_BASE": ""})
         assert r.returncode == 0, (
             "the pre-fix shape should pass, proving the real test detects it; "
             f"rc={r.returncode}\n{r.stdout}{r.stderr}"
