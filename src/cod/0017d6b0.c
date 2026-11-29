@@ -1,23 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 
-#include "godhand/cOmBase.h"
 #include "godhand/cScenario.h"
 #include "godhand/vu0.h"
 #include "godhand/cGameObj.h"
 #include "godhand/CustomIDWork.h"
-#include "godhand/player.h"
-#include "godhand/cModel.h"
-#include "godhand/cEmManage.h"
-#include "godhand/emPhaseTable.h"
-#include "godhand/DogRace.h"
 #include "godhand/globals.h"
+#include "godhand/cObj.h"
 
+extern cGameObj *Getplayer(void);
 extern int D_003C264C;
 extern int D_00747A24;
 extern void func_002BFC80(int a0);
 extern void cScenario_beginRoomJump_2C4548(cScenario *self, int room, float angle, void *pos, int a3, unsigned int t0, int t1);
-extern int ClearField5B4IfFlagUnset_1B76B0(cOmBase *self);
-extern void func_001B76D8(cOmBase *self);
+extern void CustomIDWork_SetMessNo(CustomIDWork *work, int messNo);
+extern void CustomIDWork_SetLocalPosY(CustomIDWork *work, int y);
+extern int ClearField5B4IfFlagUnset_1B76B0(int a0);
+extern void func_001B76D8(void *a0);
+extern float cEmManage_GetSpeedRate(void *a0);
+extern char D_005864F0[];
 
 typedef struct RoomJumpTarget {
     float pos[4];               /* 0x00 */
@@ -53,48 +53,70 @@ void cScenario_endExtraGame(RoomJumpTarget *target)
 }
 
 #define SLOT_COUNT      5
-#define BANK_A_ELEM     12              /* first element of each message bank */
-#define BANK_B_ELEM     23
-#define BANK_Y_ELEM     6               /* first element moved to a row's Y */
+#define WORK_SIZE       0x7C            /* sizeof(CustomIDWork) */
+#define BANK_A_OFFSET   0x630
+#define BANK_B_OFFSET   0xB84
+#define BANK_Y_OFFSET   0x348
 
 typedef struct { int w[5]; } SlotY;
 
 /* Set message `messNo` on slot `msgSlot` of both banks and move the work entry of slot `ySlot` to that slot's Y
  * from the table. Both slots must be below 5. */
 __attribute__((section(".text.CustomIDWork_setSlotMessAndPosY")))
-void CustomIDWork_setSlotMessAndPosY(DogRaceList *self, unsigned char msgSlot, unsigned char ySlot, int messNo)
+void CustomIDWork_setSlotMessAndPosY(char *self, unsigned char msgSlot, unsigned char ySlot, int messNo)
 {
     SlotY tbl;
 
     if (msgSlot < SLOT_COUNT && ySlot < SLOT_COUNT) {
-        CustomIDWork_SetMessNo(&self->elem[BANK_A_ELEM + msgSlot], messNo);
-        CustomIDWork_SetMessNo(&self->elem[BANK_B_ELEM + msgSlot], messNo);
+        int off = msgSlot * WORK_SIZE;
+        CustomIDWork_SetMessNo((CustomIDWork *)(self + (off + BANK_A_OFFSET)), messNo);
+        CustomIDWork_SetMessNo((CustomIDWork *)(self + (off + BANK_B_OFFSET)), messNo);
         tbl = *(SlotY *)D_0042BDC0;
-        CustomIDWork_SetLocalPosY(&self->elem[BANK_Y_ELEM + ySlot], tbl.w[msgSlot]);
+        CustomIDWork_SetLocalPosY((CustomIDWork *)(self + (ySlot * WORK_SIZE + BANK_Y_OFFSET)), tbl.w[msgSlot]);
     }
 }
 
-/* An enemy object that counts down a timer for its current mode. */
-typedef struct cEmModeTimer {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x28];
-    float modeLeft;                     /* 0x608 seconds left in the current mode */
-} cEmModeTimer;
+/* One row of the mode table: this adjust, method index (or -1), table offset in the object, or the inline handler. */
+struct Entry_func_0017D6B0 { short f0; short f2; short f4; short f6; };
+struct Table_func_0017D6B0 { struct Entry_func_0017D6B0 e[1]; };
 
-extern EmPhaseTable D_003BDA58;
+extern struct Table_func_0017D6B0 D_003BDA58;
+
+#define OBJ_TIMER_OFFSET  0x608         /* seconds left in the current mode */
 
 /* Mode tick: run the handler of the mode's table row, count the mode timer down by the speed rate (floored at 0), then
  * the shared post-update step. */
 __attribute__((section(".text.cEmObj_tickModeTimer")))
-void cEmObj_tickModeTimer(cEmModeTimer *self)
+void cEmObj_tickModeTimer(void *a0)
 {
+    cObj *s0 = a0;
+    char *e;
+    int i8;
+    int f0;
+    float rate;
     float left;
-
-    if (ClearField5B4IfFlagUnset_1B76B0(&self->base) == 0) return;
-    EM_PHASE_RUN(&D_003BDA58, self, self->base.mode);
-    left = self->modeLeft - cEmManage_GetSpeedRate(&D_005864F0);
-    self->modeLeft = left;
+    int type; int arg; int (*fp)(int); long entry;
+    if (ClearField5B4IfFlagUnset_1B76B0((int)s0) == 0) return;
+    i8 = s0->mode * 8;
+    e = (char *)&D_003BDA58 + i8;
+    type = *(short *)(e + 2);
+    if (type >= 0) {
+        int base = *(int *)((char *)s0 + *(short *)(e + 4));
+        entry = *(long *)(base + type * 8 - 8);
+        fp = (int (*)(int))(int)(entry >> 32);
+    } else {
+        fp = *(int (**)(int))((char *)&D_003BDA58 + i8 + 4);
+    }
+    f0 = D_003BDA58.e[s0->mode].f0;
+    if (type >= 0)
+        arg = (short)entry + f0;
+    else
+        arg = f0;
+    fp((int)((char *)s0 + arg));
+    rate = cEmManage_GetSpeedRate(D_005864F0);
+    left = *(float *)((char *)s0 + OBJ_TIMER_OFFSET) - rate;
+    *(float *)((char *)s0 + OBJ_TIMER_OFFSET) = left;
     if (left < 0.0f)
-        self->modeLeft = 0.0f;
-    func_001B76D8(&self->base);
+        *(float *)((char *)s0 + OBJ_TIMER_OFFSET) = 0.0f;
+    func_001B76D8(s0);
 }

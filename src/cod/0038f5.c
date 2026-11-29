@@ -2,6 +2,7 @@
  * Shares one _Bigint fiction with field widths chosen to reproduce retail's
  * exact load/store widths (Bfree guards on a signed short @0xC; Bcopy short-
  * copies @0xE and word-copies on the int count @0x10). */
+
 #include "godhand/newlibMalloc.h"
 
 typedef struct _Bigint {

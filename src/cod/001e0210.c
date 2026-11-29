@@ -5,14 +5,6 @@
 #include "godhand/Slot1.h"
 #include "godhand/globals.h"
 
-/* One row of the state table: this adjust and the state's handler. */
-typedef struct Slot1StateEnt {
-    short delta;
-    short pad;
-    void (*fn)();
-} Slot1StateEnt;
-
-extern Slot1StateEnt D_003BE0B0[];
 extern void func_001E4010(Slot1 *self);
 extern void func_001E7EA0(void *reel);
 extern void func_001E33B0(Slot1 *self);
@@ -25,8 +17,8 @@ void func_001E0210(Slot1 *self)
     SlotUi *ui = &self->ui;
     int v;
     int i = self->state;
-    short off = D_003BE0B0[i].delta;
-    void (*fn)() = D_003BE0B0[i].fn;
+    short off = *(short *)(D_003BE0B0 + i * 8);         /* the state table: 8-byte rows, this adjust at 0, handler at 4 */
+    void (*fn)() = *(void (**)())(D_003BE0B0 + i * 8 + 4);
     fn((char *)self + off);
     Slot2_blinkMarkTick(self);
     Slot2_blinkMarksAt4A2(self);

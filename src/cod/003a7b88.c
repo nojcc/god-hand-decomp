@@ -1,8 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/newlibMalloc.h"
 
 /* newlib libc/stdio -- transcribed. */
 
+#include "godhand/newlibMalloc.h"
 
 struct _reent;
 

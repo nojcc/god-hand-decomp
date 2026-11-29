@@ -1,7 +1,6 @@
 /* sn-2.95.3-136 TU. */
 #include "godhand/globals.h"
 
-
 /* newlib mallocr.c :: _malloc_trim_r -> func_003ACD20 */
 
 #include "godhand/newlibMalloc.h"

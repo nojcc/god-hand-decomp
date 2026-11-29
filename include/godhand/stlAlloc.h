@@ -2,9 +2,7 @@
 #ifndef GODHAND_STLALLOC_H
 #define GODHAND_STLALLOC_H
 
-typedef unsigned int size_t;
-
-#include "godhand/newlibMalloc.h"
+#include "godhand/newlibStddef.h"
 
 extern char D_003F3D60[];               /* cerr */
 extern void (*D_003C4070)(void);        /* __malloc_alloc_oom_handler */

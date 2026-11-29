@@ -64,8 +64,8 @@ __attribute__((section(".text.Slot2_dispatchStep")))
 void Slot2_dispatchStep(DogRace *self)
 {
     int i = self->step;
-    short off = D_003BE528[i].delta;
-    void (*fn)(void *self) = D_003BE528[i].fn;
+    short off = *(short *)(D_003BE528 + i * 8);         /* DogRaceStepEnt rows of 8 bytes */
+    void (*fn)() = *(void (**)())(D_003BE528 + i * 8 + 4);
     fn((char *)self + off);
     func_001EC088(self);
 }

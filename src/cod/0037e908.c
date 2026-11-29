@@ -1,6 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/newlibMalloc.h"
 #include "godhand/globals.h"
+#include "godhand/newlibMalloc.h"
 
 extern unsigned int strlen(const char *);
 extern void ADXT_SetOutVol(void *, short);
@@ -8,8 +8,6 @@ extern void func_0032A6D0(void *, int, short);
 extern void ADXT_StartFname(void *, const char *);
 
 /* sn-2.95.3-136 matched TU. */
-
-typedef unsigned int size_t;
 
 typedef struct Rep {
     size_t len;

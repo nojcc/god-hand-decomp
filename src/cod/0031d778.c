@@ -1,8 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/newlibMalloc.h"
 #include "godhand/globals.h"
-
-typedef unsigned int size_t;
+#include "godhand/newlibMalloc.h"
 
 typedef struct Obj {
     struct Obj *free_list_link;

@@ -1,7 +1,8 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/newlibMalloc.h"
-#include "godhand/libio.h"
 #include "godhand/sceDma.h"
+#include "godhand/newlibMalloc.h"
+
+extern void _IO_free_backup_area(int *);
 
 __attribute__((section(".text.sceDmaRecvN")))
 void sceDmaRecvN(sceDmaChan *chan, void *addr, int qwc) {
@@ -16,23 +17,25 @@ void sceDmaRecvN(sceDmaChan *chan, void *addr, int qwc) {
 }
 
 __attribute__((section(".text._IO_seekoff")))
-int _IO_seekoff(struct _IO_FILE *fp, long offset, int dir, int mode) {
-    if (fp->_IO_save_base != 0) {
-        if (dir == 1 && (fp->_flags & _IO_IN_BACKUP))
-            offset -= fp->_IO_read_end - fp->_IO_read_ptr;
-        _IO_free_backup_area(fp);
+int _IO_seekoff(int *o, long a1, int a2, int a3) {
+    if (o[9] != 0) {
+        if (a2 == 1 && (o[0] & 0x100))
+            a1 -= (o[2] - o[1]);
+        _IO_free_backup_area(o);
     }
-    return ((int (*)(struct _IO_FILE *, long, int, int))fp->vtable->__seekoff.pfn)(fp, offset, dir, mode);
+    return (*(int (**)(int *, long, int, int))(((int *)o[0x14]) + 0x11))(o, a1, a2, a3);
 }
 
 __attribute__((section(".text.func_0038C768")))
-void func_0038C768(struct _IO_FILE *f, char *b, char *eb, int a) {
-    if (f->_IO_buf_base && !(f->_flags & _IO_USER_BUF))
-        UpdateGlobalPtrWithParam_3A7CC0(f->_IO_buf_base);
-    f->_IO_buf_base = b;
-    f->_IO_buf_end = eb;
-    if (a)
-        f->_flags &= ~_IO_USER_BUF;
+void func_0038C768(int *o, int a1, int a2, int a3) {
+    int f;
+    if (o[7] != 0 && (o[0] & 1) == 0)
+        UpdateGlobalPtrWithParam_3A7CC0((void *)o[7]);
+    f = o[0];
+    o[7] = a1;
+    o[8] = a2;
+    if (a3 != 0)
+        o[0] = f & ~1;
     else
-        f->_flags |= _IO_USER_BUF;
+        o[0] = f | 1;
 }

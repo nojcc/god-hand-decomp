@@ -126,7 +126,6 @@ typedef struct DogRaceStepEnt {
     void (*fn)(void *self);
 } DogRaceStepEnt;
 
-extern DogRaceStepEnt D_003BE528[];
 extern cVec D_005681E0;         /* where each dog stands on the bet screen */
 extern cVec D_005681F0;         /* the dogs' rotation on the bet screen */
 extern cVec D_00568200;         /* camera eye of the result screen */

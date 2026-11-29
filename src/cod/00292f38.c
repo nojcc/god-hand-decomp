@@ -1,19 +1,17 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
 #include "godhand/cEmManage.h"
-#include "godhand/cNodeFn.h"
-#include "godhand/espSys.h"
-#include "godhand/newlibStdio.h"
 #include "godhand/newlibMalloc.h"
+#include "godhand/newlibStdio.h"
 #include "godhand/globals.h"
 
 extern void PushEsp(void *a0);
 
 __attribute__((section(".text.UpdateObjByIndexedOp_2FBE50")))
-void UpdateObjByIndexedOp_2FBE50(EspAnim *self) {
-    cNode *parent;
-    parent = func_002B5E50((cNode *)self);
-    func_002B5CF0((cNode *)self, parent);
-    PushEsp(self);
+void UpdateObjByIndexedOp_2FBE50(void *a0) {
+    int r;
+    r = func_002B5E50(a0);
+    func_002B5CF0(a0, r);
+    PushEsp(a0);
 }
 
 __attribute__((section(".text.UpdateGlobalPtrWithParam_3A7CC0")))

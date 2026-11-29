@@ -4271,6 +4271,7 @@
 !include/godhand/sideCounter.h
 !include/godhand/objField.h
 !include/godhand/emPhaseTable.h
+!include/godhand/sceSnprintf.h
 !include/godhand/sceVu0.h
 !include/godhand/pathRec.h
 !include/godhand/reachObj.h
@@ -4506,6 +4507,7 @@
 !include/godhand/libio.h
 !include/godhand/libpad.h
 !include/godhand/newlibStdio.h
+!include/godhand/newlibStddef.h
 !include/godhand/newlibStdlib.h
 !include/godhand/sceDma.h
 !include/godhand/sceMpeg.h

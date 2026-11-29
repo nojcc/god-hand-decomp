@@ -49,9 +49,9 @@ DwarfFde *find_fde(void *pc);
 /* Read f's CIE into c; returns its first call-frame instruction, or 0 for an
  * unknown augmentation (frame.c extract_cie_info). */
 void *extract_cie_info(DwarfFde *f, CieInfo *c);
-/* Run the call-frame instruction at insn on state; with pc, advance *pc by the
- * location ops (frame.c execute_cfa_insn; assembly). */
-void *execute_cfa_insn(void *insn, FrameStateInternal *state, CieInfo *info, void **pc);
+/* Run the call-frame instruction at p on state; with pc, advance *pc by the
+ * location ops (frame.c execute_cfa_insn). */
+void *execute_cfa_insn(void *p, FrameStateInternal *state, CieInfo *info, void **pc);
 /* The frame state for the code at pc_target, into state_in; 0 when no FDE covers it. */
 FrameState *__frame_state_for(void *pc_target, FrameState *state_in);
 /* Read an unsigned LEB128 value into *val; returns the byte after it (frame.c decode_uleb128). */

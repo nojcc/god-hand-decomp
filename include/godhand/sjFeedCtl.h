@@ -36,17 +36,15 @@ typedef struct SjFeedCtl {
     int pos;                            /* 0x1C bytes passed so far */
     int sent;                           /* 0x20 bytes written to out */
     int final;                          /* 0x24 1: the source has ended */
-    int copyMode;                       /* 0x28 1: sync word read as 0B 77, src is byte-swapped before writing; 2: 77 0B */
-    int sampleRate;                     /* 0x2C from the header's sample-rate code */
-    int bitRate;                        /* 0x30 from the header's frame-size code */
-    int step;                           /* 0x34 bytes the source advances per block: the AC-3 frame length */
+    int copyMode;                       /* 0x28 1: refresh src before writing */
+    char unk2C[8];
+    int step;                           /* 0x34 bytes the source advances per block */
     int bsmod;                          /* 0x38 the header's bitstream mode (low 3 bits of the bsid byte) */
 } SjFeedCtl;
 
-extern int ac3cnv_search_header(unsigned char *p, int n);
-extern int func_003BA3D8(SjFeedCtl *feed, unsigned char *hdr);
-extern int func_003BA4F8(SjFeedCtl *feed, unsigned char *hdr);
+typedef char SjFeedCtl_chk_bsmod[((int)&((SjFeedCtl *)0)->bsmod == 0x38) ? 1 : -1];
+
+/* Copy step bytes of the in joint into src after its IEC header; 0, or -1 when the joint is short. */
 extern int func_003BA5A0(SjFeedCtl *feed);
-extern int SjFeed_writeAll(SjFeedCtl *feed);
 
 #endif

@@ -1,7 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/criStm.h"
 
-
 typedef struct MotionQuad {
     unsigned short a;
     unsigned short b;

@@ -1,6 +1,8 @@
 /* ee-2.9-991111: frame_init, libgcc frame.c frame_init: counts the object's FDEs, sorts them
  * into a single array and records the covered pc range. */
+
 #include "godhand/newlibMalloc.h"
+
 typedef struct Fde Fde;
 
 typedef struct FrameObject {

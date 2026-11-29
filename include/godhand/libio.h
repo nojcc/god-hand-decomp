@@ -113,10 +113,6 @@ int _IO_putc(int c, struct _IO_FILE *fp);
 /* Swap the get area with the backup area (save base and end) and set the flag or clear it. */
 void _IO_switch_to_backup_area(struct _IO_FILE *fp);
 void _IO_switch_to_main_get_area(struct _IO_FILE *fp);
-/* Leave the backup area if in it, then free it. */
-void _IO_free_backup_area(struct _IO_FILE *fp);
-/* _IO_unsave_markers: drop the marker list and free the backup area. */
-void func_0038D140(struct _IO_FILE *fp);
 /* _IO_setb: give the stream the reserve area b..eb, freeing its own old one; a nonzero a marks it the stream's own. */
 void func_0038C768(struct _IO_FILE *f, char *b, char *eb, int a);
 

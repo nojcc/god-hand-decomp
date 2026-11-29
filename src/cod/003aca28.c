@@ -1,13 +1,10 @@
 /* sn-2.95.3-136 matched TU. */
-
 #include "godhand/newlibMalloc.h"
 
 /* newlib freer.c :: _free_r  -> func_003ACA28 */
 
 extern unsigned long D_003FADD8;  /* __malloc_trim_threshold */
 extern unsigned long D_003FADE0;  /* __malloc_top_pad */
-
-
 
 extern int func_003ACD20(void *reent, unsigned int pad); /* _malloc_trim_r */
 

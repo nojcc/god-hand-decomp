@@ -1,6 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/criStm.h"
 #include "godhand/globals.h"
+#include "godhand/criStm.h"
 
 extern int write(int fd, const void *buf, int n);
 
@@ -39,7 +39,6 @@ int func_003A9C80(int fd, const char *b, unsigned int len, int flush)
 
 /* add_separators -- thousands-separator insert. Decompiled from the monolith;
  * no upstream name recovered. */
-
 
 __attribute__((section(".text.add_separators")))
 char *add_separators(char *dst, const char *start, const char *end, int *outlen)

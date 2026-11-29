@@ -60,7 +60,7 @@ extern float D_003BD488;
 extern float D_003BD48C;
 extern float D_003BD4A0;
 extern unsigned char D_003BD6E0; /* swing direction of element 10: 1 swings up, 0 swings down */
-extern short D_003BD6F8[];
+extern char D_003BD6F8[];
 extern char D_003BD718[];
 extern unsigned char D_003BD758[];
 extern float D_003BD860[];
@@ -80,8 +80,10 @@ extern float D_003BDE7C;
 extern float D_003BDE80;
 extern float D_003BDE84;
 extern char D_003BDE98[];
+extern char D_003BE0B0[];
 extern char D_003BE0D8[];
 extern char D_003BE168[];
+extern char D_003BE528[];
 extern char D_003BE548[];
 extern char D_003BF0A8[];
 extern int*D_003BF0C0[];
@@ -472,15 +474,15 @@ extern void*D_003FC9B4;
 extern int D_0040A420;
 
 /* .rodata */
+extern int D_0041B590;
 extern int D_0041B598;
-extern const char D_0041B590[];
 extern int D_0041B638;
 extern char D_0041B6A0[];
 extern int D_0041B710;
 extern char D_0041B730[];
 extern char D_0041B7D0[];
 extern int D_0041B800;
-extern const char D_0041C208[];
+extern int D_0041C208;
 extern int D_0041D2C0;
 extern char D_0041D418[];
 extern char D_0041D420[];
@@ -939,7 +941,7 @@ extern const char D_004482B0[]; /* "cEm66" */
 extern char D_004482C8[];
 extern char D_004482D0[];
 extern int D_00448498;
-extern const char D_004484B0[];
+extern int D_004484B0;
 extern char D_00448588[];
 extern char D_00448590[];
 extern int D_00448688;

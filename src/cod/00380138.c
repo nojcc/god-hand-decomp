@@ -1,10 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/newlibMalloc.h"
 #include "godhand/globals.h"
+#include "godhand/newlibMalloc.h"
 
 extern void func_002E0DE8(int, int, int, void *);
-
-typedef unsigned int size_t;
 
 typedef struct Rep {
     size_t len;

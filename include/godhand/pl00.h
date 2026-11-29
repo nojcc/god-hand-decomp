@@ -13,6 +13,8 @@
 
 #include "godhand/cGameObj.h"
 
+struct cEm00;
+
 /* A method table entry of the objects the player forwards to: a g++ 2.x
  * this-adjust, the index, and the function. */
 typedef struct pl00VtEnt {
@@ -23,8 +25,6 @@ typedef struct pl00VtEnt {
 
 /* Entry 12 of the table at 0x214 (offset 0x60) is setSuspend. */
 #define PL00_VT_SETSUSPEND  12
-
-struct cEm00;
 
 typedef struct pl00 {
     cGameObj base;
@@ -56,7 +56,7 @@ typedef struct pl00 {
     cVec unk630;                        /* 0x630 func_0012A578 scales the player's offset from this point */
     cGameObj *held;                     /* 0x640 the object the player holds, 0 while none */
     char unk644[4];
-    unsigned char unk648;               /* 0x648 set to 0x14 while an object is held */
+    signed char unk648;                 /* 0x648 set to 0x14 while an object is held; read signed (lb) */
     unsigned char unk649;               /* 0x649 */
     char unk64A[0x660 - 0x64A];
     cVec unk660;                        /* 0x660 x and z copied back into pos */
@@ -66,9 +66,9 @@ typedef struct pl00 {
     char unk67C[0x68C - 0x67C];
     cGameObj *unk68C;                   /* 0x68C object flagged always-drawn with the player */
     char unk690[0x694 - 0x690];
-    struct cEm00 *unk694;               /* 0x694 the enemy the player holds; cEm00_GetPlMotion runs its motions */
+    struct cEm00 *unk694;               /* 0x694 the enemy that has caught the player (cEmManage_SetPlCatched) */
     cGameObj *sub698;                   /* 0x698 */
-    cGameObj *unk69C;                   /* 0x69C */
+    cGameObj *unk69C;                   /* 0x69C copied into sub698 */
     cGameObj *sub6A0;                   /* 0x6A0 */
     char unk6A4[4];
     cGameObj *sub6A8;                   /* 0x6A8 */
@@ -124,8 +124,10 @@ typedef char pl00_chk_stepScale[((int)&((pl00 *)0)->stepScale == 0x15C0) ? 1 : -
 typedef char pl00_chk_1620[((int)&((pl00 *)0)->unk1620 == 0x1620) ? 1 : -1];
 typedef char pl00_chk_660[((int)&((pl00 *)0)->unk660 == 0x660) ? 1 : -1];
 typedef char pl00_chk_68C[((int)&((pl00 *)0)->unk68C == 0x68C) ? 1 : -1];
+typedef char pl00_chk_15F0[((int)&((pl00 *)0)->unk15F0 == 0x15F0) ? 1 : -1];
 typedef char pl00_chk_694[((int)&((pl00 *)0)->unk694 == 0x694) ? 1 : -1];
-typedef char pl00_chk_15B0[((int)&((pl00 *)0)->unk15B0 == 0x15B0) ? 1 : -1];
+typedef char pl00_chk_15C4[((int)&((pl00 *)0)->unk15C4 == 0x15C4) ? 1 : -1];
+typedef char pl00_chk_161C[((int)&((pl00 *)0)->unk161C == 0x161C) ? 1 : -1];
 typedef char pl00_chk_1684[((int)&((pl00 *)0)->unk1684 == 0x1684) ? 1 : -1];
 
 /* Set blend record 0: moveA and the [0] words of 0x1660, 0x1670, 0x1678, 0x1680. */

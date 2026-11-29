@@ -18,6 +18,6 @@ struct cGameObj *InitObjVtableAndTypeFull_27EE68(struct cGameObj *self)
     VU0_SQC2_VF0(self, 0x1550);
     VU0_SQC2_VF0(self, 0x1590);
     VU0_SQC2_VF0(self, 0x15A0);
-    self->kindName = D_004484B0;
+    self->kindName = (const char *)&D_004484B0;
     return self;
 }

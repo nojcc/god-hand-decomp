@@ -1,12 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
-
 #include "godhand/newlibMalloc.h"
 
 /* newlib mallocr.c :: _malloc_r  -> func_003AC2F8 */
-
-typedef unsigned int size_t;
-
-
 
 extern void malloc_extend_top(void *reent, INTERNAL_SIZE_T nb); /* malloc_extend_top */
 

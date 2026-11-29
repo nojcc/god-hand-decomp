@@ -3,11 +3,12 @@
 #include "godhand/ptrVec.h"
 #include "godhand/cScenario.h"
 #include "godhand/cVec.h"
-#include "godhand/player.h"
+#include "godhand/newlibStdlib.h"
 
 extern void func_0031B410(void *ctx, void *out);
 extern void *_MemoryAlloc(int size, int align, int heap);
 extern void cHeap_free(int heap, void *p);
+extern void *Getplayer(void);
 extern int cEmBase_checkDeadFlag(void *em);
 extern float capVu0LengthSq(void *v);
 extern int Dest_ck(void *from, void *to, float heading, float angle);
@@ -15,7 +16,6 @@ extern void cActionButton_set(void *a0, int a1, int a2, int a3, int t0, int t1, 
 extern void cScenario_startSoftTask(void *self);
 
 /* libgcc2 runtime: the default terminate handler. */
-extern void func_003A7B48(void) __attribute__((noreturn)); /* abort */
 
 /* __default_terminate: called when an exception has no handler; aborts. */
 __attribute__((section(".text.Forward3A7B48_320270")))
@@ -155,7 +155,7 @@ void cEmBase_setTalkButton(void *self)
     {
         void *pl = Getplayer();
         cVec *from = VCALL(pl, VT_LOCKON_POS);
-        cGameObj *pl2 = Getplayer();
+        void *pl2 = Getplayer();
         cVec *rot = VCALL(pl2, VT_ROT);
         cVec *to = VCALL(self, VT_LOCKON_POS);
 

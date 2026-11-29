@@ -1,17 +1,19 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/vu0.h"
-#include "godhand/BlackJack.h"
-#include "godhand/espSys.h"
-#include "godhand/CustomIDWork.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cPlCamera.h"
 #include "godhand/cEm00.h"
 #include "godhand/globals.h"
+#include "godhand/cObj.h"
 
 extern void StoreVecFromFieldB0_2B6160(cVec *dst, void *obj);
 extern void func_002E28F0(void *obj, float y);
 extern void func_002A87E8(void *obj, int arg);
+extern void CustomIDWork_SetOffsetPosX(void *work, int x);
+extern void CustomIDWork_SetMoveOffsetPosX(void *work, int from, int to, int frames);
+extern void SetFlagOnEntries7C_1D51B8(void *self, int entry, int on);
+extern void UpdateObjByIndexedOp_2FBE50(void *slot);
 
 /* sn-2.95.3-136 */
 
@@ -59,28 +61,28 @@ void cOmBase_dropTestB(cOmBase *self)
 /* Tick: dispatch the current action: pick the table entry for state byte +0x2F5 (reset to 0 when out of range) and call its handler, then sync. */
 __attribute__((section(".text.ActionTable_tickDispatch")))
 void ActionTable_tickDispatch(void *a0) {
-    char *s0 = (char *)a0;
+    cObj *s0 = a0;
     char *e;
     int i8;
     int f0;
     int type; int arg; int (*fp)(int); long entry;
-    if (*(unsigned char *)(s0 + 0x2F5) >= 0xD) *(unsigned char *)(s0 + 0x2F5) = 0;
-    i8 = *(unsigned char *)(s0 + 0x2F5) * 8;
+    if (s0->phase >= 0xD) s0->phase = 0;
+    i8 = s0->phase * 8;
     e = D_003C03F8 + i8;
     type = *(short *)(e + 2);
     if (type >= 0) {
-        int base = *(int *)(s0 + *(short *)(e + 4));
+        int base = *(int *)((char *)s0 + *(short *)(e + 4));
         entry = *(long *)(base + type * 8 - 8);
         fp = (int (*)(int))(int)(entry >> 32);
     } else {
         fp = *(int (**)(int))(D_003C03F8 + i8 + 4);
     }
-    f0 = *(short *)(D_003C03F8 + *(unsigned char *)(s0 + 0x2F5) * 8);
+    f0 = *(short *)(D_003C03F8 + s0->phase * 8);
     if (type >= 0)
         arg = (short)entry + f0;
     else
         arg = f0;
-    fp((int)(s0 + arg));
+    fp((int)((char *)s0 + arg));
     func_002A87E8(s0, 0);
 }
 
@@ -90,12 +92,16 @@ void ActionTable_tickDispatch(void *a0) {
 
 
 /* Slide a side panel: mode 1 shows it in place, 2 scrolls it out, 3 scrolls it in, anything else hides it; then flag the display entries. The gotos reproduce retail's block order. */
-#define PANEL_ELEM            7         /* the panel's display element */
+#define PANEL_WORK            0x3C4     /* CustomIDWork of the panel inside the display entries */
 #define PANEL_X_HIDDEN        (-0x140)
 #define PANEL_SLIDE_FRAMES    0xA
 
+typedef struct PanelHost {
+    char unk00[4];
+} PanelHost;
+
 __attribute__((section(".text.PanelHost_slideSidePanel")))
-void PanelHost_slideSidePanel(BlackJack *self, unsigned short mode)
+void PanelHost_slideSidePanel(PanelHost *self, unsigned short mode)
 {
     int m = mode;
     if (m == 1) {
@@ -111,16 +117,16 @@ void PanelHost_slideSidePanel(BlackJack *self, unsigned short mode)
         goto scrollIn;
     }
 hidden:
-    CustomIDWork_SetOffsetPosX(&self->elem[PANEL_ELEM], PANEL_X_HIDDEN);
+    CustomIDWork_SetOffsetPosX((char *)self + PANEL_WORK, PANEL_X_HIDDEN);
     goto done;
 slideIn:
-    CustomIDWork_SetOffsetPosX(&self->elem[PANEL_ELEM], 0);
+    CustomIDWork_SetOffsetPosX((char *)self + PANEL_WORK, 0);
     goto done;
 scrollOut:
-    CustomIDWork_SetMoveOffsetPosX(&self->elem[PANEL_ELEM], PANEL_X_HIDDEN, 0, PANEL_SLIDE_FRAMES);
+    CustomIDWork_SetMoveOffsetPosX((char *)self + PANEL_WORK, PANEL_X_HIDDEN, 0, PANEL_SLIDE_FRAMES);
     goto done;
 scrollIn:
-    CustomIDWork_SetMoveOffsetPosX(&self->elem[PANEL_ELEM], 0, PANEL_X_HIDDEN, PANEL_SLIDE_FRAMES);
+    CustomIDWork_SetMoveOffsetPosX((char *)self + PANEL_WORK, 0, PANEL_X_HIDDEN, PANEL_SLIDE_FRAMES);
 done:
     SetFlagOnEntries7C_1D51B8(self, 7, 0);
     SetFlagOnEntries7C_1D51B8(self, 8, m != 0);
@@ -243,7 +249,7 @@ void Esp_killByGroupNumber(int group) {
         if ((D_0071B8C0[w] & bit) != 0) goto next;
         p = D_0061B7C0 + i * ESP_SLOT_SIZE;
         if (*(short *)(p + ESP_SLOT_GROUP) != group) goto next;
-        UpdateObjByIndexedOp_2FBE50((EspAnim *)p);
+        UpdateObjByIndexedOp_2FBE50(p);
 next: ;
     }
 }
