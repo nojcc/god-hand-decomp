@@ -1,13 +1,13 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/ADXStm.h"
 #include "godhand/criAix.h"
+#include "godhand/globals.h"
 
 extern int func_00330CF0(int *fp);
 extern void Obj3290_Tramp_0033E678_9028(void);
 extern void Obj3290_Tramp_0033E690_9040(void);
 extern int func_00330BB0(int *fp, int sct, int mode);
 extern int func_00330C18(int *fp, int nsct, Sint8 *buf);
-extern int D_003D1400;
 
 /* Steps an ADX file stream: retires a completed or errored read into the SJ,
  * returns early on error/busy/paused/EOF/missing SJ/full SJ, and otherwise
@@ -40,10 +40,9 @@ void adxstmf_stat_exec(ADXStm *stm)
             stm->rdbytes += nbytes;
             stm->ck.data = 0;
             stm->ck.len = 0;
-            endSct = stm->nsct; /* read here: reading nsct at the test moves 12 instructions */
+            endSct = stm->nsct; /* read here; reading nsct at the test makes 12 instructions differ */
             if (stm->cursct == stm->nsct2 && stm->eosfn != 0) {
-                /* ADXStm.h types eosfn with two parameters; retail only passes eosobj in $a0 (0x32859C). */
-                ((void (*)(void *))stm->eosfn)(stm->eosobj);
+                stm->eosfn(stm->eosobj);
             }
             if (stm->cursct >= endSct) {
                 stm->stat = ADXSTM_STAT_EOF;
@@ -79,11 +78,10 @@ void adxstmf_stat_exec(ADXStm *stm)
     stm->ck.len = 0;
     Obj3290_Tramp_0033E690_9040();
 
-    /* Guarding with != 1 && != 1 (rather than separate == 1 early returns)
-     * keeps the constant 1 hoisted in $s1 and avoids cross-jumping the first check. */
+    /* One guard for both flags; an early return for either set (== 1 || == 1) makes 20 instructions differ. */
     if (stm->unk44 != 1 && stm->unk48 != 1) {
         if (stm->nsct == 0) {
-            /* Store order (stat, reqsct, reading) keeps retail's delay slot and 265-word layout. */
+            /* Retail's store order; storing reading first gives 263 vs 265 words. */
             stm->stat = ADXSTM_STAT_EOF;
             stm->reqsct = 0;
             stm->reading = 0;

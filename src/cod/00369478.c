@@ -1,6 +1,5 @@
 /* cygnus-2.96 matched TU. */
-
-extern short D_0045A378[];
+#include "godhand/MpvHandle.h"
 
 #define READ_BE32(dst, p) \
         (dst) = *(p)++; \
@@ -32,27 +31,10 @@ extern short D_0045A378[];
             cur <<= 1; \
         }
 
+/* The short case steps bitpos before cur: cur first, 2 instructions differ. */
 #define GET_BITS(dst, n) \
         if (bitpos >= 32 - (n)) { \
             bitpos -= 32 - (n); \
-            if (bitpos != 0) { \
-                cur |= next >> ((n) - bitpos); \
-                (dst) = cur >> (32 - (n)); \
-                cur = next << bitpos; \
-            } else { \
-                (dst) = cur >> (32 - (n)); \
-                cur = next; \
-            } \
-            READ_BE32(next, ptr); \
-        } else { \
-            (dst) = cur >> (32 - (n)); \
-            bitpos += (n); \
-            cur <<= (n); \
-        }
-
-#define GET_BITS_VAR(dst, n) \
-        if (bitpos >= 32 - (n)) { \
-            bitpos = (bitpos + (n)) - 32; \
             if (bitpos != 0) { \
                 cur |= next >> ((n) - bitpos); \
                 (dst) = cur >> (32 - (n)); \
@@ -100,8 +82,8 @@ int func_00369478(char *buf, int bufLen, int mbWidth)
     ptr = (char *)((int)buf & -4);
     bitpos = (buf - ptr) << 3;
     READ_BE32(cur, ptr);
-    READ_BE32(next, ptr);
     cur <<= bitpos;
+    READ_BE32(next, ptr);
 
     GET_BITS32(val);
     if (val != 0x101) {
@@ -150,8 +132,8 @@ int func_00369478(char *buf, int bufLen, int mbWidth)
 
     vlc = D_0045A378[mbRem];
     len = vlc & 0xFF;
-    GET_BITS_VAR(val, len);
-    if ((int)val != (vlc >> 8)) {
+    GET_BITS(val, len);
+    if (val != (vlc >> 8)) {
         return 0;
     }
 

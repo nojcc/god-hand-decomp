@@ -14,30 +14,27 @@
 #include "godhand/cMovie.h"
 #include "godhand/cWorldLight.h"
 #include "godhand/DispMgr.h"
+#include "godhand/cDataManager.h"
+#include "godhand/cScenario.h"
+#include "godhand/cSubScr.h"
+#include "godhand/espSys.h"
+#include "godhand/cEmManage.h"
+#include "godhand/cEmSetParam.h"
+#include "godhand/cGameLoop.h"
 
 typedef struct PinnedEnt {
     int kind;
     int idx;
 } PinnedEnt;
 
-typedef struct StageScene {
-    unsigned char state;        /* 0x00 */
-    char pad01[3];
-    int unk04;                  /* 0x04 */
-    char pad08[0x18C - 0x08];
-    char light[0x1AC - 0x18C];  /* 0x18C */
-    float unk1AC;               /* 0x1AC */
-    short unk1B0;               /* 0x1B0 */
-} StageScene;
-
 typedef struct OmSetBuf {
     int a;
     int b;
 } OmSetBuf;
 
-extern int cDataManager_addPinnedData(void *self, int kind, void *buf);
-extern void cNowLoading_executeTask(int task);
-extern void cNowLoading_exitTask(int task);
+extern int cDataManager_addPinnedData(cDataManager *self, int kind, void *buf);
+extern void cNowLoading_executeTask(void *task);
+extern void cNowLoading_exitTask(void *task);
 extern void func_0030D8E0(int objid);
 extern void func_002D9BC8(void *a0);
 extern void func_002C32F0(void *o);
@@ -82,21 +79,20 @@ extern int cAreaCamManager_SetData(int a0, int a1);
 extern void ResetActorState_2C3440(void *a0);
 extern void func_0031BE78(void *a0);
 extern void func_0031C1D0(void *dest, char *src);
+extern void func_002CABE8(cSnd *self);
+extern int cWorldLight_Light_curent_set(cWorldLight *self, int no);
+extern void cSnd_BgmStageChange(cSnd *self);
 
 extern PinnedEnt *D_003C3CC4;
 extern void *D_00752C38[];
-extern char D_00580D20[];
-extern int D_003C2558;
-extern char *D_003C2F84;
+extern void *D_003C2558;
 extern char *D_003C2648;
 extern char *D_003C264C;
-extern char *D_003BD930;
 extern void *D_003C2380;
 extern void *D_003C23A4;
 extern char D_0061A990[];
 extern cMovie D_005E79D0;
 extern struct { char unk00[0x18]; ColiseumRing entry; } D_00568240;
-extern char D_007419A0[];
 extern char D_00586C00[];
 extern cWorldLight D_00604700;
 extern char D_004664A0[];
@@ -105,37 +101,34 @@ extern char D_00747B20[];
 extern char D_005FEA60[];
 extern char D_00568288[];
 extern char D_00583EC0[];
-extern char D_005864F0[];
-extern char D_00586AB0[];
 extern char D_0044AD68[];
 extern char D_0044AD70[];
 extern char D_0044AD78[];
 extern char D_0044AD80[];
 
 static __inline__ int cam_set_area(cCamManager *cam, void *data) { return cAreaCamManager_SetData((int)&cam->areaCam, (int)data); }
-#define GW_INT(ofs) (*(int *)((char *)&D_007474A0 + (ofs)))
 
 /* Initialise a stage room: pin shared data once, load the player costume if
  * needed, reset scene subsystems, spawn room items/enemies/objects/area
  * cameras/lights, end the loading task and clear the transition flags. */
 __attribute__((section(".text.func_002A5EC0")))
-void func_002A5EC0(StageScene *self)
+void func_002A5EC0(cGameLoop *self)
 {
     unsigned char no;
     int i;
     int set;
     unsigned long f;
 
-    func_003A52F0(&GAMEWORK_AT(flags5D8), 0, 8);
-    func_003A52F0(&GAMEWORK_AT(flags5E0), 0, 4);
-    func_003A52F0((char *)&D_007474A0 + 0x5EC, 0, 8);
+    func_003A52F0(&D_007474A0.flags5D8, 0, 8);
+    func_003A52F0(&D_007474A0.flags5E0, 0, 4);
+    func_003A52F0(D_007474A0.unk5EC, 0, 8);
     if (GAMEWORK_AT(debugFlags) & 0x800) {
-        if (GAMEWORK_AT(flags) & 0x200)
-            *(short *)((char *)Cockpit + 0x45E) = 0x3101;
+        if (D_007474A0.flags & 0x200)
+            Cockpit->nowLoading.unkBE = 0x3101;
     }
     if (!(GAMEWORK_AT(flags) & 0x4000000))
-        self->unk04 = 0;
-    if (GAMEWORK_AT(room) != 0x20) {
+        self->unk004 = 0;
+    if (D_007474A0.room != 0x20) {
         int fl = GAMEWORK_AT(flags);
         f = fl;
         if (((f >> 7) & 1) == 0) {
@@ -144,13 +137,13 @@ void func_002A5EC0(StageScene *self)
                     cTaskWork_sleep(D_00752C00.task, 1);
                 } while (!(GAMEWORK_AT(flags) & 0x400));
             }
-            cDataManager_addPinnedData(D_00580D20, 0x100, D_00752C38[0]);
-            cDataManager_addPinnedData(D_00580D20, 0x101, D_00752C38[1]);
+            cDataManager_addPinnedData(&D_00580D20, 0x100, D_00752C38[0]);
+            cDataManager_addPinnedData(&D_00580D20, 0x101, D_00752C38[1]);
             {
                 PinnedEnt *e = D_003C3CC4;
                 i = 1;
                 while (e->kind != 0xFFFF) {
-                    cDataManager_addPinnedData(D_00580D20, e->kind, D_00752C38[e->idx]);
+                    cDataManager_addPinnedData(&D_00580D20, e->kind, D_00752C38[e->idx]);
                     e = &D_003C3CC4[i++];
                 }
             }
@@ -161,7 +154,7 @@ void func_002A5EC0(StageScene *self)
     if (((f >> 4) & 1) == 0)
         cNowLoading_executeTask(D_003C2558);
     no = cCoreSave_getCostumeNo(&D_00569B70);
-    if (no != cCoreSave_getPrevCostumeNo(&D_00569B70) || (GW_INT(0x588) & 0x800000)
+    if (no != cCoreSave_getPrevCostumeNo(&D_00569B70) || (GAMEWORK_AT(unk588) & 0x800000)
         || (f = GAMEWORK_AT(flags), f = (f >> 6) & 1, f != 0)) {
         switch (no) {
         case 0:
@@ -193,7 +186,7 @@ void func_002A5EC0(StageScene *self)
         cCoreSave_resetCostumeNo(&D_00569B70, no);
     }
     D_007474A0.playerObj = 0;
-    *(int *)((char *)&D_007474A0 + 0x5F8) = 0;
+    D_007474A0.unk5F8 = 0;
     func_002D9BC8(D_0061A990);
     func_002C32F0(D_003C2F84);
     ForwardVtableCall_138210((char *)D_005CAFF0);
@@ -226,8 +219,9 @@ void func_002A5EC0(StageScene *self)
     D_007474A0.flags598 &= ~0x40;
     D_007474A0.flags5E4 &= ~0x8000;
     func_002BF8F8(D_003C264C);
-    *(short *)((char *)&D_007474A0 + 0x5D4) = 0x14;
-    func_00150C10(D_004664A0, (char *)((*(int *)(D_007474A0.effData->unk0C + 4)) + (int)D_007474A0.effData), 1);
+    D_007474A0.unk5D4 = 0x14;
+    /* An int sum; (char *)effData + unk10 in either order: 1 word differs. */
+    func_00150C10(D_004664A0, (char *)(D_007474A0.effData->unk10 + (int)D_007474A0.effData), 1);
     func_0015FEE0(D_003BD930);
     func_00299860(D_00586C00);
     cFont_setMessageTextures(D_003C2380);
@@ -236,33 +230,36 @@ void func_002A5EC0(StageScene *self)
     cActionButton_resetEntries(D_00568288);
     Obj0000_Set_Short_00_1FFE08(D_00583EC0);
     if (D_007474A0.room != 0x20)
-        func_00290230(D_005864F0);
+        func_00290230(&D_005864F0);
     cCoreSave_spawnItems(&D_00569B70);
     if (!(D_007474A0.unk590 & 0x10000000)) {
-        cEmSetParam_roomInit(D_00586AB0);
+        cEmSetParam_roomInit(&D_00586AB0);
         set = 0;
         if ((D_00569B70.data->flags & 0x4000000) && D_007474A0.room - 0x4E < 2U) {
             ColiseumRing e = D_00568240.entry;
             set = e.ringNo + 8;
         }
-        cEmSetParam_setEmData(D_00586AB0, SearchData(D_007474A0.pack, D_0044AD68, set));
+        cEmSetParam_setEmData(&D_00586AB0, SearchData(D_007474A0.pack, D_0044AD68, set));
     }
     {
-        char *gw58c = (char *)&D_007474A0 + 0x58C;
-        if (!(*(int *)(gw58c + 4) & 0x8000000)) {
+        /* Retail reaches this block from GameWork (D_00747A2C at 0x2A6468, GameWork
+         * at -0x58C from it); &D_00747A2C instead: 10 words differ. */
+        GameSys *sys = (GameSys *)D_007474A0.sysHead;
+
+        if (!(sys->unk04 & 0x8000000)) {
             OmSetBuf om;
             func_002A7308((int)&om);
-            cOmSetParam_setOmData(&om, SearchData(*(void **)(gw58c + 0x20), D_0044AD70, 0));
+            cOmSetParam_setOmData(&om, SearchData(sys->pack, D_0044AD70, 0));
         }
         cam_set_area(&D_00463050, SearchData(D_007474A0.pack, D_0044AD78, 0));
         ResetActorState_2C3440(D_003C2F84);
-        func_0031BE78(self->light);
-        if (!(*(int *)(gw58c + 0xC) & 0x80000))
-            func_0031C1D0(self->light, SearchData(D_007474A0.pack, D_0044AD80, 0));
+        func_0031BE78(&self->lines);
+        if (!(sys->stage & 0x80000))
+            func_0031C1D0(&self->lines, SearchData(D_007474A0.pack, D_0044AD80, 0));
     }
     self->unk1AC = 0.5f;
     D_007474A0.unk569 = 2;
-    self->state = 4;
+    self->mode = 4;
     {
         int fl = D_007474A0.flags;
         f = fl;
@@ -277,12 +274,12 @@ void func_002A5EC0(StageScene *self)
     if (D_007474A0.room != 0x20)
         Getplayer()->hitFlash = 30.0f;
     if ((D_007474A0.debugFlags & 0x800) && (GAMEWORK_AT(flags) & 0x200))
-        *(short *)((char *)Cockpit + 0x45E) = -1;
+        Cockpit->nowLoading.unkBE = -1;
     GAMEWORK_AT(flags) &= ~0x200;
     GAMEWORK_AT(flags) &= ~0x40;
     GAMEWORK_AT(flags) &= ~0x4000000;
     GAMEWORK_AT(flags) &= ~0x2;
-    GW_INT(0x588) &= ~0x800000;
+    GAMEWORK_AT(unk588) &= ~0x800000;
     GAMEWORK_AT(flags) &= ~0x1000000;
     GAMEWORK_AT(flags5E0) &= ~0x2000000;
 }

@@ -4,7 +4,6 @@
 #include "godhand/cIDBaseFn.h"
 #include "godhand/BlackJackFn.h"
 #include "godhand/PanelObjFn.h"
-#include "godhand/PokerFn.h"
 
 __attribute__((section(".text.func_001DE5F8")))
 void func_001DE5F8(Poker *self, unsigned char sel, unsigned char mode)

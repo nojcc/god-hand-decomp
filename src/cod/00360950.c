@@ -10,6 +10,9 @@ typedef struct Timer360 {
 extern char D_0045A280[];
 extern char D_0045A288[];
 extern volatile unsigned int *D_0045A270[];
+/* The tick state is volatile: func_00360B18 can run inside another call of itself (D_00766CCC counts
+ * the nesting and a nested call reads the copy at D_00766CB8), so it changes under a reader.
+ * plain D_00766CA8: 84 vs 85 words; CB8: 15 differ; CC8: 84 vs 85; CCC: 84 vs 85. */
 extern volatile Timer360 D_00766CA8;
 extern volatile Timer360 D_00766CB8;
 extern volatile Timer360 *volatile D_00766CC8;

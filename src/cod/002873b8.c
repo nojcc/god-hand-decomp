@@ -21,8 +21,6 @@ static __inline__ float absf(float x)
     return x < 0.0f ? -x : x;
 }
 
-#define RES(off) EM_RES_REC(EM_RES(self), off)
-
 /* The step machine of an enemy sent by a goto: it waits for the goto bit,
  * walks to gotoPos (steps 16 to 19 hold it while the kind 4 search finds
  * another enemy there, one at x > 0 doesn't count), turns to a fixed point,
@@ -42,7 +40,7 @@ void func_002873B8(cEm00 *self)
     cVec_copy3(&self->unk1590, self->pos);
     switch (self->step) {
     case 0:
-        func_002A8578(self, RES(0x140), RES(0x144), 10, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x140), EM_RES_REC(EM_RES(self), 0x144), 10, 0.0f, 0, 0);
         self->step++;
         /* fallthrough */
     case 1:
@@ -56,18 +54,18 @@ void func_002873B8(cEm00 *self)
     case 2:
         if (self->hp < self->hpMax) {
             if (self->emNo != 0x2A7 && self->emNo != 0x2AB) {
-                func_002A8578(self, RES(0xB8), RES(0xBC), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0xB8), EM_RES_REC(EM_RES(self), 0xBC), 10, 0.0f, 0, 0);
             } else {
-                func_002A8578(self, RES(0x40), RES(0x44), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0x40), EM_RES_REC(EM_RES(self), 0x44), 10, 0.0f, 0, 0);
             }
         } else if (self->emNo != 0x2A7 && self->emNo != 0x2AB) {
             if (irand() & 1) {
-                func_002A8578(self, RES(0x38), RES(0x3C), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0x38), EM_RES_REC(EM_RES(self), 0x3C), 10, 0.0f, 0, 0);
             } else {
-                func_002A8578(self, RES(0x40), RES(0x44), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0x40), EM_RES_REC(EM_RES(self), 0x44), 10, 0.0f, 0, 0);
             }
         } else {
-            func_002A8578(self, RES(0x38), RES(0x3C), 10, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(self), 0x38), EM_RES_REC(EM_RES(self), 0x3C), 10, 0.0f, 0, 0);
         }
         cSnd_SeCall_2CBA48(&D_005FEE00, 1, 0x5A, (cObj *)self, 0, 0, 0, 0);
         self->unk15BC = fRand0_1() * 90.0f + 90.0f;
@@ -97,7 +95,7 @@ void func_002873B8(cEm00 *self)
         }
         break;
     case 4:
-        func_002A8578(self, RES(0x138), RES(0x13C), 3, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x138), EM_RES_REC(EM_RES(self), 0x13C), 3, 0.0f, 0, 0);
         self->step++;
         /* fallthrough */
     case 5:
@@ -113,7 +111,7 @@ void func_002873B8(cEm00 *self)
         Add_nullspeed((cGameObj *)self);
         break;
     case 6:
-        func_002A8578(self, RES(0x140), RES(0x144), 10, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x140), EM_RES_REC(EM_RES(self), 0x144), 10, 0.0f, 0, 0);
         self->timer = 90.0f;
         self->step++;
         /* fallthrough */
@@ -129,18 +127,18 @@ void func_002873B8(cEm00 *self)
     case 8:
         if (self->hp < self->hpMax) {
             if (self->emNo != 0x2A7 && self->emNo != 0x2AB) {
-                func_002A8578(self, RES(0xB8), RES(0xBC), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0xB8), EM_RES_REC(EM_RES(self), 0xBC), 10, 0.0f, 0, 0);
             } else {
-                func_002A8578(self, RES(0x40), RES(0x44), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0x40), EM_RES_REC(EM_RES(self), 0x44), 10, 0.0f, 0, 0);
             }
         } else if (self->emNo != 0x2A7 && self->emNo != 0x2AB) {
             if (irand() & 1) {
-                func_002A8578(self, RES(0x38), RES(0x3C), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0x38), EM_RES_REC(EM_RES(self), 0x3C), 10, 0.0f, 0, 0);
             } else {
-                func_002A8578(self, RES(0x40), RES(0x44), 10, 0.0f, 0, 0);
+                func_002A8578(self, EM_RES_REC(EM_RES(self), 0x40), EM_RES_REC(EM_RES(self), 0x44), 10, 0.0f, 0, 0);
             }
         } else {
-            func_002A8578(self, RES(0x38), RES(0x3C), 10, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(self), 0x38), EM_RES_REC(EM_RES(self), 0x3C), 10, 0.0f, 0, 0);
         }
         cSnd_SeCall_2CBA48(&D_005FEE00, 1, 0x5A, (cObj *)self, 0, 0, 0, 0);
         self->step++;
@@ -162,7 +160,7 @@ void func_002873B8(cEm00 *self)
         }
         break;
     case 10:
-        func_002A8578(self, RES(0x150), RES(0x154), 3, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x150), EM_RES_REC(EM_RES(self), 0x154), 3, 0.0f, 0, 0);
         self->unk56E = 15;
         self->gotoFlags |= 0x100;
         cSnd_SeCall_2CBA48(&D_005FEE00, 2, 0x33, (cObj *)self, 0, 0, 0, 0);
@@ -180,7 +178,7 @@ void func_002873B8(cEm00 *self)
         Add_nullspeed((cGameObj *)self);
         break;
     case 12:
-        func_002A8578(self, RES(0x158), RES(0x15C), 3, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x158), EM_RES_REC(EM_RES(self), 0x15C), 3, 0.0f, 0, 0);
         self->step++;
         /* fallthrough */
     case 13:
@@ -191,7 +189,7 @@ void func_002873B8(cEm00 *self)
         Add_nullspeed((cGameObj *)self);
         break;
     case 14:
-        func_002A8578(self, RES(0xE0), RES(0xE4), 10, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xE0), EM_RES_REC(EM_RES(self), 0xE4), 10, 0.0f, 0, 0);
         self->step++;
         /* fallthrough */
     case 15:
@@ -202,7 +200,7 @@ void func_002873B8(cEm00 *self)
         Add_nullspeed((cGameObj *)self);
         break;
     case 16:
-        func_002A8578(self, RES(0x48), RES(0x4C), 10, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x48), EM_RES_REC(EM_RES(self), 0x4C), 10, 0.0f, 0, 0);
         self->step++;
         /* fallthrough */
     case 17:
@@ -219,7 +217,7 @@ void func_002873B8(cEm00 *self)
         }
         break;
     case 18:
-        func_002A8578(self, RES(0x28), RES(0x2C), 10, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x28), EM_RES_REC(EM_RES(self), 0x2C), 10, 0.0f, 0, 0);
         self->unk568 = 15;
         self->step++;
         /* fallthrough */
@@ -246,7 +244,7 @@ void func_002873B8(cEm00 *self)
         }
         break;
     case 20:
-        func_002A8578(self, RES(0x30), RES(0x34), 10, 0.0f, 0, 0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x30), EM_RES_REC(EM_RES(self), 0x34), 10, 0.0f, 0, 0);
         self->step++;
         /* fallthrough */
     case 21:

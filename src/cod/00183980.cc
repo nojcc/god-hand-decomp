@@ -65,15 +65,9 @@ static __inline__ void setPartHp(cOm183980 *self, unsigned int idx, short hp)
     }
 }
 
-/* const int & parameter matches retail's C++ comparison temporary on the stack. */
-static __inline__ int lessThan(int a, const int &b)
-{
-    return a < b;
-}
-
 static __inline__ cOmBase *getChild5(cOmBase *b)
 {
-    if (lessThan(5, b->partNum)) {
+    if (cOmBase_inRange(5, 0, b->partNum)) {
         return b->children[5];
     }
     return 0;

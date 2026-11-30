@@ -29,7 +29,7 @@ void func_001C86E8(ThrownObj *self)
     cVec to;
     cVec from;
     cVec hit;
-    int frame[3];
+    int frame[3]; /* 12 bytes at sp+0x60 for cOmBase_childAt's dead store (sw at 0x1C872C) */
     cVec move;
     cVec step;
     float rate;

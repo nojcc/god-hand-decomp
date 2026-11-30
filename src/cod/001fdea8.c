@@ -14,6 +14,7 @@ static __inline__ void set_type(cDamageUnit *u, signed char t)
     u->type = t;
 }
 
+/* Resets the damage manager's gives, takes, spares and node pools. */
 __attribute__((section(".text.func_001FDEA8")))
 void func_001FDEA8(cDamageManage *pool)
 {

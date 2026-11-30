@@ -1,5 +1,6 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/sfdSys.h"
+#include "godhand/sfbufCnt.h"
 
 typedef struct SfdCreatePrm {
     int words[0x11];                        /* 0x44 bytes */
@@ -67,8 +68,6 @@ typedef struct SfdHnReset {
 
 extern void (*D_003EE2F8)(SfdUsrCb *cb);
 
-/* Declared returning int here because sfply_ResetHn tests $v0 after each call;
- * their upstream TUs type them void though their bodies tail-call int helpers. */
 extern int SFD_GetWritePtr(SfdHnReset *hn, SfdWritePtr *wp);
 extern int SFD_AddWritePtr(SfdHnReset *hn, int wlen, int cur);
 extern int sfply_TrDestroy(SfdHnReset *hn);
@@ -79,7 +78,6 @@ extern void SFBUF_DestroySj(void *hn);
 extern int SFMPV_SaveCond(SfdHnReset *hn, int *buf, int nbytes);
 extern void SFMPV_RestoreCond(SfdHnReset *hn, int *buf, int nbytes);
 extern SfdHnReset *func_00358368(SfdCreatePrm *prm, int flag);
-extern int func_0034DD70(int a0, int code);
 extern int func_0034DE20(SfdHnReset *hn, void *cb, void *obj);
 extern int SFD_SetUsrTimeFn(SfdHnReset *hn, void *fn);
 extern int SFD_SetExtClockFn(SfdHnReset *hn, void *fn, int a2, int a3);

@@ -40,30 +40,9 @@ typedef struct cOmB3AB8 {
 extern char D_005CAE50[];
 extern cOmBoxFaces D_00428718;
 
-static __inline__ void vec_set4(cVec *v, float x, float y, float z, float w)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    v->w = w;
-}
-
-/* const int & parameters match retail's C++ inRange template temporaries. */
-static __inline__ long inRange(const int &v, const int &lo, const int &hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
-    if (inRange(idx, lo, b->partNum) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
     return 0;
@@ -78,7 +57,7 @@ int func_001B3AB8(cOmB3AB8 *self)
     int i;
 
     func_001B6FB8(&self->base);
-    vec_set4(&size, 0.8f, 2.2f, 0.8f, 1.0f);
+    cVec_set4(&size, 0.8f, 2.2f, 0.8f, 1.0f);
 
     self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
     if (self->take != 0) {
@@ -87,9 +66,9 @@ int func_001B3AB8(cOmB3AB8 *self)
         cOmBase *child;
         cVec rot;
 
-        vec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
         child = cOmBase_childAt(&self->base, frame, 0);
-        vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
         cDamageUnit_AddDamageCollCylinder((cDamageUnit *)self->take,
                                           (const struct cMatrix *)child->mtx,
                                           &ofs, &rot, size.y, size.x * 0.7f);
@@ -104,7 +83,7 @@ int func_001B3AB8(cOmB3AB8 *self)
         cVec ofs;
         cOmBase *child;
 
-        vec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
         {
             int frame[3];
             child = cOmBase_childAt(&self->base, frame, 0);
@@ -112,7 +91,7 @@ int func_001B3AB8(cOmB3AB8 *self)
         {
             cVec rot;
 
-            vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+            cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
             cDamageUnit_AddDamageCollCylinder((cDamageUnit *)self->give0,
                                               (const struct cMatrix *)child->mtx,
                                               &ofs, &rot, size.y, size.x * 1.8f);
@@ -132,7 +111,7 @@ int func_001B3AB8(cOmB3AB8 *self)
         cVec ofs;
         cOmBase *child;
 
-        vec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
         {
             int frame[3];
             child = cOmBase_childAt(&self->base, frame, 0);
@@ -140,7 +119,7 @@ int func_001B3AB8(cOmB3AB8 *self)
         {
             cVec rot;
 
-            vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+            cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
             cDamageUnit_AddDamageCollCylinder((cDamageUnit *)self->give1,
                                               (const struct cMatrix *)child->mtx,
                                               &ofs, &rot, size.y, size.x * 1.8f);
@@ -162,8 +141,8 @@ int func_001B3AB8(cOmB3AB8 *self)
         int frame[3];
         cOmBase *child;
 
-        vec_set4(&ofs, 0.0f, size.y * 0.5f, 0.0f, 1.0f);
-        vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&ofs, 0.0f, size.y * 0.5f, 0.0f, 1.0f);
+        cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
         faces = D_00428718;
         child = cOmBase_childAt(&self->base, frame, 0);
         self->coll = func_0012EAD8(D_005CAE50, self, child->mtx, &ofs, &rot, &size,

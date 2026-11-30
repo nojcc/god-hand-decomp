@@ -1,5 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/pl00.h"
+#include "godhand/cEm00.h"
 #include "godhand/pl00Fn.h"
 #include "godhand/cObjBase.h"
 #include "godhand/cObjBaseFn.h"
@@ -9,11 +10,6 @@
 #include "godhand/cCamera.h"
 #include "godhand/motion.h"
 #include "godhand/sceVu0.h"
-
-static __inline__ int motionBlock_at(char *block, int ofs)
-{
-    return *(int *)(block + ofs) + (int)block;
-}
 
 struct ThrowerObj;
 
@@ -74,23 +70,23 @@ void func_00115310(pl00 *self)
         if (back != 0) {
             cOm_attachThrown((struct ThrowerObj *)self);
             if (self->sub6A0 != 0) {
-                func_002A8578(self->sub6A0, motionBlock_at(self->base.pack, 0x378),
-                              motionBlock_at(self->base.pack, 0x394), 0, 0.0f, 0, 0);
+                func_002A8578(self->sub6A0, EM_RES_REC(EM_RES(&self->base), 0x378),
+                              EM_RES_REC(EM_RES(&self->base), 0x394), 0, 0.0f, 0, 0);
                 cCollisionScroll_SetCollEnableByName(D_005CAE50, ((cOmBase *)self->sub6A0)->modelHandle, 0);
             }
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x35C),
-                          motionBlock_at(self->base.pack, 0x360), 0, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x35C),
+                          EM_RES_REC(EM_RES(&self->base), 0x360), 0, 0.0f, 0, 0);
             self->stepScale = self->base.rot.y + 3.1415927f;
             self->stepScale = Adjust_theta(self->stepScale);
         } else {
             cOm_attachThrown((struct ThrowerObj *)self);
             if (self->sub6A0 != 0) {
-                func_002A8578(self->sub6A0, motionBlock_at(self->base.pack, 0x6E8),
-                              motionBlock_at(self->base.pack, 0x6EC), 0, 0.0f, 0, 0);
+                func_002A8578(self->sub6A0, EM_RES_REC(EM_RES(&self->base), 0x6E8),
+                              EM_RES_REC(EM_RES(&self->base), 0x6EC), 0, 0.0f, 0, 0);
                 cCollisionScroll_SetCollEnableByName(D_005CAE50, ((cOmBase *)self->sub6A0)->modelHandle, 0);
             }
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x6E0),
-                          motionBlock_at(self->base.pack, 0x6E4), 0, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x6E0),
+                          EM_RES_REC(EM_RES(&self->base), 0x6E4), 0, 0.0f, 0, 0);
         }
         Obj0000_Clear_Fields_640_648_124E58(self);
         self->base.step++;

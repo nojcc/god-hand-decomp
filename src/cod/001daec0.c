@@ -1,19 +1,13 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
-#include "godhand/PokerFn.h"
 #include "godhand/PanelObjFn.h"
-
-extern long D_00747640;
 #include "godhand/cSnd.h"
-
-extern void cSnd_SetBgmState(cSnd *snd, int state);
 #include "godhand/cCoreSave.h"
 #include "godhand/gameWork.h"
+#include "godhand/menuKey.h"
 
-#define PAD_CONFIRM      0x10000000L
-#define PAD_CANCEL       0x20000000L
-#define PAD_LEFT_RIGHT   0xCC0000C000000L
-#define POKER_THROW_FRAMES 15
+extern void cSnd_SetBgmState(cSnd *snd, int state);
+
 #define POKER_STATE_DOUBLE_UP 13
 #define POKER_STATE_COLLECTED 0x14
 
@@ -42,7 +36,7 @@ void func_001DAEC0(Poker *self)
         break;
     case 2:
         if (Poker_tick(&self->timer)) {
-            if ((D_00747640 & (PAD_CONFIRM | PAD_CANCEL)) != 0 || self->unk302C == 0) {
+            if ((D_00747640 & (MENU_KEY_OK | MENU_KEY_BACK)) != 0 || self->unk302C == 0) {
                 self->bet += self->unk302C * 10;
                 func_001DEE40((PanelObj *)POKER_UI(self), self->bet);
                 if (self->unk3045 < 2) {
@@ -76,7 +70,7 @@ void func_001DAEC0(Poker *self)
         }
         break;
     case 5:
-        if (D_007474A0.rep & PAD_LEFT_RIGHT) {
+        if (D_007474A0.rep & MENU_KEY_LEFTRIGHT_ALL) {
             if (self->choice == 0) {
                 self->choice = 1;
                 func_001DF7D0((PanelObj *)POKER_UI(self), 0);
@@ -85,11 +79,11 @@ void func_001DAEC0(Poker *self)
                 func_001DF7D0((PanelObj *)POKER_UI(self), 1);
             }
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, 0x15F, -1, -1, 0, 0);
-        } else if (D_007474A0.trg & PAD_CANCEL) {
+        } else if (D_007474A0.trg & MENU_KEY_BACK) {
             self->choice = 1;
             func_001DF7D0((PanelObj *)POKER_UI(self), 0);
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, 0x161, -1, -1, 0, 0);
-        } else if (D_007474A0.trg & PAD_CONFIRM) {
+        } else if (D_007474A0.trg & MENU_KEY_OK) {
             if (self->choice == 0) {
                 func_001DF528((PanelObj *)POKER_UI(self), 0, 3);
                 self->timer = 30;
@@ -126,7 +120,7 @@ void func_001DAEC0(Poker *self)
         break;
     }
     case 8:
-        if ((D_00747640 & (PAD_CONFIRM | PAD_CANCEL)) != 0 || self->unk302C == 0) {
+        if ((D_00747640 & (MENU_KEY_OK | MENU_KEY_BACK)) != 0 || self->unk302C == 0) {
             cCoreSave_addGold(&D_00569B70, self->unk302C * 10, 0);
             self->bet = 0;
             func_001DEE40((PanelObj *)POKER_UI(self), 0);

@@ -13,6 +13,8 @@ extern float D_003BD478;
 extern void Add_nullspeedDir(cObjBase *self, float yaw);
 extern void cEm00_startJumpSetup(cEm00 *self);
 
+/* Run/chase step: approach the point at unk630, pick the run motion and
+ * step speed, turn and apply the null speed. */
 __attribute__((section(".text.func_0010C5A8")))
 void func_0010C5A8(pl00 *self)
 {
@@ -22,65 +24,60 @@ void func_0010C5A8(pl00 *self)
     unsigned char st;
 
     CVEC_ZERO(d);
-    if (*(short *)((char *)self + 0x54A) <= 0)
-        *(short *)((char *)self + 0x54A) = 1;
+    if (self->base.hp <= 0)
+        self->base.hp = 1;
 
-    CVEC_SET_SUB(d, (cVec *)self->base.pos, (cVec *)((char *)self + 0x630));
+    CVEC_SET_SUB(d, self->base.pos, &self->unk630);
 
     FPU_SQRT_S(dist, d.x * d.x + d.z * d.z);
-    *(float *)((char *)self + 0x674) = dist * 0.04f;
+    self->unk674 = dist * 0.04f;
 
-    st = *(unsigned char *)((char *)self + 0x2F6);
+    st = self->base.step;
     switch (st) {
     case 0: {
         int motA, motB;
 
-        *(short *)((char *)self + 0x5E0) = 0;
-        *(short *)((char *)self + 0x5E2) = 0;
+        self->comboSlot = 0;
+        self->comboSet = 0;
         Obj0000_Clear_Fields_640_648_124E58(self);
-        if (D_005CB010 != 0 || *(unsigned char *)((char *)self + 0x2F7) != 0) {
-            char *t = *(char **)((char *)self + 0x304);
-            motA = *(int *)(t + 0x6B4) + (int)t;
-            motB = *(int *)(t + 0x6B8) + (int)t;
-            *(unsigned char *)((char *)self + 0x2F7) = 1;
+        if (D_005CB010 != 0 || self->base.stepArg != 0) {
+            motA = EM_RES_REC(EM_RES(&self->base), 0x6B4);
+            motB = EM_RES_REC(EM_RES(&self->base), 0x6B8);
+            self->base.stepArg = 1;
         } else {
-            char *t = *(char **)((char *)self + 0x304);
-            motA = *(int *)(t + 0x68) + (int)t;
-            motB = *(int *)(t + 0x6C) + (int)t;
+            motA = EM_RES_REC(EM_RES(&self->base), 0x68);
+            motB = EM_RES_REC(EM_RES(&self->base), 0x6C);
         }
-        if (*(void **)((char *)self + 0x6A0) != 0) {
-            char *t = *(char **)((char *)self + 0x304);
-            char *t2;
-            func_002A8578(*(void **)((char *)self + 0x6A0),
-                          *(int *)(t + 0x4B4) + (int)t,
-                          *(int *)(t + 0x4B8) + (int)t,
+        if (self->sub6A0 != 0) {
+            func_002A8578(self->sub6A0,
+                          EM_RES_REC(EM_RES(&self->base), 0x4B4),
+                          EM_RES_REC(EM_RES(&self->base), 0x4B8),
                           0xA, 0.0f, 0, 0);
-            t2 = *(char **)((char *)self + 0x304);
-            motA = *(int *)(t2 + 0x4AC) + (int)t2;
-            motB = *(int *)(t2 + 0x4B0) + (int)t2;
+            motA = EM_RES_REC(EM_RES(&self->base), 0x4AC);
+            motB = EM_RES_REC(EM_RES(&self->base), 0x4B0);
         }
         func_002A8578(self, motA, motB, 0xA, 0.0f, 0, 0);
-        (*(unsigned char *)((char *)self + 0x2F6))++;
+        self->base.step++;
     }
     case 1:
-        if (D_005CB010 != 0 || *(unsigned char *)((char *)self + 0x2F7) != 0) {
-            *(float *)((char *)self + 0x5A8) = 1.6f;
+        if (D_005CB010 != 0 || self->base.stepArg != 0) {
+            self->base.speedRate = 1.6f;
             SetMotionStep(self, 1.6f);
         }
-        if (*(void **)((char *)self + 0x6A0) != 0) {
-            *(float *)((char *)self + 0x5A8) = 1.3f;
+        if (self->sub6A0 != 0) {
+            self->base.speedRate = 1.3f;
             SetMotionStep(self, 1.3f);
         }
-        *(float *)((char *)self + 0x15F0) = D_003BD484;
-        if (*(int *)((char *)self + 0x5D8) != 4) {
-            if (*(unsigned char *)((char *)self + 0x61F) != 0) {
-                float delta = *(float *)((char *)self + 0x608) - 0.52359879f;
+        self->unk15F0 = D_003BD484;
+        if (self->unk5D8 != 4) {
+            if (self->unk61F != 0) {
+                float delta = self->unk608 - 0.52359879f;
                 if (delta < 0.0f)
                     delta = 0.0f;
                 delta *= 0.4f;
                 if (D_003BD478 < delta)
                     delta = D_003BD478;
-                if (*(float *)((char *)self + 0x604) < 0.0f)
+                if (self->unk604 < 0.0f)
                     delta = -delta;
                 self->base.rot.y += delta;
                 self->base.rot.y = Adjust_theta(self->base.rot.y);
@@ -89,20 +86,20 @@ void func_0010C5A8(pl00 *self)
             cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
             cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         } else {
-            self->base.rot.y += Turn_dest_dir(self->base.rot.y, *(float *)((char *)self + 0x15FC), 0.39269909f);
+            self->base.rot.y += Turn_dest_dir(self->base.rot.y, self->unk15FC, 0.39269909f);
             self->base.rot.y = Adjust_theta(self->base.rot.y);
             moveMotion(self);
             cModel_calcNullPart((cModel *)self);
-            Add_nullspeedDir((cObjBase *)self, *(float *)((char *)self + 0x15FC));
+            Add_nullspeedDir((cObjBase *)self, self->unk15FC);
         }
         break;
     }
 
-    if (*(unsigned char *)((char *)self + 0x61F) != 0) {
-        if (10000.0f <= *(float *)((char *)self + 0x60C))
-            *(unsigned char *)((char *)self + 0x1602) = 2;
-        if (*(unsigned char *)((char *)self + 0x2F7) != 0 && D_005CB010 == 0)
-            *(unsigned int *)((char *)self + 0x15F4) |= 0x8000;
+    if (self->unk61F != 0) {
+        if (10000.0f <= self->unk60C)
+            self->unk1602 = 2;
+        if (self->base.stepArg != 0 && D_005CB010 == 0)
+            self->unk15F4 |= 0x8000;
     }
 
     if (func_00123938(self, 0) == 0)

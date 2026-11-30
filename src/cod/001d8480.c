@@ -1,9 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
-#include "godhand/PokerFn.h"
+#include "godhand/BlackJackFn.h"
 #include "godhand/PanelObjFn.h"
-
-extern long D_00747640;
 #include "godhand/cSnd.h"
 #include "godhand/gameWork.h"
 

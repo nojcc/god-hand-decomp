@@ -1,45 +1,6 @@
 /* cygnus-2.96 matched TU. */
 
-extern int MPS_CheckDelim(const unsigned char *p);
-
-typedef struct MpsSysBufEnt {
-    unsigned char streamId;
-    unsigned char scale;
-    unsigned short size;
-} MpsSysBufEnt;
-
-typedef struct MpsSysHdCbInfo {
-    int rateBound;
-    unsigned char audioBound;
-    unsigned char fixedFlag;
-    unsigned char cspsFlag;
-    unsigned char sysAudioLock;
-    unsigned char sysVideoLock;
-    unsigned char videoBound;
-    unsigned char packetRateRestriction;
-    unsigned char reserved;
-    int numEnt;
-    MpsSysBufEnt ent[48];
-} MpsSysHdCbInfo;
-
-typedef struct MpsSysHdr {
-    int headerLen;    /* 0x00 */
-    int rateBound;    /* 0x04 */
-    int audioBound;   /* 0x08 */
-    int videoBound;   /* 0x0C */
-    int fixedFlag;    /* 0x10 */
-    int cspsFlag;     /* 0x14 */
-    int sysAudioLock; /* 0x18 */
-    int sysVideoLock; /* 0x1C */
-} MpsSysHdr;
-
-typedef struct MpsDecObj {
-    char pad00[0x28];
-    MpsSysHdr sysHdr; /* 0x28 */
-    char pad48[0xE4 - 0x48];
-    void (*cb)(void *obj, MpsSysHdCbInfo *info); /* 0xE4 */
-    void *cbObj;      /* 0xE8 */
-} MpsDecObj;
+#include "godhand/MpsDec.h"
 
 #define READ_BE32(dst, p) \
     (dst) = *(p)++; \
@@ -91,16 +52,16 @@ typedef struct MpsDecObj {
 
 /* Parses an MPEG system header into obj->sysHdr, collects P-STD buffer entries, and invokes obj->cb if registered. */
 __attribute__((section(".text.mpsdec_DecSysHd")))
-void mpsdec_DecSysHd(MpsDecObj *obj, unsigned char *buf, int *outLen)
+void mpsdec_DecSysHd(MpsDec *obj, unsigned char *buf, int *outLen)
 {
     MpsSysHdCbInfo info;
-    MpsSysHdr *hdr = &obj->sysHdr;
+    MpsSysHd *hdr = &obj->sysHd;
     char *ptr = (char *)(((unsigned int)buf + 4) & -4);
     int bitpos;
     unsigned int cur;
     unsigned int next;
     unsigned int pktRateByte;
-    char *end;
+    unsigned char *end;
 
     bitpos = (((int)buf - (int)ptr) + 4) << 3;
     READ_BE32(cur, ptr);
@@ -121,7 +82,7 @@ void mpsdec_DecSysHd(MpsDecObj *obj, unsigned char *buf, int *outLen)
     GET_BITS(pktRateByte, 8);
 
     info.numEnt = 0;
-    while ((int)cur < 0) {
+    while ((cur >> 31) != 0) {
         unsigned int sid;
         unsigned int scale;
         unsigned int sz;
@@ -136,12 +97,12 @@ void mpsdec_DecSysHd(MpsDecObj *obj, unsigned char *buf, int *outLen)
         info.numEnt++;
     }
 
-    end = ptr + ((bitpos + 7) >> 3) - 8;
-    *outLen = end - (char *)buf;
-    if (MPS_CheckDelim((const unsigned char *)end) == 0 && MPS_CheckDelim((const unsigned char *)(end + 1)) == 0x40000) {
+    end = (unsigned char *)ptr + ((bitpos + 7) >> 3) - 8;
+    *outLen = end - buf;
+    if (MPS_CheckDelim(end) == 0 && MPS_CheckDelim(end + 1) == MPS_DELIM_PES) {
         (*outLen)++;
     }
-    if (obj->cb != 0) {
+    if (obj->sysHdCb != 0) {
         info.rateBound = hdr->rateBound;
         info.audioBound = hdr->audioBound;
         info.fixedFlag = hdr->fixedFlag;
@@ -151,6 +112,6 @@ void mpsdec_DecSysHd(MpsDecObj *obj, unsigned char *buf, int *outLen)
         info.videoBound = hdr->videoBound;
         info.packetRateRestriction = pktRateByte >> 7;
         info.reserved = pktRateByte & 0x7F;
-        obj->cb(obj->cbObj, &info);
+        obj->sysHdCb(obj->sysHdCbObj, &info);
     }
 }

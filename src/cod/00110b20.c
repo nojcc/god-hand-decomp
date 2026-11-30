@@ -1,5 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/pl00.h"
+#include "godhand/cEm00.h"
 #include "godhand/cObjBase.h"
 #include "godhand/cObjBaseFn.h"
 #include "godhand/pl00Fn.h"
@@ -13,9 +14,6 @@ extern int GetField_68C_1D0C10(char *a0);
 extern void Obj0000_Set_Field_68C_Zero_1D0C18(int *a0);
 extern void func_0012AFE8(pl00 *self, cOmWeapon *weapon);
 extern void func_0012AC98(pl00 *self);
-
-/* Address of the motion whose offset sits at off in the model data block. */
-#define MOTION_AT(data, off) (*(int *)((data) + (off)) + (int)(data))
 
 /* The player's take-weapon step: play the take motion that fits the partner at
  * 0x698, and on the take frame take its weapon (a 0x390 partner keeps its own
@@ -34,35 +32,35 @@ void func_00110B20(pl00 *self)
         func_00124540(self, 4);
         if (self->sub698 != 0 && self->sub698->actorId == 0x3AF)
             Obj0000_Clear_Fields_640_648_124E58(self);
-        start = MOTION_AT(self->base.pack, 0x3CC);
-        end = MOTION_AT(self->base.pack, 0x3D0);
+        start = EM_RES_REC(EM_RES(&self->base), 0x3CC);
+        end = EM_RES_REC(EM_RES(&self->base), 0x3D0);
         if (self->sub698 != 0) {
             switch (self->sub698->actorId) {
             default:
-                start = MOTION_AT(self->base.pack, 0x3CC);
-                end = MOTION_AT(self->base.pack, 0x3D0);
+                start = EM_RES_REC(EM_RES(&self->base), 0x3CC);
+                end = EM_RES_REC(EM_RES(&self->base), 0x3D0);
                 break;
             case 0x36D:
             case 0x377:
             case 0x378:
             case 0x3AA:
             case 0x3AB:
-                start = MOTION_AT(self->base.pack, 0x91C);
-                end = MOTION_AT(self->base.pack, 0x920);
+                start = EM_RES_REC(EM_RES(&self->base), 0x91C);
+                end = EM_RES_REC(EM_RES(&self->base), 0x920);
                 break;
             case 0x37B:
             case 0x390:
-                start = MOTION_AT(self->base.pack, 0x3CC);
-                end = MOTION_AT(self->base.pack, 0x3D0);
+                start = EM_RES_REC(EM_RES(&self->base), 0x3CC);
+                end = EM_RES_REC(EM_RES(&self->base), 0x3D0);
                 if (GetField_68C_1D0C10((char *)self->sub698) != 0) {
-                    start = MOTION_AT(self->base.pack, 0x934);
-                    end = MOTION_AT(self->base.pack, 0x938);
+                    start = EM_RES_REC(EM_RES(&self->base), 0x934);
+                    end = EM_RES_REC(EM_RES(&self->base), 0x938);
                     self->base.stepArg = 1;
                 }
                 break;
             case 0x3AF:
-                start = MOTION_AT(self->base.pack, 0x8C0);
-                end = MOTION_AT(self->base.pack, 0x8C4);
+                start = EM_RES_REC(EM_RES(&self->base), 0x8C0);
+                end = EM_RES_REC(EM_RES(&self->base), 0x8C4);
                 break;
             }
         }

@@ -1,15 +1,6 @@
 /* cygnus-2.96 matched TU. */
 
-typedef struct MpegPackScr {
-    long scr;
-    int isMpeg1;
-    int muxRate;
-} MpegPackScr;
-
-typedef struct MpegPackObj {
-    char unk00[0x18];
-    MpegPackScr pack;
-} MpegPackObj;
+#include "godhand/MpsDec.h"
 
 #define READ_BE32(dst, p) \
         (dst) = *(p)++; \
@@ -20,7 +11,9 @@ typedef struct MpegPackObj {
         (dst) <<= 8; \
         (dst) |= (unsigned char)*(p)++
 
-
+/* A 2-bit read: with bitpos below 32, a read that runs into next takes
+ * exactly one bit of it, so the shifts are constants. GET_BITS(ver, 2)
+ * instead: 283 vs 281 words, 232 differ. */
 #define GET_BITS2(dst) \
         if (bitpos >= 30) { \
             bitpos -= 30; \
@@ -38,7 +31,6 @@ typedef struct MpegPackObj {
             cur <<= 2; \
             bitpos += 2; \
         }
-
 
 #define GET_BITS(dst, n) \
         if (bitpos >= (32 - (n))) { \
@@ -58,7 +50,6 @@ typedef struct MpegPackObj {
             bitpos += (n); \
         }
 
-
 #define SKIP_BITS(n) \
         bitpos += (n); \
         if (bitpos >= 32) { \
@@ -69,12 +60,11 @@ typedef struct MpegPackObj {
             cur <<= (n); \
         }
 
-
 /* Parses an MPEG-1 pack header from buf into obj->pack (SCR, version flag, mux rate) and writes 12 to *outLen. */
 __attribute__((section(".text.func_003670E8")))
-void func_003670E8(MpegPackObj *obj, unsigned char *buf, int *outLen)
+void func_003670E8(MpsDec *obj, unsigned char *buf, int *outLen)
 {
-    MpegPackScr *pack = &obj->pack;
+    MpsPackHd *pack = &obj->pack;
     char *ptr = (char *)(((unsigned int)buf + 4) & -4);
     int bitpos;
     unsigned int cur;
@@ -101,7 +91,7 @@ void func_003670E8(MpegPackObj *obj, unsigned char *buf, int *outLen)
     SKIP_BITS(1);
     GET_BITS(muxRate, 22);
 
-    pack->scr = ((long)(scrHi & 7) << 30) | ((long)(scrMid & 0x7FFF) << 15) | (long)(scrLo & 0x7FFF);
+    pack->scr = ((long)scrHi << 30) | ((long)scrMid << 15) | (long)scrLo;
     pack->isMpeg1 = (ver == 0);
     pack->muxRate = muxRate;
     *outLen = 12;

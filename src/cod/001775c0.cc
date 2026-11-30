@@ -11,19 +11,6 @@ extern "C" {
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakDebris {
-    float pos[4];                       /* 0x00 */
-    float rot[4];                       /* 0x10 */
-    float vel[4];                       /* 0x20 */
-    float spin[4];                      /* 0x30 */
-    float scale[4];                     /* 0x40 */
-    float *mtx;                         /* 0x50 */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOmBreakDebris;                       /* 0x60 */
-
 typedef struct cOmBreakPart {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0xC];
@@ -42,13 +29,8 @@ typedef struct cOmBreakPart {
     char unkD3D[3];
 } cOmBreakPart;                         /* 0xD40 */
 
-typedef struct LayerRange {
-    unsigned char first;
-    unsigned char count;
-} LayerRange;
-
 /* const lets SN keep the byte-pair addresses out of reload paths (non-const differs). */
-extern const LayerRange D_004213A0[];
+extern const cOmPartGroup D_004213A0[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
 extern void func_00178068(void *a0, int a1);
@@ -67,25 +49,12 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
-/* const int &v reproduces retail's slt/bnez and andi 0xFF range check in SN C++. */
-static __inline__ long inRangeRef(const int &v, int lo, int hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
 
     *frame = n;
-    if (inRangeRef(idx, lo, n) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, n) & 0xFF) {
         return b->children[idx];
     }
     return 0;
@@ -98,7 +67,7 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos,
     Obj0000_Set_Byte_54(rec, 1);
     Obj0000_Set_Field_50_173998(rec, mtx);
     ForwardVec3At30_147C60(rec, mtx);
-    func_00147C88(rec->rot, mtx, 0);
+    func_00147C88(&rec->rot, mtx, 0);
     CopyVec3ToField20_173908((char *)rec, &pos->x);
     CopyVec3ToField30_173938((char *)rec, &spin->x);
     cVec_set4(&scale, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -119,6 +88,7 @@ void func_001775C0(cOmBreakPart *self)
         cVec ofs __attribute__((aligned(16)));
         cVec spin __attribute__((aligned(16)));
         unsigned int i;
+        unsigned int k;                 /* its own counter: reusing i, 30 words differ */
         int n;
 
         cSnd_SeCall_2CBA48(&D_005FEE00, 2, 4, (cObj *)self, 0, 0, 0, 0);
@@ -132,13 +102,9 @@ void func_001775C0(cOmBreakPart *self)
         }
         func_00178068(self, self->lastPart);
         n = 0;
-        {
-            /* Separate block-scoped counter matches retail's register allocation across the loop. */
-            unsigned int k;
-            for (k = 0; k < 2; k++) {
-                if (bit_test(self->broken, k)) {
-                    n++;
-                }
+        for (k = 0; k < 2; k++) {
+            if (bit_test(self->broken, k)) {
+                n++;
             }
         }
         if (n == 0) {
@@ -222,7 +188,7 @@ void func_001775C0(cOmBreakPart *self)
             }
         }
         rootMtx = childAtRange(&self->base, frame, D_004213A0[2].first, 0)->mtx;
-        for (i = D_004213A0[5].first; i < (unsigned int)(D_004213A0[5].first + D_004213A0[5].count); i++) {
+        for (i = D_004213A0[5].first; i < (unsigned int)(D_004213A0[5].first + D_004213A0[5].num); i++) {
             MtxMultiply(childAtRange(&self->base, frame, i, 0)->mtx, rootMtx,
                         ((cParts *)childAtRange(&self->base, frame, i, 0))->mtxLocal);
         }

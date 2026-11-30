@@ -4,13 +4,11 @@
 #include "godhand/cSnd.h"
 #include "godhand/effectPos.h"
 #include "godhand/vu0.h"
+#include "godhand/Poker.h"
 
 extern void func_001B6FB8(void *self);
 extern void cOmDoor_setObjCollision(void *self);
 extern int cSnd_SeCall(void *a0, int a1, int a2, void *a3, int a4, int a5);
-extern void CustomIDWork_SetOffsetPosY(void *work, int y);
-extern void CustomIDWork_SetMoveOffsetPosY(void *work, int from, int to, int frames);
-extern void SetCustomIDDispOneOrAll_1DD258(void *self, int entry, int on);
 
 /* func_001BBF68 stays undeclared on purpose: an implicit int declaration keeps retail's jal slot store. */
 
@@ -116,33 +114,33 @@ void LineObjB_checkWaterHit(LineObjB *self) {
     }
 }
 
-#define PANEL_WORK       0x89C          /* CustomIDWork of the sliding panel */
+#define PANEL_ELEM       0x11           /* the sliding panel element */
 #define PANEL_Y_HIDDEN   0x46
 #define PANEL_SLIDE_FRAMES  0xA
 
 /* Panel mode: 0 hidden, 1 shown, 2 slide in, 3 slide out; entries 0x11 and 0x12 follow the mode. */
 __attribute__((section(".text.PanelWork_setModeB")))
-void PanelWork_setModeB(char *self, unsigned char mode) {
+void PanelWork_setModeB(Poker *self, unsigned char mode) {
     switch (mode) {
     default:
     case 0:
-        CustomIDWork_SetOffsetPosY(self + PANEL_WORK, PANEL_Y_HIDDEN);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x11, 0);
+        CustomIDWork_SetOffsetPosY(&self->elem[PANEL_ELEM], PANEL_Y_HIDDEN);
+        SetCustomIDDispOneOrAll_1DD258(self, PANEL_ELEM, 0);
         SetCustomIDDispOneOrAll_1DD258(self, 0x12, 0);
         break;
     case 1:
-        CustomIDWork_SetOffsetPosY(self + PANEL_WORK, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x11, 1);
+        CustomIDWork_SetOffsetPosY(&self->elem[PANEL_ELEM], 0);
+        SetCustomIDDispOneOrAll_1DD258(self, PANEL_ELEM, 1);
         SetCustomIDDispOneOrAll_1DD258(self, 0x12, 1);
         break;
     case 2:
-        CustomIDWork_SetMoveOffsetPosY(self + PANEL_WORK, PANEL_Y_HIDDEN, 0, PANEL_SLIDE_FRAMES);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x11, 1);
+        CustomIDWork_SetMoveOffsetPosY(&self->elem[PANEL_ELEM], PANEL_Y_HIDDEN, 0, PANEL_SLIDE_FRAMES);
+        SetCustomIDDispOneOrAll_1DD258(self, PANEL_ELEM, 1);
         SetCustomIDDispOneOrAll_1DD258(self, 0x12, 1);
         break;
     case 3:
-        CustomIDWork_SetMoveOffsetPosY(self + PANEL_WORK, 0, PANEL_Y_HIDDEN, PANEL_SLIDE_FRAMES);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x11, 1);
+        CustomIDWork_SetMoveOffsetPosY(&self->elem[PANEL_ELEM], 0, PANEL_Y_HIDDEN, PANEL_SLIDE_FRAMES);
+        SetCustomIDDispOneOrAll_1DD258(self, PANEL_ELEM, 1);
         SetCustomIDDispOneOrAll_1DD258(self, 0x12, 1);
         break;
     }

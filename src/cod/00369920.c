@@ -1,8 +1,5 @@
 /* cygnus-2.96 matched TU. */
-
 #include "godhand/MpvHandle.h"
-
-extern short D_0045A378[];
 
 #define READ_BE32(dst, p) \
         (dst) = *(p)++; \
@@ -34,6 +31,7 @@ extern short D_0045A378[];
             cur <<= 1; \
         }
 
+/* The short case steps bitpos before cur: cur first, 2 instructions differ. */
 #define GET_BITS(dst, n) \
         if (bitpos >= 32 - (n)) { \
             bitpos -= 32 - (n); \
@@ -50,24 +48,6 @@ extern short D_0045A378[];
             (dst) = cur >> (32 - (n)); \
             bitpos += (n); \
             cur <<= (n); \
-        }
-
-#define GET_BITS_VAR(dst, n) \
-        if (bitpos >= 32 - (n)) { \
-            bitpos = (bitpos + (n)) - 32; \
-            if (bitpos != 0) { \
-                cur |= next >> ((n) - bitpos); \
-                (dst) = cur >> (32 - (n)); \
-                cur = next << bitpos; \
-            } else { \
-                (dst) = cur >> (32 - (n)); \
-                cur = next; \
-            } \
-            READ_BE32(next, ptr); \
-        } else { \
-            (dst) = cur >> (32 - (n)); \
-            cur <<= (n); \
-            bitpos += (n); \
         }
 
 #define PEEK_BITS(dst, n) \
@@ -105,8 +85,8 @@ int MPV_IsEmptyPpic(char *buf, int bufLen, int mbWidth)
     ptr = (char *)((int)buf & -4);
     bitpos = (buf - ptr) << 3;
     READ_BE32(cur, ptr);
-    READ_BE32(next, ptr);
     cur <<= bitpos;
+    READ_BE32(next, ptr);
 
     GET_BITS32(val);
     if (val != 0x101) {
@@ -148,8 +128,8 @@ int MPV_IsEmptyPpic(char *buf, int bufLen, int mbWidth)
 
     vlc = D_0045A378[mbRem];
     len = vlc & 0xFF;
-    GET_BITS_VAR(val, len);
-    if ((int)val != (vlc >> 8)) {
+    GET_BITS(val, len);
+    if (val != (vlc >> 8)) {
         return 0;
     }
 
@@ -173,7 +153,8 @@ int MPV_IsEmptyPpic(char *buf, int bufLen, int mbWidth)
             }
             kind = MPV_CheckDelim((unsigned char *)delim);
             if (kind & MPV_DLM_PSC) {
-                if (((((unsigned char)delim[5] & 3) << 1) | ((unsigned int)(signed char)delim[6] >> 31)) != 3) {
+                /* Byte 6's top bit through the sign: (unsigned char)delim[6] >> 7, 2 instructions differ. */
+                if ((((delim[5] & 3) << 1) | ((unsigned int)delim[6] >> 31)) != 3) {
                     return 0;
                 }
                 curPos = delim + 1;
@@ -195,7 +176,7 @@ int MPV_IsEmptyPpic(char *buf, int bufLen, int mbWidth)
             if ((kind & MPV_DLM_GSC) == 0) {
                 return 0;
             }
-            if (((unsigned char)delim[7] & 0x40) == 0) {
+            if ((delim[7] & 0x40) == 0) {
                 return 0;
             }
             pos = (delim - buf) + 7;

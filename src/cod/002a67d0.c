@@ -14,22 +14,22 @@
 #include "godhand/cSceAtManager.h"
 #include "godhand/cMovie.h"
 #include "godhand/cWorldLight.h"
+#include "godhand/cGameLoop.h"
+#include "godhand/DispMgr.h"
+#include "godhand/cRelSys.h"
+#include "godhand/cCamManager.h"
+#include "godhand/cDamageUnit.h"
+#include "godhand/cDamageManage.h"
 
 /* The high byte of a room id. */
 #define ROOM_HI(r) (((unsigned char *)&(r))[1])
 
-extern cGameStep D_005CAC90;
 extern void *D_003C2558;
 extern char D_005FEA60[];
 extern cIDManager *D_003C2388;
 extern void *D_003C264C;
-extern void *Cockpit;
 extern char D_00586AF0[];
-extern char D_005E8640[];
 extern char D_005CAE50[];
-extern char D_00463050[];
-extern char D_005E8040[];
-extern char D_00574380[];
 extern cMovie D_005E79D0;
 extern cWorldLight D_00604700;
 
@@ -40,11 +40,8 @@ void func_00305B90(void *sys);
 void func_002C0038(void *p);
 void func_002BF948(void *mgr);
 void func_00296350(void *p);
-void cSnd_quietAll(cSnd *self);
-int func_002BE818(int a0);
 void func_0030F8B0(void);
 void InitZeroAndSetup_12E800(int *a0);
-void cCamManager_setPlCamera(int *a0, unsigned char a1);
 void NoOp_141620(void *p);
 void cPlayer_resetWorkRecords(char *work);
 void Tramp_func_0015FF10_001612A8_1612A8(cSubScr *self);
@@ -52,14 +49,12 @@ void SlotOwner_freeSlots(void *self);
 int func_002AD108(cIDManager *self);
 int cSnd_isNoLoopVoice(void *self);
 void func_001FE748(cDataManager *self);
-void cDvd_cancelAll(cDvd *self);
 void cSnd_shutdown(cSnd *self);
 void cDataManager_clear(cDataManager *self);
 void cDataHolder_systemInit(cDataSlot *slot);
 void func_0030F5F0(void);
 int func_00150078(void);
 int Forward149378_1492C8(void);
-void InitPools_1FDFA8(void *a0);
 void RecPool_dispatchUsed(void *self);
 int arrayFree(void *a0);
 void func_002D73E0(cWorldLight *self);
@@ -70,7 +65,7 @@ void func_002D73E0(cWorldLight *self);
  * loop to stop, steps 3 and 4 wait a frame each, and step 5 releases the data,
  * pools and lights, moves to the next room and picks the next game state. */
 __attribute__((section(".text.func_002A67D0")))
-void func_002A67D0(cGameStep *self)
+void func_002A67D0(cGameLoop *self)
 {
     cDataSlot *slot;
     int i;
@@ -95,13 +90,13 @@ void func_002A67D0(cGameStep *self)
         }
         func_00296350(D_00586AF0);
         cSnd_quietAll(&D_005FEE00);
-        func_002BE818((int)D_005E8640);
+        func_002BE818(D_005E8640);
         func_0030F8B0();
         InitZeroAndSetup_12E800((int *)D_005CAE50);
         D_00747A2C.stage &= ~0x2000000;
-        cCamManager_setPlCamera((int *)D_00463050, 0);
+        cCamManager_setPlCamera(&D_00463050, 0);
         NoOp_141620(Cockpit);
-        cPlayer_resetWorkRecords(Cockpit);
+        cPlayer_resetWorkRecords((char *)Cockpit);
         Tramp_func_0015FF10_001612A8_1612A8(D_003BD930);
         SlotOwner_freeSlots(&D_005FEA60);
         func_002AD108(D_003C2388);
@@ -138,24 +133,24 @@ void func_002A67D0(cGameStep *self)
         func_00150078();
         Forward149378_1492C8();
         func_002A9528(&D_00754240);
-        InitPools_1FDFA8(D_00574380);
-        RecPool_dispatchUsed(D_005E8040);
-        arrayFree(D_005E8040);
+        InitPools_1FDFA8(&D_00574380);
+        RecPool_dispatchUsed(&D_005E8040);
+        arrayFree(&D_005E8040);
         func_002D73E0(&D_00604700);
         {
             unsigned short room = D_007474A0.room;
-            unsigned char b9 = ((unsigned char *)&D_007474A0)[0x5B9];
+            unsigned char b9 = D_007474A0.unk5B9;
 
-            ((unsigned char *)&D_007474A0)[0x5B9] = ((unsigned char *)&D_007474A0)[0x5BA];
+            D_007474A0.unk5B9 = D_007474A0.unk5BA;
             D_007474A0.unk5B6 = room;
-            ((unsigned char *)&D_007474A0)[0x5BB] = b9;
+            D_007474A0.unk5BB = b9;
             D_007474A0.room = D_007474A0.nextRoom;
         }
         if ((D_00569B70.data->flags & 0x4000000) != 0 && D_007474A0.room == 0) {
-            self->state = 3;
+            self->mode = 3;
             self->step = 0;
-            self->unk02 = 0;
-            self->unk03 = 0;
+            self->unk002 = 0;
+            self->unk003 = 0;
         } else if (D_007474A0.room == 0x20) {
             D_007474A0.flags |= 0x8000;
         } else {
@@ -164,23 +159,23 @@ void func_002A67D0(cGameStep *self)
 
             if (bit && ROOM_HI(D_007474A0.unk5B6) != ROOM_HI(D_007474A0.room)
                 && ROOM_HI(D_007474A0.unk5B6) != 0 && ROOM_HI(D_007474A0.room) != 0) {
-                self->state = 2;
+                self->mode = 2;
                 self->step = 0;
-                self->unk02 = 0;
-                self->unk03 = 0;
+                self->unk002 = 0;
+                self->unk003 = 0;
             } else {
                 long v = (unsigned int)D_00569B70.data->unkB8C;
                 long newGame = v & 1;
 
                 if (newGame == 1) {
-                    self->state = 2;
-                    *(int *)&D_00569B70.data->unkB8C &= ~1;
+                    self->mode = 2;
+                    D_00569B70.data->unkB8C &= ~1;
                 } else {
-                    self->state = 3;
+                    self->mode = 3;
                 }
                 self->step = 0;
-                self->unk02 = 0;
-                self->unk03 = 0;
+                self->unk002 = 0;
+                self->unk003 = 0;
             }
         }
         break;

@@ -1,5 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/regTbl.h"
+#include "godhand/iopModStop.h"
 
 /* A 32-bit word stored unaligned, low byte first. */
 #define REL_WORD(p)  ((p)[0] | (p)[1] << 8 | (p)[2] << 16 | (p)[3] << 24)
@@ -27,7 +27,7 @@ int func_00394828(RegTbl *tbl, int base)
     RegTbl *t;
 
     if (tbl->handleA != 0)
-        tbl->handleA += base;
+        tbl->handleA = (RegReloc *)((char *)tbl->handleA + base);
     if (tbl->ents != 0)
         tbl->ents = (RegEnt *)((char *)tbl->ents + base);
     if (tbl->unk14 != 0)
@@ -131,7 +131,7 @@ int func_00394828(RegTbl *tbl, int base)
     }
 
     n = tbl->handleB;
-    rel = (RegReloc *)tbl->handleA;
+    rel = tbl->handleA;
     while (n != 0) {
         rel->where = base + rel->where;
         if (patch((unsigned char *)rel->where, rel->info & 0xFF, tbl->ents[rel->info >> 8].value + rel->addend) == 0)
@@ -149,7 +149,7 @@ int func_00394828(RegTbl *tbl, int base)
         ptr++;
     }
 
-    for (t = (*(RegTbl **)&D_003F852C); t->next != 0; t = t->next)
+    for (t = D_003F852C; t->next != 0; t = t->next)
         ;
     t->next = tbl;
     func_00395180();

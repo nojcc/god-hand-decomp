@@ -8,25 +8,12 @@ extern "C" {
 #include "godhand/cSnd.h"
 #include "godhand/rand.h"
 
-/* const int &v reproduces retail's slt/bnez and andi 0xFF range check in SN C++. */
-static __inline__ long inRangeRef(const int &v, int lo, int hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
 
     *frame = n;
-    if (inRangeRef(idx, lo, n) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, n) & 0xFF) {
         return b->children[idx];
     }
     return 0;

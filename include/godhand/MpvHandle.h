@@ -63,6 +63,14 @@ typedef struct MpvErr {
 } MpvErr;
 typedef char MpvErr_size_check[(sizeof(MpvErr) == 0x14) ? 1 : -1];
 
+/* One motion-vector direction of a picture header (mpvhdec_DecPscSj). */
+typedef struct MpvMvParam {
+    int fullPel;                /* 0x00 full_pel_*_vector */
+    int rSize;                  /* 0x04 f_code - 1 */
+    int shift;                  /* 0x08 27 - rSize */
+    int range;                  /* 0x0C 1 << rSize */
+} MpvMvParam;
+
 typedef struct MpvHandle {
     char unk000[0x188];
     int stat;                   /* 0x188 MPV_HN_* */
@@ -77,7 +85,15 @@ typedef struct MpvHandle {
     int d;                      /* 0x2B4 */
     int e;                      /* 0x2B8 */
     int c;                      /* 0x2BC */
-    char unk2C0[0x35C - 0x2C0];
+    char unk2C0[0x2D4 - 0x2C0];
+    int unk2D4;                 /* 0x2D4 set from unk2DC by each picture header */
+    char unk2D8[4];
+    int unk2DC;                 /* 0x2DC */
+    char unk2E0[0x2F0 - 0x2E0];
+    MpvMvParam mvFwd;           /* 0x2F0 P and B pictures */
+    char unk300[0x314 - 0x300];
+    MpvMvParam mvBwd;           /* 0x314 B pictures */
+    char unk324[0x35C - 0x324];
     int codec;                  /* 0x35C MPV_CODEC_* */
     int unk360;                 /* 0x360 */
     int unk364;                 /* 0x364 */
@@ -131,6 +147,10 @@ extern int func_00369FB8(MpvHandle *hn, SjObj *sj);
 extern Sint8 *MPV_SearchDelim(Sint8 *buf, int len, int mask);
 extern int MPV_CheckDelim(unsigned char *b);
 extern unsigned int MPV_GoNextDelimSj(SjObj *sj);
+
+/* macroblock_address_increment codes, (code << 8) | length, read by the
+ * empty P-picture checks (func_00369478, MPV_IsEmptyPpic). */
+extern short D_0045A378[];
 
 /* The header decoder. */
 extern int mpvhdec_GetCodec(MpvHandle *hn, SjChunk *ck);

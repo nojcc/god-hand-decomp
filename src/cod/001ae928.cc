@@ -24,30 +24,9 @@ typedef struct cOmAE928 {
 extern unsigned char D_00747A50[];
 extern cVec D_00747B00;
 
-static __inline__ void vec_set4(cVec *v, float x, float y, float z, float w)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    v->w = w;
-}
-
-/* const int & parameters match retail's C++ inRange template temporaries. */
-static __inline__ long inRange(const int &v, const int &lo, const int &hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
-    if (inRange(idx, lo, b->partNum) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
     return 0;
@@ -68,7 +47,7 @@ int func_001AE928(cOmAE928 *self)
     {
         cVec ofs;
 
-        vec_set4(&ofs, 0.0f, -1.0f, 0.0f, 1.0f);
+        cVec_set4(&ofs, 0.0f, -1.0f, 0.0f, 1.0f);
         self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 1);
         if (self->take != 0) {
             int frame[3];
@@ -108,7 +87,7 @@ int func_001AE928(cOmAE928 *self)
 
             cCollisionSolidManage_CreateUnit(solid, (struct cGameObj *)self, 1, 0.3f);
             child = cOmBase_childAt(&self->base, frame, 0);
-            vec_set4(&sphereOfs, 0.0f, radius + ofs.y, 0.0f, 1.0f);
+            cVec_set4(&sphereOfs, 0.0f, radius + ofs.y, 0.0f, 1.0f);
             cCollisionSolidManage_CreateSphere(solid, (struct cGameObj *)self,
                                                (const struct cMatrix *)child->mtx,
                                                &sphereOfs, 0.5f);

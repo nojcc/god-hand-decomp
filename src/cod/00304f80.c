@@ -18,21 +18,22 @@ typedef struct Frame304 {
     cVec v80;       /* 0x80 */
 } Frame304;
 
+/* Places node at a random point on a circle of radius cfg 0x248 (cfg is the
+ * word at self 0x100) around the point func_002B6310 gives for it, then sets
+ * node 0x124..0x12C to that direction with y set to cfg 0x98, normalised
+ * (zero for a zero length) and scaled by cfg 0xA0 and cfg 0x24C. */
 __attribute__((section(".text.func_00304F80")))
 void func_00304F80(void *self, cNode *node)
 {
     Frame304 f;
     float r;
-    float one;
-    cVec *p40;
-    cVec *p60;
-    cVec *p70;
+    cVec *p40;                  /* &f.v40 at each use instead: 7 words differ */
+    cVec *p70;                  /* &f.v70 at each use instead: 10 words differ */
     char *cfg;
     float len;
     float s;
 
     func_00300E30(self, node);
-    one = 1.0f;
     r = *(float *)(*(char **)((char *)self + 0x100) + 0x248);
     MtxInitRotY(f.mtx, fRand1_1() * 3.1415927f);
 
@@ -40,15 +41,14 @@ void func_00304F80(void *self, cNode *node)
     f.v40.z = r;
     f.v40.x = 0.0f;
     f.v40.y = 0.0f;
-    p40->w = one;
+    p40->w = 1.0f;
     sceVu0ApplyMatrix(p40, f.mtx, p40);
 
-    p60 = &f.v60;
-    func_002B6310(p60, node);
+        func_002B6310(&f.v60, node);
     p70 = &f.v70;
     VU0_LQC2(4, p40, 0);
     VU0_SQC2_MEM(4, &f.v70, 0);
-    VU0_VADD_XYZ_IP(&f.v70, 0, p60);
+    VU0_VADD_XYZ_IP(&f.v70, 0, &f.v60);
     VU0_LQC2(4, p70, 0);
     VU0_SQC2_MEM(4, &f.v50, 0);
     cNode_setLocalTranslation(node, &f.v50);
@@ -75,7 +75,7 @@ void func_00304F80(void *self, cNode *node)
     VU0_SQC2_MEM(4, &f.v60, 0);
 
     s = *(float *)(cfg + 0x24C);
-    VU0_LQC2(4, p60, 0);
+    VU0_LQC2(4, &f.v60, 0);
     VU0_SQC2_MEM(4, &f.v80, 0);
     VU0_VSCALE_XYZ_MEM(&f.v80, 0, s);
     VU0_LQC2(4, &f.v80, 0);

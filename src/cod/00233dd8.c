@@ -11,8 +11,6 @@
 #include "godhand/player.h"
 #include "godhand/rand.h"
 
-#define RES(off) EM_RES_REC(EM_RES(self), off)
-
 /* A swing with the held weapon: step 0 picks one of two swings at random (enemy
  * 0x21C swaps the first for a third, and takes a fourth at random when the
  * player is farther than 9), starts its motion, puts the weapon in the matching
@@ -49,10 +47,10 @@ void func_00233DD8(cEm00 *self)
         case 0:
         default:
             StoreMotionParamsBoth_2609A8(self, 0x1E, 0x14, 0x3E, 0, 0xF5);
-            recA = RES(0x1170);
-            recB = RES(0x1174);
+            recA = EM_RES_REC(EM_RES(self), 0x1170);
+            recB = EM_RES_REC(EM_RES(self), 0x1174);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1178);
+                recB = EM_RES_REC(EM_RES(self), 0x1178);
             }
             func_002A8578(self, recA, recB, 10, 0.0f, sel, 0);
             if (self->weapon366 != 0) {
@@ -66,10 +64,10 @@ void func_00233DD8(cEm00 *self)
             break;
         case 1:
             StoreMotionParamsBoth_2609A8(self, 0x1E, 0x15, 0x45, 0, 0xF5);
-            recA = RES(0x1188);
-            recB = RES(0x118C);
+            recA = EM_RES_REC(EM_RES(self), 0x1188);
+            recB = EM_RES_REC(EM_RES(self), 0x118C);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1190);
+                recB = EM_RES_REC(EM_RES(self), 0x1190);
             }
             func_002A8578(self, recA, recB, 10, 0.0f, sel, 0);
             if (self->weapon366 != 0) {
@@ -83,10 +81,10 @@ void func_00233DD8(cEm00 *self)
             break;
         case 2:
             StoreMotionParamsBoth_2609A8(self, 0x14, 0x14, 0x3E, 0, 0xF5);
-            recA = RES(0x11A8);
-            recB = RES(0x11AC);
+            recA = EM_RES_REC(EM_RES(self), 0x11A8);
+            recB = EM_RES_REC(EM_RES(self), 0x11AC);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x11B0);
+                recB = EM_RES_REC(EM_RES(self), 0x11B0);
             }
             func_002A8578(self, recA, recB, 10, 0.0f, sel, 0);
             if (self->weapon366 != 0) {
@@ -100,10 +98,10 @@ void func_00233DD8(cEm00 *self)
             break;
         case 3:
             StoreMotionParamsBoth_2609A8(self, 0x1E, 0x15, 0x45, 0, 0xF5);
-            recA = RES(0x1194);
-            recB = RES(0x1198);
+            recA = EM_RES_REC(EM_RES(self), 0x1194);
+            recB = EM_RES_REC(EM_RES(self), 0x1198);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x119C);
+                recB = EM_RES_REC(EM_RES(self), 0x119C);
             }
             func_002A8578(self, recA, recB, 10, 0.0f, sel, 0);
             if (self->weapon366 != 0) {

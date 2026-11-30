@@ -18,8 +18,6 @@ extern void cSeData_AddLoadBits(void *a, int b);
 extern char D_00580D40[];
 extern void cIDBase_initialize(void *p, int a, int b);
 extern void cIDBase_restartAnim(void *p);
-extern void CustomIDWork_SetNumber_1DD218(void *p, int n);
-extern void func_001DD238(void *p, int n);
 extern char *Getplayer(void);
 __attribute__((section(".text.func_001793D0")))
 void func_001793D0(cObj *p)

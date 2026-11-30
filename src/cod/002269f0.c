@@ -9,13 +9,10 @@
 #include "godhand/cCoreSave.h"
 #include "godhand/cCamera.h"
 #include "godhand/motion.h"
-
-extern int Obj0000_IsSet_Field_15F4_Bit_1000_12C530(char *a0);
+#include "godhand/pl00Fn.h"
 #include "godhand/player.h"
 #include "godhand/angle.h"
 #include "godhand/rand.h"
-
-#define RES(off) EM_RES_REC(EM_RES(self), off)
 
 /* An attack: step 0 picks the attack motion and its phase for the enemy type
  * (at random for some), step 1 turns toward the player while the turn timer
@@ -43,11 +40,11 @@ void func_002269F0(cEm00 *self)
         case 0x250:
         case 0x251:
             if (self->stepArg != 0) {
-                recA = RES(0x19A4);
-                recB = RES(0x19A8);
+                recA = EM_RES_REC(EM_RES(self), 0x19A4);
+                recB = EM_RES_REC(EM_RES(self), 0x19A8);
             } else {
-                recA = RES(0x19C8);
-                recB = RES(0x19CC);
+                recA = EM_RES_REC(EM_RES(self), 0x19C8);
+                recB = EM_RES_REC(EM_RES(self), 0x19CC);
             }
             self->timerA = 0x32;
             self->timerB = 0x3C;
@@ -57,23 +54,23 @@ void func_002269F0(cEm00 *self)
         case 0x222:
         default:
             if (self->hp <= self->hpMax / 2) {
-                recA = RES(0x1CDC);
-                recB = RES(0x1CE0);
+                recA = EM_RES_REC(EM_RES(self), 0x1CDC);
+                recB = EM_RES_REC(EM_RES(self), 0x1CE0);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1CE4);
+                    recB = EM_RES_REC(EM_RES(self), 0x1CE4);
                 }
             } else {
-                recA = RES(0x1CD0);
-                recB = RES(0x1CD4);
+                recA = EM_RES_REC(EM_RES(self), 0x1CD0);
+                recB = EM_RES_REC(EM_RES(self), 0x1CD4);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1CD8);
+                    recB = EM_RES_REC(EM_RES(self), 0x1CD8);
                 }
             }
             self->timerA = 0x19;
             self->stepArg = 2;
             break;
         case 0x252:
-            if (Obj0000_IsSet_Field_15F4_Bit_1000_12C530((char *)player) == 0) {
+            if (Obj0000_IsSet_Field_15F4_Bit_1000_12C530((pl00 *)player) == 0) {
                 pick = (unsigned int)irand() % 3;
             } else {
                 pick = irand() & 1;
@@ -81,20 +78,20 @@ void func_002269F0(cEm00 *self)
             switch (pick) {
             case 0:
             default:
-                recA = RES(0x250C);
-                recB = RES(0x2510);
+                recA = EM_RES_REC(EM_RES(self), 0x250C);
+                recB = EM_RES_REC(EM_RES(self), 0x2510);
                 self->stepArg = 3;
                 self->timerA = 0x34;
                 break;
             case 1:
-                recA = RES(0x2514);
-                recB = RES(0x2518);
+                recA = EM_RES_REC(EM_RES(self), 0x2514);
+                recB = EM_RES_REC(EM_RES(self), 0x2518);
                 self->stepArg = 4;
                 self->timerA = 0x34;
                 break;
             case 2:
-                recA = RES(0x24FC);
-                recB = RES(0x2500);
+                recA = EM_RES_REC(EM_RES(self), 0x24FC);
+                recB = EM_RES_REC(EM_RES(self), 0x2500);
                 self->stepArg = 5;
                 self->timerA = 0x20;
                 break;
@@ -104,26 +101,26 @@ void func_002269F0(cEm00 *self)
             if (self->unk186B != 4 && (irand() & 1)) {
                 /* always true here; retail repeats the test the 0x27E case makes */
                 if (self->emNo == 0x256) {
-                    recA = RES(0x278C);
-                    recB = RES(0x2790);
+                    recA = EM_RES_REC(EM_RES(self), 0x278C);
+                    recB = EM_RES_REC(EM_RES(self), 0x2790);
                     self->timerA = 0x50;
                     self->timerB = 0x50;
                     self->stepArg = 9;
                 } else {
-                    recA = RES(0x29E0);
-                    recB = RES(0x29E4);
+                    recA = EM_RES_REC(EM_RES(self), 0x29E0);
+                    recB = EM_RES_REC(EM_RES(self), 0x29E4);
                     self->timerA = 0x50;
                     self->timerB = 0x50;
                     self->stepArg = 0xB;
                 }
             } else {
                 if ((irand() & 1) || cCoreSave_getGameLevel(&D_00569B70) < 2) {
-                    recA = RES(0x28A8);
-                    recB = RES(0x28AC);
+                    recA = EM_RES_REC(EM_RES(self), 0x28A8);
+                    recB = EM_RES_REC(EM_RES(self), 0x28AC);
                     self->stepArg = 6;
                 } else {
-                    recA = RES(0x2910);
-                    recB = RES(0x2914);
+                    recA = EM_RES_REC(EM_RES(self), 0x2910);
+                    recB = EM_RES_REC(EM_RES(self), 0x2914);
                     self->stepArg = 7;
                 }
                 self->timerA = 0x19;
@@ -133,26 +130,26 @@ void func_002269F0(cEm00 *self)
         case 0x27E:
             if ((unsigned int)irand() % 3 == 0) {
                 if (self->emNo == 0x256) {
-                    recA = RES(0x278C);
-                    recB = RES(0x2790);
+                    recA = EM_RES_REC(EM_RES(self), 0x278C);
+                    recB = EM_RES_REC(EM_RES(self), 0x2790);
                     self->timerA = 0x50;
                     self->timerB = 0x50;
                     self->stepArg = 9;
                 } else {
-                    recA = RES(0x29E0);
-                    recB = RES(0x29E4);
+                    recA = EM_RES_REC(EM_RES(self), 0x29E0);
+                    recB = EM_RES_REC(EM_RES(self), 0x29E4);
                     self->timerA = 0x50;
                     self->timerB = 0x50;
                     self->stepArg = 0xB;
                 }
             } else {
                 if ((unsigned int)irand() % 3 != 0) {
-                    recA = RES(0x28A8);
-                    recB = RES(0x28AC);
+                    recA = EM_RES_REC(EM_RES(self), 0x28A8);
+                    recB = EM_RES_REC(EM_RES(self), 0x28AC);
                     self->stepArg = 6;
                 } else {
-                    recA = RES(0x2910);
-                    recB = RES(0x2914);
+                    recA = EM_RES_REC(EM_RES(self), 0x2910);
+                    recB = EM_RES_REC(EM_RES(self), 0x2914);
                     self->stepArg = 7;
                 }
                 self->timerA = 0x19;
@@ -160,30 +157,30 @@ void func_002269F0(cEm00 *self)
             }
             break;
         case 0x260:
-            recA = RES(0x30C4);
-            recB = RES(0x30C8);
+            recA = EM_RES_REC(EM_RES(self), 0x30C4);
+            recB = EM_RES_REC(EM_RES(self), 0x30C8);
             self->timerA = 0x32;
             self->timerB = 0x3C;
             self->stepArg = 8;
             break;
         case 0x265:
             if (self->emFlags2 & 0x20000000) {
-                recA = RES(0x38E8);
-                recB = RES(0x38EC);
+                recA = EM_RES_REC(EM_RES(self), 0x38E8);
+                recB = EM_RES_REC(EM_RES(self), 0x38EC);
                 self->timerA = 0x32;
                 self->timerB = 0x3C;
                 self->stepArg = 0xA;
             } else {
-                recA = RES(0x37E8);
+                recA = EM_RES_REC(EM_RES(self), 0x37E8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x37F0);
+                    recB = EM_RES_REC(EM_RES(self), 0x37F0);
                     if (self->unk744 != 0) {
-                        ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0xE);
+                        ForwardAnimParamPairByIndex_27EA50(self->unk744, 0xE);
                     }
                 } else {
-                    recB = RES(0x37EC);
+                    recB = EM_RES_REC(EM_RES(self), 0x37EC);
                     if (self->unk744 != 0) {
-                        ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0xD);
+                        ForwardAnimParamPairByIndex_27EA50(self->unk744, 0xD);
                     }
                 }
                 self->timerA = 0x32;

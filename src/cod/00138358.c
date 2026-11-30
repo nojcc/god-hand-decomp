@@ -9,7 +9,6 @@
 #include "godhand/Poker.h"
 #include "godhand/cIDBase.h"
 #include "godhand/globals.h"
-extern void func_001DD180(Poker *self);
 
 extern cPlCameraTarget *Getplayer(void);
 extern void func_00139FF8(struct cPlCamera *self);

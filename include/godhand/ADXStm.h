@@ -38,7 +38,7 @@ typedef struct ADXStm {
     int sctsize;                /* 0x2C most sectors read at a time */
     int nsct2;                  /* 0x30 the sector that runs the end callback */
     unsigned int rdbytes;       /* 0x34 bytes read so far */
-    void (*eosfn)(void *obj, int sct);  /* 0x38 */
+    void (*eosfn)(void *obj);   /* 0x38 run with eosobj when cursct reaches nsct2 (adxt_eos_entry) */
     void *eosobj;               /* 0x3C */
     int ndata2;                 /* 0x40 the SJ's size in bytes */
     Sint8 unk44;                /* 0x44 */

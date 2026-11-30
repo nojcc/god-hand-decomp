@@ -65,5 +65,8 @@ int cDamageManage_CkHitStop(cDamageManage *self);
 /* The per-frame update: counts the hit pause down, or runs every live give
  * and take. */
 void func_001FDFD8(cDamageManage *self);
+/* Resets the pools: every give and take, both spares as CDAMAGE_TYPE_SPARE,
+ * and the 160 nodes at D_00569B80 and 512 at D_0056C380, cleared and numbered. */
+void func_001FDEA8(cDamageManage *pool);
 
 #endif

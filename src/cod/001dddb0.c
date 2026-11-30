@@ -4,7 +4,6 @@
 #include "godhand/cIDBaseFn.h"
 #include "godhand/BlackJackFn.h"
 #include "godhand/PanelObjFn.h"
-#include "godhand/PokerFn.h"
 #include "godhand/cDvd.h"
 #include "godhand/ColiseumBattle.h"
 #include "godhand/cCoreSave.h"

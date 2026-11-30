@@ -1,18 +1,11 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
+#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cGameObjFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cEmManage.h"
 #include "godhand/rand.h"
-
-static __inline__ void cEm00_setState(cEm00 *self, unsigned char mode, unsigned char phase, unsigned char stepArg)
-{
-    self->mode = mode;
-    self->phase = phase;
-    self->step = 0;
-    self->stepArg = stepArg;
-}
 
 /* Picks a reaction for an alerted enemy (emFlags 0x200000 and emFlags2
  * 0x8000000 set; unless forced, only once unk760 exceeds 75 degrees). Below

@@ -14,19 +14,6 @@ extern "C" {
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakDebris {
-    cVec pos;                           /* 0x00 */
-    cVec rot;                           /* 0x10 */
-    cVec vel;                           /* 0x20 */
-    cVec spin;                          /* 0x30 */
-    cVec scale;                         /* 0x40 */
-    float *mtx;                         /* 0x50 */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOmBreakDebris;                       /* 0x60 */
-
 typedef struct cOmBreakTwo {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0xC];
@@ -42,13 +29,8 @@ typedef struct cOmBreakTwo {
     char unkCD7[9];
 } cOmBreakTwo;                          /* 0xCE0 */
 
-typedef struct LayerRange {
-    unsigned char first;
-    unsigned char count;
-} LayerRange;
-
 /* const keeps the byte-pair table out of reload paths (non-const differs by 73 insns). */
-extern const LayerRange D_004236C0[];
+extern const cOmPartGroup D_004236C0[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
 extern void func_0018A3B8(char *self, int index);
@@ -64,22 +46,9 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
-/* const int & parameters match retail's C++ inRange template temporaries. */
-static __inline__ long inRange(const int &v, const int &lo, const int &hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
-    if (inRange(idx, lo, b->partNum) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
     return 0;

@@ -29,17 +29,17 @@ void func_0025B158(cEm00 *self)
         func_002A8578(self, EM_RES_REC(EM_RES(self), 0x2374),
                       EM_RES_REC(EM_RES(self), 0x2378), 0, 0.0f, 0, 0);
         self->unk17CC = 0.0f;
-        (*(int *)((char *)self + 0x17A8)) = 0;
+        self->unk17A8 = 0;
         self->unk5B4 = 0;
         self->hp -= 100;
         if (self->hp <= 0) {
             self->hp = 0;
         }
-        (*(unsigned char *)((char *)self + 0x17BE))++;
+        self->unk17BE++;
         flags = self->emFlags2 & 0xFFFEFC7F;
         self->emFlags2 = flags;
-        (*(unsigned char *)((char *)self + 0x17BE)) %= 3;
-        switch ((*(unsigned char *)((char *)self + 0x17BE))) {
+        self->unk17BE %= 3;
+        switch (self->unk17BE) {
         case 0:
             break;
         case 1:

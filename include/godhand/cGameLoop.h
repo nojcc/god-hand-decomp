@@ -32,14 +32,28 @@ typedef struct PathLineSet {
     int ptNum;                          /* 0x10 */
 } PathLineSet;
 
-/* The game loop object: its mode byte and the path lines. */
+/* The game loop object: its state and step bytes and the path lines. */
 typedef struct cGameLoop {
-    unsigned char mode;                 /* 0x000 */
-    char unk001[0x18B];
+    unsigned char mode;                 /* 0x000 the game state */
+    unsigned char step;                 /* 0x001 the step within the state */
+    unsigned char unk002;               /* 0x002 cleared with step on a state change */
+    unsigned char unk003;               /* 0x003 cleared with step on a state change */
+    int unk004;                         /* 0x004 cleared at a room start unless GameWork flags bit 0x4000000 is set */
+    char unk008[0x18C - 0x8];
     PathLineSet lines;                  /* 0x18C */
+    char unk1A0[0x1AC - 0x1A0];
+    float unk1AC;                       /* 0x1AC set to 0.5 at a room start */
+    short unk1B0;                       /* 0x1B0 set to 15 at a room start */
 } cGameLoop;
 
 extern cGameLoop D_005CAC90;
+
+/* Start a stage room: pin the shared data, load the player costume, reset the
+ * scene subsystems, spawn the room's items, enemies, objects, area cameras and
+ * path lines, then end the loading task and clear the transition flags. */
+void func_002A5EC0(cGameLoop *self);
+/* The scene exit state: tear the scene down over five steps, move to the next room and pick the next state. */
+void func_002A67D0(cGameLoop *self);
 
 /* Point i of the set, or 0 when i is out of range. */
 static __inline__ PathLinePt *PathLineSet_point(PathLineSet *set, int i)

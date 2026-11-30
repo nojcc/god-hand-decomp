@@ -5,6 +5,7 @@
 #include "godhand/heapArenaFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/globals.h"
+#include "godhand/player.h"
 
 extern int D_003C2F84;
 extern int D_003C2558;
@@ -15,8 +16,6 @@ extern char D_00586AB0[];
 extern unsigned char D_00604700[];
 extern char D_00747470[];
 extern void cEvent_releaseWork(cEvent *);
-extern char *Getplayer(void);
-extern char *GetJacket(void);
 extern void cScenario_moveObjPos(int, char *, float, float, float, float);
 extern void func_0();
 extern void ClearDisplayText_2974F0(cEvent *);
@@ -40,14 +39,14 @@ void cEvent_startLoadText(cEvent *self) {
     }
 }
 
-/* Tear the cutscene down: free its data, clear the player's cutscene flags
- * (object offsets 0x250 and 0x6A8 are the flag word and the partner pointer),
- * put the player back, clear the cutscene globals and restore the screen. */
+/* Tear the cutscene down: free its data, clear the cutscene flags of the
+ * player, the jacket and the partner, put the player
+ * back, clear the cutscene globals and restore the screen. */
 __attribute__((section(".text.cEvent_endPlay")))
 void cEvent_endPlay(cEvent *self) {
-    char *player;
-    char *jacket;
-    char *partner;
+    pl00 *player;
+    cGameObj *jacket;
+    cGameObj *partner;
     unsigned long flagsA;
     unsigned long flagsB;
     unsigned long shiftB;
@@ -67,20 +66,20 @@ void cEvent_endPlay(cEvent *self) {
         cHeap_free(HEAP_OWNER(text), text);
     }
     D_00569B70.data->flags &= ~0x40000000;
-    player = Getplayer();
+    player = (pl00 *)Getplayer();
     jacket = GetJacket();
-    objFlags = *(unsigned int *)(player + 0x250) & 0xFFFF7FFF;
-    *(unsigned int *)(player + 0x250) = objFlags & 0xFFFFFFFD;
+    objFlags = player->base.objFlags & 0xFFFF7FFF;
+    player->base.objFlags = objFlags & 0xFFFFFFFD;
     if (jacket != 0) {
-        jacketFlags = *(unsigned int *)(jacket + 0x250) & 0xFFFF7FFF;
-        *(unsigned int *)(jacket + 0x250) = jacketFlags & 0xFFFFFFFD;
+        jacketFlags = jacket->objFlags & 0xFFFF7FFF;
+        jacket->objFlags = jacketFlags & 0xFFFFFFFD;
     }
-    partner = *(char **)(player + 0x6A8);
+    partner = player->sub6A8;
     if (partner != 0) {
-        *(unsigned int *)(partner + 0x250) &= 0xFFFF7FFF;
-        *(unsigned int *)(*(char **)(player + 0x6A8) + 0x250) &= 0xFFFFFFFD;
+        partner->objFlags &= 0xFFFF7FFF;
+        player->sub6A8->objFlags &= 0xFFFFFFFD;
     }
-    cScenario_moveObjPos(D_003C2F84, player, self->pos[0], self->pos[1], self->pos[2], self->angle);
+    cScenario_moveObjPos(D_003C2F84, (char *)player, self->pos[0], self->pos[1], self->pos[2], self->angle);
     /* D_00747A84[-3] is D_00747A78: the negative index is what puts retail's
      * single base register on D_00747A84. */
     D_00747A84[0] &= 0xDFFFFFFF;

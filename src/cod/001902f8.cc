@@ -10,11 +10,6 @@ extern "C" {
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmPartGroup {
-    unsigned char first;
-    unsigned char num;
-} cOmPartGroup;
-
 typedef struct cOmBreakFour {
     cOmBase base;               /* 0x000 */
     char unk5E0[0x20];
@@ -30,32 +25,12 @@ extern void CopyVec3ToField30_147C40(void *mtx, void *src);
 static __inline__ unsigned char getPartNum(cOmBase *b) { return b->partNum; }
 static __inline__ int groupFirst(int g) { return D_00424010[g].first; }
 
-static __inline__ long inRange(const int &v, const int &lo, const int &hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, const int &idx, int lo)
 {
-    if (inRange(idx, lo, b->partNum) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
     return 0;
-}
-
-static __inline__ void vec_set4(cVec *v, float x, float y, float z, float w)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    v->w = w;
 }
 
 /* Initialise a four-support breakable structure: damage give/take boxes, layer
@@ -71,15 +46,15 @@ int func_001902F8(cOmBreakFour *self)
         cVec size;
         cVec ofs;
 
-        vec_set4(&size, 3.0f, 0.5f, 8.0f, 1.0f);
-        vec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&size, 3.0f, 0.5f, 8.0f, 1.0f);
+        cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
         self->give = cDamageManage_CreateDamageGive(&D_00574380, 2, (cGameObj *)self);
         if (self->give != 0) {
             cOmBase *child = childAtRange(&self->base, groupFirst(4), 0);
             {
                 cVec rot;
 
-                vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+                cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
                 func_001FD9D8((cDamageUnit *)self->give, (const struct cMatrix *)child->mtx, &ofs, &rot, &size);
                 self->give->kind = 0x53;
                 self->give->power = 10;
@@ -93,11 +68,11 @@ int func_001902F8(cOmBreakFour *self)
             cVec ofs2;
             cVec ofs3;
 
-            vec_set4(&size, 0.3f, 2.0f, 0.3f, 1.0f);
-            vec_set4(&ofs0, -2.66f, 0.34f, 1.765f, 1.0f);
-            vec_set4(&ofs1, -2.66f, 0.34f, -0.028f, 1.0f);
-            vec_set4(&ofs2, -2.66f, 0.34f, -1.86f, 1.0f);
-            vec_set4(&ofs3, -2.66f, 0.34f, -3.73f, 1.0f);
+            cVec_set4(&size, 0.3f, 2.0f, 0.3f, 1.0f);
+            cVec_set4(&ofs0, -2.66f, 0.34f, 1.765f, 1.0f);
+            cVec_set4(&ofs1, -2.66f, 0.34f, -0.028f, 1.0f);
+            cVec_set4(&ofs2, -2.66f, 0.34f, -1.86f, 1.0f);
+            cVec_set4(&ofs3, -2.66f, 0.34f, -3.73f, 1.0f);
             self->take[0] = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
             self->take[1] = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
             self->take[2] = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
@@ -105,28 +80,28 @@ int func_001902F8(cOmBreakFour *self)
             if (self->take[0] != 0) {
                 cVec rot;
 
-                vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+                cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
                 func_001FD9D8((cDamageUnit *)self->take[0], (const struct cMatrix *)self->base.mtx, &ofs0, &rot, &size);
                 self->take[0]->flags |= 1;
             }
             if (self->take[1] != 0) {
                 cVec rot;
 
-                vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+                cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
                 func_001FD9D8((cDamageUnit *)self->take[1], (const struct cMatrix *)self->base.mtx, &ofs1, &rot, &size);
                 self->take[1]->flags |= 1;
             }
             if (self->take[2] != 0) {
                 cVec rot;
 
-                vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+                cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
                 func_001FD9D8((cDamageUnit *)self->take[2], (const struct cMatrix *)self->base.mtx, &ofs2, &rot, &size);
                 self->take[2]->flags |= 1;
             }
             if (self->take[3] != 0) {
                 cVec rot;
 
-                vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+                cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
                 func_001FD9D8((cDamageUnit *)self->take[3], (const struct cMatrix *)self->base.mtx, &ofs3, &rot, &size);
                 self->take[3]->flags |= 1;
             }

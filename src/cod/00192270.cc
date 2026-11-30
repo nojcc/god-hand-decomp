@@ -20,22 +20,9 @@ static __inline__ void vec_set3(cVec *v, float x, float y, float z)
     v->w = 1.0f;
 }
 
-/* const int & parameters match retail's C++ inRange template temporaries. */
-static __inline__ long inRange(const int &v, const int &lo, const int &hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
-    if (inRange(idx, lo, b->partNum) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
     return 0;

@@ -237,7 +237,8 @@ void EmClothInit(int emNo, cObj *self, void *model, EmCloth *cloth)
         break;
     case 0x252:
         /* unk70 sits inside each branch before the shared call, or SN merges
-         * case 0x2A0 into this else branch. */
+         * case 0x2A0 into this else branch (one store after the if/else:
+         * 902 vs 951 words, 335 differ). */
         if (self->actorId == 0x252 || self->actorId == 0x2A6) {
             EM_CLOTH_BODY(cloth, &drift, 6, D_003C39E0, D_003C39E8, D_003C39F0,
                           D_003C39F8, D_003C3A10, D_003C3A28, D_0061B030, 6,

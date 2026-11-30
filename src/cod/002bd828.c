@@ -14,15 +14,20 @@ typedef struct FrameBD {
     float reach;                    /* 0x100 */
 } FrameBD;
 
+/* Nonzero when two boxes overlap: each is centred half its height (size y)
+ * above the origin of its matrix, takes that matrix's axes and half its size,
+ * and the pair goes to func_00136A88. */
 __attribute__((section(".text.func_002BD828")))
 int func_002BD828(void *mtxA, cVec *sizeA, void *mtxB, cVec *sizeB)
 {
     FrameBD f;
-    cVec *pC0;
-    cVec *pE0;
-    cVec *pD0;
-    cVec *pF0;
-    cCollisionSolidBoxWorld *pBoxB;
+    /* Each pointer is bound where retail first computes it; the field
+     * address at each use instead differs by the count given. */
+    cVec *pC0;                          /* 4 words differ */
+    cVec *pE0;                          /* 12 words differ */
+    cVec *pD0;                          /* 3 words differ */
+    cVec *pF0;                          /* 16 words differ */
+    cCollisionSolidBoxWorld *pBoxB;     /* 118 vs 119 words, 37 differ */
 
     CVEC_ZERO(f.boxA.center);
     CVEC_ZERO(f.boxA.size);
@@ -41,6 +46,7 @@ int func_002BD828(void *mtxA, cVec *sizeA, void *mtxB, cVec *sizeB)
     VU0_LQC2(4, pE0, 0);
     VU0_SQC2_MEM(4, &f.vD0, 0);
     pD0 = &f.vD0;
+    /* Retail keeps the copy's self-check (beq at 0x2BD8C4); without it 116 vs 119 words. */
     if (&f.boxA.center != pD0) {
         f.boxA.center.x = f.vD0.x;
         f.boxA.center.y = f.vD0.y;

@@ -11,8 +11,6 @@ extern float Adjust_theta(float);
 extern int moveMotion(int *);
 extern void cObjBase_addNullSpeed_Rotation(int *, float);
 extern void cObjBase_addNullSpeed(int *, float);
-extern void Poker_resetDeck(Poker *self);
-extern void func_001DD340(Poker *self);
 extern void func_001DEE60(char *ui, int element, int show);
 
 __attribute__((section(".text.func_001D0CE8")))

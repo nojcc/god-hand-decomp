@@ -1,44 +1,8 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/criAix.h"
-
-typedef struct AixTrack {
-    unsigned char f00;
-    char pad01[3];
-    int f04;
-    char pad08[8];
-} AixTrack;
-
-typedef struct AixPhrase {
-    int f00;
-    int f04;
-    int f08;
-    int f0C;
-} AixPhrase;
-
-typedef struct AixLoop {
-    short f00;
-    short f02;
-    short f04;
-    short f06;
-} AixLoop;
-
-typedef struct AixInfoFull {
-    unsigned char f00;          /* 0x0000 */
-    unsigned char f01;          /* 0x0001 */
-    char pad02[2];
-    int f04;                    /* 0x0004 */
-    float f08;                  /* 0x0008 */
-    signed char nOut;           /* 0x000C */
-    char pad0D[3];
-    AixTrack tracks[32];        /* 0x0010 */
-    int nPhrases;               /* 0x0210 */
-    AixPhrase phrases[360];     /* 0x0214 */
-    int nLoop;                  /* 0x1894 */
-    AixLoop loops[4];           /* 0x1898 */
-} AixInfoFull;
+#include "godhand/devPath.h"
 
 extern char D_00453010[];
-extern unsigned int strlen(const char *s);
 extern int func_003A50B4(const void *s1, const void *s2, unsigned int n);
 extern void func_0032F938(unsigned char *a0);
 
@@ -51,9 +15,8 @@ extern void func_0032F938(unsigned char *a0);
  * or the footer signature does not match, 0 (after clearing info via func_0032F938)
  * when the magic is not 'AIXF', and chunkSize + 8 on success. */
 __attribute__((section(".text.func_0032F580")))
-int func_0032F580(unsigned char *ptr, int len, AixInfo *infoArg)
+int func_0032F580(unsigned char *ptr, int len, AixInfo *info)
 {
-    AixInfoFull *info = (AixInfoFull *)infoArg;
     unsigned char *p = ptr;
     unsigned int tagLen = strlen(D_00453010);
     unsigned int chunkSize;
@@ -82,7 +45,7 @@ int func_0032F580(unsigned char *ptr, int len, AixInfo *infoArg)
     info->f08 = (float)(int)RD_U16_BE(p);
     p += 2;
     {
-        /* Binding hdr = p + 4 preserves retail's 8-byte / 16-byte pointer steps. */
+        /* hdr bound at p + 4, both later steps from it; stepping p by 12 and 8 gives 235 vs 237 words. */
         unsigned int v = RD_U32_BE(p);
         unsigned char *hdr = p + 4;
         info->f04 = (int)v;

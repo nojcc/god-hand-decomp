@@ -336,7 +336,6 @@
 !src/cod/0012ac28.c
 !src/cod/0012b2e0.c
 !src/cod/0012b5c0.c
-!src/cod/0012b618.cc
 !src/cod/0012b928.c
 !src/cod/0012bab8.c
 !src/cod/0012baf0.c
@@ -1317,7 +1316,7 @@
 !src/cod/001bbb48.c
 !src/cod/001bbc08.c
 !src/cod/001bbf68.c
-!src/cod/001bc300.cc
+!src/cod/001bc300.c
 !src/cod/001bc748.cc
 !src/cod/001bcd70.c
 !src/cod/001bcfb0.c
@@ -2911,7 +2910,6 @@
 !src/cod/0032bf90.c
 !src/cod/0032c1e0.c
 !src/cod/0032c310.c
-!src/cod/0032c5f8.c
 !src/cod/0032ca10.c
 !src/cod/0032cb90.c
 !src/cod/0032cc90.c
@@ -2972,7 +2970,6 @@
 !src/cod/003312b0.c
 !src/cod/00331310.c
 !src/cod/00331458.c
-!src/cod/003315d8.c
 !src/cod/00331718.c
 !src/cod/00331900.c
 !src/cod/00331c98.c
@@ -3215,6 +3212,7 @@
 !include/godhand/adxFilter.h
 !include/godhand/SndMsg.h
 !include/godhand/SndCurve.h
+!include/godhand/MpsDec.h
 !include/godhand/MpsList.h
 !include/godhand/MenuBrowse.h
 !include/godhand/M2vHn.h
@@ -3837,7 +3835,6 @@
 !src/cod/0036a3e8.c
 !src/cod/0036a5f8.c
 !src/cod/0036ae70.c
-!src/cod/0036b0f0.c
 !src/cod/0036b798.c
 !src/cod/0036b888.c
 !src/cod/0036ba50.c
@@ -3890,7 +3887,6 @@
 !src/cod/0036e200.c
 !src/cod/0036e2b8.c
 !src/cod/0036e378.c
-!src/cod/0036e380.c
 !src/cod/0036ee90.c
 !src/cod/0036f008.c
 !src/cod/0036f048.c
@@ -4657,7 +4653,6 @@
 !include/godhand/cIDBaseFn.h
 !include/godhand/BlackJackFn.h
 !include/godhand/PanelObjFn.h
-!include/godhand/PokerFn.h
 !include/godhand/ColiseumEmSelectFn.h
 !include/godhand/cCameraFn.h
 !include/godhand/cDamageUnitFn.h

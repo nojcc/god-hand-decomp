@@ -163,11 +163,11 @@ void DispMgr_reset(DispMgr *self)
     DispMgr_registerSub(self, MGR_SUB(self, 0x1470), 8);
     DispMgr_registerSub(self, MGR_SUB(self, 0x1520), 14);
     DispMgr_registerSub(self, MGR_SUB(self, 0x15C0), 9);
-    DispMgr_registerSub(self, MGR_SUB(self, 0x1CB0), 15);
+    DispMgr_registerSub(self, &self->scroll, 15);
     DispMgr_registerSub(self, &self->item, 16);
     DispMgr_registerSub(self, MGR_SUB(self, 0x1AE0), 17);
     SetupFields10And14_13D3C0(&self->panel);
-    func_0013ECF0((cCockLoading *)self->nowLoading);
+    func_0013ECF0(&self->nowLoading);
     Obj0000_Clear_Fields_94_9C_13C808(&self->bossBar);
     ClearFields_A0_250_358_13F2F8(MGR_SUB(self, 0x1E90));
     ClearFields94And9C_13E7D8(&self->lastBossBar);

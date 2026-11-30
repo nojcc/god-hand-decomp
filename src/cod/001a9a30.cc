@@ -36,14 +36,6 @@ typedef struct cOmA9A30 {
 extern char D_005CAE50[];
 extern cOmBoxFaces D_00427BF0;
 
-static __inline__ void vec_set4(cVec *v, float x, float y, float z, float w)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    v->w = w;
-}
-
 /* Initializes the breakable prop's take/give damage volumes, solid collision
  * sphere, three scroll collision boxes, HP/flags, and idle effects. */
 __attribute__((section(".text.func_001A9A30")))
@@ -55,16 +47,16 @@ int func_001A9A30(cOmA9A30 *self)
     cVec zeroRot;
 
     func_001B6FB8(&self->base);
-    vec_set4(&baseSize, 4.0f, 5.0f, 5.0f, 1.0f);
-    vec_set4(&boxSize, baseSize.x, baseSize.y, baseSize.z, 1.0f);
-    vec_set4(&boxOfs, 0.0f, -2.5f, boxSize.z * 0.5f, 1.0f);
+    cVec_set4(&baseSize, 4.0f, 5.0f, 5.0f, 1.0f);
+    cVec_set4(&boxSize, baseSize.x, baseSize.y, baseSize.z, 1.0f);
+    cVec_set4(&boxOfs, 0.0f, -2.5f, boxSize.z * 0.5f, 1.0f);
 
     self->base.drawPrio = 0;
     self->unk9A0 = 0;
     self->unk9A4 = 0;
     self->base.drawKind = 1;
     self->base.id = 0xD;
-    vec_set4(&zeroRot, 0.0f, 0.0f, 0.0f, 1.0f);
+    cVec_set4(&zeroRot, 0.0f, 0.0f, 0.0f, 1.0f);
 
     self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 1);
     if (self->take != 0) {
@@ -72,7 +64,7 @@ int func_001A9A30(cOmA9A30 *self)
         cOmBase *child = cOmBase_childAt(&self->base, frame, 4);
         cVec rot;
 
-        vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+        cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
         self->takeId = func_001FD9D8((cDamageUnit *)self->take,
                                      (const struct cMatrix *)child->mtx,
                                      &boxOfs, &rot, &boxSize);
@@ -91,7 +83,7 @@ int func_001A9A30(cOmA9A30 *self)
         {
             cVec spOfs;
 
-            vec_set4(&spOfs, 0.0f, 0.0f, 1.5f, 1.0f);
+            cVec_set4(&spOfs, 0.0f, 0.0f, 1.5f, 1.0f);
             self->giveSphereId = cDamageUnit_AddDamageCollSphere(
                 (cDamageUnit *)self->give, (const struct cMatrix *)child->mtx,
                 &spOfs, 2.0f);
@@ -103,7 +95,7 @@ int func_001A9A30(cOmA9A30 *self)
         {
             cVec rot;
 
-            vec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
+            cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
             self->giveBoxId = func_001FD9D8((cDamageUnit *)self->give,
                                             (const struct cMatrix *)child->mtx,
                                             &boxOfs, &rot, &boxSize);
@@ -126,7 +118,7 @@ int func_001A9A30(cOmA9A30 *self)
         {
             cVec spOfs;
 
-            vec_set4(&spOfs, 0.0f, 0.5f, 0.0f, 1.0f);
+            cVec_set4(&spOfs, 0.0f, 0.5f, 0.0f, 1.0f);
             cCollisionSolidManage_CreateSphere(solid, (struct cGameObj *)self,
                                                (const struct cMatrix *)child->mtx,
                                                &spOfs, 2.0f);
@@ -142,10 +134,10 @@ int func_001A9A30(cOmA9A30 *self)
         cOmBoxFaces faces;
         float *mtx;
 
-        vec_set4(&c0, 0.0f, 0.0f, 10.0f, 1.0f);
-        vec_set4(&c1, 0.0f, 0.0f, 15.0f, 1.0f);
-        vec_set4(&c2, 0.0f, 0.0f, 20.0f, 1.0f);
-        vec_set4(&csize, 3.0f, 5.5f, 3.0f, 1.0f);
+        cVec_set4(&c0, 0.0f, 0.0f, 10.0f, 1.0f);
+        cVec_set4(&c1, 0.0f, 0.0f, 15.0f, 1.0f);
+        cVec_set4(&c2, 0.0f, 0.0f, 20.0f, 1.0f);
+        cVec_set4(&csize, 3.0f, 5.5f, 3.0f, 1.0f);
         faces = D_00427BF0;
         mtx = self->base.mtx;
 

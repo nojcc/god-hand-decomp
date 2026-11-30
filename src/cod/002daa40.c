@@ -23,16 +23,21 @@ typedef struct Frame2DAA {
     cVec tmp;        /* 0xC0 */
 } Frame2DAA;
 
+/* 1 when target lies beside the segment p0..p1 (between its ends) within
+ * r0 + r1 of it, writing that distance to *outDist and the nearest point of
+ * the segment to *outPos when they are set; else 0. With bit 5 of
+ * D_00747A2C.unk00 set it also draws the segment with drawCircleLine, radius
+ * r0 + 1 on a hit and r0 otherwise. */
 __attribute__((section(".text.func_002DAA40")))
 int func_002DAA40(const cVec *p0, const cVec *p1, const cVec *target, float *outDist, cVec *outPos, float r0, float r1)
 {
     Frame2DAA f;
     float dx2, dz2, xz, len;
-    float (*pm)[4];
-    float (*pinv)[4];
-    cVec *pv;
-    cVec *ptmp;
-    unsigned long flags;
+    /* Each pointer is bound where retail first computes it; the field
+     * address at each use instead differs by the count given. */
+    float (*pm)[4];                     /* 8 words differ */
+    cVec *pv;                           /* 168 vs 170 words, 163 differ */
+    cVec *ptmp;                         /* 9 words differ */
 
     VU0_SQC2_VF0_MEM(&f.local, 0);
     VU0_LQC2(4, p1, 0);
@@ -60,13 +65,12 @@ int func_002DAA40(const cVec *p0, const cVec *p1, const cVec *target, float *out
     func_0030A700(pm, pm, -capVu0Atan2(f.d.y, xz));
     sceVu0RotMatrixY(pm, pm, capVu0Atan2(f.d.x, f.d.z));
     sceVu0CopyVector(f.m[3], (void *)p0);
-    pinv = f.inv;
-    sceVu0InversMatrix(pinv, pm);
+    sceVu0InversMatrix(f.inv, pm);
 
     pv = &f.v;
     VU0_LQC2(4, target, 0);
     VU0_SQC2_MEM(4, &f.v, 0);
-    sceVu0ApplyMatrix(pv, pinv, pv);
+    sceVu0ApplyMatrix(pv, f.inv, pv);
     VU0_LQC2(4, pv, 0);
     VU0_SQC2_MEM(4, &f.local, 0);
 
@@ -87,20 +91,29 @@ int func_002DAA40(const cVec *p0, const cVec *p1, const cVec *target, float *out
                 sceVu0ApplyMatrix(ptmp, pm, ptmp);
                 VU0_LQC2(4, ptmp, 0);
                 VU0_SQC2_MEM(4, &f.out, 0);
+                /* Retail keeps the copy's self-check (beq at 0x2DAC30); without it 168 vs 170 words. */
                 if (outPos != &f.out) {
                     outPos->x = f.out.x;
                     outPos->y = f.out.y;
                     outPos->z = f.out.z;
                 }
             }
-            flags = D_00747A2C.unk00;
-            if ((unsigned char)((flags >> 5) & 1))
-                drawCircleLine(p0, p1, r0 + 1.0f, 0xFFFF0000U);
+            {
+                unsigned long fl = D_00747A2C.unk00;
+                unsigned long bit = (fl >> 5) & 1;
+
+                if (bit)
+                    drawCircleLine(p0, p1, r0 + 1.0f, 0xFFFF0000U);
+            }
             return 1;
         }
     }
-    flags = D_00747A2C.unk00;
-    if ((unsigned char)((flags >> 5) & 1))
-        drawCircleLine(p0, p1, r0, 0xFFFFFFFFU);
+    {
+        unsigned long fl = D_00747A2C.unk00;
+        unsigned long bit = (fl >> 5) & 1;
+
+        if (bit)
+            drawCircleLine(p0, p1, r0, 0xFFFFFFFFU);
+    }
     return 0;
 }

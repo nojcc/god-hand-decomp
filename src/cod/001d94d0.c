@@ -1,12 +1,9 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
-#include "godhand/PokerFn.h"
+#include "godhand/BlackJackFn.h"
 #include "godhand/PanelObjFn.h"
-
-extern long D_00747640;
 #include "godhand/cSnd.h"
 
-#define POKER_THROW_FRAMES 15           /* frames the thrown-away cards take to leave */
 #define POKER_STATE_RESULT 8
 
 /* Draw stage: the cards not held (BlackJackCard.flags bit 1 clear) slide

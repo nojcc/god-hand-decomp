@@ -14,19 +14,6 @@ extern "C" {
 
 #define VT_LOCKON_POS 16
 
-typedef struct cOmBreakDebris {
-    cVec pos;                           /* 0x00 */
-    cVec rot;                           /* 0x10 */
-    cVec vel;                           /* 0x20 */
-    cVec spin;                          /* 0x30 */
-    cVec scale;                         /* 0x40 */
-    float *mtx;                         /* 0x50 */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOmBreakDebris;                       /* 0x60 */
-
 typedef struct cOmBreakColl {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0xC];
@@ -48,13 +35,8 @@ typedef struct cOmBreakColl {
     char unkDAC[4];
 } cOmBreakColl;                         /* 0xDB0 */
 
-typedef struct LayerRange {
-    unsigned char first;
-    unsigned char count;
-} LayerRange;
-
 /* const lets SN keep the byte-pair addresses out of reload paths (non-const differs). */
-extern const LayerRange D_00420FA8[];
+extern const cOmPartGroup D_00420FA8[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
 extern int D_005CAE50;
@@ -75,25 +57,12 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
-/* const int &v reproduces retail's slt/bnez and andi 0xFF range check in SN C++. */
-static __inline__ long inRangeRef(const int &v, int lo, int hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
 
     *frame = n;
-    if (inRangeRef(idx, lo, n) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, n) & 0xFF) {
         return b->children[idx];
     }
     return 0;
@@ -293,7 +262,7 @@ void func_00172850(cOmBreakColl *self)
             }
         }
         rootMtx = childAtRange(&self->base, frame, D_00420FA8[1].first, 0)->mtx;
-        for (i = D_00420FA8[3].first; i < (unsigned int)(D_00420FA8[3].first + D_00420FA8[3].count); i++) {
+        for (i = D_00420FA8[3].first; i < (unsigned int)(D_00420FA8[3].first + D_00420FA8[3].num); i++) {
             MtxMultiply(childAtRange(&self->base, frame, i, 0)->mtx, rootMtx,
                         ((cParts *)childAtRange(&self->base, frame, i, 0))->mtxLocal);
         }

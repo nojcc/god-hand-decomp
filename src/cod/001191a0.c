@@ -12,6 +12,7 @@
 #include "godhand/cVec.h"
 #include "godhand/gameWork.h"
 #include "godhand/motion.h"
+#include "godhand/mtx.h"
 #include "godhand/pl00.h"
 #include "godhand/sceVu0.h"
 
@@ -20,7 +21,6 @@
 
 extern void CallWithAndClearField698_12AC28(char *a0);
 extern void func_0012B928(char *a0);
-extern void MtxInitRotY(void *a0, float angle);
 extern void cEm00_GetPlMotion(void *a0, int a1, float f12, float f13);
 extern void func_002DB7A8(void);
 extern void func_00124EC0(void *obj);
@@ -42,7 +42,7 @@ void func_001191A0(cEm00 *self)
     pl00 *pl;
     int goal;
 
-    pl = (*(pl00 **)((char *)self + 0x694));
+    pl = self->catchPl;
     CVEC_ZERO(pos);
     CVEC_ZERO(ofs);
     self->objFlags |= 0x10000;

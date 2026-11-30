@@ -25,8 +25,8 @@ typedef struct RegReloc {
 /* One registered table; the tables form a list from D_003F852C. */
 typedef struct RegTbl {
     char unk00[4];
-    int handleA;                /* 0x04 */
-    int handleB;                /* 0x08 */
+    RegReloc *handleA;          /* 0x04 symbol relocation records */
+    int handleB;                /* 0x08 their count */
     RegEnt *ents;               /* 0x0C */
     int count;                  /* 0x10 */
     int unk14;                  /* 0x14 */
@@ -67,6 +67,5 @@ int func_00393FD8(int name, unsigned short id);
 int func_003944E8(RegEnt *ent);
 int func_003945C0(RegEnt *ent);
 int func_00394828(RegTbl *tbl, int base);
-void func_00395180(void);
 
 #endif /* GODHAND_REGTBL_H */

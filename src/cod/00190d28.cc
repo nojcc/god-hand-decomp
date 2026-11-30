@@ -11,19 +11,6 @@ extern "C" {
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakDebris {
-    float pos[4];                       /* 0x00 */
-    float rot[4];                       /* 0x10 */
-    float vel[4];                       /* 0x20 */
-    float spin[4];                      /* 0x30 */
-    float scale[4];                     /* 0x40 */
-    float *mtx;                         /* 0x50 */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOmBreakDebris;                       /* 0x60 */
-
 typedef struct cOmBreakFour {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0xC];
@@ -40,13 +27,8 @@ typedef struct cOmBreakFour {
     char unkF91[0xF];
 } cOmBreakFour;                         /* 0xFA0 */
 
-typedef struct LayerRange {
-    unsigned char first;
-    unsigned char count;
-} LayerRange;
-
 /* const keeps the byte-pair table out of reload paths (non-const differs by 128 insns). */
-extern const LayerRange D_00424010[];
+extern const cOmPartGroup D_00424010[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
 extern void SetSlotEntryBitFlag_191860(void *a0, int a1);
@@ -65,22 +47,9 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
-/* const int & parameters match retail's C++ inRange template temporaries. */
-static __inline__ long inRange(const int &v, const int &lo, const int &hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
-    if (inRange(idx, lo, b->partNum) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
     return 0;
@@ -93,7 +62,7 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *vel,
     Obj0000_Set_Byte_54(rec, 1);
     Obj0000_Set_Field_50_173998(rec, mtx);
     ForwardVec3At30_147C60(rec, mtx);
-    func_00147C88(rec->rot, mtx, 0);
+    func_00147C88(&rec->rot, mtx, 0);
     CopyVec3ToField20_173908((char *)rec, &vel->x);
     CopyVec3ToField30_173938((char *)rec, &spin->x);
     cVec_set4(&scale, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -229,7 +198,7 @@ void func_00190D28(cOmBreakFour *self)
         coreMtx = childAtRange(&self->base, D_00424010[4].first, 0)->mtx;
         {
             unsigned int j;
-            for (j = D_00424010[9].first; j < (unsigned int)(D_00424010[9].first + D_00424010[9].count); j++) {
+            for (j = D_00424010[9].first; j < (unsigned int)(D_00424010[9].first + D_00424010[9].num); j++) {
                 float *dstMtx = childAtRange(&self->base, j, 0)->mtx;
                 cOmBase *src = childAtRange(&self->base, j, 0);
 

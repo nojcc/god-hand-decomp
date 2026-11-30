@@ -16,10 +16,11 @@
 #include "godhand/player.h"
 
 /* The base enemy keeps other records than the ones cEm00.h names for the
- * derived enemies at these offsets: its room entry copy at 0x1510, its
- * shadow work over atkHit, fourteen mesh nodes from 0x1550 over unk155C to
- * watchArg, five weapon objects from 0x1638 over flags1644, and four child
- * objects from 0x164C over unk1650. */
+ * derived enemies at these offsets: KageInit's two 0x750-byte shadow work
+ * areas from 0x670 to 0x1510 (over damageTake to unk904), its room entry
+ * copy at 0x1510, fourteen mesh nodes from 0x1550 (over unk155C to
+ * watchArg), five weapon objects from 0x1638 (over flags1644) and four child
+ * objects from 0x164C (over unk1650). */
 static __inline__ void cModelNode_hide(cModelNode *node)
 {
     if (node != 0)
@@ -43,10 +44,6 @@ static __inline__ void SET_EM_DATA_copy(SET_EM_DATA *dst, const SET_EM_DATA *src
 #define CEM00_MESH(self)    ((cModelNode **)((char *)(self) + 0x1550))
 #define CEM00_WEAPON(self)  ((cOmWeapon **)((char *)(self) + 0x1638))
 #define CEM00_CHILD(self)   ((cGameObj **)((char *)(self) + 0x164C))
-
-#define MOTION(off) EM_RES_REC(EM_RES(self), off)
-#define START_MOTION(off) func_002A8578(self, MOTION(off), 0, 0, 0.0f, 0, 0)
-#define SET_SCALE(s) (self->scale.x = self->scale.y = self->scale.z = (s))
 
 /* Copies the room entry into the enemy (asm; its callers disagree on the types). */
 extern void func_0028EBF0(cEm00 *self, SET_EM_DATA *data, int arg);
@@ -92,172 +89,172 @@ int func_0028B190(cEm00 *self, SET_EM_DATA *data, int arg)
     self->unk531 = 0;
     func_0028CED8(self);
     func_0028CDD0(self);
-    SET_SCALE(1.04f);
+    self->scale.x = self->scale.y = self->scale.z = 1.04f;
     switch (self->emNo) {
     case 0x220: case 0x221: case 0x222:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x223:
-        SET_SCALE(1.0f);
+        self->scale.x = self->scale.y = self->scale.z = 1.0f;
         break;
     case 0x250: case 0x251:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x260:
-        SET_SCALE(2.0f);
+        self->scale.x = self->scale.y = self->scale.z = 2.0f;
         break;
     case 0x264:
-        SET_SCALE(1.5f);
+        self->scale.x = self->scale.y = self->scale.z = 1.5f;
         break;
     case 0x265:
-        SET_SCALE(1.5f);
+        self->scale.x = self->scale.y = self->scale.z = 1.5f;
         break;
     case 0x26A:
-        SET_SCALE(20.0f);
+        self->scale.x = self->scale.y = self->scale.z = 20.0f;
         break;
     case 0x23B:
-        SET_SCALE(1.15f);
+        self->scale.x = self->scale.y = self->scale.z = 1.15f;
         break;
     case 0x205: case 0x206: case 0x207: case 0x209: case 0x20A: case 0x20C:
     case 0x20D: case 0x20F: case 0x211: case 0x21F: case 0x224: case 0x245:
     case 0x270: case 0x271: case 0x272: case 0x273: case 0x274:
-        SET_SCALE(1.0f);
+        self->scale.x = self->scale.y = self->scale.z = 1.0f;
         break;
     case 0x247:
-        SET_SCALE(1.15f);
+        self->scale.x = self->scale.y = self->scale.z = 1.15f;
         break;
     case 0x241:
-        SET_SCALE(1.08f);
+        self->scale.x = self->scale.y = self->scale.z = 1.08f;
         break;
     case 0x210: case 0x226:
-        SET_SCALE(1.25f);
+        self->scale.x = self->scale.y = self->scale.z = 1.25f;
         break;
     case 0x21C:
-        SET_SCALE(1.02f);
+        self->scale.x = self->scale.y = self->scale.z = 1.02f;
         if (D_00747A50[1] == 8) {
-            SET_SCALE(1.15f);
+            self->scale.x = self->scale.y = self->scale.z = 1.15f;
         }
         break;
     case 0x208: case 0x20B:
-        SET_SCALE(1.0f);
+        self->scale.x = self->scale.y = self->scale.z = 1.0f;
         break;
     case 0x275: case 0x276:
-        SET_SCALE(1.3f);
+        self->scale.x = self->scale.y = self->scale.z = 1.3f;
         break;
     case 0x204: case 0x227: case 0x228: case 0x229: case 0x22A: case 0x22B:
     case 0x23A: case 0x243: case 0x244: case 0x24B:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x22C: case 0x22D: case 0x22E: case 0x22F:
-        SET_SCALE(1.15f);
+        self->scale.x = self->scale.y = self->scale.z = 1.15f;
         break;
     case 0x24A:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x249: case 0x24E:
-        SET_SCALE(1.15f);
+        self->scale.x = self->scale.y = self->scale.z = 1.15f;
         break;
     case 0x225: case 0x24D:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x278: case 0x279:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x20E:
-        SET_SCALE(1.0f);
+        self->scale.x = self->scale.y = self->scale.z = 1.0f;
         break;
     case 0x218: case 0x246:
-        SET_SCALE(1.2f);
+        self->scale.x = self->scale.y = self->scale.z = 1.2f;
         break;
     case 0x256:
-        SET_SCALE(1.1f);
+        self->scale.x = self->scale.y = self->scale.z = 1.1f;
         /* fallthrough: retail stores the same scale again */
     case 0x213: case 0x214: case 0x215: case 0x217: case 0x24F: case 0x252:
-        SET_SCALE(1.1f);
+        self->scale.x = self->scale.y = self->scale.z = 1.1f;
         break;
     }
     switch (CEM00_SET(self)->appPattern) {
     case 0:
     default:
-        START_MOTION(0x80);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x80), 0, 0, 0.0f, 0, 0);
         break;
     case 1:
-        START_MOTION(0x84);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x84), 0, 0, 0.0f, 0, 0);
         break;
     case 2:
-        START_MOTION(0x88);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x88), 0, 0, 0.0f, 0, 0);
         break;
     case 3:
-        START_MOTION(0x8C);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x8C), 0, 0, 0.0f, 0, 0);
         break;
     case 4:
-        START_MOTION(0x90);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x90), 0, 0, 0.0f, 0, 0);
         break;
     case 5:
-        START_MOTION(0x94);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x94), 0, 0, 0.0f, 0, 0);
         break;
     case 6:
-        START_MOTION(0x98);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x98), 0, 0, 0.0f, 0, 0);
         break;
     case 7:
-        START_MOTION(0x9C);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x9C), 0, 0, 0.0f, 0, 0);
         break;
     case 8:
-        START_MOTION(0xA0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xA0), 0, 0, 0.0f, 0, 0);
         break;
     case 9:
-        START_MOTION(0xA4);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xA4), 0, 0, 0.0f, 0, 0);
         break;
     case 10:
-        START_MOTION(0xA8);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xA8), 0, 0, 0.0f, 0, 0);
         break;
     case 11:
-        START_MOTION(0xAC);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xAC), 0, 0, 0.0f, 0, 0);
         break;
     case 12:
-        START_MOTION(0xB0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xB0), 0, 0, 0.0f, 0, 0);
         break;
     case 13:
-        START_MOTION(0xB4);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xB4), 0, 0, 0.0f, 0, 0);
         break;
     case 14:
-        START_MOTION(0xB8);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xB8), 0, 0, 0.0f, 0, 0);
         break;
     case 15:
-        START_MOTION(0xBC);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xBC), 0, 0, 0.0f, 0, 0);
         break;
     case 16:
-        START_MOTION(0xC0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xC0), 0, 0, 0.0f, 0, 0);
         break;
     case 17:
-        START_MOTION(0xC4);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xC4), 0, 0, 0.0f, 0, 0);
         break;
     case 18:
-        START_MOTION(0xC8);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xC8), 0, 0, 0.0f, 0, 0);
         break;
     case 19:
-        START_MOTION(0xCC);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xCC), 0, 0, 0.0f, 0, 0);
         break;
     case 20:
-        START_MOTION(0xD0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xD0), 0, 0, 0.0f, 0, 0);
         break;
     case 21:
-        START_MOTION(0xD4);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xD4), 0, 0, 0.0f, 0, 0);
         break;
     case 22:
-        START_MOTION(0xD8);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xD8), 0, 0, 0.0f, 0, 0);
         break;
     case 23:
-        START_MOTION(0xDC);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xDC), 0, 0, 0.0f, 0, 0);
         break;
     case 24:
-        START_MOTION(0xE0);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xE0), 0, 0, 0.0f, 0, 0);
         break;
     case 25:
-        START_MOTION(0xE4);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xE4), 0, 0, 0.0f, 0, 0);
         break;
     case 26:
-        START_MOTION(0xE8);
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0xE8), 0, 0, 0.0f, 0, 0);
         break;
     }
     moveMotion(self);

@@ -150,7 +150,7 @@ void func_0024C3C8(cEm00 *self)
                 mb = EM_RES_REC(EM_RES(self), 0x9C4);
                 break;
             }
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)self) + 0x23), (cObj *)self,
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase(self) + 0x23), (cObj *)self,
                                0, 0, 0, 0);
             break;
         case 0x260:
@@ -221,21 +221,21 @@ void func_0024C3C8(cEm00 *self)
                 ma = EM_RES_REC(EM_RES(self), 0x3890);
                 mb = EM_RES_REC(EM_RES(self), 0x3894);
                 if (self->unk744 != 0) {
-                    ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x20);
+                    ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x20);
                 }
                 break;
             case 1:
                 ma = EM_RES_REC(EM_RES(self), 0x3888);
                 mb = EM_RES_REC(EM_RES(self), 0x388C);
                 if (self->unk744 != 0) {
-                    ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x1F);
+                    ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x1F);
                 }
                 break;
             case 2:
                 ma = EM_RES_REC(EM_RES(self), 0x3880);
                 mb = EM_RES_REC(EM_RES(self), 0x3884);
                 if (self->unk744 != 0) {
-                    ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x1E);
+                    ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x1E);
                 }
                 break;
             }
@@ -325,7 +325,7 @@ void func_0024C3C8(cEm00 *self)
             }
         }
         func_002A8578(self, ma, mb, 2, 0.0f, (unsigned short)Obj0000_Get_Byte_17C3_NZ_2_276468(self), 0);
-        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)GetSeqSEBase((int *)self), (cObj *)self, 0, 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)GetSeqSEBase(self), (cObj *)self, 0, 0, 0, 0);
         func_0026F120(self);
         self->timerA = 0;
         cVec_copy3(&self->posB, Getplayer()->pos);
@@ -527,7 +527,7 @@ void func_0024C3C8(cEm00 *self)
         case 0x250: case 0x251:
             ma = EM_RES_REC(EM_RES(self), 0x9F0);
             mb = EM_RES_REC(EM_RES(self), 0x9F4);
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)self) + 0x23), (cObj *)self,
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase(self) + 0x23), (cObj *)self,
                                0, 0, 0, 0);
             if (irand() & 3) {
                 self->timer3 = start = 10.0f;
@@ -589,13 +589,13 @@ void func_0024C3C8(cEm00 *self)
                 ma = EM_RES_REC(EM_RES(self), 0x3898);
                 mb = EM_RES_REC(EM_RES(self), 0x389C);
                 if (self->unk744 != 0) {
-                    ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x21);
+                    ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x21);
                 }
             } else {
                 ma = EM_RES_REC(EM_RES(self), 0x38A0);
                 mb = EM_RES_REC(EM_RES(self), 0x38A4);
                 if (self->unk744 != 0) {
-                    ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x22);
+                    ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x22);
                 }
             }
             break;
@@ -653,7 +653,7 @@ void func_0024C3C8(cEm00 *self)
             break;
         }
         func_002A8578(self, ma, mb, 2, start, sel | 0x40, 0);
-        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)GetSeqSEBase((int *)self), (cObj *)self, 0, 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)GetSeqSEBase(self), (cObj *)self, 0, 0, 0, 0);
         func_0026F120(self);
         switch (cCoreSave_getGameLevel(&D_00569B70)) {
         default:
@@ -769,7 +769,7 @@ void func_0024C3C8(cEm00 *self)
         ma = EM_RES_REC(EM_RES(self), 0x3A70);
         mb = EM_RES_REC(EM_RES(self), 0x3A74);
         func_002A8578(self, ma, mb, 2, 0.0f, (unsigned short)Obj0000_Get_Byte_17C3_NZ_2_276468(self), 0);
-        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)GetSeqSEBase((int *)self), (cObj *)self, 0, 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)GetSeqSEBase(self), (cObj *)self, 0, 0, 0, 0);
         StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x3E, -1, 0);
         self->timerA = 15;
         self->timer = 30.0f;

@@ -10,30 +10,12 @@
 #include "godhand/motion.h"
 #include "godhand/rand.h"
 
-unsigned int func_00271EB0(cEm00 *self);
-
-/* Scale *a by s into ret_ and assign xyz through pointer arguments; inline
- * helper keeps the self-check and pointer aliasing retail emits. */
-#define CVEC_SET_MUL(d, a, s)                                   \
-    {                                                           \
-        float s_ = (s);                                         \
-        cVec *a_ = (a);                                         \
-        cVec *t_ = &tmp_;                                       \
-        VU0_LQC2(4, a_, 0);                                     \
-        VU0_SQC2_MEM(4, &tmp_, 0);                              \
-        VU0_VSCALE_XYZ_MEM(&tmp_, 0, s_);                       \
-        VU0_LQC2(4, t_, 0);                                     \
-        VU0_SQC2_MEM(4, &ret_, 0);                              \
-        CVEC_ASSIGN_P(&(d), &ret_);                             \
-    }
-static __inline__ void vec_assign_p(cVec *d_, const cVec *s_) {
-    if (d_ != s_) {
-        d_->x = s_->x;
-        d_->y = s_->y;
-        d_->z = s_->z;
-    }
-}
-#define CVEC_ASSIGN_P(dp, sp) vec_assign_p(dp, sp)
+/* The frame: home * speedRate is built in tmp and returned in ret, as the
+ * C++ operator* returns it, then assigned to nullSpeed. */
+typedef struct ChargeFrame {
+    cVec ret;
+    cVec tmp;
+} ChargeFrame;
 
 /* The enemy's charge: steps 0-1 start the charge motion, sounds and trails
  * and run along home (scaled by the speed rate) until the charge hits or the
@@ -43,7 +25,7 @@ static __inline__ void vec_assign_p(cVec *d_, const cVec *s_) {
 __attribute__((section(".text.func_0025D0B8")))
 void func_0025D0B8(cEm00 *self)
 {
-    CVEC_TEMPS;
+    ChargeFrame f;
     unsigned short sel;
     unsigned int hit;
 
@@ -87,7 +69,17 @@ void func_0025D0B8(cEm00 *self)
                 break;
             }
         }
-        CVEC_SET_MUL(self->nullSpeed, &self->home, self->speedRate);
+        {
+            float s = self->speedRate;
+            cVec *t = &f.tmp;   /* reloaded through t; reading &f.tmp by name: 20 instructions differ */
+
+            VU0_LQC2(4, &self->home, 0);
+            VU0_SQC2_MEM(4, &f.tmp, 0);
+            VU0_VSCALE_XYZ_MEM(&f.tmp, 0, s);
+            VU0_LQC2(4, t, 0);
+            VU0_SQC2_MEM(4, &f.ret, 0);
+            cVec_copy3(&self->nullSpeed, &f.ret);
+        }
         cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
         self->hitFlash = 15.0f;
@@ -117,7 +109,7 @@ void func_0025D0B8(cEm00 *self)
             break;
         }
         self->home.z *= 0.92f;
-        CVEC_ASSIGN_P(&self->nullSpeed, &self->home);
+        cVec_copy3(&self->nullSpeed, &self->home);
         cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
         if ((self->seqFlags & 0x10) && self->hp <= 0) {
@@ -136,7 +128,17 @@ void func_0025D0B8(cEm00 *self)
     case 5:
         self->motionFlags |= 8;
         moveMotion(self);
-        CVEC_SET_MUL(self->nullSpeed, &self->home, self->speedRate);
+        {
+            float s = self->speedRate;
+            cVec *t = &f.tmp;   /* reloaded through t; reading &f.tmp by name: 20 instructions differ */
+
+            VU0_LQC2(4, &self->home, 0);
+            VU0_SQC2_MEM(4, &f.tmp, 0);
+            VU0_VSCALE_XYZ_MEM(&f.tmp, 0, s);
+            VU0_LQC2(4, t, 0);
+            VU0_SQC2_MEM(4, &f.ret, 0);
+            cVec_copy3(&self->nullSpeed, &f.ret);
+        }
         cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
         if (self->stepArg == 0) {

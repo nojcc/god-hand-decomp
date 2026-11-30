@@ -1,20 +1,6 @@
 /* cygnus-2.96 matched TU. */
 
-typedef struct MpsPktHdr {
-    long pts;        /* 0x00 */
-    long dts;        /* 0x08 */
-    int streamId;    /* 0x10 */
-    int streamType;  /* 0x14 */
-    int streamSub;   /* 0x18 */
-    int pktLen;      /* 0x1C */
-    int stdBufSize;  /* 0x20 */
-    int payloadLen;  /* 0x24 */
-} MpsPktHdr;
-
-typedef struct MpsDecPktObj {
-    char pad00[0xA8];
-    MpsPktHdr pkt;   /* 0xA8 */
-} MpsDecPktObj;
+#include "godhand/MpsDec.h"
 
 #define READ_BE32(dst, p) \
     (dst) = *(p)++; \
@@ -82,9 +68,9 @@ typedef struct MpsDecPktObj {
 
 /* Parses an MPEG-1 packet header (stream ID, packet length, optional STD buffer size and PTS/DTS) into obj->pkt. */
 __attribute__((section(".text.func_00367DC0")))
-void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int lenBytes)
+void func_00367DC0(MpsDec *obj, unsigned char *buf, int *outHdrLen, int lenBytes)
 {
-    MpsPktHdr *pkt = &obj->pkt;
+    MpsPktHd *pkt = &obj->pkt;
     char *ptr = (char *)(((unsigned int)buf + 3) & -4);
     int bitpos;
     unsigned int cur;
@@ -98,7 +84,7 @@ void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int le
     unsigned int tsMid;
     unsigned int tsLo;
     int hdrLen;
-    char *end;
+    unsigned char *end;
 
     bitpos = (((int)buf - (int)ptr) + 3) << 3;
     READ_BE32(cur, ptr);
@@ -107,10 +93,10 @@ void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int le
 
     GET_BITS(sid, 8);
     pkt->streamId = sid;
-    if ((unsigned int)(sid - 0xE0) < 0x10) {
+    if (sid - 0xE0 < 0x10) {
         streamType = 1;
         streamSub = sid - 0xE0;
-    } else if ((unsigned int)(sid - 0xC0) < 0x20) {
+    } else if (sid - 0xC0 < 0x20) {
         streamType = 0;
         streamSub = sid - 0xC0;
     } else if (sid == 0xBD) {
@@ -137,7 +123,7 @@ void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int le
         hdrBase = 8;
     }
 
-    if ((unsigned int)(sid - 0xBE) < 2) {
+    if (sid - 0xBE < 2) {
         *outHdrLen = hdrBase;
         pkt->payloadLen = pkt->pktLen;
         return;
@@ -176,7 +162,7 @@ void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int le
         GET_BITS(tsLo, 15);
         SKIP_BITS(1);
         pkt->dts = -1;
-        pkt->pts = ((long)(tsHi & 7) << 30) | ((long)(tsMid & 0x7FFF) << 15) | (long)(tsLo & 0x7FFF);
+        pkt->pts = ((long)tsHi << 30) | ((long)tsMid << 15) | (long)tsLo;
     } else if (bits == 3) {
         SKIP_BITS(4);
         GET_BITS(tsHi, 3);
@@ -185,7 +171,7 @@ void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int le
         SKIP_BITS(1);
         GET_BITS(tsLo, 15);
         SKIP_BITS(1);
-        pkt->pts = ((long)(tsHi & 7) << 30) | ((long)(tsMid & 0x7FFF) << 15) | (long)(tsLo & 0x7FFF);
+        pkt->pts = ((long)tsHi << 30) | ((long)tsMid << 15) | (long)tsLo;
         SKIP_BITS(4);
         GET_BITS(tsHi, 3);
         SKIP_BITS(1);
@@ -193,15 +179,15 @@ void func_00367DC0(MpsDecPktObj *obj, unsigned char *buf, int *outHdrLen, int le
         SKIP_BITS(1);
         GET_BITS(tsLo, 15);
         SKIP_BITS(1);
-        pkt->dts = ((long)(tsHi & 7) << 30) | ((long)(tsMid & 0x7FFF) << 15) | (long)(tsLo & 0x7FFF);
+        pkt->dts = ((long)tsHi << 30) | ((long)tsMid << 15) | (long)tsLo;
     } else {
         SKIP_BITS(8);
         pkt->pts = -1;
         pkt->dts = -1;
     }
 
-    end = ptr + ((bitpos + 7) >> 3) - 8;
-    hdrLen = end - (char *)buf;
+    end = (unsigned char *)ptr + ((bitpos + 7) >> 3) - 8;
+    hdrLen = end - buf;
     *outHdrLen = hdrLen;
     pkt->payloadLen = pkt->pktLen + hdrBase - hdrLen;
 }

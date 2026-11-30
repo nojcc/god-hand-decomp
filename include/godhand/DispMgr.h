@@ -14,6 +14,8 @@
 
 #include "godhand/cIDBase.h"
 #include "godhand/cIDBaseScreen.h"
+#include "godhand/cCockLoading.h"
+#include "godhand/cCockScroll.h"
 #include "godhand/cCockGetPoint.h"
 #include "godhand/cCockItem.h"
 #include "godhand/cCockPrintData.h"
@@ -69,7 +71,7 @@ typedef struct DispMgrKind7 {
 typedef struct DispMgr {
     IDPanelScreen panel;                /* 0x0000 */
     char unk0390[0x3A0 - sizeof(IDPanelScreen)];
-    char nowLoading[0x460 - 0x3A0];     /* 0x03A0 the loading screen record (cNowLoading_setup) */
+    cCockLoading nowLoading;            /* 0x03A0 the loading screen record (cNowLoading_setup) */
     cCockPlBar plBar;                   /* 0x0460 registered as kind 3 */
     char unk06E0[0xEA0 - 0x6E0];
     cIDBaseScreen screen;               /* 0x0EA0 registered as kind 6; the action-button prompts */
@@ -83,7 +85,7 @@ typedef struct DispMgr {
     cCockTutorial tutorial;             /* 0x1A20 */
     char unk1ADC[0x1AE0 - 0x1A20 - sizeof(cCockTutorial)];
     cCockPrintData gold;                /* 0x1AE0 the gold display, registered as kind 17 */
-    char unk1CB0[0x1DC0 - 0x1CB0];
+    cCockScroll scroll;                 /* 0x1CB0 the message banner */
     cCockBossBar bossBar;               /* 0x1DC0 */
     TrackSet track;                     /* 0x1E90 */
     char unk2200[0x2220 - 0x1E90 - sizeof(TrackSet)];
@@ -104,6 +106,7 @@ typedef char DispMgr_tutorial_check[((int)&((DispMgr *)0)->tutorial == 0x1A20) ?
 typedef char DispMgr_gold_check[((int)&((DispMgr *)0)->gold == 0x1AE0) ? 1 : -1];
 typedef char DispMgr_track_check[((int)&((DispMgr *)0)->track == 0x1E90) ? 1 : -1];
 typedef char DispMgr_slot_check[((int)&((DispMgr *)0)->slot == DISPMGR_SLOT_OFS) ? 1 : -1];
+typedef char DispMgr_scroll_check[((int)&((DispMgr *)0)->scroll == 0x1CB0) ? 1 : -1];
 typedef char DispMgr_bossBar_check[((int)&((DispMgr *)0)->bossBar == 0x1DC0) ? 1 : -1];
 typedef char DispMgr_lastBossBar_check[((int)&((DispMgr *)0)->lastBossBar == 0x2220) ? 1 : -1];
 typedef char DispMgr_ready_check[((int)&((DispMgr *)0)->ready == 0x23BC) ? 1 : -1];

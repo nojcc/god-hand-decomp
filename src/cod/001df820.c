@@ -1,7 +1,6 @@
 #include "godhand/Poker.h"
 #include "godhand/PanelObj.h"
 #include "godhand/CustomIDWork.h"
-extern Poker *func_001DD068(Poker *self);
 extern void *func_001DEC70(void *ui);
 extern void CustomIDWork_ResetMoveOffsetPos(void *);
 

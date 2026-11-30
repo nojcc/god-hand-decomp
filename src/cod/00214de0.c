@@ -13,7 +13,7 @@
 
 #define EMMOVE_HIT_FRAME    0x10        /* the motion reached its hit frame */
 #define EMMOVE_THROW_FRAME  0x01
-#define EM_TURN_RATE        0.19634955f /* pi / 16 per frame at full speed */
+#define EM_TURN_RATE_FAST        0.19634955f /* pi / 16 per frame at full speed */
 
 #define PICK_MOTION(a, b) { recA = EM_RES_REC(EM_RES(self), a); recB = EM_RES_REC(EM_RES(self), b); }
 #define SET_ACTION(ph, arg) { self->mode = 0; self->phase = (ph); self->step = 0; self->stepArg = (arg); }
@@ -173,7 +173,7 @@ void func_00214DE0(cEm00 *self)
         self->step++;
         /* fallthrough */
     case 1:
-        cGameObj_SetTgtTurn((cGameObj *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE);
+        cGameObj_SetTgtTurn((cGameObj *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE_FAST);
         if (self->timer > 0.0f) {
             self->timer -= self->speedRate;
             if (self->timer <= 0.0f) {

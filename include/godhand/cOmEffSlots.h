@@ -17,12 +17,6 @@
 #include "godhand/cDamageUnit.h"
 #include "godhand/cDamageGive.h"
 
-/* One group of consecutive parts of the model. */
-typedef struct cOmPartGroup {
-    unsigned char first;                /* 0x00 first part */
-    unsigned char num;                  /* 0x01 part count */
-} cOmPartGroup;
-
 typedef struct cOmEffSlots {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x20];

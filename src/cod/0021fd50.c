@@ -5,7 +5,6 @@
 #include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cGameObjFn.h"
-
 #include "godhand/cOmBase.h"
 #include "godhand/cOmWeapon.h"
 #include "godhand/cOmWeaponFn.h"
@@ -16,8 +15,6 @@
 #include "godhand/player.h"
 #include "godhand/angle.h"
 #include "godhand/rand.h"
-
-#define RES(off) EM_RES_REC(EM_RES(self), off)
 
 /* A weapon or combo attack: step 0 picks the first swing's motion, volumes,
  * turn time and effect for the enemy type, step 1 runs it; steps 2-3 swing
@@ -101,46 +98,46 @@ void func_0021FD50(cEm00 *self)
         switch (self->emNo) {
         default:
         case 0x200:
-            recA = RES(0x138);
-            recB = RES(0x13C);
+            recA = EM_RES_REC(EM_RES(self), 0x138);
+            recB = EM_RES_REC(EM_RES(self), 0x13C);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x140);
+                recB = EM_RES_REC(EM_RES(self), 0x140);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x37, -1, 0);
             break;
         case 0x23B:
-            recA = RES(0x138);
-            recB = RES(0x13C);
+            recA = EM_RES_REC(EM_RES(self), 0x138);
+            recB = EM_RES_REC(EM_RES(self), 0x13C);
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x37, -1, 0);
             break;
         case 0x201:
-            recA = RES(0x174);
-            recB = RES(0x178);
+            recA = EM_RES_REC(EM_RES(self), 0x174);
+            recB = EM_RES_REC(EM_RES(self), 0x178);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x17C);
+                recB = EM_RES_REC(EM_RES(self), 0x17C);
             }
             self->timerA = 0x3C;
             StoreMotionParamsBoth_2609A8(self, 5, 0, 0x3D, -1, 0);
             break;
         case 0x228:
-            recA = RES(0x174);
-            recB = RES(0x178);
+            recA = EM_RES_REC(EM_RES(self), 0x174);
+            recB = EM_RES_REC(EM_RES(self), 0x178);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x17C);
+                recB = EM_RES_REC(EM_RES(self), 0x17C);
             }
             self->timerA = 0x5A;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 8, 0x37, -1, 0);
             break;
         case 0x22B:
-            recA = RES(0x168);
-            recB = RES(0x16C);
+            recA = EM_RES_REC(EM_RES(self), 0x168);
+            recB = EM_RES_REC(EM_RES(self), 0x16C);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x170);
+                recB = EM_RES_REC(EM_RES(self), 0x170);
             }
             self->timerA = 0x3C;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -149,10 +146,10 @@ void func_0021FD50(cEm00 *self)
         case 0x204:
         case 0x25B:
             /* retail reads 0x1F4 for both the motion and its level 5 alternate */
-            recA = RES(0x1EC);
-            recB = RES(0x1F4);
+            recA = EM_RES_REC(EM_RES(self), 0x1EC);
+            recB = EM_RES_REC(EM_RES(self), 0x1F4);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1F4);
+                recB = EM_RES_REC(EM_RES(self), 0x1F4);
             }
             self->timerA = 0x64;
             StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
@@ -162,30 +159,30 @@ void func_0021FD50(cEm00 *self)
             switch ((unsigned int)irand() & 3) {
             default:
             case 0:
-                recA = RES(0x138);
-                recB = RES(0x13C);
+                recA = EM_RES_REC(EM_RES(self), 0x138);
+                recB = EM_RES_REC(EM_RES(self), 0x13C);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x140);
+                    recB = EM_RES_REC(EM_RES(self), 0x140);
                 }
                 self->timerA = 0x32;
                 StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x37, -1, 0);
                 break;
             case 1:
-                recA = RES(0x6C4);
-                recB = RES(0x6C8);
+                recA = EM_RES_REC(EM_RES(self), 0x6C4);
+                recB = EM_RES_REC(EM_RES(self), 0x6C8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x6CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x6CC);
                 }
                 self->timerA = 0x32;
                 StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
                 break;
             case 2:
-                recA = RES(0x168);
-                recB = RES(0x16C);
+                recA = EM_RES_REC(EM_RES(self), 0x168);
+                recB = EM_RES_REC(EM_RES(self), 0x16C);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x170);
+                    recB = EM_RES_REC(EM_RES(self), 0x170);
                 }
                 self->timerA = 0x3C;
                 StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -193,10 +190,10 @@ void func_0021FD50(cEm00 *self)
                 break;
             case 3:
                 /* retail's level 5 alternate is the 0x6CC motion of case 1 */
-                recA = RES(0x700);
-                recB = RES(0x704);
+                recA = EM_RES_REC(EM_RES(self), 0x700);
+                recB = EM_RES_REC(EM_RES(self), 0x704);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x6CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x6CC);
                 }
                 self->timerA = 0x4B;
                 StoreMotionParams_2609E0(self, 0xA, 0, 0x37, -1, 0);
@@ -205,10 +202,10 @@ void func_0021FD50(cEm00 *self)
             }
             break;
         case 0x214:
-            recA = RES(0x1B24);
-            recB = RES(0x1B28);
+            recA = EM_RES_REC(EM_RES(self), 0x1B24);
+            recB = EM_RES_REC(EM_RES(self), 0x1B28);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1B2C);
+                recB = EM_RES_REC(EM_RES(self), 0x1B2C);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -217,20 +214,20 @@ void func_0021FD50(cEm00 *self)
         case 0x202:
         case 0x203:
         case 0x216:
-            recA = RES(0x6C4);
-            recB = RES(0x6C8);
+            recA = EM_RES_REC(EM_RES(self), 0x6C4);
+            recB = EM_RES_REC(EM_RES(self), 0x6C8);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x6CC);
+                recB = EM_RES_REC(EM_RES(self), 0x6CC);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x229:
-            recA = RES(0x6C4);
-            recB = RES(0x6C8);
+            recA = EM_RES_REC(EM_RES(self), 0x6C4);
+            recB = EM_RES_REC(EM_RES(self), 0x6C8);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x6CC);
+                recB = EM_RES_REC(EM_RES(self), 0x6CC);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -238,19 +235,19 @@ void func_0021FD50(cEm00 *self)
             break;
         case 0x22A:
             if (irand() & 1) {
-                recA = RES(0x6C4);
-                recB = RES(0x6C8);
+                recA = EM_RES_REC(EM_RES(self), 0x6C4);
+                recB = EM_RES_REC(EM_RES(self), 0x6C8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x6CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x6CC);
                 }
                 self->timerA = 0x32;
                 StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             } else {
-                recA = RES(0x700);
-                recB = RES(0x704);
+                recA = EM_RES_REC(EM_RES(self), 0x700);
+                recB = EM_RES_REC(EM_RES(self), 0x704);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x6CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x6CC);
                 }
                 self->timerA = 0x4B;
                 StoreMotionParams_2609E0(self, 0xA, 0, 0x37, -1, 0);
@@ -258,10 +255,10 @@ void func_0021FD50(cEm00 *self)
             }
             break;
         case 0x24B:
-            recA = RES(0x724);
-            recB = RES(0x728);
+            recA = EM_RES_REC(EM_RES(self), 0x724);
+            recB = EM_RES_REC(EM_RES(self), 0x728);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x72C);
+                recB = EM_RES_REC(EM_RES(self), 0x72C);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -269,10 +266,10 @@ void func_0021FD50(cEm00 *self)
             break;
         case 0x213:
         case 0x217:
-            recA = RES(0x2F34);
-            recB = RES(0x2F38);
+            recA = EM_RES_REC(EM_RES(self), 0x2F34);
+            recB = EM_RES_REC(EM_RES(self), 0x2F38);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x2F3C);
+                recB = EM_RES_REC(EM_RES(self), 0x2F3C);
                 if (self->fx6 != 0) {
                     Obj1D00_SetState_7_1A_a1((void *)self->fx6, 1);
                 }
@@ -305,10 +302,10 @@ void func_0021FD50(cEm00 *self)
                 } else {
                     Obj1D00_SetState_6_4_a1(&self->weapon366->base, 0);
                 }
-                recA = RES(0x117C);
-                recB = RES(0x1180);
+                recA = EM_RES_REC(EM_RES(self), 0x117C);
+                recB = EM_RES_REC(EM_RES(self), 0x1180);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1184);
+                    recB = EM_RES_REC(EM_RES(self), 0x1184);
                 }
                 self->timerA = 0x32;
                 StoreMotionParams_2609E0(self, 0xA, 0x14, 0x3D, 0, 0xF5);
@@ -317,10 +314,10 @@ void func_0021FD50(cEm00 *self)
             }
             switch (self->emNo) {
             default:
-                recA = RES(0x1140);
-                recB = RES(0x1144);
+                recA = EM_RES_REC(EM_RES(self), 0x1140);
+                recB = EM_RES_REC(EM_RES(self), 0x1144);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1148);
+                    recB = EM_RES_REC(EM_RES(self), 0x1148);
                 }
                 self->timerA = 0x32;
                 StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -328,19 +325,19 @@ void func_0021FD50(cEm00 *self)
                 break;
             case 0x21A:
                 if (self->unk186B >= 6) {
-                    recA = RES(0x11B8);
-                    recB = RES(0x11BC);
+                    recA = EM_RES_REC(EM_RES(self), 0x11B8);
+                    recB = EM_RES_REC(EM_RES(self), 0x11BC);
                     if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                        recB = RES(0x11C0);
+                        recB = EM_RES_REC(EM_RES(self), 0x11C0);
                     }
                     self->timerA = 0x46;
                     StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
                     Set_Fields_1884_1894_2609F8(self, 0xA, 8, 0x37, -1, 0);
                 } else {
-                    recA = RES(0x1140);
-                    recB = RES(0x1144);
+                    recA = EM_RES_REC(EM_RES(self), 0x1140);
+                    recB = EM_RES_REC(EM_RES(self), 0x1144);
                     if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                        recB = RES(0x1148);
+                        recB = EM_RES_REC(EM_RES(self), 0x1148);
                     }
                     self->timerA = 0x32;
                     StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
@@ -348,20 +345,20 @@ void func_0021FD50(cEm00 *self)
                 }
                 break;
             case 0x21C:
-                recA = RES(0x11C4);
-                recB = RES(0x11C8);
+                recA = EM_RES_REC(EM_RES(self), 0x11C4);
+                recB = EM_RES_REC(EM_RES(self), 0x11C8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x11CC);
                 }
                 self->timerA = 0x50;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 8, 0x37, -1, 0);
                 break;
             case 0x22C:
-                recA = RES(0x11B8);
-                recB = RES(0x11BC);
+                recA = EM_RES_REC(EM_RES(self), 0x11B8);
+                recB = EM_RES_REC(EM_RES(self), 0x11BC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11C0);
+                    recB = EM_RES_REC(EM_RES(self), 0x11C0);
                 }
                 self->timerA = 0x46;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
@@ -369,10 +366,10 @@ void func_0021FD50(cEm00 *self)
                 break;
             case 0x21D:
             case 0x22E:
-                recA = RES(0x11C4);
-                recB = RES(0x11C8);
+                recA = EM_RES_REC(EM_RES(self), 0x11C4);
+                recB = EM_RES_REC(EM_RES(self), 0x11C8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x11CC);
                 }
                 self->timerA = 0x50;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
@@ -381,10 +378,10 @@ void func_0021FD50(cEm00 *self)
             case 0x21E:
             case 0x22F:
             case 0x25A:
-                recA = RES(0x11D0);
-                recB = RES(0x11D4);
+                recA = EM_RES_REC(EM_RES(self), 0x11D0);
+                recB = EM_RES_REC(EM_RES(self), 0x11D4);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11D8);
+                    recB = EM_RES_REC(EM_RES(self), 0x11D8);
                 }
                 self->timerA = 0x50;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
@@ -395,20 +392,20 @@ void func_0021FD50(cEm00 *self)
                 switch (irand() & 1) {
                 case 0:
                 default:
-                    recA = RES(0x11B8);
-                    recB = RES(0x11BC);
+                    recA = EM_RES_REC(EM_RES(self), 0x11B8);
+                    recB = EM_RES_REC(EM_RES(self), 0x11BC);
                     if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                        recB = RES(0x11C0);
+                        recB = EM_RES_REC(EM_RES(self), 0x11C0);
                     }
                     self->timerA = 0x46;
                     StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
                     Set_Fields_1884_1894_2609F8(self, 0xA, 8, 0x37, -1, 0);
                     break;
                 case 1:
-                    recA = RES(0x11D0);
-                    recB = RES(0x11D4);
+                    recA = EM_RES_REC(EM_RES(self), 0x11D0);
+                    recB = EM_RES_REC(EM_RES(self), 0x11D4);
                     if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                        recB = RES(0x11D8);
+                        recB = EM_RES_REC(EM_RES(self), 0x11D8);
                     }
                     self->timerA = 0x50;
                     StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
@@ -422,40 +419,40 @@ void func_0021FD50(cEm00 *self)
             switch ((unsigned int)irand() & 3) {
             default:
             case 0:
-                recA = RES(0x2540);
-                recB = RES(0x2544);
+                recA = EM_RES_REC(EM_RES(self), 0x2540);
+                recB = EM_RES_REC(EM_RES(self), 0x2544);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x2548);
+                    recB = EM_RES_REC(EM_RES(self), 0x2548);
                 }
                 self->timerA = 0x32;
                 StoreMotionParams_2609E0(self, 0xA, 0, 0x37, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
                 break;
             case 1:
-                recA = RES(0x11C4);
-                recB = RES(0x11C8);
+                recA = EM_RES_REC(EM_RES(self), 0x11C4);
+                recB = EM_RES_REC(EM_RES(self), 0x11C8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x11CC);
                 }
                 self->timerA = 0x50;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 8, 0x37, -1, 0);
                 break;
             case 2:
-                recA = RES(0x11B8);
-                recB = RES(0x11BC);
+                recA = EM_RES_REC(EM_RES(self), 0x11B8);
+                recB = EM_RES_REC(EM_RES(self), 0x11BC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11C0);
+                    recB = EM_RES_REC(EM_RES(self), 0x11C0);
                 }
                 self->timerA = 0x46;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0xA, 8, 0x37, -1, 0);
                 break;
             case 3:
-                recA = RES(0x11D0);
-                recB = RES(0x11D4);
+                recA = EM_RES_REC(EM_RES(self), 0x11D0);
+                recB = EM_RES_REC(EM_RES(self), 0x11D4);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11D8);
+                    recB = EM_RES_REC(EM_RES(self), 0x11D8);
                 }
                 self->timerA = 0x46;
                 StoreMotionParams_2609E0(self, 0xA, 9, 0x37, -1, 0);
@@ -465,27 +462,27 @@ void func_0021FD50(cEm00 *self)
             break;
         case 0x20C:
         case 0x24F:
-            recA = RES(0x1F00);
-            recB = RES(0x1F04);
+            recA = EM_RES_REC(EM_RES(self), 0x1F00);
+            recB = EM_RES_REC(EM_RES(self), 0x1F04);
             self->timerA = 0x32;
             StoreMotionParamsBoth_2609A8(self, 5, 0, 0x3D, 0, 0xF0);
             break;
         case 0x250:
         case 0x251:
-            recA = RES(0x19BC);
-            recB = RES(0x19C4);
+            recA = EM_RES_REC(EM_RES(self), 0x19BC);
+            recB = EM_RES_REC(EM_RES(self), 0x19C4);
             if (cCoreSave_getGameLevel(&D_00569B70) >= 2 && (irand() & 1)) {
-                recB = RES(0x19C0);
+                recB = EM_RES_REC(EM_RES(self), 0x19C0);
             }
             self->timerA = 0x46;
             StoreMotionParams_2609E0(self, 0x1E, 0, 0x3D, 1, 0x28);
             Set_Fields_1884_1894_2609F8(self, 0x28, 0, 0x3E, 1, 0x28);
             break;
         case 0x260:
-            recA = RES(0x19BC);
-            recB = RES(0x19C0);
+            recA = EM_RES_REC(EM_RES(self), 0x19BC);
+            recB = EM_RES_REC(EM_RES(self), 0x19C0);
             if (cCoreSave_getGameLevel(&D_00569B70) >= 2 && (irand() & 1)) {
-                recB = RES(0x19C4);
+                recB = EM_RES_REC(EM_RES(self), 0x19C4);
             }
             self->timerA = 0x46;
             StoreMotionParams_2609E0(self, 0x3C, 0, 0x3D, 1, 0x28);
@@ -494,20 +491,20 @@ void func_0021FD50(cEm00 *self)
         case 0x205:
         case 0x207:
         case 0x224:
-            recA = RES(0x15E4);
-            recB = RES(0x15E8);
+            recA = EM_RES_REC(EM_RES(self), 0x15E4);
+            recB = EM_RES_REC(EM_RES(self), 0x15E8);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x15EC);
+                recB = EM_RES_REC(EM_RES(self), 0x15EC);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x241:
-            recA = RES(0x3A64);
-            recB = RES(0x3A68);
+            recA = EM_RES_REC(EM_RES(self), 0x3A64);
+            recB = EM_RES_REC(EM_RES(self), 0x3A68);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x3A6C);
+                recB = EM_RES_REC(EM_RES(self), 0x3A6C);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x37, -1, 0);
@@ -515,10 +512,10 @@ void func_0021FD50(cEm00 *self)
             break;
         case 0x206:
         case 0x208:
-            recA = RES(0x15E4);
-            recB = RES(0x15E8);
+            recA = EM_RES_REC(EM_RES(self), 0x15E4);
+            recB = EM_RES_REC(EM_RES(self), 0x15E8);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x15EC);
+                recB = EM_RES_REC(EM_RES(self), 0x15EC);
             }
             self->timerA = 0x32;
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, 0, 0xF0);
@@ -530,10 +527,10 @@ void func_0021FD50(cEm00 *self)
             fxNo = 0x10;
             fxMode = 2;
             if (irand() & 1) {
-                recA = RES(0x34D0);
-                recB = RES(0x34D4);
+                recA = EM_RES_REC(EM_RES(self), 0x34D0);
+                recB = EM_RES_REC(EM_RES(self), 0x34D4);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x34D8);
+                    recB = EM_RES_REC(EM_RES(self), 0x34D8);
                 } else {
                     fxNo = 0xF;
                 }
@@ -541,11 +538,11 @@ void func_0021FD50(cEm00 *self)
                 StoreMotionParams_2609E0(self, 0x1E, 0x16, 0x37, 0, 0xF0);
                 Set_Fields_1884_1894_2609F8(self, 0x32, 0x16, 0x3E, 0, 0xF0);
             } else {
-                recA = RES(0x34C4);
-                recB = RES(0x34C8);
+                recA = EM_RES_REC(EM_RES(self), 0x34C4);
+                recB = EM_RES_REC(EM_RES(self), 0x34C8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
                     fxNo = 0xE;
-                    recB = RES(0x34CC);
+                    recB = EM_RES_REC(EM_RES(self), 0x34CC);
                 } else {
                     fxNo = 0xD;
                 }
@@ -560,10 +557,10 @@ void func_0021FD50(cEm00 *self)
             fxMode = 2;
             fxFollow = self->weapon375;
             if (irand() & 1) {
-                recA = RES(0x3550);
-                recB = RES(0x3554);
+                recA = EM_RES_REC(EM_RES(self), 0x3550);
+                recB = EM_RES_REC(EM_RES(self), 0x3554);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3558);
+                    recB = EM_RES_REC(EM_RES(self), 0x3558);
                 } else {
                     fxNo = 0xC;
                 }
@@ -571,11 +568,11 @@ void func_0021FD50(cEm00 *self)
                 StoreMotionParams_2609E0(self, 0x14, 0x18, 0x37, 0, 0xF0);
                 Set_Fields_1884_1894_2609F8(self, 0x1E, 0x18, 0x3E, 0, 0xF0);
             } else {
-                recA = RES(0x3570);
-                recB = RES(0x3574);
+                recA = EM_RES_REC(EM_RES(self), 0x3570);
+                recB = EM_RES_REC(EM_RES(self), 0x3574);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
                     fxNo = 0x12;
-                    recB = RES(0x3578);
+                    recB = EM_RES_REC(EM_RES(self), 0x3578);
                 } else {
                     fxNo = 0x11;
                 }
@@ -587,19 +584,19 @@ void func_0021FD50(cEm00 *self)
         case 0x275:
         case 0x276:
             if (self->emFlags2 & 0x80) {
-                recA = RES(0x22EC);
-                recB = RES(0x22F0);
+                recA = EM_RES_REC(EM_RES(self), 0x22EC);
+                recB = EM_RES_REC(EM_RES(self), 0x22F0);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x22F4);
+                    recB = EM_RES_REC(EM_RES(self), 0x22F4);
                 }
                 StoreMotionParamsBoth_2609A8(self, 0x32, 0xA, 0x3E, -1, 0);
                 self->unk5F8 = 0;
             } else {
                 /* retail's level 5 alternate is the same motion */
-                recA = RES(0x2304);
-                recB = RES(0x2308);
+                recA = EM_RES_REC(EM_RES(self), 0x2304);
+                recB = EM_RES_REC(EM_RES(self), 0x2308);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x2308);
+                    recB = EM_RES_REC(EM_RES(self), 0x2308);
                 }
                 self->timerA = 0x37;
                 self->unk5F8 = 1;
@@ -607,10 +604,10 @@ void func_0021FD50(cEm00 *self)
             self->timer2 = 40.0f;
             break;
         case 0x223:
-            recA = RES(0x2DD0);
-            recB = RES(0x2DD4);
+            recA = EM_RES_REC(EM_RES(self), 0x2DD0);
+            recB = EM_RES_REC(EM_RES(self), 0x2DD4);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x2DD8);
+                recB = EM_RES_REC(EM_RES(self), 0x2DD8);
             }
             self->timerA = 0x4B;
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
@@ -624,16 +621,16 @@ void func_0021FD50(cEm00 *self)
         case 0x27E:
             /* the second motion is 0x2C68, not 0x2C64 */
             if (self->emNo == 0x256 || (irand() & 1)) {
-                recA = RES(0x2C60);
-                recB = RES(0x2C68);
+                recA = EM_RES_REC(EM_RES(self), 0x2C60);
+                recB = EM_RES_REC(EM_RES(self), 0x2C68);
                 self->timerA = 0x50;
                 mode = 3;
                 StoreMotionParams_2609E0(self, 0x1E, 0, 0x37, -1, 0);
                 Set_Fields_1884_1894_2609F8(self, 0x32, 2, 0x3E, -1, 0);
                 self->timer2 = 30.0f;
             } else {
-                recA = RES(0x29D8);
-                recB = RES(0x29DC);
+                recA = EM_RES_REC(EM_RES(self), 0x29D8);
+                recB = EM_RES_REC(EM_RES(self), 0x29DC);
                 self->timerA = 0x28;
                 mode = 3;
                 StoreMotionParams_2609E0(self, 0x1E, 0, 0x37, -1, 0);
@@ -647,57 +644,57 @@ void func_0021FD50(cEm00 *self)
             default:
             case 0:
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x37, -1, 0);
-                recA = RES(0x3B60);
-                recB = RES(0x3B64);
+                recA = EM_RES_REC(EM_RES(self), 0x3B60);
+                recB = EM_RES_REC(EM_RES(self), 0x3B64);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3B68);
+                    recB = EM_RES_REC(EM_RES(self), 0x3B68);
                 }
                 self->timerA = 0x4B;
                 break;
             case 1:
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x37, -1, 0);
-                recA = RES(0x3B6C);
-                recB = RES(0x3B70);
+                recA = EM_RES_REC(EM_RES(self), 0x3B6C);
+                recB = EM_RES_REC(EM_RES(self), 0x3B70);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3B74);
+                    recB = EM_RES_REC(EM_RES(self), 0x3B74);
                 }
                 self->timerA = 0x50;
                 break;
             case 2:
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x37, -1, 0);
-                recA = RES(0x3B78);
-                recB = RES(0x3B7C);
+                recA = EM_RES_REC(EM_RES(self), 0x3B78);
+                recB = EM_RES_REC(EM_RES(self), 0x3B7C);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3B80);
+                    recB = EM_RES_REC(EM_RES(self), 0x3B80);
                 }
                 self->timerA = 0x6E;
                 break;
             case 3:
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x37, -1, 0);
-                recA = RES(0x3B84);
-                recB = RES(0x3B88);
+                recA = EM_RES_REC(EM_RES(self), 0x3B84);
+                recB = EM_RES_REC(EM_RES(self), 0x3B88);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3B8C);
+                    recB = EM_RES_REC(EM_RES(self), 0x3B8C);
                 }
                 self->timerA = 0x5F;
                 break;
             }
             break;
         case 0x247:
-            recA = RES(0x3C38);
-            recB = RES(0x3C3C);
+            recA = EM_RES_REC(EM_RES(self), 0x3C38);
+            recB = EM_RES_REC(EM_RES(self), 0x3C3C);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x3C40);
+                recB = EM_RES_REC(EM_RES(self), 0x3C40);
             }
             self->timerA = 0x32;
             StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x37, -1, 0);
             break;
         case 0x278:
         case 0x279:
-            recA = RES(0x2024);
-            recB = RES(0x2028);
+            recA = EM_RES_REC(EM_RES(self), 0x2024);
+            recB = EM_RES_REC(EM_RES(self), 0x2028);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x202C);
+                recB = EM_RES_REC(EM_RES(self), 0x202C);
             }
             self->timerA = 0x64;
             StoreMotionParams_2609E0(self, 0xA, 0, 0x37, -1, 0);
@@ -747,113 +744,113 @@ void func_0021FD50(cEm00 *self)
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
-            recA = RES(0x1C7C);
-            recB = RES(0x1C80);
+            recA = EM_RES_REC(EM_RES(self), 0x1C7C);
+            recB = EM_RES_REC(EM_RES(self), 0x1C80);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1C84);
+                recB = EM_RES_REC(EM_RES(self), 0x1C84);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x222:
-            recA = RES(0x1C7C);
-            recB = RES(0x1C88);
+            recA = EM_RES_REC(EM_RES(self), 0x1C7C);
+            recB = EM_RES_REC(EM_RES(self), 0x1C88);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1C8C);
+                recB = EM_RES_REC(EM_RES(self), 0x1C8C);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x221:
-            recA = RES(0x1C7C);
-            recB = RES(0x1C80);
+            recA = EM_RES_REC(EM_RES(self), 0x1C7C);
+            recB = EM_RES_REC(EM_RES(self), 0x1C80);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1C84);
+                recB = EM_RES_REC(EM_RES(self), 0x1C84);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x3D, 0, 0xF0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, 0, 0xF0);
             break;
         case 0x20B:
-            recA = RES(0x1DC0);
-            recB = RES(0x1DC4);
+            recA = EM_RES_REC(EM_RES(self), 0x1DC0);
+            recB = EM_RES_REC(EM_RES(self), 0x1DC4);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x1DC8);
+                recB = EM_RES_REC(EM_RES(self), 0x1DC8);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x37, 0, 0x111);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, 0, 0x111);
             break;
         case 0x242:
         case 0x243:
-            recA = RES(0x3614);
-            recB = RES(0x3618);
+            recA = EM_RES_REC(EM_RES(self), 0x3614);
+            recB = EM_RES_REC(EM_RES(self), 0x3618);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x361C);
+                recB = EM_RES_REC(EM_RES(self), 0x361C);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x37, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x244:
-            recA = RES(0x3638);
-            recB = RES(0x363C);
+            recA = EM_RES_REC(EM_RES(self), 0x3638);
+            recB = EM_RES_REC(EM_RES(self), 0x363C);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x3640);
+                recB = EM_RES_REC(EM_RES(self), 0x3640);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x37, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x260:
-            recA = RES(0x30E4);
-            recB = RES(0x30E8);
+            recA = EM_RES_REC(EM_RES(self), 0x30E4);
+            recB = EM_RES_REC(EM_RES(self), 0x30E8);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x30EC);
+                recB = EM_RES_REC(EM_RES(self), 0x30EC);
             }
             StoreMotionParamsBoth_2609A8(self, 0x1E, 0x32, 0x3E, -1, 0);
             self->timer2 = 45.0f;
             break;
         case 0x223:
-            recA = RES(0x2DDC);
-            recB = RES(0x2DE0);
+            recA = EM_RES_REC(EM_RES(self), 0x2DDC);
+            recB = EM_RES_REC(EM_RES(self), 0x2DE0);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x2DE4);
+                recB = EM_RES_REC(EM_RES(self), 0x2DE4);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x37, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 3, 0x3E, -1, 0);
             self->timer2 = 30.0f;
             break;
         case 0x21F:
-            recA = RES(0x357C);
-            recB = RES(0x3580);
+            recA = EM_RES_REC(EM_RES(self), 0x357C);
+            recB = EM_RES_REC(EM_RES(self), 0x3580);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x3584);
+                recB = EM_RES_REC(EM_RES(self), 0x3584);
             }
             StoreMotionParams_2609E0(self, 0xF, 0x16, 0x37, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xF, 0x16, 0x3E, -1, 0);
             break;
         case 0x225:
         case 0x24D:
-            recA = RES(0x3CE0);
-            recB = RES(0x3CE4);
+            recA = EM_RES_REC(EM_RES(self), 0x3CE0);
+            recB = EM_RES_REC(EM_RES(self), 0x3CE4);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x3CE8);
+                recB = EM_RES_REC(EM_RES(self), 0x3CE8);
             }
             StoreMotionParams_2609E0(self, 0xA, 0, 0x37, 0, 0xF0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, 0, 0xF0);
             break;
         case 0x204:
         case 0x25B:
-            recA = RES(0x23C);
-            recB = RES(0x240);
+            recA = EM_RES_REC(EM_RES(self), 0x23C);
+            recB = EM_RES_REC(EM_RES(self), 0x240);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x244);
+                recB = EM_RES_REC(EM_RES(self), 0x244);
             }
             StoreMotionParams_2609E0(self, 5, 0, 0x37, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0xA, 0, 0x3E, -1, 0);
             break;
         case 0x218:
-            recA = RES(0x3B90);
-            recB = RES(0x3B94);
+            recA = EM_RES_REC(EM_RES(self), 0x3B90);
+            recB = EM_RES_REC(EM_RES(self), 0x3B94);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x3B98);
+                recB = EM_RES_REC(EM_RES(self), 0x3B98);
             }
             StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x37, -1, 0);
             break;
@@ -871,19 +868,19 @@ void func_0021FD50(cEm00 *self)
         case 0x24C:
         case 0x24E:
         case 0x25A:
-            recA = RES(0x11DC);
-            recB = RES(0x11E0);
+            recA = EM_RES_REC(EM_RES(self), 0x11DC);
+            recB = EM_RES_REC(EM_RES(self), 0x11E0);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x11E4);
+                recB = EM_RES_REC(EM_RES(self), 0x11E4);
             }
             StoreMotionParamsBoth_2609A8(self, 0xA, 9, 0x37, -1, 0);
             break;
         }
         if (self->unk6EC != 0) {
-            recA = RES(0x4C0);
-            recB = RES(0x4C4);
+            recA = EM_RES_REC(EM_RES(self), 0x4C0);
+            recB = EM_RES_REC(EM_RES(self), 0x4C4);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                recB = RES(0x4C8);
+                recB = EM_RES_REC(EM_RES(self), 0x4C8);
             }
             /* weapon 0x368 has its own entry with the default swing */
             switch (self->unk6EC->base.actorId) {
@@ -946,64 +943,64 @@ void func_0021FD50(cEm00 *self)
     case 4:
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         if (self->unk6EC != 0) {
-            recA = RES(0x4CC);
+            recA = EM_RES_REC(EM_RES(self), 0x4CC);
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                func_002A8578(self, recA, RES(0x4D0), 2, 0.0f, sel, 0);
+                func_002A8578(self, recA, EM_RES_REC(EM_RES(self), 0x4D0), 2, 0.0f, sel, 0);
                 InitRenderStruct_2A8608((cGameObj *)self, 0x58, 0x81, 0, 2, self->unk6EC);
             } else {
-                func_002A8578(self, recA, RES(0x4D0), 2, 0.0f, sel, 0);
+                func_002A8578(self, recA, EM_RES_REC(EM_RES(self), 0x4D0), 2, 0.0f, sel, 0);
                 InitRenderStruct_2A8608((cGameObj *)self, 0x58, 0x7C, 0, 2, self->unk6EC);
             }
         } else {
             switch (self->emNo) {
             default:
-                recA = RES(0x1C90);
-                recB = RES(0x1C94);
+                recA = EM_RES_REC(EM_RES(self), 0x1C90);
+                recB = EM_RES_REC(EM_RES(self), 0x1C94);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1C98);
+                    recB = EM_RES_REC(EM_RES(self), 0x1C98);
                 }
                 break;
             case 0x222:
-                recA = RES(0x1C90);
-                recB = RES(0x1C9C);
+                recA = EM_RES_REC(EM_RES(self), 0x1C90);
+                recB = EM_RES_REC(EM_RES(self), 0x1C9C);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1CA0);
+                    recB = EM_RES_REC(EM_RES(self), 0x1CA0);
                 }
                 break;
             case 0x20B:
-                recA = RES(0x1DCC);
-                recB = RES(0x1DD0);
+                recA = EM_RES_REC(EM_RES(self), 0x1DCC);
+                recB = EM_RES_REC(EM_RES(self), 0x1DD0);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1DD4);
+                    recB = EM_RES_REC(EM_RES(self), 0x1DD4);
                 }
                 break;
             case 0x242:
             case 0x243:
-                recA = RES(0x3620);
-                recB = RES(0x3624);
+                recA = EM_RES_REC(EM_RES(self), 0x3620);
+                recB = EM_RES_REC(EM_RES(self), 0x3624);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3628);
+                    recB = EM_RES_REC(EM_RES(self), 0x3628);
                 }
                 break;
             case 0x244:
-                recA = RES(0x3644);
-                recB = RES(0x3648);
+                recA = EM_RES_REC(EM_RES(self), 0x3644);
+                recB = EM_RES_REC(EM_RES(self), 0x3648);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x364C);
+                    recB = EM_RES_REC(EM_RES(self), 0x364C);
                 }
                 break;
             case 0x260:
-                recA = RES(0x30F0);
-                recB = RES(0x30F4);
+                recA = EM_RES_REC(EM_RES(self), 0x30F0);
+                recB = EM_RES_REC(EM_RES(self), 0x30F4);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x30F8);
+                    recB = EM_RES_REC(EM_RES(self), 0x30F8);
                 }
                 break;
             case 0x223:
-                recA = RES(0x2DE8);
-                recB = RES(0x2DEC);
+                recA = EM_RES_REC(EM_RES(self), 0x2DE8);
+                recB = EM_RES_REC(EM_RES(self), 0x2DEC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x2DF0);
+                    recB = EM_RES_REC(EM_RES(self), 0x2DF0);
                 }
                 break;
             case 0x21F:
@@ -1011,35 +1008,35 @@ void func_0021FD50(cEm00 *self)
                 fxKind = 0x77;
                 fxNo = 0x14;
                 fxMode = 2;
-                recA = RES(0x3588);
-                recB = RES(0x358C);
+                recA = EM_RES_REC(EM_RES(self), 0x3588);
+                recB = EM_RES_REC(EM_RES(self), 0x358C);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3590);
+                    recB = EM_RES_REC(EM_RES(self), 0x3590);
                 } else {
                     fxNo = 0x13;
                 }
                 break;
             case 0x225:
             case 0x24D:
-                recA = RES(0x3CEC);
-                recB = RES(0x3CF0);
+                recA = EM_RES_REC(EM_RES(self), 0x3CEC);
+                recB = EM_RES_REC(EM_RES(self), 0x3CF0);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3CF4);
+                    recB = EM_RES_REC(EM_RES(self), 0x3CF4);
                 }
                 break;
             case 0x204:
             case 0x25B:
-                recA = RES(0x248);
-                recB = RES(0x24C);
+                recA = EM_RES_REC(EM_RES(self), 0x248);
+                recB = EM_RES_REC(EM_RES(self), 0x24C);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x250);
+                    recB = EM_RES_REC(EM_RES(self), 0x250);
                 }
                 break;
             case 0x218:
-                recA = RES(0x3B9C);
-                recB = RES(0x3BA0);
+                recA = EM_RES_REC(EM_RES(self), 0x3B9C);
+                recB = EM_RES_REC(EM_RES(self), 0x3BA0);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3BA4);
+                    recB = EM_RES_REC(EM_RES(self), 0x3BA4);
                 }
                 break;
             case 0x21A:
@@ -1056,10 +1053,10 @@ void func_0021FD50(cEm00 *self)
             case 0x24C:
             case 0x24E:
             case 0x25A:
-                recA = RES(0x11E8);
-                recB = RES(0x11EC);
+                recA = EM_RES_REC(EM_RES(self), 0x11E8);
+                recB = EM_RES_REC(EM_RES(self), 0x11EC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11F0);
+                    recB = EM_RES_REC(EM_RES(self), 0x11F0);
                 }
                 break;
             }
@@ -1182,7 +1179,7 @@ void func_0021FD50(cEm00 *self)
     case 6:
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         if (self->unk6EC != 0) {
-            recA = RES(0x4E0);
+            recA = EM_RES_REC(EM_RES(self), 0x4E0);
             switch (self->unk6EC->base.actorId) {
             default:
             case 0x361:
@@ -1190,10 +1187,10 @@ void func_0021FD50(cEm00 *self)
             case 0x380:
             case 0x3B7:
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    func_002A8578(self, recA, RES(0x4E4), 2, 0.0f, sel, 0);
+                    func_002A8578(self, recA, EM_RES_REC(EM_RES(self), 0x4E4), 2, 0.0f, sel, 0);
                     InitRenderStruct_2A8608((cGameObj *)self, 0x58, 0x82, 0, 2, self->unk6EC);
                 } else {
-                    func_002A8578(self, recA, RES(0x4E4), 2, 0.0f, sel, 0);
+                    func_002A8578(self, recA, EM_RES_REC(EM_RES(self), 0x4E4), 2, 0.0f, sel, 0);
                     InitRenderStruct_2A8608((cGameObj *)self, 0x58, 0x7D, 0, 2, self->unk6EC);
                 }
                 break;
@@ -1201,10 +1198,10 @@ void func_0021FD50(cEm00 *self)
             case 0x368:
             case 0x379:
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    func_002A8578(self, recA, RES(0x4E8), 2, 0.0f, sel, 0);
+                    func_002A8578(self, recA, EM_RES_REC(EM_RES(self), 0x4E8), 2, 0.0f, sel, 0);
                     InitRenderStruct_2A8608((cGameObj *)self, 0x58, 0x82, 0, 2, self->unk6EC);
                 } else {
-                    func_002A8578(self, recA, RES(0x4E8), 2, 0.0f, sel, 0);
+                    func_002A8578(self, recA, EM_RES_REC(EM_RES(self), 0x4E8), 2, 0.0f, sel, 0);
                     InitRenderStruct_2A8608((cGameObj *)self, 0x58, 0x7D, 0, 2, self->unk6EC);
                 }
                 break;
@@ -1212,50 +1209,50 @@ void func_0021FD50(cEm00 *self)
         } else {
             switch (self->emNo) {
             default:
-                recA = RES(0x1CA4);
-                recB = RES(0x1CA8);
+                recA = EM_RES_REC(EM_RES(self), 0x1CA4);
+                recB = EM_RES_REC(EM_RES(self), 0x1CA8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1CAC);
+                    recB = EM_RES_REC(EM_RES(self), 0x1CAC);
                 }
                 break;
             case 0x222:
-                recA = RES(0x1CA4);
-                recB = RES(0x1CB0);
+                recA = EM_RES_REC(EM_RES(self), 0x1CA4);
+                recB = EM_RES_REC(EM_RES(self), 0x1CB0);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1CB4);
+                    recB = EM_RES_REC(EM_RES(self), 0x1CB4);
                 }
                 break;
             case 0x20B:
-                recA = RES(0x1DD8);
-                recB = RES(0x1DDC);
+                recA = EM_RES_REC(EM_RES(self), 0x1DD8);
+                recB = EM_RES_REC(EM_RES(self), 0x1DDC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x1DE0);
+                    recB = EM_RES_REC(EM_RES(self), 0x1DE0);
                 }
                 break;
             case 0x242:
             case 0x243:
-                recA = RES(0x362C);
-                recB = RES(0x3630);
+                recA = EM_RES_REC(EM_RES(self), 0x362C);
+                recB = EM_RES_REC(EM_RES(self), 0x3630);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3634);
+                    recB = EM_RES_REC(EM_RES(self), 0x3634);
                 }
                 break;
             case 0x244:
-                recA = RES(0x3650);
-                recB = RES(0x3654);
+                recA = EM_RES_REC(EM_RES(self), 0x3650);
+                recB = EM_RES_REC(EM_RES(self), 0x3654);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3658);
+                    recB = EM_RES_REC(EM_RES(self), 0x3658);
                 }
                 break;
             case 0x260:
-                recA = RES(0x30FC);
-                recB = RES(0x3100);
+                recA = EM_RES_REC(EM_RES(self), 0x30FC);
+                recB = EM_RES_REC(EM_RES(self), 0x3100);
                 break;
             case 0x223:
-                recA = RES(0x2DF4);
-                recB = RES(0x2DF8);
+                recA = EM_RES_REC(EM_RES(self), 0x2DF4);
+                recB = EM_RES_REC(EM_RES(self), 0x2DF8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x2DFC);
+                    recB = EM_RES_REC(EM_RES(self), 0x2DFC);
                 }
                 break;
             case 0x21F:
@@ -1263,35 +1260,35 @@ void func_0021FD50(cEm00 *self)
                 fxKind = 0x77;
                 fxNo = 0x16;
                 fxMode = 2;
-                recA = RES(0x3594);
-                recB = RES(0x3598);
+                recA = EM_RES_REC(EM_RES(self), 0x3594);
+                recB = EM_RES_REC(EM_RES(self), 0x3598);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x359C);
+                    recB = EM_RES_REC(EM_RES(self), 0x359C);
                 } else {
                     fxNo = 0x15;
                 }
                 break;
             case 0x225:
             case 0x24D:
-                recA = RES(0x3CF8);
-                recB = RES(0x3CFC);
+                recA = EM_RES_REC(EM_RES(self), 0x3CF8);
+                recB = EM_RES_REC(EM_RES(self), 0x3CFC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3D00);
+                    recB = EM_RES_REC(EM_RES(self), 0x3D00);
                 }
                 break;
             case 0x204:
             case 0x25B:
-                recA = RES(0x254);
-                recB = RES(0x258);
+                recA = EM_RES_REC(EM_RES(self), 0x254);
+                recB = EM_RES_REC(EM_RES(self), 0x258);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x25C);
+                    recB = EM_RES_REC(EM_RES(self), 0x25C);
                 }
                 break;
             case 0x218:
-                recA = RES(0x3BA8);
-                recB = RES(0x3BAC);
+                recA = EM_RES_REC(EM_RES(self), 0x3BA8);
+                recB = EM_RES_REC(EM_RES(self), 0x3BAC);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x3BB0);
+                    recB = EM_RES_REC(EM_RES(self), 0x3BB0);
                 }
                 break;
             case 0x21A:
@@ -1308,10 +1305,10 @@ void func_0021FD50(cEm00 *self)
             case 0x24C:
             case 0x24E:
             case 0x25A:
-                recA = RES(0x11F4);
-                recB = RES(0x11F8);
+                recA = EM_RES_REC(EM_RES(self), 0x11F4);
+                recB = EM_RES_REC(EM_RES(self), 0x11F8);
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
-                    recB = RES(0x11FC);
+                    recB = EM_RES_REC(EM_RES(self), 0x11FC);
                 }
                 break;
             }
@@ -1376,26 +1373,26 @@ void func_0021FD50(cEm00 *self)
         self->timerB = 1;
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         if (self->playerDist > 4.0f) {
-            recA = RES(0x2B0C);
-            recB = RES(0x2B10);
+            recA = EM_RES_REC(EM_RES(self), 0x2B0C);
+            recB = EM_RES_REC(EM_RES(self), 0x2B10);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2B14);
+                recB = EM_RES_REC(EM_RES(self), 0x2B14);
             }
             self->timerA = 0x32;
             StoreMotionParamsBoth_2609A8(self, 0x28, 0, 0x37, -1, 0);
         } else if (self->emNo == 0x256 || (irand() & 1)) {
-            recA = RES(0x2A50);
-            recB = RES(0x2A54);
+            recA = EM_RES_REC(EM_RES(self), 0x2A50);
+            recB = EM_RES_REC(EM_RES(self), 0x2A54);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2A58);
+                recB = EM_RES_REC(EM_RES(self), 0x2A58);
             }
             self->timerA = 0x32;
             StoreMotionParamsBoth_2609A8(self, 0xF, 0, 0x3D, -1, 0);
         } else {
-            recA = RES(0x2B58);
-            recB = RES(0x2B5C);
+            recA = EM_RES_REC(EM_RES(self), 0x2B58);
+            recB = EM_RES_REC(EM_RES(self), 0x2B5C);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2B60);
+                recB = EM_RES_REC(EM_RES(self), 0x2B60);
             }
             self->timerA = 0x32;
             StoreMotionParamsBoth_2609A8(self, 0xF, 0, 0x3D, -1, 0);
@@ -1440,26 +1437,26 @@ void func_0021FD50(cEm00 *self)
         if (irand() & 1) {
             StoreMotionParams_2609E0(self, 0x1E, 0, 0x37, -1, 0);
             Set_Fields_1884_1894_2609F8(self, 0x1E, 0, 0x37, -1, 0);
-            recA = RES(0x2B18);
-            recB = RES(0x2B1C);
+            recA = EM_RES_REC(EM_RES(self), 0x2B18);
+            recB = EM_RES_REC(EM_RES(self), 0x2B1C);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2B20);
+                recB = EM_RES_REC(EM_RES(self), 0x2B20);
             }
             self->timerA = 0x32;
         } else if (self->emNo == 0x256 || (irand() & 1)) {
             StoreMotionParamsBoth_2609A8(self, 0xF, 0, 0x3D, -1, 0);
-            recA = RES(0x2A5C);
-            recB = RES(0x2A60);
+            recA = EM_RES_REC(EM_RES(self), 0x2A5C);
+            recB = EM_RES_REC(EM_RES(self), 0x2A60);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2A64);
+                recB = EM_RES_REC(EM_RES(self), 0x2A64);
             }
             self->timerA = 0x32;
         } else {
             StoreMotionParamsBoth_2609A8(self, 0xF, 0, 0x3D, -1, 0);
-            recA = RES(0x2B64);
-            recB = RES(0x2B68);
+            recA = EM_RES_REC(EM_RES(self), 0x2B64);
+            recB = EM_RES_REC(EM_RES(self), 0x2B68);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2B6C);
+                recB = EM_RES_REC(EM_RES(self), 0x2B6C);
             }
             self->timerA = 0x32;
         }
@@ -1497,18 +1494,18 @@ void func_0021FD50(cEm00 *self)
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         if (irand() & 1) {
             StoreMotionParamsBoth_2609A8(self, 0x32, 0, 0x3E, -1, 0);
-            recA = RES(0x2B34);
-            recB = RES(0x2B38);
+            recA = EM_RES_REC(EM_RES(self), 0x2B34);
+            recB = EM_RES_REC(EM_RES(self), 0x2B38);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2B3C);
+                recB = EM_RES_REC(EM_RES(self), 0x2B3C);
             }
             self->timerA = 0x32;
         } else {
             StoreMotionParamsBoth_2609A8(self, 0x32, 0, 0x3E, -1, 0);
-            recA = RES(0x2A8C);
-            recB = RES(0x2A90);
+            recA = EM_RES_REC(EM_RES(self), 0x2A8C);
+            recB = EM_RES_REC(EM_RES(self), 0x2A90);
             if (self->emFlags2 & 0x4000000) {
-                recB = RES(0x2A94);
+                recB = EM_RES_REC(EM_RES(self), 0x2A94);
             }
             self->timerA = 0x32;
         }

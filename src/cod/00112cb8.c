@@ -4,22 +4,14 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/pl00.h"
+#include "godhand/cEm00.h"
 #include "godhand/motion.h"
+#include "godhand/capVu0.h"
+#include "godhand/cObjBaseFn.h"
+#include "godhand/pl00Fn.h"
 
-static __inline__ int motionBlock_at(void *pack, int off)
-{
-    return *(int *)((char *)pack + off) + (int)pack;
-}
-
-extern void Obj0000_Clear_Fields_640_648_124E58(char *a0);
-extern void InvokeVirtualAtField214AndForward_124E68(char *a0, float f12);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
-extern float capVu0MagnitudeSqXZ(void *a0, void *a1);
-extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
-extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
 extern void func_0010A438(void *a0);
-extern int func_0010B2E8(void *self, int flag);
-extern int func_00123938(void *a0, int a1);
 extern void func_00124EC0(void *a0);
 extern void func_00129578(void *this);
 extern void func_00129630(void *this);
@@ -64,22 +56,22 @@ void func_00112CB8(pl00 *self)
         self->comboSet = 0;
         switch (self->base.stepArg) {
         case 0: default:
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x314), motionBlock_at(self->base.pack, 0x31C), 3, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x314), EM_RES_REC(EM_RES(&self->base), 0x31C), 3, 0.0f, 0, 0);
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, 0xE1, 0xA, 0x23, 0, 0x123);
             Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, 0xE1, 0xD, 0x1D, 0, 0x123);
             break;
         case 1:
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x7F0), motionBlock_at(self->base.pack, 0x7F4), 3, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x7F0), EM_RES_REC(EM_RES(&self->base), 0x7F4), 3, 0.0f, 0, 0);
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, 0x2D, 0xA, 0x23, 0, 0x123);
             Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, 0x2D, 0xD, 0x1D, 0, 0x123);
             break;
         case 2:
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x7F8), motionBlock_at(self->base.pack, 0x7FC), 3, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x7F8), EM_RES_REC(EM_RES(&self->base), 0x7FC), 3, 0.0f, 0, 0);
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, 0x3C, 0xA, 0x23, 0, 0x123);
             Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, 0x64, 0xD, 0x1D, 0, 0x123);
             break;
         case 3:
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x818), motionBlock_at(self->base.pack, 0x81C), 3, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x818), EM_RES_REC(EM_RES(&self->base), 0x81C), 3, 0.0f, 0, 0);
             if (D_007474A0.language != 0) {
                 Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, 0x2D, 0xA, 0x24, 0, 0x123);
                 Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, 0x32, 0xD, 0x1D, 0, 0x123);
@@ -89,13 +81,13 @@ void func_00112CB8(pl00 *self)
             }
             break;
         case 4:
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x820), motionBlock_at(self->base.pack, 0x824), 3, 0.0f, 0, 0);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x820), EM_RES_REC(EM_RES(&self->base), 0x824), 3, 0.0f, 0, 0);
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, 0x28, 0xA, 0x23, 0, 0x123);
             Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, 0x50, 0xD, 0x1D, 0, 0x123);
             break;
         case 5:
-            Obj0000_Clear_Fields_640_648_124E58((char *)self);
-            func_002A8578(self, motionBlock_at(self->base.pack, 0x828), motionBlock_at(self->base.pack, 0x82C), 3, 0.0f, 0, 0);
+            Obj0000_Clear_Fields_640_648_124E58(self);
+            func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x828), EM_RES_REC(EM_RES(&self->base), 0x82C), 3, 0.0f, 0, 0);
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, 0xA0, 0xE, 0x27, 0, 0x123);
             Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, 0xA0, 0xE, 0x27, 0, 0x123);
             break;
@@ -125,7 +117,7 @@ void func_00112CB8(pl00 *self)
                 self->base.nullSpeed.z = 0.0f;
             }
             if (dist < 9.0f)
-                InvokeVirtualAtField214AndForward_124E68((char *)self, 0.19634955f);
+                InvokeVirtualAtField214AndForward_124E68(self, 0.19634955f);
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);

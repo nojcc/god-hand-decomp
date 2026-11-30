@@ -1,13 +1,17 @@
-/* cygnus-2.96 matched TU. */
+/* cygnus-2.96, c_flags_drop -f=-freorder-blocks. */
+#include "include_asm.h"
+
+/* NON_MATCHING mpvhdec_DecPscSj (cygnus-2.96): 378 words, 1 differs. Retail
+ * steps over the start code with a conditional move whose test is
+ * `xori $v1, $a1, 0` (0x36B18C); `bitpos > 0` gives `slt $v1, $zero, $a1`
+ * there, and `bitpos != 0` lets the compiler fold the step to one sllv
+ * (374 vs 378 words, 307 differ). Only reading the start code into a local
+ * nothing uses keeps retail's test. picture_coding_type goes through a
+ * local and is read back from picAtr, as retail does (0x36B368); reading
+ * it straight into picAtr: 380 words, 270 differ. */
+#ifdef NON_MATCHING
 #include "godhand/criAix.h"
 #include "godhand/MpvHandle.h"
-
-typedef struct MpvMvParam {
-    int fullPel; /* 0x00 */
-    int fCode;   /* 0x04 */
-    int shift;   /* 0x08 */
-    int range;   /* 0x0C */
-} MpvMvParam;
 
 #define READ_BE32(dst, p) \
     (dst) = *(p)++; \
@@ -18,13 +22,11 @@ typedef struct MpvMvParam {
     (dst) <<= 8; \
     (dst) |= (unsigned char)*(p)++
 
-#define GET_BITS32(dst) \
-    if (bitpos != 0) { \
-        cur |= next >> (32 - bitpos); \
-        (dst) = cur; \
+/* Steps over a whole 32-bit word: the start code. */
+#define SKIP_BITS32() \
+    if (bitpos > 0) { \
         cur = next << bitpos; \
     } else { \
-        (dst) = cur; \
         cur = next; \
     } \
     READ_BE32(next, ptr)
@@ -81,7 +83,6 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
     int bitpos;
     unsigned int cur;
     unsigned int next;
-    unsigned int dummy;
     unsigned int picType;
 
     hn->cur = 3;
@@ -94,13 +95,13 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
     READ_BE32(cur, ptr);
     cur <<= bitpos;
     READ_BE32(next, ptr);
-    GET_BITS32(dummy);
+    SKIP_BITS32();
 
     GET_BITS(atr->ofs, 10);
     {
-        unsigned int pt;
-        GET_BITS(pt, 3);
-        atr->picType = pt;
+        unsigned int code;
+        GET_BITS(code, 3);
+        atr->picType = code;
     }
     GET_BITS(hn->c, 16);
 
@@ -114,29 +115,28 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
         atr->unk68 = ((hn->unk3FC - 1) << 16) | hn->unk400;
     }
 
-    /* Forward/backward MV records and quantization state live inside MpvHandle.unk2C0. */
     if (picType == 2 || picType == 3) {
-        MpvMvParam *mv = (MpvMvParam *)((char *)hn + 0x2F0);
-        int f;
+        MpvMvParam *mv = &hn->mvFwd;
+        int r;
         GET_BIT1(mv->fullPel);
-        GET_BITS(f, 3);
-        f--;
-        mv->shift = 27 - f;
-        mv->fCode = f;
-        mv->range = 1 << f;
+        GET_BITS(r, 3);
+        r--;
+        mv->shift = 27 - r;
+        mv->rSize = r;
+        mv->range = 1 << r;
     }
     if (picType == 3) {
-        MpvMvParam *mv = (MpvMvParam *)((char *)hn + 0x314);
-        int f;
+        MpvMvParam *mv = &hn->mvBwd;
+        int r;
         GET_BIT1(mv->fullPel);
-        GET_BITS(f, 3);
-        f--;
-        mv->shift = 27 - f;
-        mv->fCode = f;
-        mv->range = 1 << f;
+        GET_BITS(r, 3);
+        r--;
+        mv->shift = 27 - r;
+        mv->rSize = r;
+        mv->range = 1 << r;
     }
 
-    *(int *)((char *)hn + 0x2D4) = *(int *)((char *)hn + 0x2DC);
+    hn->unk2D4 = hn->unk2DC;
 
     for (;;) {
         if ((cur >> 31) == 0) {
@@ -160,3 +160,6 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
     sj->vt->ungetChunk(sj, 1, &tail);
     return 0;
 }
+#else
+INCLUDE_ASM("nonmatching", mpvhdec_DecPscSj);
+#endif

@@ -2,7 +2,7 @@
 #include "godhand/criStm.h"
 #include "godhand/globals.h"
 
-extern char *volatile D_003DF760;
+extern const char *volatile D_003DF760;    /* "PS2RNA Ver.1.35 Build:..." banner pointer */
 extern int D_003E0720;
 extern int D_003E0728;
 extern int D_003E072C;
@@ -11,7 +11,6 @@ extern int D_003E0760;
 extern int D_003E31AC;
 extern char D_003E31B0[0x8D0];
 
-extern char D_00455480[];
 extern char D_004555B8[];
 extern char D_00455600[];
 extern char D_00455628[];
@@ -36,7 +35,7 @@ void func_00337728(void)
 {
     int arg[4];
 
-    (void)D_003DF760;
+    (void)D_003DF760;   /* retail reads the banner pointer and drops it (lw at 0x337764) */
     if (D_003E0710 == 1 && D_003E0708 <= 0) {
         return;
     }

@@ -25,6 +25,7 @@
 #include "godhand/cGameObj.h"
 
 struct cOmWeapon;
+struct cDamageTake;
 
 #define EM_NO_WEAPON_HOLDER  0x211    /* emNo of the enemy that holds heldWeapon[] */
 #define EM_WEAPON_NUM        8
@@ -127,6 +128,13 @@ struct cOmWeapon;
         }                                \
     }
 
+/* Bits of emFlags (0x16D0). */
+#define EMFLAG_ARMOR         0x1000      /* while set, a hit that leaves hp above 0 gets no hit reaction (func_0020A178, 0x20A3E8) */
+#define EMFLAG_RUSH          0x800000    /* set every frame of an attack's approach steps; func_00208BE0 and func_0020A178 test it */
+
+/* An enemy's turn toward the player per frame at speed rate 1: pi/32. */
+#define EM_TURN_RATE         0.09817477f
+
 /* Bit 31 of emFlags2: set by cEm00::setNeckMoveOff, cleared by setNeckMoveOn.
  * While it is set, func_00269B50 holds neckYaw at 0. */
 #define CEM00_FLAG2_NECK_OFF 0x80000000
@@ -213,7 +221,9 @@ typedef struct cEm00 {
     unsigned short entryNo;                 /* 0x640 the room table's number for it */
     char unk642[0x6];
     unsigned char unk648;                   /* 0x648 set to 0x14 while the 0x640 link is held */
-    char unk649[0x2F];
+    char unk649[0x27];
+    struct cDamageTake *damageTake;         /* 0x670 the take record the enemy's hits arrive in */
+    char unk674[0x4];
     void *unk678;                           /* 0x678 link record of the enemy it works with, its 0x34 field is the target object */
     char unk67C[0x18];
     struct pl00 *catchPl;                   /* 0x694 player caught by this enemy */
@@ -406,6 +416,9 @@ int func_00273960(cEm00 *self, float reach);
 /* Creates the object held in hand slot no. */
 void func_0026A638(cEm00 *self, int no);
 int func_0025FE30(cEm00 *self, int flags, int force);
+/* The charge's contact check, run every charge frame; func_0025D0B8 keeps
+ * charging while it returns 1 or 2. */
+unsigned int func_00271EB0(cEm00 *self);
 void func_0026B600(cEm00 *self);
 void func_0026BEF0(cEm00 *self, int kind, int arg);
 /* 1 when it switched the enemy to another action, else 0. */

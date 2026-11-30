@@ -42,7 +42,7 @@ static __inline__ void SET_EM_DATA_init(SET_EM_DATA *d)
 __attribute__((section(".text.func_00260438")))
 void func_00260438(cEm00 *self)
 {
-    SpawnFrame f __attribute__((aligned(16)));
+    SpawnFrame f;
     float ang;
 
     /* XOR form matches retail xori + bnez; plain != differs by 10 words. */

@@ -19,32 +19,38 @@ typedef struct Frame270 {
     cVec p1;
 } Frame270;
 
+/* 1 when the enemy can reach the player: the player is alive, not flashing
+ * and catchable, hit checks are on, the player stands inside the box for
+ * the enemy's emNo in front of it, and nothing blocks the line between
+ * them half a unit up. Then the enemy flashes for 30 frames and stops being
+ * solid. */
 __attribute__((section(".text.func_00270DB0")))
 int func_00270DB0(cEm00 *self)
 {
     cGameObj *pl;
     unsigned long gameFlags;
+    unsigned long noHit;
     Frame270 f;
     float *inv;
     cVec *p0;
     cVec *p1;
     cVec *pos;
     float lx, ly, lz, bx, by;
-    int one;
 
     pl = Getplayer();
-    if (*(float *)((char *)pl + 0x54C) > 0.0f)
+    if (pl->hitFlash > 0.0f)
         return 0;
     gameFlags = D_00747A2C.unk00;
-    if ((unsigned char)((gameFlags >> 3) & 1))
+    noHit = (gameFlags >> 3) & 1;   /* bit 3 skips hit checks; testing (gameFlags >> 3) & 1 directly: 231 vs 229 words */
+    if (noHit)
         return 0;
-    if (*(short *)((char *)pl + 0x54A) <= 0)
+    if (pl->hp <= 0)
         return 0;
     if (Obj0000_IsSet_Field_15F4_Bit_1000_12C530((pl00 *)pl) != 0)
         return 0;
 
     VU0_SQC2_VF0_MEM(&f.box, 0);
-    switch (*(int *)((char *)self + 0x564)) {
+    switch (self->emNo) {
     case 0x275:
     case 0x276:
         f.box.x = 0.4f;
@@ -86,7 +92,7 @@ int func_00270DB0(cEm00 *self)
         f.box.z = 4.0f;
         break;
     case 0x21C:
-        if (*(int *)((char *)self + 0x6F0) != 0) {
+        if (self->weapon366 != 0) {
             f.box.x = 1.5f;
             f.box.y = 0.5f;
             f.box.z = 2.5f;
@@ -140,26 +146,25 @@ int func_00270DB0(cEm00 *self)
 
     VU0_SQC2_VF0_MEM(&f.p0, 0);
     VU0_SQC2_VF0_MEM(&f.p1, 0);
-    pos = (cVec *)self->pos;
+    pos = self->pos;
     p0 = &f.p0;
     if (p0 != pos) {
         f.p0.x = pos->x;
         f.p0.y = pos->y;
         f.p0.z = pos->z;
     }
-    pos = (cVec *)Getplayer()->pos;
+    pos = Getplayer()->pos;
     if (p1 != pos) {
         f.p1.x = pos->x;
         f.p1.y = pos->y;
         f.p1.z = pos->z;
     }
-    one = 1;
     f.p0.y += 0.5f;
     f.p1.y += 0.5f;
-    if (ChkLine(p0, p1, 0, 0, 1, 0x10, 0, 0, 0, 0, 0, 0, one) == one)
+    if (ChkLine(p0, p1, 0, 0, 1, 0x10, 0, 0, 0, 0, 0, 0, 1) == 1)
         return 0;
 
-    *(float *)((char *)self + 0x54C) = 30.0f;
+    self->hitFlash = 30.0f;
     cCollisionSolidManage_SetActive(&D_00462FC0, (cGameObj *)self, 0);
     return 1;
 }

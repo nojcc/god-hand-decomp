@@ -4,6 +4,7 @@
 #include "godhand/cGameObj.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cSnd.h"
+#include "godhand/DispMgr.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cMessage.h"
 #include "godhand/cMessDrawFontCode.h"
@@ -16,13 +17,9 @@
 
 extern cGameObj *cEmManage_CreateItem(cEmManage *self, cVec *pos, int id, int arg);
 extern void cOme9_setSwell(int a0);
-extern void cCockScroll_OnScroll(char *o, unsigned short a, unsigned short kind);
 extern int cMessage_deleteMessNo(cMessage *self, unsigned short messNo);
 extern void func_002C9B78(int *p, int a, unsigned char b);
-extern char *Cockpit;
 extern const int D_004295C0[9];
-
-#define GAME_COCK_SCROLL 0x1CB0         /* the scroll panel inside the game object */
 
 /* Counts the box timer down one frame; 1 once it has run out. */
 static __inline__ unsigned char cOmTreasureBox_tick(int *timer)
@@ -165,11 +162,11 @@ void func_001BEBA0(cOmTreasureBox *self)
             if (no < 0x940) {
                 no -= 0x900;
                 cCoreSave_setGodReel(&D_00569B70, no);
-                cCockScroll_OnScroll(Cockpit + GAME_COCK_SCROLL, no, 0);
+                cCockScroll_OnScroll(&Cockpit->scroll, no, 0);
             } else {
                 no -= 0xA00;
                 func_002C9B78((int *)&D_005FEC58, no, 1);
-                cCockScroll_OnScroll(Cockpit + GAME_COCK_SCROLL, no, 1);
+                cCockScroll_OnScroll(&Cockpit->scroll, no, 1);
             }
             self->timer = 120;
             self->base.phase++;

@@ -100,6 +100,10 @@ int func_002CEA00(cSndSeVoice *v, SndEntryParam *e)
         e->dirty = 0xF;
         break;
     }
+    /* Retail reads stateFlags with optFlags as one doubleword here and at the
+     * 0x600000000 test below (ld 0x18 at 0x2CEBA4, 0x2CECAC) and as words
+     * elsewhere (lw 0x18, lw 0x1C), so both fields stay words. A word read
+     * here: 4 words differ; v->optFlags & 6 below: 404 vs 406 words. */
     if ((*(unsigned long *)&v->stateFlags & 0x80004L) == 4) {
         e->volL = (int)(e->volL * sndSys()->f64);
         e->volR = (int)(e->volR * sndSys()->f64);

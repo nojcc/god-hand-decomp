@@ -9,8 +9,6 @@
 #include "godhand/player.h"
 #include "godhand/motion.h"
 
-#define EMFLAG_RUSH             0x800000
-#define EM_TURN_RATE            0.09817477f /* pi / 32 per frame at full speed */
 #define EM_FAR                  99999.9f
 #define GAME_LEVEL_HARDEST      5
 
@@ -23,7 +21,7 @@
         motA = EM_RES_REC(EM_RES(self), (off));                     \
         motB = EM_RES_REC(EM_RES(self), (off) + 4);                 \
         if ((self)->unk744 != 0) {                                      \
-            ForwardAnimParamPairByIndex_27EA50((void *)(self)->unk744, (part)); \
+            ForwardAnimParamPairByIndex_27EA50((self)->unk744, (part)); \
         }                                                               \
         func_002A8578((self), motA, motB, 3, 0.0f, sel, 0);        \
     }
@@ -60,12 +58,12 @@ void func_00229D08(cEm00 *self)
         if (cCoreSave_getGameLevel(&D_00569B70) == GAME_LEVEL_HARDEST) {
             motB = EM_RES_REC(EM_RES(self), 0x37B0);
             if (self->unk744 != 0) {
-                ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x12);
+                ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x12);
             }
         } else {
             motB = EM_RES_REC(EM_RES(self), 0x37B4);
             if (self->unk744 != 0) {
-                ForwardAnimParamPairByIndex_27EA50((void *)self->unk744, 0x13);
+                ForwardAnimParamPairByIndex_27EA50(self->unk744, 0x13);
             }
         }
         func_002A8578(self, motA, motB, 3, 0.0f, sel, 0);

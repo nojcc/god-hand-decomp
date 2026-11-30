@@ -11,12 +11,10 @@
 #include "godhand/motion.h"
 #include "godhand/rand.h"
 
-#define EMFLAG_FLINCH           0x1000
 #define EMFLAG2_GET_UP          0x100000
 #define EMFLAG1644_STAY_DOWN    0x800000
 #define EMMOVE_COUNTER_FRAME    0x8
 #define EMMOVE_FALL_FRAME       0x10
-#define PI_F                    3.1415927f
 #define EM_PHASE_COUNTER        0x14
 
 /* Ends the flinch of an enemy with no hit points left: get up (phase 2),
@@ -60,7 +58,7 @@ void func_00253DE8(cEm00 *self)
     int side;
     int counter;
 
-    self->emFlags |= EMFLAG_FLINCH;
+    self->emFlags |= EMFLAG_ARMOR;
     switch (self->step) {
     case 0:
         if (self->unk6EC != 0) {
@@ -89,7 +87,7 @@ void func_00253DE8(cEm00 *self)
         self->unk1710 = 0;
         hit = self->unk698;
         if (hit != 0 && hit->attacker != 0) {
-            cGameObj_SetTgtTurn((cGameObj *)self, ((cGameObj *)hit->attacker)->pos, PI_F);
+            cGameObj_SetTgtTurn((cGameObj *)self, ((cGameObj *)hit->attacker)->pos, 3.1415927f);
         }
         side = self->stepArg;
         if (self->unk17C3 != 0) {

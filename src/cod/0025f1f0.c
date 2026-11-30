@@ -74,7 +74,7 @@ void func_0025F1F0(cEm00 *self)
                 self->timer2 = 11.0f;
             }
         }
-        (*(unsigned short *)((char *)self + 0x62C)) |= 4;
+        self->unk62C |= 4;
         if (self->stepArg == 0) {
             if (!(self->emFlags2 & 0x100000)) {
                 func_00273D30(self);

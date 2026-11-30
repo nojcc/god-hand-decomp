@@ -7,19 +7,6 @@
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakDebris {
-    cVec pos;                           /* 0x00 */
-    cVec rot;                           /* 0x10 */
-    cVec vel;                           /* 0x20 */
-    cVec spin;                          /* 0x30 */
-    cVec scale;                         /* 0x40 */
-    float *mtx;                         /* 0x50 */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOmBreakDebris;                       /* 0x60 */
-
 #define DEBRIS_ROT_OFF ((int)&((cOmBreakDebris *)0)->rot)
 
 typedef struct cOmBreakDyn {

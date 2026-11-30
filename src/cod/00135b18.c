@@ -15,6 +15,10 @@ static __inline__ float maxf(float a, float b)
     return a < b ? b : a;
 }
 
+/* Whether the sphere at center touches the triangle a b c. Returns 0 at once
+ * when center's squared distance to the centroid exceeds the largest squared
+ * corner distance plus radius squared; otherwise tests the closest point of the
+ * triangle (func_00135348), which goes to hit (if given) on a hit. */
 __attribute__((section(".text.SphereTriangle")))
 int SphereTriangle(cVec *center, float radius, cVec *a, cVec *b, cVec *c, cVec *hit)
 {
@@ -27,7 +31,8 @@ int SphereTriangle(cVec *center, float radius, cVec *a, cVec *b, cVec *c, cVec *
     float rr;
 
     VU0_SQC2_VF0_MEM(&f.near, 0);
-    /* Binding tmp after zeroing near keeps retail's addiu order. */
+    /* Binding tmp after zeroing near keeps retail's addiu order (bound where it
+     * is declared: 4 words differ; &f.tmp at each use: 7). */
     tmp = &f.tmp;
     VU0_LQC2_SQC2_MEM(4, &f.tmp, a);
     VU0_VADD_XYZ_IP(&f.tmp, 0, b);

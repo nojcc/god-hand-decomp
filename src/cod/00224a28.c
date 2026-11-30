@@ -12,10 +12,7 @@
 #include "godhand/motion.h"
 #include "godhand/player.h"
 
-#define EMFLAG_GUARDED      0x800000
-#define EMFLAG_HIT          0x1000
 #define EMFLAG2_ATTACKING   0x400u     /* unsigned: the clear needs the lui/ori mask */
-#define PI_F                3.1415927f
 #define FACING_MAX          0.5235988f  /* 30 degrees */
 #define FX_KIND_ENEMY       0x58
 #define FX_GRAB_MISS        0x1C
@@ -78,10 +75,10 @@ void func_00224A28(cEm00 *self)
     case 1:
         self->unk16EC = 2;
         self->unk16E8 = 0;
-        self->emFlags |= EMFLAG_GUARDED;
+        self->emFlags |= EMFLAG_RUSH;
         if (self->timer > 0.0f) {
             self->timer -= self->speedRate;
-            cGameObj_SetTgtTurn((cGameObj *)self, Getplayer()->pos, self->speedRate * 0.09817477f);
+            cGameObj_SetTgtTurn((cGameObj *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE);
         }
         if (moveMotion(self) != 0) {
             self->step++;
@@ -104,8 +101,8 @@ void func_00224A28(cEm00 *self)
         self->unk16EC = 2;
         self->unk16E8 = 0;
         pos = self->pos;
-        self->emFlags |= EMFLAG_GUARDED;
-        turn = Turn_dest((float *)pos, self->rot.y, (float *)Getplayer()->pos, PI_F);
+        self->emFlags |= EMFLAG_RUSH;
+        turn = Turn_dest((float *)pos, self->rot.y, (float *)Getplayer()->pos, 3.1415927f);
         if (turn < 0.0f) {
             angle = -turn;
         } else {
@@ -191,7 +188,7 @@ void func_00224A28(cEm00 *self)
     if (self->seqFlags & 3) {
         self->unk16F8 = 10;
         self->timerC = 1;
-        self->emFlags |= EMFLAG_HIT;
+        self->emFlags |= EMFLAG_ARMOR;
     }
     if (self->timerC != 0) {
         self->emFlags2 &= ~EMFLAG2_ATTACKING;

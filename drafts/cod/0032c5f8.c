@@ -1,7 +1,15 @@
-/* cygnus-2.96 matched TU. */
+/* cygnus-2.96, c_flags_drop -f=-freorder-blocks. */
+#include "include_asm.h"
 #include "godhand/adxsjd.h"
 #include "godhand/criAix.h"
+#include "godhand/ADXStm.h"
 
+/* NON_MATCHING adxt_stat_decinfo (cygnus-2.96): 267 vs 259 words, 204 differ.
+ * Retail divides by the sector size held in a register ($s3, li 0x800 in the
+ * first block); with the constant the compiler folds the divides. Nothing in
+ * the record or the parameters supplies the value, and a local holding the
+ * constant is steering. */
+#ifdef NON_MATCHING
 typedef struct AdxtObj {
     signed char unk00;
     signed char stat;        /* 0x01 */
@@ -74,7 +82,6 @@ void adxt_stat_decinfo(AdxtObj *adxt)
     char errbuf[32];
     int p0 = 0;
     int p1 = 0;
-    int sctsize = 2048;
     void *sjd = adxt->sjd;
     int stat;
     int nch;
@@ -85,7 +92,7 @@ void adxt_stat_decinfo(AdxtObj *adxt)
     int fmt;
 
     adxt->unkA8 = 0;
-    if ((unsigned char)adxt->pmode < 2 && adxt->unkAC == 1) {
+    if ((adxt->pmode == 0 || adxt->pmode == 1) && adxt->unkAC == 1) {
         if (func_00328098(adxt->stm) == 2) {
             return;
         }
@@ -121,9 +128,9 @@ void adxt_stat_decinfo(AdxtObj *adxt)
             } else {
                 int lpend = GetVia4_Obj33C8_GetField_34_7878_327878(sjd);
                 int sct;
-                adxt->lpendrem = sctsize - (lpend % sctsize);
-                adxt->lpendrem = adxt->lpendrem % sctsize;
-                sct = (lpend + 2047) / sctsize;
+                adxt->lpendrem = ADXSTM_SECTOR_SIZE - (lpend % ADXSTM_SECTOR_SIZE);
+                adxt->lpendrem = adxt->lpendrem % ADXSTM_SECTOR_SIZE;
+                sct = (lpend + ADXSTM_SECTOR_SIZE - 1) / ADXSTM_SECTOR_SIZE;
                 adxt->lpend_sct = sct;
                 ADXSTM_SetEos(adxt->stm, sct);
                 ADXSTM_EntryEosFunc(adxt->stm, adxt_eos_entry, adxt);
@@ -172,3 +179,6 @@ void adxt_stat_decinfo(AdxtObj *adxt)
         adxt->stat = 6;
     }
 }
+#else
+INCLUDE_ASM("nonmatching", adxt_stat_decinfo);
+#endif

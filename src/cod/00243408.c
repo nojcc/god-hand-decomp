@@ -14,7 +14,6 @@
 #define EMFLAG_NO_SOLID         0x10000
 #define EMMOVE_HIT_FRAME        0x1
 #define EMMOVE_HIT_FRAME2       0x2
-#define EM_TURN_RATE            0.09817477f /* pi / 32 per frame at full speed */
 #define EM_BOB_STEP             0.17453292f /* 10 degrees per frame */
 #define EM_BOB_HEIGHT           0.02f
 #define EM_PHASE_IDLE           0x7F

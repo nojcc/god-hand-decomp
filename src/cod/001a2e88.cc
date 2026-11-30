@@ -9,20 +9,6 @@ extern "C" {
 #include "godhand/vu0.h"
 #include "godhand/effectPos.h"
 
-/* One falling piece of a broken part: the state the debris mover reads. */
-typedef struct cOmPartBreakDebris {
-    float pos[4];                       /* 0x00 */
-    float rot[4];                       /* 0x10 Euler angles */
-    float vel[4];                       /* 0x20 */
-    float spin[4];                      /* 0x30 */
-    float scale[4];                     /* 0x40 */
-    float *mtx;                         /* 0x50 matrix the piece follows until it falls */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOmPartBreakDebris;                   /* 0x60 */
-
 /* Project-named view of the 0xDA0-byte gimmick with vtable D_00426F88 (allocated at 0x315890). */
 typedef struct cOmPartBreak {
     cOmBase base;                       /* 0x000 */
@@ -30,7 +16,7 @@ typedef struct cOmPartBreak {
     int effectId;                       /* 0x5EC effect started when the gimmick falls apart */
     int effectKind;                     /* 0x5F0 */
     char unk5F4[0x1C];
-    cOmPartBreakDebris debris[20];      /* 0x610 */
+    cOmBreakDebris debris[20];      /* 0x610 */
     unsigned int broken[1];             /* 0xD90 one bit per part, from the top bit down */
     int brokenNum;                      /* 0xD94 */
     short timer;                        /* 0xD98 */
@@ -71,18 +57,6 @@ static __inline__ void omPartBreak_setVec3(cVec *v, float x, float y, float z)
 
 /* Bounds check taking const int& so SN keeps retail's signed slti/bltz test on
  * both unsigned-byte and loop indices (passing v by value changes 11 insns). */
-static __inline__ long inRangeRef(const int &v, int lo, int hi)
-{
-    long in = 0;
-
-    if (v >= lo) {
-        int below = v < hi;
-
-        in = below;
-    }
-    return in;
-}
-
 /* Fetches child idx through the bounds check retail inlines, keeping the dead
  * store to *frame at sp+0x30 (case 0) and sp+0x00 (case 2). */
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
@@ -90,7 +64,7 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
     int n = b->partNum;
 
     *frame = n;
-    if (inRangeRef(idx, lo, n) & 0xFF) {
+    if (cOmBase_inRange(idx, lo, n) & 0xFF) {
         return b->children[idx];
     }
     return 0;
@@ -98,14 +72,14 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 
 /* Launches one debris slot from a child matrix with initial linear/angular
  * velocity and gravity. */
-static __inline__ void debris_launch(cOmPartBreakDebris *rec, float *mtx, cVec *pos, cVec *spin, float gravity)
+static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos, cVec *spin, float gravity)
 {
     cVec scale;
 
     Obj0000_Set_Byte_54(rec, 1);
     Obj0000_Set_Field_50_173998(rec, mtx);
     ForwardVec3At30_147C60(rec, mtx);
-    func_00147C88(rec->rot, mtx, 0);
+    func_00147C88(&rec->rot, mtx, 0);
     CopyVec3ToField20_173908((char *)rec, &pos->x);
     CopyVec3ToField30_173938((char *)rec, &spin->x);
     cVec_set4(&scale, 1.0f, 1.0f, 1.0f, 1.0f);
