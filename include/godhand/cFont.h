@@ -22,7 +22,9 @@ typedef struct cFontState {
     int mode;                           /* 0x0C */
     int phase;                          /* 0x10 */
     int phaseArg;                       /* 0x14 */
-    char unk18[0xC];
+    float glyphW;                       /* 0x18 */
+    float glyphH;                       /* 0x1C */
+    int unk20;                          /* 0x20 */
     int colour;                         /* 0x24 packed RGBA, 0x80808080 is neutral */
     short layer;                        /* 0x28 */
     char unk2A[2];
@@ -38,5 +40,7 @@ typedef struct cFont {
 } cFont;
 
 typedef char cFont_state_check[(sizeof(cFont) == CFONT_STATE_OFFSET + 0x3C) ? 1 : -1];
+
+void cFont_setDrawState(cFont *self, unsigned int colour, int layer, int a3, unsigned int t0, float scaleX, float f13, float f14);
 
 #endif

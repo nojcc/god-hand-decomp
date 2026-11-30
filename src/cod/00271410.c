@@ -1,11 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
-
-extern void EmClothInit(int, char *, char *, char *);
-
+#include "godhand/cloth.h"
 #include "godhand/vu0.h"
-
-
-
 
 __attribute__((section(".text.func_00271410")))
 void func_00271410(char *obj)
@@ -44,7 +39,7 @@ void func_00271410(char *obj)
         } while (--i != -1);
         *(char **)(obj + 0x1860) = buf;
         if (buf != 0) {
-            EmClothInit(*(int *)(obj + 0x564), obj, buf, obj + 0x17E0);
+            EmClothInit(*(int *)(obj + 0x564), (cObj *)obj, buf, (EmCloth *)(obj + 0x17E0));
         }
         break;
     }

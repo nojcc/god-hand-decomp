@@ -59,4 +59,42 @@ typedef struct pl01 {
 /* Hang the costume cloth object from child idx of parent. */
 void pl01__SetParent(pl01 *self, cGameObj *parent, int idx);
 
+/* Per-enemy cloth state (0x80 bytes; extends cEmLinkStep with mode, drift and angle limit). */
+typedef struct EmCloth {
+    unsigned int numJoints;     /* 0x00 */
+    unsigned char *joint;       /* 0x04 */
+    unsigned char *unk08;       /* 0x08 */
+    unsigned char *unk0C;       /* 0x0C */
+    unsigned char *unk10;       /* 0x10 */
+    unsigned char *unk14;       /* 0x14 */
+    unsigned char *parent;      /* 0x18 */
+    unsigned char *child;       /* 0x1C */
+    void *unk20;                /* 0x20 */
+    void *unk24;                /* 0x24 */
+    float *unk28;               /* 0x28 */
+    float *unk2C;               /* 0x2C */
+    float *unk30;               /* 0x30 */
+    ClothSphere *spheres;       /* 0x34 */
+    int unk38;                  /* 0x38 sphere count */
+    float unk3C;                /* 0x3C */
+    float unk40;                /* 0x40 */
+    int unk44;                  /* 0x44 */
+    float unk48;                /* 0x48 */
+    float unk4C;                /* 0x4C */
+    float unk50;                /* 0x50 */
+    void *unk54;                /* 0x54 */
+    cObj *owner;                /* 0x58 */
+    int unk5C;                  /* 0x5C EMLINK_MODE_* flags */
+    cVec drift;                 /* 0x60 sideways push, turned with the enemy */
+    float unk70;                /* 0x70 angle limit (1.0471976f = pi/3) */
+    char unk74[0x0C];           /* 0x74 */
+} EmCloth;
+
+typedef char EmCloth_chk_size[sizeof(EmCloth) == 0x80 ? 1 : -1];
+
+/* Populate cloth parameters for enemy number emNo and initialise the step via func_001038E0. */
+void EmClothInit(int emNo, cObj *self, void *model, EmCloth *cloth);
+/* Step an enemy's cloth; enemies 0x270..0x274 first turn their drift to the enemy's heading. */
+void EmClothMove(int emNo, cEm00 *self, void *model, EmCloth *cloth);
+
 #endif /* GODHAND_CLOTH_H */

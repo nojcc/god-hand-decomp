@@ -1,5 +1,6 @@
-#include "godhand/cObjBase.h"
 /* sn-2.95.3-136 matched TU. */
+#include "godhand/cObjBase.h"
+#include "godhand/cloth.h"
 
 typedef struct {
     char pad0[0x80];
@@ -21,8 +22,6 @@ extern Tbl D_0041F250;
 extern int D_00747A0C;
 extern void cCamera_reset(void *self);
 extern void ClearFields_1614D0(void *self);
-extern void EmClothInit(int id, void *self, void *data, void *anchor);
-extern void EmClothMove(int id, void *self, void *data, void *anchor);
 extern void Obj0000_Clear_Fields_50_To_7C_13C5C8(void *self);
 extern void SetCustomIDDispOneOrAll_1F4778(void *self, int id, int on);
 extern void func_002949C8(void *self);
@@ -78,7 +77,7 @@ void func_002714E8(char *self)
 {
     void *data = *(void **)(self + 0x1860);
     if (data != 0)
-        EmClothMove(*(int *)(self + 0x564), self, data, self + 0x17E0);
+        EmClothMove(*(int *)(self + 0x564), (cEm00 *)self, data, (EmCloth *)(self + 0x17E0));
 }
 
 __attribute__((section(".text.func_0028CEA8")))
@@ -86,21 +85,21 @@ void func_0028CEA8(char *self)
 {
     void *data = *(void **)(self + 0x1630);
     if (data != 0)
-        EmClothMove(*(int *)(self + 0x564), self, data, self + 0x15B0);
+        EmClothMove(*(int *)(self + 0x564), (cEm00 *)self, data, (EmCloth *)(self + 0x15B0));
 }
 
 __attribute__((section(".text.func_0027EDC8")))
 void func_0027EDC8(char *self)
 {
     EmClothInit(
-        *(int *)(self + 0x564), self, self + 0x1630, self + 0x15B0);
+        *(int *)(self + 0x564), (cObj *)self, self + 0x1630, (EmCloth *)(self + 0x15B0));
 }
 
 __attribute__((section(".text.func_0027EDF0")))
 void func_0027EDF0(char *self)
 {
     EmClothMove(
-        *(int *)(self + 0x564), self, self + 0x1630, self + 0x15B0);
+        *(int *)(self + 0x564), (cEm00 *)self, self + 0x1630, (EmCloth *)(self + 0x15B0));
 }
 
 __attribute__((section(".text.func_00139090")))

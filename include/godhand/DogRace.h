@@ -141,6 +141,8 @@ void CustomIDWork_setSlotMessAndPosY(DogRaceList *self, unsigned char msgSlot, u
 void cCoreSave_payGoldOnPress(DogRace *self);
 /* Release the dogs, the three displays and the data file. */
 void DogRace_Release(DogRace *self);
+/* Roll the five dogs, rank them, load the race data and set up the screens and camera. */
+void DogRace_Load(DogRace *self);
 /* Constructor: clear the race state, construct the dogs and the three screens. */
 DogRace *DogRace__ctor(DogRace *self);
 

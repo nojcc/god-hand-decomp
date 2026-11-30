@@ -110,7 +110,7 @@ void Obj0000_Set_Field_424_1595E8(int *arg0, int arg1) {
 }
 
 __attribute__((section(".text.GetSeqSEBase")))
-int GetSeqSEBase(int *arg0) {
+int GetSeqSEBase(void *arg0) {
     return *((int *)((char *)arg0 + 0x424));
 }
 

@@ -76,5 +76,13 @@ void CustomIDWork_pulseSlot(Poker *self, unsigned char slot, int on);
 void func_001DEBF0(Poker *self, unsigned char a1, int a2, int a3);
 /* Set the display's draw mode (cIDBaseObj.mode). */
 void SetField_56_1DEBE8(Poker *self, int mode);
+void Poker_resetDeck(Poker *self);
+void func_001DBE18(Poker *self, BlackJackCard **slot);
+void func_001D6EC8(BlackJackCard *card, int a1);
+void func_001D6DD0(BlackJackCard *card, int a1);
+int Casino_randRange(void *self, int lo, int hi);
+void func_001D8480(Poker *self);
+void func_001D94D0(Poker *self);
+void func_001DAEC0(Poker *self);
 
 #endif /* GODHAND_POKERFN_H */

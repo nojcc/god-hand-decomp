@@ -142,5 +142,9 @@ int ComboObj_startNext(pl00 *self);
 /* Whether combo set `set` is used up: it is the current set and the slot has
  * reached the set's size. */
 int func_0012C000(pl00 *self, unsigned int set);
+void func_0010F720(pl00 *self);
+void func_00112CB8(pl00 *self);
+/* Throw the object in sub6A0 toward the locked-on target or forward. */
+void func_0012B618(pl00 *self);
 
 #endif

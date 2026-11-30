@@ -75,7 +75,11 @@ typedef struct GameWork {
     char pad5B2[0x5B4 - 0x5B2];
     unsigned short nextRoom;    /* 0x5B4 room the next jump goes to (cCoreSave saveStageA) */
     unsigned short unk5B6;      /* 0x5B6 (cCoreSave saveStageB) */
-    char pad5B8[0x5C0 - 0x5B8];
+    char pad5B8;
+    unsigned char unk5B9;       /* 0x5B9 */
+    unsigned char unk5BA;       /* 0x5BA */
+    unsigned char unk5BB;       /* 0x5BB */
+    char pad5BC[4];
     float startPos[3];          /* 0x5C0 player start point */
     char pad5CC[4];
     float startAngle;           /* 0x5D0 */
@@ -95,6 +99,19 @@ typedef struct GameWork {
 } GameWork;                     /* 0x620 */
 
 extern GameWork D_007474A0;
+extern long D_00747640;         /* D_007474A0.trg under its own symbol */
+extern int D_00747A28;          /* D_007474A0 + 0x588 */
+
+#define GAMEWORK_AT(field) (*(__typeof__(D_007474A0.field) *)((char *)&D_007474A0 + (int)&((GameWork *)0)->field))
+
+typedef struct cGameStep {
+    unsigned char state;
+    unsigned char step;
+    unsigned char unk02;
+    unsigned char unk03;
+} cGameStep;
+
+void func_002A67D0(cGameStep *self);
 
 #define GAMEWORK_MODE_PAL 1             /* GameWork.mode */
 

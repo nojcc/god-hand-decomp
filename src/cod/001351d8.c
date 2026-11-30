@@ -1,5 +1,6 @@
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/globals.h"
 
 /* SN ProDG ee-gcc 2.95.3 matched TU. */

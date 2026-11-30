@@ -58,9 +58,13 @@ void func_002833D8(struct cGameObj *self, unsigned char kind);
 void func_00283438(struct cGameObj *self, unsigned char kind);
 int func_00273C38(struct cGameObj *self);
 int func_00275888(struct cGameObj *self, float dist);
+void func_002A74E0(struct cGameObj *self, cVec *pos, int flag);
 unsigned char func_002A7CA0(struct cGameObj *self, cVec *out);
+/* Apply the object's null-part matrix (a0+0x80) to its null speed (a0+0x330) into pos (a0+0xF0). */
+void Add_nullspeed(void *a0);
 
 /* Start effect id for self with the default parameters and kill it with self. */
 void InitRenderStruct_2A8608(struct cGameObj *self, int kind, int id, int handle, int killMode, void *owner);
+void func_002A8718(struct cGameObj *self);
 
 #endif /* GODHAND_CGAMEOBJFN_H */

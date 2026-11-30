@@ -4,7 +4,6 @@
 
 /* sn-2.95.3-136 matched TU. */
 
-extern float SetMotionStep(void *a0, float f);
 
 /* sn-2.95.3-136 matched TU. */
 

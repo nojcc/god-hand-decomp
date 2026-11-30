@@ -296,9 +296,11 @@ void func_002D9BE0(void *a0) {
     func_002D9CA8(a0);
 }
 
+double func_003A80E8(int ptr, const char *s, char **endptr);
+
 __attribute__((section(".text.func_003A8FE0")))
-int func_003A8FE0(int a0, int a1) {
-    return func_003A80E8(D_003FA62C, a0, a1);
+double func_003A8FE0(const char *s, char **endptr) {
+    return func_003A80E8(D_003FA62C, s, endptr);
 }
 
 __attribute__((section(".text.func_00150048")))

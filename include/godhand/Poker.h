@@ -104,4 +104,29 @@ typedef struct PokerHandView {
 
 extern int D_0042B270[POKER_SUIT_NUM];
 
+#define POKER_DEAL_FRAMES 10
+
+static __inline__ void Poker_placeCard(BlackJackCardObj *obj, cVec *pos)
+{
+    obj->vtbl[14].pfn((char *)obj + obj->vtbl[14].delta, &pos->x);
+}
+
+static __inline__ void Poker_moveCard(Poker *self, int i)
+{
+    float t = (POKER_DEAL_FRAMES - (float)self->unk302C) / POKER_DEAL_FRAMES;
+    float x = t * (D_00568170[i].x - D_00568160.x) + D_00568160.x;
+    float y = t * (D_00568170[i].y - D_00568160.y) + D_00568160.y;
+    self->hand[i]->obj->pos[0] = x;
+    self->hand[i]->obj->pos[1] = y;
+}
+
+static __inline__ unsigned char Poker_tick(int *timer)
+{
+    if (*timer == 0) {
+        return 1;
+    }
+    *timer = *timer - 1;
+    return 0;
+}
+
 #endif

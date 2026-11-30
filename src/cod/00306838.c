@@ -6,7 +6,7 @@
 
 /* Start an effect at pos with the default parameters and the given size. */
 __attribute__((section(".text.SetEffectPos")))
-void SetEffectPos(int kind, int id, cObj *owner, const cVec *pos, float size, int handle)
+int SetEffectPos(int kind, int id, cObj *owner, const cVec *pos, float size, int handle)
 {
     cEffectParam param;
 
@@ -17,5 +17,5 @@ void SetEffectPos(int kind, int id, cObj *owner, const cVec *pos, float size, in
     param.unk78 = 0;
     cVec_copy3(&param.unk20, pos);
     param.size = size;
-    SetEffect(kind, id, owner, &param, handle, EFFECT_FOLLOW_OWNER);
+    return SetEffect(kind, id, owner, &param, handle, EFFECT_FOLLOW_OWNER);
 }

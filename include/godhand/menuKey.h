@@ -19,6 +19,8 @@
 #define MENU_KEY_OK         0x10000000L
 #define MENU_KEY_BACK       0x20000000L
 #define MENU_KEY_CLOSE      0x200000L
+#define MENU_KEY_PAGE_PREV  0x1000000000L
+#define MENU_KEY_PAGE_NEXT  0x10000000000L
 
 #define MENU_SE_MOVE        0x15F
 #define MENU_SE_OK          0x15E

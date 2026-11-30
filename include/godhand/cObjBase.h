@@ -84,12 +84,12 @@ static __inline__ void cEffectParam_init(cEffectParam *p)
     cEffectParam_zero(&p->unk20);
     cVec_set4(&p->scale, 1.0f, 1.0f, 1.0f, 1.0f);
     p->size = 1.0f;
-    p->unk4C = -1;
-    p->unk4F = 0xFF;
     p->unk44 = 0;
     p->flags = 0;
+    p->unk4C = -1;
     p->unk4D = 0;
     p->unk4E = 0;
+    p->unk4F = 0xFF;
     p->unk50 = 0;
     cEffectParam_zero(&p->unk60);
 }

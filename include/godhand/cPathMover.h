@@ -36,5 +36,6 @@ typedef struct PathMover {
 
 /* Steps toward the current node; returns 1 when it reached it. */
 int func_001B51B0(PathMover *self);
+void func_001B4528(PathMover *self);
 
 #endif

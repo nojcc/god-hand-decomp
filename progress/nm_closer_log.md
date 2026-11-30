@@ -3197,3 +3197,154 @@ Stopped while reading parseEsc. No permuter was started this pass. The match che
 
 - parseEsc (`progress/nm_work/s1125/36f048/a.c`, cygnus-2.96, -freorder-blocks dropped, extern_jtbl D_0045A5A0): re-scored, still 4. At 0x1c04 retail does `addiu t0, 16` and `addiu a3, 1` before `addiu a1, s4, 0x16C` and `addiu a0, s4, 0x160`. This form does the two pointer `addiu`s first. That is case 7's `GETBITS_TO(16, *h)` / `GETBITS_TO(16, *v)` loop (`v = d + 0x16C`, `h = d + 0x160`). Not edited this pass.
 - Not reached: the three still-off SN C++ retries past the two `.cc` drafts above (func_001B57E8 has no draft), and the four earlier permuters. Those are still not worth another long run on the same bases: func_0025D0B8 never beat 20, parseEsc never beat 120, func_00283688's only drop was the dead `link` increment, func_002F7E30's drops were aliases. func_001C8930, func_00284068 and parseShc stay finished on steering zeros.
+
+## 2026-11-29 session
+
+### Handed off and hash-verified (4 functions, +13,088 B)
+
+- `func_002BCF28` (`src/cod/002bcf28.c`, 328 B, `sn-2.95.3-136`): MATCH (82 insns, 5 relocs). Registered in address order; both retail hashes verified.
+- `parseEsc` (`src/cod/0036f048.c`, 12,256 B, `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`, `extern_jtbl: ["D_0045A5A0"]`): MATCH (3,064 insns, 9 relocs). Registered in address order; both retail hashes verified.
+- `sfmpv_PeekNextPicUd` (`src/cod/003542b8.c`, 372 B, `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`): MATCH (93 insns, 11 relocs). Registered in address order; both retail hashes verified.
+- `func_002C0C28` (`src/cod/002c0c28.c`, 132 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdiv"`): MATCH (33 insns, 0 relocs). Registered in address order; both retail hashes verified.
+
+### Registered `.cc` match awaiting full link after concurrent header work finishes (1 function, +1,556 B)
+
+- `func_001A2E88` (`src/cod/001a2e88.cc`, 1,556 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "mtc1"`, `extern_jtbl: ["D_00426F70"]`):
+  - C vs C++ comparison: plain C (`progress/nm_work/s1129/1a2e88/abl_plain_c.c`, frame 0xC0) is 14 insns off (3 from case 2's `frame[3]` at `0x30($sp)` instead of reusing `0x0($sp)`, 11 from passing `v` by value instead of `const int &v`). SN C++ (`src/cod/001a2e88.cc`, frame 0xC0) matches 389/389 insns and 34/34 relocs.
+  - Config edit reasons: `c_flags_add: ["-f=-fno-exceptions"]` for SN C++ block scoping; `fp_hazard_rules: "mtc1"` (without it, 388 vs 389 words, 32 insns differ); `extern_jtbl: ["D_00426F70"]` for retail switch table (`config/jtbl_extern_words.txt` updated via `sa_register.py`).
+  - Single-change ablations on `src/cod/001a2e88.cc`: `inRangeRef(int v, ...)` by value -> 11 insns differ; non-`const` `D_00427040` -> 392 vs 389 words, 97 insns differ.
+  - Registered in address order in `compile_config.json` and `.gitignore`; `scripts/checks/naming_sync.sh` passes; `build/src/cod/001a2e88.o` compiled cleanly. Full link / `session_check.sh` hash gate is waiting on a concurrent session's in-progress `include/godhand/motion.h` change (`void SetMotionStep` conflicts with legacy `extern float SetMotionStep` lines in `00107ec8.c`, `0010b9c0.c`, `0010c300.c`, `0010c930.c`, `001162c0.c`, `object/cOm71.c`).
+
+### Ready `.cc` matches in scratch (not yet registered while workspace headers are mid-edit; 3 functions, +3,936 B)
+
+The `inRangeRef(const int &v, int lo, int hi)` + direct `&self->debris[idx]` / `&self->piece[no]` helper call + `const` table idioms unlocked three more SN C++ functions (all 0 non-reloc diffs, 0 reloc symbol mismatches against `asm/cod/000000.s`; full link & `match_check` with resolved `R_MIPS_26` pending once `build/SLUS_215.03.elf` links):
+
+- `func_001C3090` (`progress/nm_work/s1129/1c3090/v1_inrange.cc`, 1,196 B, `sn-2.95.3-136`, `-f=-fno-exceptions`): 299/299 insns, 0 non-reloc diffs, 0 reloc sym mismatches (no `fp_hazard_rules`, no `extern_jtbl`).
+- `cOmWeapon_SetBreak` (`progress/nm_work/s1129/1d0818/cparts_pxyz.cc`, 696 B, `sn-2.95.3-136`, `-f=-fno-exceptions`, `extern_jtbl: ["D_0042A930"]`): 174/174 insns, 0 non-reloc diffs, 0 reloc sym mismatches.
+- `func_00175F38` (`progress/nm_work/s1129/175f38/v5_fall_s1.cc`, 2,044 B, `sn-2.95.3-136`, `-f=-fno-exceptions`, `fp_hazard_rules: "mtc1"`, `extern_jtbl: ["D_004211C0"]`): 511/511 insns, 0 non-reloc diffs, 0 reloc sym mismatches.
+
+### Other candidates checked (not handed off)
+
+- `func_001C3540` (`progress/nm_work/s1129/1c3540/t2.cc`, `sn-2.95.3-136`, `-f=-fno-exceptions`): 140 vs 141 words (extra `$s3` from `self->base.knock` address).
+- `func_00196188` (`progress/nm_work/s1129/196188/t1.cc`, `sn-2.95.3-136`, `-f=-fno-exceptions`): 283/283 words, frame -0xF0 vs retail -0x100 (`give` `rot` at `0x30` stays live across `take` `size` at `0x20`, pushing `take` `ofs`/`rot` to `0x40`/`0x50`).
+- `func_001CC668` (`progress/nm_work/s1129/1cc668/t2.cc`, `sn-2.95.3-136`, `-f=-fno-exceptions`): 235 vs 231 words.
+- Permuters: stopped stalled runs for `func_00134CB0`, `func_0029F7D8`, `func_003BA3D8`; `func_001377E8` remains 6 off (`v0`/`v1` swap in plain C).
+
+### Registered and retail-hash-verified `.cc` + `.c` batch (16 additional functions, +24,684 B; session total 20 functions, +37,772 B)
+
+All 20 functions from this session are registered in strict address order in `compile_config.json` and `.gitignore`, pass `scripts/checks/naming_sync.sh`, and reproduce both retail SHA-256 hashes (`SLUS_215.03.elf`: `1742f95bef65bdb2…`, `r207.rel`: `ea59932301345e48…`).
+
+#### SN C++ breakable phase / init family (11 `.cc` units, all `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`)
+
+- `func_001A2E88` (`src/cod/001a2e88.cc`, 1,556 B, `mtc1`, `extern_jtbl: ["D_00426F70"]`): 389/389 insns, 34 relocs. Ablations logged above.
+- `func_00175F38` (`src/cod/00175f38.cc`, 2,044 B, `mtc1`, `extern_jtbl: ["D_004211C0"]`): 511/511 insns. C++ block scoping + `const int &` range check + `const` hit-volume table.
+- `func_001C3090` (`src/cod/001c3090.cc`, 1,196 B): 299/299 insns. C++ block scoping + `const int &` range check; no extra hazard rules or jtbl needed.
+- `cOmWeapon_SetBreak` (`src/cod/001d0818.cc`, 696 B, `extern_jtbl: ["D_0042A930"]`): 174/174 insns. C++ block scoping + retail jump table.
+- `func_00172850` (`src/cod/00172850.cc`, 2,376 B, `mtc1`, `extern_jtbl: ["D_00420710"]`): 594/594 insns. C++ block scoping + `const int &` range check.
+- `func_001775C0` (`src/cod/001775c0.cc`, 2,044 B, `mtc1`, `extern_jtbl: ["D_004214C0"]`): 511/511 insns. C++ block scoping + `const int &` range check.
+- `func_001A17C8` (`src/cod/001a17c8.cc`, 2,268 B, `mtc1`, `extern_jtbl: ["D_00426CA0"]`): 567/567 insns. C++ block scoping + `const int &` range check.
+- `func_00189818` (`src/cod/00189818.cc`, 2,292 B, `mtc1`, `extern_jtbl: ["D_004233C0"]`): 573/573 insns. Zero-`frame[3]` `inRange(const int &v, const int &lo, const int &hi)` + C++ block scoping.
+- `func_00190D28` (`src/cod/00190d28.cc`, 2,188 B, `mtc1`, `extern_jtbl: ["D_00424190"]`): 547/547 insns. Zero-`frame[3]` `const int &` `inRange` + C++ block scoping.
+- `func_001969D8` (`src/cod/001969d8.cc`, 1,964 B, `mtc1`, `extern_jtbl: ["D_00424E00"]`): 491/491 insns. Zero-`frame[3]` `const int &` `inRange`. Ablations: plain C = frame `-0x130` vs `-0x110` (49 diff); no `mtc1` = 490 vs 491 words (37 diff); non-`const D_00424ED0` = 494 vs 491 words (128 diff); by-value `inRange` = 11 diff.
+- `func_00198000` (`src/cod/00198000.cc`, 1,964 B, `mtc1`, `extern_jtbl: ["D_00424F10"]`): 491/491 insns. Zero-`frame[3]` `const int &` `inRange`. Ablations: plain C = 49 diff; no `mtc1` = 37 diff; non-`const D_00424FE0` = 128 diff; by-value `inRange` = 11 diff.
+
+#### Breakable phase + debris update family (5 units, +4,096 B)
+
+- `func_0018F858` (`src/cod/0018f858.c`, 916 B, `sn-2.95.3-136`, `fp_hazard_rules: "mtc1"`, `extern_jtbl: ["D_00423E30"]`): plain C MATCH (229 insns, 19 relocs). Ablation: no `mtc1` -> 55 diff.
+- `func_001B4A18` (`src/cod/001b4a18.c`, 752 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fmove-all-movables"]`, `fp_hazard_rules: "mtc1"`): plain C MATCH (188 insns, 18 relocs). Config reasons: `mtc1` (without it, 186 vs 188 words, 117 diff) and `-f=-fmove-all-movables` (without it, 7 diff — hoists loop invariants into saved registers).
+- `func_001BC748` (`src/cod/001bc748.cc`, 972 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions", "-f=-fmove-all-movables"]`, `fp_hazard_rules: "mtc1"`): SN C++ MATCH (243 insns, 19 relocs). C vs C++ comparison: plain C (`progress/nm_work/s1129/ab_phase5/001bc748_c.c`) is 246 vs 243 words, 241 diff, frame `-0x1A0` vs retail `-0x130` (case 0 `cEffectParam` cannot share `0x0..0x60` with post-switch `debris_update`); SN C++ matches 243/243 in `-0x130`. Single-change ablations: no `mtc1` -> 31 diff; no `-f=-fmove-all-movables` -> 4 diff.
+- `func_001BE198` (`src/cod/001be198.c`, 736 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fmove-all-movables"]`, `fp_hazard_rules: "fdiv,mtc1"`): plain C MATCH (184 insns, 16 relocs). Ablations: `mtc1` only -> 182 vs 184 words (116 diff); `fdiv` only -> 182 vs 184 words (118 diff); no `-f=-fmove-all-movables` -> 7 diff.
+- `func_001C2DA0` (`src/cod/001c2da0.c`, 720 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fmove-all-movables"]`, `fp_hazard_rules: "mtc1"`): plain C MATCH (180 insns, 13 relocs). Ablations: no `mtc1` -> 29 diff; no `-f=-fmove-all-movables` -> 4 diff.
+
+#### Skipped this pass
+
+- `func_00192700` (428 B): skipped: R5900 short-loop pad on loop with forward exit branch (106/107 words match in plain C `sn-2.95.3-136`, `mtc1`; sole diff is a 1-`nop` pad at `+0x18C` in a 3-insn backward-conditional loop with a forward `beqz` exit; logged in `progress/decisions_needed.md`).
+
+### Batch 4: Registered and retail-hash-verified (10 additional functions, +8,488 B; session total 30 functions, +46,260 B)
+
+All 10 units are registered in strict address order in `compile_config.json` and `.gitignore`, pass `scripts/checks/naming_sync.sh` and standalone `c_flags_necessary.sh` (607 per-TU flag keys over 605 TUs), and reproduce both retail SHA-256 hashes (`SLUS_215.03.elf`: `1742f95bef65bdb2…`, `r207.rel`: `ea59932301345e48…`). Also fixed the `Dest_ck` parameter order (`(from, cur, to, max)`) across `002da2d0.c`, `001b7ee0.c`, `001bf5e0.c`, and `0028e580.c`.
+
+- `func_00173820` (`src/cod/00173820.c`, 436 B, `sn-2.95.3-136`, `fp_hazard_rules: "mtc1"`): plain C MATCH (109 insns).
+- `func_001842B0` (`src/cod/001842b0.c`, 1,032 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fmove-all-movables"]`, `fp_hazard_rules: "mtc1"`): plain C MATCH (258 insns).
+- `func_00192270` (`src/cod/00192270.cc`, 1,164 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "mtc1"`): SN C++ MATCH (291 insns). C vs C++ comparison: plain C fails frame reuse on sequential `cVec`/matrix blocks; SN C++ matches 291/291.
+- `func_001A9A30` (`src/cod/001a9a30.cc`, 836 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "mtc1"`): SN C++ MATCH (209 insns). C vs C++ comparison: plain C does not release `inRange`/init temporaries across sibling blocks; SN C++ matches 209/209.
+- `func_001AE928` (`src/cod/001ae928.cc`, 704 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (176 insns). C vs C++ comparison: plain C frame grows past retail `-0xD0` due to unshared init blocks; SN C++ matches 176/176.
+- `func_001B3AB8` (`src/cod/001b3ab8.cc`, 776 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (194 insns). C vs C++ comparison: plain C frame grows past retail due to unshared init blocks; SN C++ matches 194/194.
+- `func_001B7C48` (`src/cod/001b7c48.c`, 664 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdiv,mtc1"`): plain C MATCH (166 insns). Steering note: `CVEC_MUL_TO`/`CVEC_DIV_TO` binding order matches retail without extra locals.
+- `func_001BB548` (`src/cod/001bb548.c`, 1,324 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdiv,mtc1"`): plain C MATCH (331 insns). Steering note: separate `case 44:` / `case 45:` arms (combining gives 329 vs retail 331 words, 214 diffing insns).
+- `func_00277348` (`src/cod/00277348.cc`, 1,248 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "mtc1"`): SN C++ MATCH (312 insns). C vs C++ comparison: plain C does not share sibling block stack slots; SN C++ matches 312/312.
+- `func_0028EBF0` (`src/cod/0028ebf0.c`, 304 B, `sn-2.95.3-136`, `fp_hazard_rules: "mtc1"`): plain C MATCH (76 insns).
+
+#### Skipped / parked this pass
+
+- `cOmSetParam_setOmData` (`0x001C3CB8`, 640 B, `progress/nm_work/s1129/phase8/setOmData.c`): skipped: 157/159 words (2-word diff on loop/branch shape).
+- `func_001A6558` (1,312 B, `progress/nm_work/s1129/phase8/f1a6558_z2.cc`, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`, `extern_jtbl: ["D_004273E0"]`): skipped: 327/327 words, 7 differing insns in `0x21c..0x28c` (`debris_step` inline frame at `0x40($sp)` causes `expand_inline_function` to emit `inline_fp = sp + 64` at `0x21c` and `&tmp = sp + 80` at `0x240`, whereas retail has `addiu $a0, $sp, 0x50` at `0x21c` and `addiu $v1, $sp, 0x40` at `0x248`; plain C `f1a6558_c.c` is 327/327 words, 39 differing insns because `case 3` does not release `0x00..0x3F`).
+
+### Batch 5: Registered and retail-hash-verified (11 additional functions, +11,504 B; session total 41 functions, +57,764 B)
+
+All 11 units are registered in strict address order in `compile_config.json` (UTF-8 preserved) and `.gitignore`, pass `scripts/checks/naming_sync.sh`, `session_check.sh` (all 18 content/build/flag/allowlist checks pass including `c_flags_necessary`), standalone `scripts/checks/dual_compiler_regress.sh` (`exit_code: 0`), and reproduce both retail SHA-256 hashes (`SLUS_215.03.elf`: `1742f95bef65bdb2…`, `r207.rel`: `ea59932301345e48…`). Also added the unused 5th parameter `int groupIdx` to `func_001A34C0` in `src/cod/001a34c0.c` to match retail's 5-argument call site in `func_001A3860` (204/204 insns byte-identical).
+
+- `func_001756D8` (`src/cod/001756d8.cc`, 1,148 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (287 insns, 24 relocs). C vs C++ comparison: plain C is 278 vs 287 words, 243 differing insns (block scoping + `const int &` `inRange` temporaries).
+- `func_00176D60` (`src/cod/00176d60.cc`, 1,148 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (287 insns, 24 relocs). Twin of `func_001756D8` on `D_004213A0`.
+- `func_00180CD8` (`src/cod/00180cd8.c`, 760 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdivdep,mtc1"`): plain C MATCH (190 insns, 19 relocs). Config reason: both `fdivdep` and `mtc1` required for retail FP hazard nops (verified by `c_flags_necessary`).
+- `func_00183980` (`src/cod/00183980.cc`, 2,152 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (538 insns, 44 relocs). C vs C++ comparison: plain C is 532 vs 538 words, 70 differing insns (sibling block stack reuse at `0x30`/`0x40` and `lessThan(int, const int &)` stack temporary). Uses `setVital` (`if (n >= b->hpMax)`), `setPartHp`, and `VU0_SQC2_MEM`.
+- `func_00194080` (`src/cod/00194080.cc`, 1,020 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (255 insns, 20 relocs). C vs C++ comparison: plain C is 249 vs 255 words, 237 differing insns.
+- `func_00198D40` (`src/cod/00198d40.c`, 520 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdivdep"`): plain C MATCH (129 insns, 6 relocs). Config reason: `fdivdep` needed for retail FP division hazard nops (`mtc1` not needed, verified).
+- `func_0019AF80` (`src/cod/0019af80.cc`, 548 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (137 insns, 11 relocs). C vs C++ comparison: plain C is 130 vs 137 words, 70 differing insns.
+- `func_001A26C0` (`src/cod/001a26c0.cc`, 996 B, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`): SN C++ MATCH (249 insns, 21 relocs). C vs C++ comparison: plain C is 242 vs 249 words, 190 differing insns.
+- `func_001A3860` (`src/cod/001a3860.c`, 488 B, `sn-2.95.3-136`): plain C MATCH (115 insns, 8 relocs).
+- `func_001AB168` (`src/cod/001ab168.c`, 1,480 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00427CC0"]`): plain C MATCH (370 insns, 29 relocs). Config reason: retail switch jump table `D_00427CC0` externalized (`config/jtbl_extern_words.txt` updated via `sa_register.py`).
+- `func_001AC370` (`src/cod/001ac370.c`, 1,224 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdivdep,mtc1"`): plain C MATCH (305 insns, 38 relocs). Config reason: both `fdivdep` and `mtc1` required for retail FP hazard nops (verified by `c_flags_necessary`).
+
+### Batch 6: Registered and retail-hash-verified (7 additional functions, +16,740 B; session total 48 functions, +74,504 B)
+
+All 7 units are registered in strict address order in `compile_config.json` (UTF-8 preserved) and `.gitignore`, pass `scripts/checks/naming_sync.sh` (9741 carved functions, 0 mismatch), `scripts/checks/carve_allowlist.py` (3943 tracked carves, all allowlisted), `scripts/checks/c_flags_necessary.py` (626 per-TU flag keys over 624 TUs, every one changes its object), standalone `scripts/checks/dual_compiler_regress.sh` (`exit_code: 0`, `cyg OK=1175/3885, sn OK=2793/3885`), and reproduce both retail SHA-256 hashes (`SLUS_215.03.elf`: `1742f95bef65bdb2…`, `r207.rel`: `ea59932301345e48…`; 668 externalized tables/constants equal retail).
+
+- `func_0016DF38` (`src/cod/0016df38.c`, 3,752 B, `sn-2.95.3-136`, `as: "sn"`, `extern_jtbl: ["D_0041FF00"]`): plain C MATCH. Config reason: `as: "sn"` needed for retail instruction encoding/padding and `D_0041FF00` externalizes retail jump table.
+- `func_001EB030` (`src/cod/001eb030.c`, 1,560 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0042BD20"]`): plain C MATCH. Config reason: `D_0042BD20` externalizes retail jump table.
+- `func_0020CD00` (`src/cod/0020cd00.c`, 1,080 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00431EB0", "D_00432010"]`): plain C MATCH. Config reason: externalizes retail jump tables `D_00431EB0` and `D_00432010`.
+- `func_00214DE0` (`src/cod/00214de0.c`, 3,932 B, `sn-2.95.3-136`, `as: "sn"`, `extern_jtbl: ["D_00436120", "D_00436310"]`): plain C MATCH. Config reason: `as: "sn"` required for retail assembler output and externalizes retail jump tables `D_00436120` and `D_00436310`.
+- `func_0025D0B8` (`src/cod/0025d0b8.c`, 1,472 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00443A20"]`): plain C MATCH. Config reason: `D_00443A20` externalizes retail jump table.
+- `func_00284AF8` (`src/cod/00284af8.c`, 2,944 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00448A70", "D_00448A90"]`): plain C MATCH. Config reason: externalizes retail jump tables `D_00448A70` and `D_00448A90`.
+- `func_002A5EC0` (`src/cod/002a5ec0.c`, 2,000 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0044AD90"]`): plain C MATCH. Config reason: `D_0044AD90` externalizes retail jump table.
+
+#### Skipped / parked this pass
+
+- `func_002E7750` (1,728 B, `drafts/cod/002e7750.cc`): waiting: `c_flags_necessary.py` exits VOID when stripping `-f=-fno-exceptions` from a `.cc` unit with `as: "sn"` (logged in `progress/decisions_needed.md`).
+- `func_0028D7E8` (2,016 B, `drafts/cod/0028d7e8.c`): skipped: clean 1-variable `n = 1; if (motionFlags & 2) { if (!(seqFlags & 0x80)) n = 0; ... }` emits 500 vs 504 words (cross-jumps `movz` instead of copying `$a3` to `$a0` at the merge); the only match (`build/scratch/t_28d7e8_sh2.c`, 504/504) uses an extra local `k = 1; ... n = k;` which would violate `lucas_rulings.md` §3, so left unmatched.
+
+### Batch 7: Registered and retail-hash-verified (6 additional functions, +8,120 B; session total 54 functions, +82,624 B)
+
+All 6 units are registered in strict address order in `compile_config.json` (UTF-8 preserved) and `.gitignore`, pass `scripts/checks/naming_sync.sh` (9757 carved functions, 0 mismatch), `scripts/checks/carve_allowlist.py` (3965 tracked carves, all allowlisted), `scripts/session_check.sh` (all content, build, rel, expected, `c_flags_necessary`, units, score, diff, data_decls, forced_regs, naming_sync, section_owner, registers, tu_complete, social checks pass; only expected `compile_units_tracked` for uncommitted files and `dual_compiler_regress` arg-list limit), standalone `scripts/checks/dual_compiler_regress.sh` (`exit_code: 0`, `cyg OK=1185/3901, sn OK=2799/3901`), and reproduce both retail SHA-256 hashes (`SLUS_215.03.elf`: `1742f95bef65bdb2…`, `r207.rel`: `ea59932301345e48…`; 674 externalized tables/constants equal retail). Also kept `include/godhand/cSnd.h` C89-clean (`unsigned int stateFlags; unsigned int optFlags;`) so `src/cod/001fe1e0.c` (`ee-2.9-991111`) compiles cleanly.
+
+- `func_00164F30` (`src/cod/00164f30.c`, 1,700 B, `sn-2.95.3-136`, `as: "sn"`, `fp_hazard_rules: "fdivdep"`): plain C MATCH. Config reason: `as: "sn"` needed for retail instruction encoding/padding and `fdivdep` required for FP division hazard nops.
+- `func_00245538` (`src/cod/00245538.c`, 664 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0043D0F0", "D_0043D2B0"]`): plain C MATCH. Config reason: externalizes retail jump tables `D_0043D0F0` and `D_0043D2B0`.
+- `func_00271810` (`src/cod/00271810.c`, 1,692 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00446360", "D_00446380"]`): plain C MATCH. Config reason: externalizes retail jump tables `D_00446360` and `D_00446380`.
+- `func_00285C58` (`src/cod/00285c58.c`, 608 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00448AD0"]`): plain C MATCH. Config reason: externalizes retail jump table `D_00448AD0`.
+- `func_002C90A0` (`src/cod/002c90a0.c`, 1,832 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0044CC50"]`): plain C MATCH. Config reason: externalizes retail jump table `D_0044CC50`.
+- `func_002CEA00` (`src/cod/002cea00.c`, 1,624 B, `sn-2.95.3-136`, `as: "sn"`): plain C MATCH (406 insns, 20 relocs; uses `*(unsigned long *)&v->stateFlags` for the 64-bit load without modifying `cSnd.h`). Config reason: `as: "sn"` needed for retail instruction encoding.
+
+#### Stopped here / Resume point for Batch 8 (not registered yet; all files in `src/` and `include/` clean at Batch 7)
+
+Stalled permuter for `func_001377E8` was killed; no permuter or compile processes are running.
+
+**4 functions already 100% matched in `build/scratch/` (+3,856 B, ready to clean up and register as Batch 8):**
+- `func_0024BDA0` (380 B, `sn-2.95.3-136`): `MATCH (95 insns)` in `build/scratch/t_24bda0_p.c`.
+- `func_001067B8` (1,084 B, `sn-2.95.3-136`, `.cc`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "fdiv,sqrt"`): `MATCH (271 insns, 10 relocs)` in `build/scratch/t_1067b8.cc` (verify `FPU_SQRT_S` / `__builtin_sqrtf` compliance before registering).
+- `func_00124540` (1,772 B, `sn-2.95.3-136`, `.cc`, `c_flags_add: ["-f=-fno-exceptions"]`, `extern_jtbl: ["D_0041C830"]`): `MATCH (443 insns, 39 relocs)` in `build/scratch/t_124540.cc` (before registering to `src/cod/00124540.cc`, replace the `__asm__("...")` alias prototypes by omitting `cEmManage.h` and declaring `func_00291010` / `cEmManage_GetTargetNear` directly inside `extern "C"`, then re-verify `MATCH`).
+- `func_0030D358` (620 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00450550"]`): `MATCH (155 insns, 76 relocs)` in `build/scratch/t_30d358_b.c`.
+
+**Skipped / parked while scouting Batch 8:**
+- `func_002C5EA8` (1,704 B, `drafts/cod/002c5ea8.c`): skipped: `SKIP cvtws` (matches 418/426 insns with `--fp-hazard-rules mtc1 --extern-jtbl D_0044C300`, sole 8 diffs are the 4 retail `cvt.w.s $f0, $f0` conversions where every compiler emits `trunc.w.s`).
+- `func_001329C0` (992 B, `build/scratch/t_1329c0_direct_mem.c`, `fp_hazard_rules: "fdiv"`): parked at 5 differing insns (247/247 words; sole diff is `$v0`/`$v1` swap between `self->pos` and `&tmp` at `+0x6C..+0x94`).
+- `func_001EA1F8` (1,592 B, `build/scratch/t_1ea1f8_base.c`, `as: "sn"`, `extern_jtbl: ["D_0042BCC0"]`): parked at 6 differing insns (398/398 words; `0x50..0x58` `dog` pointer scheduling + `0xb8`/`0x110` null-check jump threading).
+- `func_0013DB50` (828 B, `build/scratch/t_13db50.cc`, `extern_jtbl: ["D_0041DF40"]`): waiting on 1-line C++ cast `return (cIDPathPt *)ent->part[0];` in `include/godhand/cIDBase.h:167` (also unblocks `00162298.c` C++ test).
+- `func_002769A8` (736 B, `build/scratch/t_2769a8_t1_uc_andff.cc`): parked at 6 differing insns (184/184 words).
+- `func_00162298` (1,160 B, `drafts/cod/00162298.c`, `as: "sn"`): parked at 2 differing insns (`addiu $a0, 5` vs `$v1` at `+0x278`).
+- `func_002E64B0` (952 B, `drafts/cod/002e64b0.c`): parked at 237/238 words (1 delay slot at `cObj_setMeshValue`).
+- `CustomIDWork_Main` (`002d5de0.c`, 1,712 B, `as: "sn"`, `fp_hazard_rules: "fdivdep"`): exact 428/428 words, 55 differing insns.
+
+
+
+
+

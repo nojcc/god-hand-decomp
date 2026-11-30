@@ -1,18 +1,11 @@
 /* sn-2.95.3-136 */
 #include "godhand/cEm00.h"
 #include "godhand/mtx.h"
-#include "godhand/cEmLinked.h"
+#include "godhand/cloth.h"
 #include "godhand/sceVu0.h"
-
 
 #define EM_CLOTH_DRIFT_FIRST  0x270     /* enemy numbers 0x270..0x274 */
 #define EM_CLOTH_DRIFT_LAST   0x274
-
-/* The cloth state an enemy passes in; only the drift vector is named. */
-typedef struct EmCloth {
-    char unk00[0x60];
-    cVec drift;                         /* 0x60 sideways push, turned with the enemy */
-} EmCloth;
 
 /* Steps an enemy's cloth; enemies 0x270 to 0x274 first get a small push turned to their heading. */
 __attribute__((section(".text.EmClothMove")))

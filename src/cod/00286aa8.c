@@ -5,8 +5,6 @@
 /* sn-2.95.3-136 matched TU. */
 
 extern unsigned char D_005864F0[];
-extern void Add_nullspeed(void *a0);
-extern void func_002A74E0(void *a0, void *a1, int a2);
 
 #include "godhand/vu0.h"
 #include "godhand/cGameObjFn.h"
@@ -108,7 +106,7 @@ __attribute__((section(".text.func_00286AA8"))) void func_00286AA8(cEm00 *self)
             if ((self->gotoFlags & 8) == 0)
                 break;
         doit:
-            func_002A74E0(self, &self->unk1590, 1);
+            func_002A74E0((cGameObj *)self, &self->unk1590, 1);
             func_002A7CA0((cGameObj *)self, &self->unk1570);
             self->stepArg = 0;
             self->mode = 0;

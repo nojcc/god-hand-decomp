@@ -215,6 +215,11 @@ int cCollisionSolidManage_pushBoxBox(cCollisionSolidManage *self, cCollisionSoli
 
 /* Nonzero when the bounds amin..amax and bmin..bmax overlap; self isn't read. */
 int func_00135250(cCollisionSolidManage *self, float *amin, float *amax, float *bmin, float *bmax);
+/* Closest point on triangle a, b, c to center, written to *out (assembly). */
+void func_00135348(cVec *out, cVec *center, cVec *a, cVec *b, cVec *c);
+/* Nonzero when the sphere at center with radius touches triangle a, b, c; on a
+ * hit, copies the closest point on the triangle into hit if hit is non-null. */
+int SphereTriangle(cVec *center, float radius, cVec *a, cVec *b, cVec *c, cVec *hit);
 /* Nonzero when sphere a of unit ua touches sphere b of unit ub (assembly). */
 int func_00134CB0(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua, cCollisionSolidObj *a,
                   cCollisionSolidManageUnit *ub, cCollisionSolidObj *b);
@@ -242,5 +247,11 @@ int ChkCollScrWall(struct cGameObj *obj, float radius, cVec *hit, unsigned int a
 /* Floor test of obj within range of its position; the hit point goes to hit
  * (assembly; obj and hit as for ChkCollScrWall, the others as its callers pass them). */
 int func_001329C0(struct cGameObj *obj, cVec *hit, int a2, void *a3, float range);
+
+/* Build two world-space boxes from matrices and full sizes and test overlap via func_00136A88. */
+int func_002BD828(void *mtxA, cVec *sizeA, void *mtxB, cVec *sizeB);
+
+/* Segment-capsule vs point check from p0 to p1 against target within r0 + r1; optionally writes distance and closest point. */
+int func_002DAA40(const cVec *p0, const cVec *p1, const cVec *target, float *outDist, cVec *outPos, float r0, float r1);
 
 #endif

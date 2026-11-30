@@ -2,6 +2,9 @@
 #ifndef GODHAND_RAND_H
 #define GODHAND_RAND_H
 
+/* A random 32-bit integer (wraps func_0030F348). */
+int irand(void);
+
 /* A random float in [0, 1) (assembly). */
 float func_0030F518(void);
 

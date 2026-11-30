@@ -174,7 +174,11 @@ void cEmManage_ReleaseEmAll(cEmManage *self);
 int cEmManage_findFreeSlot(cEmManage *self);
 int cEmManage_countKind(cEmManage *self, int kind);
 int cEmManage_ChkActiveEm(cEmManage *self, cEmActor *em);
+struct cGameObj;
+
 int func_002919C0(cEmManage *self, int unused, int emNo);
+/* Search for a target in front of pos within range and angle (assembly). */
+struct cGameObj *func_00291010(cEmManage *self, cVec *pos, float dir, float range, float angle, void *skip, int mode, int arg4);
 /* The nearest listed enemy within range and angle of dir from pos, other than skip (mode 0 or 2 selects which kinds count). */
 cEmActor *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float range, float angle, cEmActor *skip, int mode);
 int cEmManage_ckEnemyActiveNear(cEmManage *self, cVec *pos, float radius);

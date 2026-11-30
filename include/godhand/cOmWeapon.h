@@ -34,7 +34,10 @@ typedef struct cOmWeapon {
     float fallSpeed;                        /* 0x630 */
     char unk634[0xC];
     cVec vel;                               /* 0x640 launch velocity */
-    char unk650[0x10];
+    struct cDamageGive *give;               /* 0x650 */
+    int giveNode;                           /* 0x654 */
+    struct cDamageGive *give2;              /* 0x658 */
+    char unk65C[4];
     float life;                             /* 0x660 frames left before a dropped weapon breaks */
     unsigned char unk664;                   /* 0x664 */
     unsigned char unk665;                   /* 0x665 */
@@ -74,5 +77,7 @@ typedef char cOmWeapon_size_check[(sizeof(cOmWeapon) == 0x790) ? 1 : -1];
 /* Once per weapon: cast a line from posA to pos and, on a water surface,
  * splash and play the splash sound. */
 void LineObj_checkWaterHit(cOmWeapon *self);
+void func_001C9AF0(cOmWeapon *self);
+void func_001CA238(cOmWeapon *self);
 
 #endif

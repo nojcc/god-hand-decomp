@@ -31,7 +31,7 @@
 /* Bits of flags2 (0x5B8). */
 #define COMBASE_FLAG_HIDDEN   0x40      /* bit 6 */
 #define COMBASE_FLAG_FALL     0x10      /* bit 4 */
-#define COMBASE_OBJ_HELD      0x10      /* objFlags bit 4 */
+#define COMBASE_OBJ_HELD      0x10u     /* objFlags bit 4 */
 
 typedef struct cOmBase {
     CGAMEOBJ_FIELDS                         /* 0x000..0x5AC */
@@ -82,5 +82,16 @@ static __inline__ cOmBase *cOmBase_childAtIdx(cOmBase *b, int *frame, int idx)
 
 /* The anchor point objects are placed and turned around (func_00249770, cGameObj_placeBeforeAnchor). */
 extern cVec D_005850B0;
+
+typedef struct cOmTreasureBox {
+    cOmBase base;                       /* 0x000 */
+    char unk5E0[0x20];
+    unsigned int unk600;                /* 0x600 bit 0 set: cOmea_ChkTreasureBox offers no button */
+    int prize;                          /* 0x604 item id drawn from the prize table */
+    cOmBase *item;                      /* 0x608 the prize object shown over the box */
+    int timer;                          /* 0x60C */
+} cOmTreasureBox;
+
+void func_001BEBA0(cOmTreasureBox *self);
 
 #endif

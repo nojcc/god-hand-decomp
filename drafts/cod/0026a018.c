@@ -1,14 +1,14 @@
 /* sn-2.95.3-136 */
-/* NON_MATCHING func_0026A018 (sn-2.95.3-136, fp_hazard_rules fdiv): 4 instructions off. In the
- * subtraction retail holds head->pos in v1 and &tmp_ in v0 (this C swaps them). Writing the
- * subtraction as a block with the non-volatile VU0_ZERO_VSUB_XYZ_TO gives the registers but schedules
- * the head->pos load before the mov.s that saves yaw (2 off). The copy into dir has no self-check. */
+/* NON_MATCHING func_0026A018 (sn-2.95.3-136, fp_hazard_rules fdiv): 2 instructions off. Using a
+ * frame record with VU0_ZERO_VSUB_XYZ_TO gets retail's v1/v0 registers for head->pos and &f.diff,
+ * but schedules lw(head->pos) before mov.s($f22, $f0). Splitting the VU0 ops with a head->pos
+ * local keeps mov.s first but puts head->pos in v0 (also 2 off). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
 #include "godhand/cEm00.h"
 #include "godhand/cModel.h"
-#include "godhand/cVec.h"
+#include "godhand/vu0.h"
 #include "godhand/capVu0.h"
 #include "godhand/cCamera.h"
 #include "godhand/player.h"
@@ -16,41 +16,58 @@
 
 #define HEAD_PART 37
 
-/* Enemy 0x264: turn the head part toward a point 1.7 above the player, at most 45 degrees off the
- * body's back direction, by speedRate * 3 degrees a frame. */
+typedef struct HeadFrame {
+    cVec target;
+    cVec dir;
+    cVec ang;
+    int count;
+    char unk34[0xC];
+    cVec work;
+    cVec diff;
+} HeadFrame;
+
+#define HEADFRAME_OFFSET(field) ((int)&((HeadFrame *)0)->field)
+
+/* Enemy 0x264: returns immediately for any other emNo or if child 37 is missing; otherwise turns
+ * the head part toward a point 1.7 above the player, clamped to 45 degrees off the body's back
+ * direction, by speedRate * 3 degrees a frame, and sets CPARTS_EXTRA_YAW. */
 __attribute__((section(".text.func_0026A018")))
 void func_0026A018(cEm00 *self)
 {
     if ((self->emNo ^ 0x264) == 0) {
         cGameObj *pl = Getplayer();
-        cVec target;
-        cVec dir;
-        cVec ang;
-        int frame[3];
-        CVEC_TEMPS;
+        HeadFrame f __attribute__((aligned(16)));
         cOmBase *head;
         float yaw;
         float len;
+        cVec *p;
 
-        CVEC_ZERO(target);
-        CVEC_ZERO(dir);
-        CVEC_ZERO(ang);
-        CVEC_ASSIGN(target, pl->pos);
-        target.y += 1.7f;
-        head = cOmBase_childAt((cOmBase *)self, frame, HEAD_PART);
+        VU0_SQC2_VF0_MEM(&f.target, 0);
+        VU0_SQC2_VF0_MEM(&f.dir, 0);
+        VU0_SQC2_VF0_MEM(&f.ang, 0);
+        p = pl->pos;
+        if (&f.target != p) {
+            f.target.x = p->x;
+            f.target.y = p->y;
+            f.target.z = p->z;
+        }
+        f.target.y += 1.7f;
+        head = cOmBase_childAt((cOmBase *)self, &f.count, HEAD_PART);
         if (head != 0) {
             yaw = Adjust_theta(self->rot.y + 3.1415927f);
-            CVEC_SUB(&target, head->pos);
-            dir.x = ret_.x;
-            dir.y = ret_.y;
-            dir.z = ret_.z;
-            FPU_SQRT_S(len, dir.x * dir.x + dir.z * dir.z);
-            ang.x = -capVu0Atan2(dir.y, len);
-            ang.y = capVu0Atan2(dir.x, dir.z);
-            ang.x = Turn_dest_dir(ang.x, 0.0f, 0.7853982f);
-            ang.y = Turn_dest_dir(yaw, ang.y, 0.7853982f);
-            head->rot.x += Turn_dest_dir(head->rot.x, ang.x, self->speedRate * 0.05235988f);
-            head->extraYaw += Turn_dest_dir(head->extraYaw, ang.y, self->speedRate * 0.05235988f);
+            VU0_ZERO_VSUB_XYZ_TO(&f.diff, 0, &f.target, head->pos);
+            VU0_LQC2(4, &f.diff, 0);
+            VU0_SQC2(4, &f, HEADFRAME_OFFSET(work));
+            f.dir.x = f.work.x;
+            f.dir.y = f.work.y;
+            f.dir.z = f.work.z;
+            FPU_SQRT_S(len, f.dir.x * f.dir.x + f.dir.z * f.dir.z);
+            f.ang.x = -capVu0Atan2(f.dir.y, len);
+            f.ang.y = capVu0Atan2(f.dir.x, f.dir.z);
+            f.ang.x = Turn_dest_dir(f.ang.x, 0.0f, 0.7853982f);
+            f.ang.y = Turn_dest_dir(yaw, f.ang.y, 0.7853982f);
+            head->rot.x += Turn_dest_dir(head->rot.x, f.ang.x, self->speedRate * 0.05235988f);
+            head->extraYaw += Turn_dest_dir(head->extraYaw, f.ang.y, self->speedRate * 0.05235988f);
             head->partFlags |= CPARTS_EXTRA_YAW;
         }
     }

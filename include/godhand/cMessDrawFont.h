@@ -57,4 +57,6 @@ typedef struct cMessDrawFrame {
     int unk8;                       /* 0x8 */
 } cMessDrawFrame;
 
+void cMessDrawFont_draw(cMessDrawFont *self, float *outW, float *outH);
+
 #endif

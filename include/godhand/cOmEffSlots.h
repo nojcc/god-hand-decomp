@@ -38,4 +38,7 @@ typedef struct cOmEffSlots {
 
 typedef char cOmEffSlots_chk_size[sizeof(cOmEffSlots) == 0x9E0 ? 1 : -1];
 
+int func_00196188(cOmEffSlots *self);
+int func_001977B0(cOmEffSlots *self);
+
 #endif /* GODHAND_COMEFFSLOTS_H */

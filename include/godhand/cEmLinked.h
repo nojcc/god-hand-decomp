@@ -43,6 +43,8 @@ typedef struct cEmLinked {
 typedef char cEmLinkStep_size_check[(sizeof(cEmLinkStep) == 0x5C) ? 1 : -1];
 typedef char cPtRec_size_check[(sizeof(cPtRec) == 0xA0) ? 1 : -1];
 
+/* Initialise the push step's points and links on the model; a3 and a4 set damping/limits. */
+void func_001038E0(void *self, void *work, void *model, float a3, float a4);
 /* Runs the push step: the step work and the model it moves. */
 void func_00104010(void *self, void *work, void *model);
 /* Snap each of work's points in rec to its part: world position from the part's matrix,

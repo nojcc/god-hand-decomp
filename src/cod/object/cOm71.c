@@ -3,7 +3,6 @@
 #include "godhand/motion.h"
 #include "godhand/cOm71.h"
 
-extern float SetMotionStep(void *a0, float f);
 
 __attribute__((section(".text.cOm71_SetMotionWait")))
 void cOm71_SetMotionWait(void *a0) {

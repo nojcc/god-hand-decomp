@@ -1,12 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00Fn.h"
-
-extern void EmClothInit(int, char *, char *, char *);
-
+#include "godhand/cloth.h"
 #include "godhand/vu0.h"
-
-
-
 
 __attribute__((section(".text.func_0028CDD0")))
 void func_0028CDD0(cEm00 *self)
@@ -45,7 +40,7 @@ void func_0028CDD0(cEm00 *self)
         }
         *(char **)((char *)self + 0x1630) = p;
         if (p != 0) {
-            EmClothInit(self->emNo, (char *)self, p, (char *)self + 0x15B0);
+            EmClothInit(self->emNo, (cObj *)self, p, (EmCloth *)((char *)self + 0x15B0));
         }
         break;
     }

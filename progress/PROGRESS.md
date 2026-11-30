@@ -692,3 +692,76 @@ Not a checkpoint: the header merge, the held registrations and the full and cold
 - Headers: new cSubScrShopMain.h and sysFlags.h (SysFlagWords, moved from 001496c0.c); prototypes for cIDManager_setIDData, func_002D9778 and GetJacket (now `cGameObj *`, definition in 000000.c retyped in place).
 - Reverted: 001689e8.c's move to the shared record (it needed byte-pointer casts; decision row) and a C++-only cast in cIDBase.h.
 - Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail. session_check passes (dual_compiler_regress run on its own); naming_sync passes; -Wall 0 new.
+
+### Batch 247 (retry list: Lucas VU0 form & EmClothInit)
+- Matched: `func_00260438` (536 B, `src/cod/00260438.c`, plain C with Lucas's VU0 frame-record form) and `EmClothInit` (3,804 B, `src/cod/002de980.c`, plain C with `extern_jtbl D_0044DDE0`): +4,340 B (`matched_code` 1,693,600 / 2,836,320 = 59.7112%, 9,582 / 10,573 functions).
+- Draft improved: `func_0026A018` (`drafts/cod/0026a018.c`, 4 -> 2 off, NM closer candidate). Skipped: `func_001038E0` (dead `childAt` return checks DCE'd).
+- Headers & cleanup: added `EmCloth`/`EmClothInit`/`EmClothMove` to `cloth.h`, `func_00260438` to `cEm00.h`, `func_001038E0` to `cEmLinked.h`; dropped duplicate local externs across 9 callers; fixed stale `func_002AC6E0`/`func_002AC878` rows in `progress/retry_after_rules.md` (moved to Section 5 as 2-off NM closer candidates).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail. `session_check` passes (`dual_compiler_regress` passes run alone); `naming_sync` passes; `-Wall` 0 new warnings.
+
+### Batch 248 (Step 1 quick checks + all 13 Step 2a port-list drafts — crossed 60%!)
+- Matched (16 functions, +21,952 B; `matched_code` 1,715,912 / 2,836,320 = 60.4978%, 9,599 / 10,573 functions):
+  - Step 1: `func_00326370` (20 B, `003260.c`), `func_003781F8` & `func_00378398` (416 B each, `003781f8.c`, `fp_hazard_rules: mtc1`, plain `(int)f`).
+  - Step 2a (all 13 port-list drafts): `func_001101A8` (2,424 B), `func_00110B20` (888 B), `func_00115310` (968 B), `SphereTriangle` (564 B, Lucas VU0 frame-record form), `func_00165EB8` (740 B, `as: sn`), `func_001FDEA8` (220 B), `func_00231AC0` (2,620 B, `as: sn`), `func_00233DD8` (1,424 B), `func_0023F028` (1,440 B), `func_00253DE8` (1,636 B), `func_00268068` (924 B, `as: sn`), `func_002873B8` (2,708 B), `func_0028B190` (3,348 B). Deleted all 15 matched drafts.
+- Headers: prototypes added to `menuKey.h`, `SndCurve.h`, `cCollisionSolid.h`, `cObjBaseFn.h`, `cEm00Fn.h`, `cGameObjFn.h`, `motion.h` (dropped 18 stale local `SetMotionStep` externs), `player.h`, `cEmManage.h`, `adxsjd.h`, `rand.h`, `cModelFn.h`; retyped `GetSeqSEBase` in `000000.c` and `Add_nullspeed` in `001ee1c0.c`.
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (579 externalized tables equal retail). `session_check` passes (`c_flags_necessary` PASS; `dual_compiler_regress` PASSES standalone, 3,814 TUs); `naming_sync` passes; `-Wall` 0 warnings across all 14 new units.
+
+### Batch 249 (Step 2b + Step 2c re-ports — crossed 63.5% & 91.1% functions!)
+- Matched (27 functions, +66,820 B; `matched_code` 1,801,764 / 2,836,320 = 63.5247%, 9,636 / 10,573 functions = 91.1378%):
+  - Player (`pl00`): `func_0010F720` (1,780 B), `func_00112CB8` (1,392 B).
+  - Objects/weapons/Poker: `func_001B4528` (948 B, `as: sn`), `func_001BEBA0` (1,856 B, `as: sn`), `func_001CA238` (912 B, `fp_hazard_rules: sqrt`), `func_001D8480` (1,812 B, `fdiv`), `func_001D94D0` (2,000 B, `fdiv`), `func_001DAEC0` (1,408 B, `as: sn` + `fdiv`).
+  - Enemies (`cEm00`, 13 retired/held matches = 46,952 B): `func_001191A0` (1,452 B), `func_0021FD50` (14,112 B!), `func_00224A28` (1,764 B, `as: sn`), `func_002269F0` (2,736 B), `func_00229D08` (1,360 B), `func_0022FAE0` (5,180 B), `func_00232500` (3,400 B, `as: sn`), `func_00243408` (1,432 B), `func_0024C3C8` (5,812 B, `as: sn`), `func_0024DA80` (5,584 B, `as: sn`), `func_0025B158` (1,100 B), `func_0025F1F0` (2,088 B), `func_0026B600` (996 B).
+  - Game/font/esp/system/newlib: `func_002A67D0` (1,096 B, `call_loop_pad`), `cMessDrawFont_draw` (1,248 B), `func_002F5588` (312 B), `func_002FD078` (1,204 B, `as: sn` + `fdiv`), `func_00394828` (1,004 B), `__svfscanf` (2,832 B, verbatim newlib `vfscanf.c`). Deleted all 17 matching drafts.
+- Headers: updated `cEm00.h`, `cEm00Fn.h`, `cGameObj.h`, `cGameObjFn.h`, `cOmBase.h`, `cOmWeapon.h`, `cDamageUnit.h`, `cPathMover.h`, `pl00.h`, `Poker.h`, `PokerFn.h`, `gameWork.h`, `cCoreSave.h`, `cFont.h` (+ `0013e908.c`), `cMessDrawFont.h` (+ `002b1c80.c`), `cRecordIndex.h`, `espSys.h`, `regTbl.h` (+ `00394dd8.c`), and `newlibStdlib.h` (+ `00150078.c`/`00150048.c`/`0014e598.c` true ANSI C return types).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (649 externalized tables equal retail). `session_check`: `c_flags_necessary` PASS, `units`/`score`/`diff`/`naming_sync` PASS; `dual_compiler_regress --only` PASSES 33/33; `-Wall` 0 warnings across all 27 new units.
+
+### Batch 250 (completed Step 2b + Step 3 families F08/F05/F20 — crossed 64.3%!)
+- Matched (9 functions, +10,728 B; `matched_code` 1,825,076 / 2,836,320 = 64.3466%, 9,660 / 10,573 functions = 91.3648%):
+  - Step 2b completion (100% of Steps 1 & 2 done): `DogRace_Load` (1,680 B, `001e97b0.c`, `fp_hazard_rules: mtc1`, `as_flags: ["-g"]`), `cSndSeVoice_Play` (1,144 B, `002ce588.c`, `fp_hazard_rules: mtc1`).
+  - F08 (1/5): `func_0028CB90` (572 B, `0028cb90.c`, Lucas VU0 `SwingFrame`, `fp_hazard_rules: fdiv`, `extern_jtbl D_00449B70`).
+  - F05 (5/5 — entire family matched!): SN C++ units `func_001890B0` (1,316 B, `001890b0.cc`), `func_001902F8` (1,616 B, `001902f8.cc`), `func_00196188` (1,132 B, `00196188.cc`), `func_001977B0` (1,132 B, `001977b0.cc`), `func_001A0E98` (1,356 B, `001a0e98.cc`), all `-f=-fno-exceptions`.
+  - F20 (1/2): `func_0012B618` (780 B, `0012b618.cc`, SN C++ `Vec4`, `fp_hazard_rules: fdiv`, `-f=-fno-exceptions`). Deleted superseded drafts `0012b618.c`, `00196188.c`, `0028cb90.c`.
+- NM closer candidates logged: `func_0012AC98` (F20 twin, 2 off), remaining 4 F08 (5 off), 4 open F07 (4 off), F19 (2×884 B, exact frame, 2 words off), F06 (4 funcs / 5,528 B, exact 309/309 words & `-0x140` frame on `func_001712C8`, 69 diff insns).
+- Headers: updated `DogRace.h`, `cSnd.h`, `cEm00Fn.h`, `pl00.h`, `cOmEffSlots.h`, `cOmBaseFn.h`.
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (654 externalized tables equal retail). `session_check` (Docker): all checks PASS including `carve_allowlist`, `c_flags_necessary` (607/605 OK), and `dual_compiler_regress --only` (3/3 `.c` OK); zero warnings across all 9 new units.
+
+### Batch 251 (Step 4 256 B – 1 KB sweep + `vu0.h` `=m` proposal — crossed 64.9% & 91.5% functions!)
+- Matched (7 functions, +4,436 B; `matched_code` 1,840,960 / 2,836,320 = 64.9066%, 9,678 / 10,573 functions = 91.5350%):
+  - `func_0010C5A8` (904 B, `src/cod/0010c5a8.c`, plain C `cVec.h`, `fp_hazard_rules: sqrt`),
+  - `func_001BC300` (568 B, `src/cod/001bc300.cc`, SN C++ `-f=-fno-exceptions`; C baseline 147 vs 142 words, `-176` vs `-0xC0`),
+  - `func_00270DB0` (916 B, `src/cod/00270db0.c`, plain C, `extern_jtbl D_00446010`),
+  - `func_0028A2E8` (436 B, `src/cod/0028a2e8.c`, plain C),
+  - `func_002BD828` (476 B, `src/cod/002bd828.c`, plain C),
+  - `func_002DAA40` (680 B, `src/cod/002daa40.c`, plain C, `fp_hazard_rules: sqrt`),
+  - `func_00304F80` (456 B, `src/cod/00304f80.c`, plain C, `fp_hazard_rules: fdiv`).
+- Proposal added to `progress/decisions_needed.md`: `VU0_VADD_XYZ_IP_TO` / `VU0_VSCALE_XYZ_TO` (`=m` output constraints in `vu0.h`), unlocking 4 exact matches (+3,656 B: F18 `func_002F6740`/`func_002F7918`, F17 `func_001430E8`/`func_001661D8`) and bringing F09 (2×1,544 B) + `func_001F85D0` (572 B) within reach (+7,316 B total).
+- NM closer candidates logged: F13 (`func_001C7310`/`cOmSub_setEndPos`, 2 off C), `func_001C86E8` (2 off), `func_00100530` (4 off), `func_001CFE88` (27 off), `func_002FDE60` (exact 157/157w), `func_00123160` (exact 190/190w), `func_002FCD60` (exact 138/138w), `func_001F8AD8` (exact 197/197w), plus `func_001EC540`, `func_0028AE18`, `func_002DACE8`, `func_001B5B30`, `func_002769A8`, `func_00360B18`.
+- Headers: prototypes added to `pl00Fn.h`, `cOmDoor.h`, `cEm00Fn.h`, `cCollisionSolid.h`, `espSys.h`; added `func_002DAA40` to `config/symbol_addrs.txt`.
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (656 externalized tables equal retail). `session_check` (Docker): all checks PASS including `c_flags_necessary`, `carve_allowlist`, `naming_sync`, and standalone `dual_compiler_regress --only` (6/6 `.c` units); zero warnings on all 7 new units.
+
+### Batch 252 (Step 4 256 B – 1 KB sweep — crossed 65.00% code!)
+- Matched (8 functions, +3,516 B; `matched_code` 1,844,476 / 2,836,320 = 65.0306%, 9,686 / 10,573 functions = 91.6107%):
+  - SN `FPU_SQRT_S` (zero `-ffast-math`, `fp_hazard_rules: sqrt`): `func_001C86E8` (580 B, `src/cod/001c86e8.c`), `func_002DACE8` (636 B, `src/cod/002dace8.c`). Deleted superseded drafts `drafts/cod/001c86e8.c` and `drafts/cod/002dace8.c`.
+  - CRI `cygnus-2.96` (`c_flags_drop: ["-f=-freorder-blocks"]`): `func_003315D8` (284 B, `src/cod/003315d8.c`), `func_00331718` (488 B, `src/cod/00331718.c`, `extern_jtbl D_00453F40`), `srd_exec_hst` (460 B, `src/cod/00331900.c`, `extern_jtbl D_00453F70`), `func_003452D8` (436 B, `src/cod/003452d8.c`), `func_00360950` (340 B, `src/cod/00360950.c`), `func_00360B18` (292 B, `src/cod/00360b18.c`). (6/6 on every no-draft CRI 256–560 B function in `asm/cod/000000.s`!)
+- Symbols/config: added `func_00331718` and `func_00360B18` to `config/symbol_addrs.txt`, 8 `!src/cod/...` allowlist lines to `.gitignore`, and 2 jump-table entries (`D_00453F40`/`D_00453F70`) to `config/jtbl_extern_words.txt`.
+- NM closer candidates logged: `func_001F00E8` (2 off), `func_002F5020` (exact 193/193w, `$s1`/`$s2` swap), `func_002ADC70` (186 vs 184w), `func_00334310` (2 off), `func_0033A730`/`func_0033A8D0`/`func_0033AA48` (1 off each), `ADXSTMF_SetupHandleMember` (3 off), `func_0033D090` (7 off). Skipped `func_00325C90` (off-limits split problem).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (658 externalized tables equal retail). `session_check` (Docker): 18 pass including `c_flags_necessary`, `carve_allowlist`, `naming_sync`, and standalone `dual_compiler_regress --only` (8/8 `.c` units); zero warnings on all 8 new units.
+
+### Batch 253 (large 716 B – 1,128 B CRI units — crossed 65.8% code!)
+- Matched (6 functions, +5,924 B; `matched_code` 1,867,136 / 2,836,320 = 65.8295%, 9,699 / 10,573 functions = 91.7337%):
+  - `adxt_stat_decinfo` (1,036 B, `src/cod/0032c5f8.c`), `func_0032FC38` (1,096 B, `src/cod/0032fc38.c`), `func_00337728` (716 B, `src/cod/00337728.c`), `func_00337DE0` (976 B, `src/cod/00337de0.c`), `sfply_ResetHn` (972 B, `src/cod/00358aa8.c`), `func_003670E8` (1,128 B, `src/cod/003670e8.c`, leaf). All `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`.
+- Skips & SN C++ measurements logged: `cvt.w.s` skips (`cOmSetParam_setOmData`, `func_0016DC18`, `cCoreSave_translateSaveItem`), split-problem skip (`func_00325C90`), SN C++ NM closer candidates (`func_002FCD60` 7 diff / exact 138w, `func_001EC540` 10 diff / exact 184w).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail. `session_check` (Docker): 18 pass including `c_flags_necessary` (1087s), `carve_allowlist`, `naming_sync`, and standalone `dual_compiler_regress --only` (6/6 `.c` units); zero `-Wall -Werror` warnings on all 6 new units.
+
+### Batch 254 (5 giant 1,188 B – 3,176 B CRI MPEG units — crossed 66.15% code!)
+- Matched (5 functions, +9,244 B; `matched_code` 1,876,380 / 2,836,320 = 66.1554%, 9,704 / 10,573 functions = 91.7809%):
+  - `mpsdec_DecSysHd` (2,156 B, `src/cod/00367550.c`), `func_00367DC0` (3,176 B, `src/cod/00367dc0.c`, leaf), `func_00369478` (1,188 B, `src/cod/00369478.c`, leaf), `MPV_IsEmptyPpic` (1,340 B, `src/cod/00369920.c`), `func_00372028` (1,384 B, `src/cod/00372028.c`, leaf). All `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`.
+- Skips logged: `mpvhdec_DecPscSj` (1,512 B) and `mpvhdec_DecShcSj` (1,728 B) — `movn` start-code skip requires dead store (same blocker as `drafts/cod/0036ae70.c`).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail. `session_check` (Docker): 18 pass including `c_flags_necessary` (723s), `carve_allowlist`, `naming_sync` (9,746 carves / 0 mismatch), and standalone `dual_compiler_regress --only` (5/5 `.c` units); zero `-Wall -Werror` warnings on all 5 new units.
+
+### Batch 255 (5 large 948 B – 2,008 B CRI/MPEG units — crossed 66.70% code!)
+- Matched (5 functions, +7,404 B; `matched_code` 1,891,904 / 2,836,320 = 66.7028%, 9,715 / 10,573 functions = 91.8850%; includes concurrent NM-closer matches):
+  - `adxstmf_stat_exec` (1,060 B, `src/cod/003284b8.c`, uses `ADXStm.h`/`criAix.h`, zero `goto`s), `func_0032F580` (948 B, `src/cod/0032f580.c`, uses `criAix.h`), `func_00343340` (1,876 B, `src/cod/00343340.c`, uses `mwsfHn.h`), `mpvhdec_DecPscSj` (1,512 B, `src/cod/0036b0f0.c`, uses `MpvHandle.h`/`criAix.h` — unblocked Batch 254 skip without dead store), `parseShc` (2,008 B, `src/cod/0036e380.c`, replaced and deleted `drafts/cod/0036e380.c`). All `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`.
+- Symbols/config: added `func_0032F580` to `config/symbol_addrs.txt` and 5 `!src/cod/...` lines to `.gitignore` in address order.
+- Skips/waiting logged: `sfmpv_DecodeOneUnit` (waiting `-fno-strict-aliasing`), `sfmpv_DecodeFrm` (2-insn sw/lw swap), `func_00343E28` / `mpvhdec_DecShcSj` / `func_00326890` (retail multi-block R5900 short-loop pad), `func_0032D430` (43 diffs), `ADX_DecodeInfoExLoop` (35 diffs, exact 152w).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (674 externalized tables/constants equal retail). `session_check` (Docker): 18 pass including `c_flags_necessary` (993s), `carve_allowlist`, `naming_sync` (9,757 carves / 0 mismatch), and standalone `dual_compiler_regress --only` (5/5 `.c` units); zero `-Wall -Werror` warnings on all 5 new units. Stopped cleanly after Batch 255 on user request.

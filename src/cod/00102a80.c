@@ -15,7 +15,6 @@ extern void cObjBase_addNullSpeed(void *a0, float s);
 extern int Obj0000_Get_Byte_17C3_NZ_2_276468(void *a0);
 extern void *Getplayer(void);
 extern void func_001034E0(void *a0);
-extern void func_00260438(void *a0);
 extern unsigned short D_00747A50;
 extern void func_00124540(void *a0, int a1);
 extern void InvokeVirtualAtField214AndForward_124E68(void *a0, float f12);
@@ -183,7 +182,7 @@ void func_00258C40(void *a0)
 __attribute__((section(".text.func_00246088")))
 void func_00246088(void *a0)
 {
-    cGameObj *p = a0;
+    cEm00 *p = a0;
     char *v;
     float one;
     int flag;
@@ -192,10 +191,10 @@ void func_00246088(void *a0)
     flag = 1;
     switch (p->step) {
     case 0:
-        *(unsigned char *)((char *)p + 0x1864) = 0;
+        p->unk1864 = 0;
         if (D_00747A50 == 0x303) {
-            if ((*(int *)((char *)p + 0x16D4) & 0x2000000) == 0) {
-                *(int *)((char *)p + 0x16D4) |= 0x2000000;
+            if ((p->emFlags2 & 0x2000000) == 0) {
+                p->emFlags2 |= 0x2000000;
                 p->hitFlash = 10.0f;
                 flag = 0;
             }

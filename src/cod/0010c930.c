@@ -6,7 +6,6 @@
 #include "godhand/globals.h"
 #include "godhand/cGameObj.h"
 
-extern float SetMotionStep(void *a0, float f12);
 extern void cPlCamera_setCamUpdate(struct cPlCamera *self, int snap);
 extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);

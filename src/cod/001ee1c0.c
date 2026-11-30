@@ -1,13 +1,15 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
 #include "godhand/CustomIDWork.h"
 #include "godhand/DogRace.h"
+#include "godhand/cGameObjFn.h"
 
 extern int *D_003C2384;
 
 __attribute__((section(".text.Add_nullspeed")))
-int Add_nullspeed(char *a0)
+void Add_nullspeed(void *a0)
 {
-	return sceVu0ApplyMatrix(*(int *)(a0 + 0xF0), (int)(a0 + 0x80), (int)(a0 + 0x330));
+    char *p = (char *)a0;
+    sceVu0ApplyMatrix(*(int *)(p + 0xF0), (int)(p + 0x80), (int)(p + 0x330));
 }
 
 __attribute__((section(".text.cIDBase_release")))

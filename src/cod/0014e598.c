@@ -119,14 +119,17 @@ void *func_003184E0(void *a0){
   return self;
 }
 
+unsigned long func_003A9018(int rptr, const char *nptr, char **endptr, int base);
+long _strtol_r(int rptr, const char *nptr, char **endptr, int base);
+
 __attribute__((section(".text.func_003A9228")))
-int func_003A9228(int a0, int a1, int a2) {
-    return func_003A9018(D_003FA62C, a0, a1, a2);
+unsigned long func_003A9228(const char *nptr, char **endptr, int base) {
+    return func_003A9018(D_003FA62C, nptr, endptr, base);
 }
 
 __attribute__((section(".text.func_003AD0C0")))
-int func_003AD0C0(int a0, int a1, int a2) {
-    return _strtol_r(D_003FA62C, a0, a1, a2);
+long func_003AD0C0(const char *nptr, char **endptr, int base) {
+    return _strtol_r(D_003FA62C, nptr, endptr, base);
 }
 
 __attribute__((section(".text.UnlinkAlarm")))

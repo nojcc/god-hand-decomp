@@ -4,7 +4,7 @@
 
 extern float capVu0LengthSq(void *a0);
 extern float sqrtf(float x);
-extern void func_002BCF28(void *a0, float f12, float f13, void *a1, float f14, float f15);
+extern int func_002BCF28(void *a0, float f12, float f13, void *a1, float f14, float f15);
 
 typedef void (*UpdateFn)(void *self);
 

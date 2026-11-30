@@ -28,5 +28,7 @@ int func_0010B2E8(pl00 *self, int flag);
 void Obj0000_Clear_Fields_640_648_124E58(pl00 *self);
 /* Turn toward the catch target (held) at the given rate, when there is one. */
 void InvokeVirtualAtField214AndForward_124E68(pl00 *self, float f12);
+/* Run/chase state update: approach target at 0x630, pick run motion and step speed, turn and apply null speed. */
+void func_0010C5A8(pl00 *self);
 
 #endif /* GODHAND_PL00FN_H */

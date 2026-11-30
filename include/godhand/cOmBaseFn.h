@@ -32,4 +32,11 @@ void StateObj_runHandler(void *a0);
 void func_001BC0A0(void *a0);
 void func_001BD6B0(void *a0);
 
+struct cOmBreakTwo;
+struct cOmBreakFour;
+struct cOmBreakTwoB;
+int func_001890B0(struct cOmBreakTwo *self);
+int func_001902F8(struct cOmBreakFour *self);
+int func_001A0E98(struct cOmBreakTwoB *self);
+
 #endif /* GODHAND_COMBASEFN_H */

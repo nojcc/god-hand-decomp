@@ -15,6 +15,13 @@ typedef struct RegEnt {
     unsigned char active;       /* 0x0B */
 } RegEnt;
 
+/* One relocation record in the table's relocation stream. */
+typedef struct RegReloc {
+    int where;                  /* 0x00 */
+    unsigned int info;          /* 0x04 */
+    int addend;                 /* 0x08 */
+} RegReloc;
+
 /* One registered table; the tables form a list from D_003F852C. */
 typedef struct RegTbl {
     char unk00[4];
@@ -22,10 +29,15 @@ typedef struct RegTbl {
     int handleB;                /* 0x08 */
     RegEnt *ents;               /* 0x0C */
     int count;                  /* 0x10 */
-    char unk14[0x1C - 0x14];
+    int unk14;                  /* 0x14 */
+    int unk18;                  /* 0x18 */
     void (*fini)(void);         /* 0x1C called when the table is unregistered, if set */
-    char unk20[0x30 - 0x20];
+    int *ptrs;                  /* 0x20 pointer table patched by base */
+    int ptrCount;               /* 0x24 */
+    char unk28[0x30 - 0x28];
     struct RegTbl *next;        /* 0x30 */
+    unsigned char *relStream;   /* 0x34 packed local relocation stream */
+    int unk38;                  /* 0x38 */
 } RegTbl;
 
 extern RegTbl *D_003F852C;
@@ -50,5 +62,11 @@ extern PairTbl D_003F5520;
 int snInitDllSystem(int *out);
 /* Unlink tbl from the list and undo its entries; 5 if it isn't listed. */
 int func_00394F20(RegTbl *tbl);
+int patch(unsigned char *where, unsigned int type, unsigned int value);
+int func_00393FD8(int name, unsigned short id);
+int func_003944E8(RegEnt *ent);
+int func_003945C0(RegEnt *ent);
+int func_00394828(RegTbl *tbl, int base);
+void func_00395180(void);
 
 #endif /* GODHAND_REGTBL_H */

@@ -53,7 +53,12 @@ typedef struct cSndSeVoice {
     int pri;                    /* 0x24 */
     short idA;                  /* 0x28 -1 when unused */
     short idB;                  /* 0x2A -1 when unused */
-    char unk2C[0xC];
+    short curVolL;              /* 0x2C last driver volume L */
+    short curVolR;              /* 0x2E last driver volume R */
+    short curPitch;             /* 0x30 last driver pitch */
+    short curPan;               /* 0x32 last driver pan */
+    short dist;                 /* 0x34 fixed listener distance for kind 3 */
+    short unk36;
     void *obj;                  /* 0x38 object the sound follows */
     void *part;                 /* 0x3C part of that object */
     float pos[3];               /* 0x40 */
@@ -143,9 +148,13 @@ typedef struct cSnd {
     struct cBgmData *bgm;       /* 0x40 the cBgmData records, one per bank */
     int f44;                    /* 0x44 */
     int f48;                    /* 0x48 */
-    char unk4C[0x20];
+    char unk4C[0x14];
+    float f60;                  /* 0x60 */
+    float f64;                  /* 0x64 volume scale when stateFlags bit 2 is set */
+    float f68;                  /* 0x68 */
     float f6C;                  /* 0x6C weight BGM nodes are blended with */
-    char unk70[0x2C];
+    float f70;                  /* 0x70 volume scale when stateFlags bit 5 is set */
+    char unk74[0x28];
     float f9C;                  /* 0x9C fade ratio, 0..1 */
     char unkA0[4];
     int fA4;                    /* 0xA4 cleared on resume */
@@ -229,6 +238,8 @@ int cSndBgmNode_Start(cSndBgmNode *node);
 void cSndBgmNode_Unlink(cSndBgmNode *node);
 int cSndSeVoice_Bind(cSndSeVoice *v, short key0, short key1, char *obj, char *part, int a5, int a6);
 int cSndSeVoice_BindMtx(cSndSeVoice *v, short key0, short key1, void *pos, int a5, int a6);
+struct SndEntryParam;
+int cSndSeVoice_Play(cSndSeVoice *v, struct SndEntryParam *e);
 void cSnd_quietAll(cSnd *self);
 void cSnd_BgmEvFadeSet(cSnd *self, int bgmPt, int reqNo, float time, float level, float weight);
 int cSndBgmNode_IsDone(cSndBgmNode *node);

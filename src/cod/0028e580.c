@@ -11,7 +11,7 @@ extern void cHeap_free(int heap, void *p);
 extern void *Getplayer(void);
 extern int cEmBase_checkDeadFlag(void *em);
 extern float capVu0LengthSq(void *v);
-extern int Dest_ck(void *from, void *to, float heading, float angle);
+extern int Dest_ck(void *from, float heading, void *to, float angle);
 extern void cActionButton_set(void *a0, int a1, int a2, int a3, int t0, int t1, int t2);
 extern void cScenario_startSoftTask(void *self);
 
@@ -159,7 +159,7 @@ void cEmBase_setTalkButton(void *self)
         cVec *rot = VCALL(pl2, VT_ROT);
         cVec *to = VCALL(self, VT_LOCKON_POS);
 
-        if (Dest_ck(from, to, rot->y, TALK_VIEW_ANGLE) == 0)
+        if (Dest_ck(from, rot->y, to, TALK_VIEW_ANGLE) == 0)
             return;
     }
     {

@@ -8,12 +8,14 @@
 #include "godhand/effectPos.h"
 
 #define WEAPON_GRAVITY   0.013f
-#define WEAPON_MIN_SPEED (-1.95f)
+#define WEAPON_MIN_SPEED -1.95f
 #define WEAPON_REST_OFS  0.15f
 #define WEAPON_SPIN      0.5235988f
 
-/* Set the object's mode, phase, step and step argument together. */
-static __inline__ void setMoveState(cOmBase *self, unsigned char mode, unsigned char phase, unsigned char step, unsigned char stepArg)
+/* Sets the four state bytes the move code writes together. Writing the four
+ * stores in place instead changes the code: case 2's exit branch skips the
+ * reset block's first word. */
+static __inline__ void cOmBase_setState(cOmBase *self, unsigned char mode, unsigned char phase, unsigned char step, unsigned char stepArg)
 {
     self->mode = mode;
     self->phase = phase;
@@ -22,12 +24,12 @@ static __inline__ void setMoveState(cOmBase *self, unsigned char mode, unsigned 
 }
 
 /* A dropped weapon: falls (spinning its body) until it lands on the floor,
- * plays its landing sound and effect, then waits; kind 0x3AF goes back to
- * mode 1 when its countdown (fallVel) runs out. */
+ * plays its landing sound and effect, then waits; kind 0x3AF breaks after a
+ * countdown. */
 __attribute__((section(".text.func_001C9AF0")))
 void func_001C9AF0(cOmWeapon *self)
 {
-    int frame[3]; /* 12 bytes at sp+0x30 for cOmBase_childAt's dead store (sw at 0x1C9B20); frame[1] is 1 word short */
+    int frame[3]; /* retail reserves 12 bytes between to and the callee saves */
     cVec to;
     cVec from;
     cVec hit;
@@ -122,7 +124,7 @@ void func_001C9AF0(cOmWeapon *self)
         }
         self->fallVel -= rate;
         if (self->fallVel <= 0.0f) {
-            setMoveState(&self->base, 1, 0, 0, 0);
+            cOmBase_setState(&self->base, 1, 0, 0, 0);
         }
         return;
     case 3:
@@ -143,11 +145,11 @@ void func_001C9AF0(cOmWeapon *self)
         self->fallVel -= rate;
         self->fallSpeed -= rate * WEAPON_GRAVITY;
         if (self->fallVel <= 0.0f) {
-            setMoveState(&self->base, 1, 0, 0, 0);
+            cOmBase_setState(&self->base, 1, 0, 0, 0);
         }
         return;
     default:
         return;
     }
-    setMoveState(&self->base, 1, 0, 0, 0);
+    cOmBase_setState(&self->base, 1, 0, 0, 0);
 }

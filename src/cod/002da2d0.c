@@ -7,7 +7,7 @@ extern float func_003A1648(float x);
 
 /* Returns 0 when the XZ direction from -> to is at least max away from yaw cur, 1 when it is within max. */
 __attribute__((section(".text.Dest_ck")))
-int Dest_ck(float *from, float *to, float cur, float max)
+int Dest_ck(float *from, float cur, float *to, float max)
 {
     float dx;
     float dz;

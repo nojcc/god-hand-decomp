@@ -207,13 +207,16 @@ typedef struct cEm00 {
     unsigned char unk61F;                   /* 0x61F while set, the hit countdown at 0x568 also sets unk15F4 bit 0x8000 */
     char unk620[0x3];
     unsigned char forceShown;               /* 0x623 while set, the frame update (func_00208BE0) raises CMODEL_F_SHOWN in objFlags */
-    char unk624[0x1C];
+    char unk624[8];
+    unsigned short unk62C;                  /* 0x62C */
+    char unk62E[0x12];
     unsigned short entryNo;                 /* 0x640 the room table's number for it */
     char unk642[0x6];
     unsigned char unk648;                   /* 0x648 set to 0x14 while the 0x640 link is held */
     char unk649[0x2F];
     void *unk678;                           /* 0x678 link record of the enemy it works with, its 0x34 field is the target object */
-    char unk67C[0x1C];
+    char unk67C[0x18];
+    struct pl00 *catchPl;                   /* 0x694 player caught by this enemy */
     void *unk698;                           /* 0x698 link record, its 0x34 field is the enemy being watched */
     char unk69C[4];
     int unk6A0;                             /* 0x6A0 nonzero: func_0012A108 skips its burning-bomb check */
@@ -344,7 +347,8 @@ typedef struct cEm00 {
     float unk1768;                          /* 0x1768 */
     char unk176C[0x34];
     int unk17A0;                            /* 0x17A0 the object this enemy turns toward, cleared when its motion ends */
-    char unk17A4[0x8];
+    char unk17A4[4];
+    int unk17A8;                            /* 0x17A8 */
     int counterVital;                       /* 0x17AC hp a counter attack restores, capped at hpMax (func_0020A178 saves hp here before kind 0x54 zeroes it); 0 or less: no counter */
     char unk17B0[0x1];
     unsigned char unk17B1;                  /* 0x17B1 index passed to func_002948C8 */
@@ -354,9 +358,10 @@ typedef struct cEm00 {
     char unk17BA[0x1];
     unsigned char unk17BB;                  /* 0x17BB */
     unsigned char unk17BC;                  /* 0x17BC 0, 1 or 2 by enemy number (func_002022D0): func_0020CAC8 starts phase 0x46 never, half the time, or always */
-    char unk17BD[0x2];
+    char unk17BD;
+    unsigned char unk17BE;                  /* 0x17BE */
     unsigned char unk17BF;                  /* 0x17BF counted up to 100 by func_0020D140, which acts once it passes a random limit and then sets it to 0..2 */
-    char unk17C0[0x1];
+    unsigned char unk17C0;                  /* 0x17C0 */
     unsigned char slowFlinch;               /* 0x17C1 nonzero keeps the slow flinch speed of stepArg 3 */
     char unk17C2[0x1];
     unsigned char unk17C3;                  /* 0x17C3 */
@@ -447,5 +452,7 @@ void func_0026BBD0(cEm00 *self, struct cOmWeapon *w);
 void func_0028D138(cEm00 *self, struct cOmWeapon *weapon, int kind);
 /* Offer the player's action button on the enemy when it stands close behind the player. */
 void func_00271148(cEm00 *self);
+/* Enemy 0x278: sets unk1728 to 1800 and, if no enemy 0x20F is listed, spawns another of its actor. */
+void func_00260438(cEm00 *self);
 
 #endif

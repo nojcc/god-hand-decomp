@@ -41,7 +41,10 @@ typedef struct cOmDoor {
     float closedHeading;                /* 0x638 heading while closed */
     char unk63C[4];
     float openHeading;                  /* 0x640 heading when swung open */
-    void *collision;                    /* 0x644 solid collision object, 0 once released */
+    void *collision;                    /* 0x644 solid collision object, 0x0 once released */
 } cOmDoor;
+
+/* Open when an opener has pressed for 5 ticks; while open, close once player and enemies clear the doorway. */
+void func_001BC300(cOmDoor *self);
 
 #endif

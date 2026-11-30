@@ -144,4 +144,68 @@ void func_002FBE88(EspAnim *self);
  * for mode 0 only when that lengthens the run. */
 void EspAnim_setFramesLeft(EspAnim *self, unsigned short len, int mode);
 
+struct cOmBase;
+
+/* The record a link object follows: the partner part it starts from. */
+typedef struct LinkRec {
+    char unk00[0xBE];
+    signed char part;                   /* 0xBE partner child index */
+} LinkRec;
+
+/* The link object of 001810a0.c and 001bfb80.c (LockOn_aimAtTarget). */
+typedef struct LinkObj {
+    char unk00[0x110];
+    LinkRec *rec;                       /* 0x110 */
+    struct cOmBase *partner;            /* 0x114 */
+    char unk118[0x2B0 - 0x118];
+    int part;                           /* 0x2B0 partner child index of the far end */
+} LinkObj;
+
+typedef struct espScaleRec {
+    char unk00;
+    unsigned char flags1;               /* 0x01 bit 7: y follows x */
+    char unk02[2];
+    unsigned int flags;                 /* 0x04 bit 0x2000: runs on its own clock */
+} espScaleRec;
+
+typedef struct espScaleKey {
+    float t;                            /* share of the node's life, 0 to 1 */
+    float v;                            /* scale factor at t */
+} espScaleKey;
+
+typedef struct espScaleNode {
+    char unk000[0x110];
+    espScaleRec *rec;                   /* 0x110 */
+    char unk114[8];
+    unsigned int flags;                 /* 0x11C bit 0x100: held, 0x400000: keyframed */
+    char unk120[0x140 - 0x120];
+    unsigned char scaleMode;            /* 0x140 0 speed, 1 keyframes, 2 wave */
+    char unk141[3];
+    union {
+        struct {
+            float vx, maxX, vy, maxY;
+        } speed;
+        struct {
+            float x, y;
+            espScaleKey key[4];
+        } keys;
+        struct {
+            float x, y, vx, vy, dampX, dampY;
+            short ampX, ampY;           /* in hundredths */
+            short speedX, speedY;
+            short phaseX, phaseY;       /* 0x800 is a full turn */
+        } wave;
+    } u;                                /* 0x144 */
+    char unk16C[0x22E - 0x16C];
+    short frame;                        /* 0x22E */
+    short prevFrame;                    /* 0x230 */
+    char unk232[2];
+    float time;                         /* 0x234 */
+    short life;                         /* 0x238 */
+} espScaleNode;
+
+cVec *func_002F5588(cVec *dst, LinkObj *self);
+void func_002FD078(espScaleNode *self);
+void func_00304F80(void *self, cNode *node);
+
 #endif
