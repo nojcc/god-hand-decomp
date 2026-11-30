@@ -175,6 +175,26 @@ def _eeas_compat_registers(text: str) -> str:
     )
 
 
+# A VU0 broadcast op (`vmulax.xyz $ACC, $vf6, $vf5x`) as splat writes it. ee-as
+# 2.10 refuses `$ACC` and a field suffix on the broadcast operand, and wants
+# `vmulax.xyz ACC, $vf6, $vf5`, as vu0.h spells it. The field already sits in
+# the mnemonic, so dropping the operand's copy loses nothing. Modern GNU as
+# refuses the ee-as form, so this applies only to TU-owned carves.
+_EEAS_VU0_BCAST_RE = re.compile(
+    r"(\s(?:v(?:add|sub|mul|madd|msub|max|mini)a?)([xyzw])\.[xyzw]+\s+)"
+    r"(\S+),(\s*\$vf\d+),(\s*\$vf\d+)\2\s*$",
+    re.M,
+)
+
+
+def _eeas_compat_vu0(text: str) -> str:
+    """Rewrite VU0 broadcast ops into the spelling ee-as 2.10 accepts."""
+    def fix(m: re.Match) -> str:
+        dst = "ACC" if m.group(3) == "$ACC" else m.group(3)
+        return f"{m.group(1)}{dst},{m.group(4)},{m.group(5)}"
+    return _EEAS_VU0_BCAST_RE.sub(fix, text)
+
+
 # --------------------------------------------------------------------------- #
 # Value types — moved from compile.py
 # --------------------------------------------------------------------------- #
@@ -882,39 +902,37 @@ def _revert_auto_carve(snap: CarveSnapshot, *, root: Path = ROOT) -> None:
     Idempotent: safe to call repeatedly; tolerates partial-revert
     states (e.g. config already restored, TU already restored). Used
     in tandem with `_atomic_auto_carve`; direct callers should prefer
-    the context manager.
+    the context manager. Raises ``CarveError`` naming every path it
+    could not restore, after it has tried them all.
     """
-    try:
-        snap.config_path.write_text(snap.config_pre_text)
-    except OSError:
-        pass  # best-effort; the caller will surface the integrate error
+    failed: list[str] = []
+
+    def attempt(path: Path, action) -> None:
+        # Try every restore, then report all that failed: a silent miss here
+        # leaves a half-carved tree that the next build trusts.
+        try:
+            action()
+        except OSError as e:
+            failed.append(f"{path}: {e}")
+
+    attempt(snap.config_path, lambda: snap.config_path.write_text(snap.config_pre_text))
     if snap.tu_pre_text is None:
         # TU did not exist pre-carve; if it exists now, remove it.
-        try:
-            if snap.tu_path.exists():
-                snap.tu_path.unlink()
-        except OSError:
-            pass
+        attempt(snap.tu_path, lambda: snap.tu_path.unlink(missing_ok=True))
     else:
-        try:
-            snap.tu_path.write_text(snap.tu_pre_text)
-        except OSError:
-            pass
+        attempt(snap.tu_path, lambda: snap.tu_path.write_text(snap.tu_pre_text))
     if not snap.fragment_pre_existed:
-        try:
-            if snap.fragment_path.exists():
-                snap.fragment_path.unlink()
-        except OSError:
-            pass
+        attempt(snap.fragment_path, lambda: snap.fragment_path.unlink(missing_ok=True))
     # Bug 6: restore expected/build/asm/cod/<unit>*.o files.
     if snap.expected_build_snapshot:
         expected_dir = root / "expected" / "build" / "asm" / "cod"
         if expected_dir.exists():
             for filename, content in snap.expected_build_snapshot.items():
-                try:
-                    (expected_dir / filename).write_bytes(content)
-                except OSError:
-                    pass  # best-effort
+                p = expected_dir / filename
+                attempt(p, lambda p=p, content=content: p.write_bytes(content))
+    if failed:
+        raise CarveError("auto-carve rollback could not restore "
+                         f"{len(failed)} path(s), fix them by hand: " + "; ".join(failed))
 
 
 @contextlib.contextmanager
@@ -953,8 +971,11 @@ def _atomic_auto_carve(
     )
     try:
         yield snap
-    except BaseException:
-        _revert_auto_carve(snap, root=root)
+    except BaseException as e:
+        try:
+            _revert_auto_carve(snap, root=root)
+        except CarveError as r:
+            raise CarveError(f"{r} (rollback after: {e})") from e
         raise
 
 

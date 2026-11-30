@@ -58,6 +58,7 @@ from scripts.carver import (
     CarveState,
     _carve_unit_size_bytes,
     _eeas_compat_registers,
+    _eeas_compat_vu0,
     _EEAS_GPR_NAME_MAP,
     _EEAS_GPR_RE,
     _index_functions,
@@ -1246,7 +1247,11 @@ def maybe_carve(cfg: "Config", log: Logger) -> Optional[CarveState]:
     carve_dir.mkdir(parents=True, exist_ok=True)
     carved_sources: dict[str, Path] = {}
     carve_written = 0
+    tu_owned = {e.name for e in entries if e.tu}
     for n, ctext in carved.items():
+        if n in tu_owned:
+            # ee-as reads this file through the TU's INCLUDE_ASM.
+            ctext = _eeas_compat_vu0(ctext)
         cp = carve_dir / f"{n}.s"
         if _write_if_changed(cp, ctext):
             carve_written += 1
@@ -2182,7 +2187,10 @@ def link(
         for ls in cfg.linker_scripts:
             argv += ["-T", str(ROOT / ls)]
     argv += list(cfg.linker_flags)
-    argv += ["-Map", str(cfg.output_map)]
+    # ld rewrites the map in place, and checks read it: write a temporary one
+    # and rename it once the link succeeds, so no reader sees half a map.
+    map_tmp = cfg.output_map.with_name(cfg.output_map.name + ".tmp")
+    argv += ["-Map", str(map_tmp)]
     argv += ["-o", str(cfg.output_elf)]
     # Object inputs are referenced *inside* the hand-written linker script
     # (``build/asm/<...>.o(.text*)`` etc.), so we don't add them to argv —
@@ -2191,12 +2199,33 @@ def link(
     # External symbol bindings (previously config/undefined_*_auto.txt
     # plus a ``--defsym`` synthesis) now live directly in the .lcf;
     # see config/SLUS_215.03.lcf.
+    argv += ["--orphan-handling=error"]   # an unplaced input section must not vanish
     run(argv, log, stage="ld")
+    os.replace(map_tmp, cfg.output_map)
+    _verify_no_discarded_text(cfg.output_map)
     expected = sum(len(e["extern_jtbl"]) + sum(1 for x in e["extern_double"] if x != "-")
                    for e in cfg.compile_units.values())
     _verify_retail_checks(cfg.output_elf, log, expected)
     _postprocess_elf(cfg, log)
     return cfg.output_elf
+
+
+def _verify_no_discarded_text(map_path: Path) -> None:
+    """Fail when the lcf's ``/DISCARD/ { *(.text) }`` drops real code.
+
+    The rule exists for C++ carve TUs that emit class siblings into plain
+    ``.text``. Today every discarded ``.text`` is empty; a non-empty one is code
+    that compiled but never reached the ELF, and must not count as matched.
+    ``.rel.dyn`` is discarded only so orphan handling can be strict; it is empty.
+    """
+    text = map_path.read_text(errors="replace")
+    disc = text.split("Discarded input sections", 1)[-1].split("Memory Configuration", 1)[0]
+    hits = [ln.split()[-1] for ln in disc.splitlines()
+            if ln.startswith((" .text ", " .rel.dyn ")) and int(ln.split()[2], 16)]
+    if hits:
+        raise BuildError(
+            f"the link discarded non-empty plain .text from {len(hits)} object(s), "
+            f"first {hits[0]}; give the code a .text.<name> section")
 
 
 def _verify_retail_checks(elf: Path, log: Logger, expected: Optional[int] = None) -> None:
@@ -2428,7 +2457,7 @@ def _concat_rel(rel: RelDescriptor, log: Logger) -> Path:
     return rel.output_rel
 
 
-def _verify_main_elf_sha256(out: Path, log: Logger) -> None:
+def _verify_main_elf_sha256(out: Path, log: Logger, *, strict: bool = False) -> None:
     """Assert the linked main ELF is byte-identical to the retail image.
 
     Without this, ``compile.py`` exit 0 asserted only the REL sha256 — a linked
@@ -2443,12 +2472,15 @@ def _verify_main_elf_sha256(out: Path, log: Logger) -> None:
     silently passing. Set ``GODHAND_SKIP_ELF_VERIFY=1`` to bypass (only for an
     intentional work-in-progress build).
     """
+    retail = ROOT / "disc_extract" / "SLUS_215.03"
+    if strict and (os.environ.get("GODHAND_SKIP_ELF_VERIFY") or not retail.exists()):
+        raise BuildError("the expected/ mirror copies built objects as targets, so it "
+                         "needs the linked ELF verified against disc_extract/SLUS_215.03")
     if os.environ.get("GODHAND_SKIP_ELF_VERIFY"):
         raise BuildError(
             "GODHAND_SKIP_ELF_VERIFY is set; matching builds refuse to "
             "skip the retail sha256 check"
         )
-    retail = ROOT / "disc_extract" / "SLUS_215.03"
     if not retail.exists():
         log.warn(
             f"main-ELF sha256 verify SKIPPED: retail image not found at "
@@ -2481,14 +2513,20 @@ def _verify_rel_sha256(rel: RelDescriptor, log: Logger) -> None:
     """
     data = rel.output_rel.read_bytes()
     got = hashlib.sha256(data).hexdigest()
+    # The config sha is editable in the same change as the bytes, so the disc
+    # file is the reference whenever it is present.
+    ref_path = ROOT / "disc_extract" / "rel" / f"{rel.name}.rel"
+    if ref_path.is_file():
+        want = hashlib.sha256(ref_path.read_bytes()).hexdigest()
+        if want != rel.sha256_expected:
+            raise BuildError(
+                f"rel {rel.name!r}: sha256_expected {rel.sha256_expected} is not "
+                f"the sha256 of {ref_path.relative_to(ROOT)} ({want})")
     if got == rel.sha256_expected:
         log.info(
             f"  rel {rel.name}: sha256 {got[:16]}… matches retail"
         )
         return
-    # Mismatch: try to find the first byte that differs, comparing
-    # against the AFS-extracted reference if it's available.
-    ref_path = ROOT / "disc_extract" / "rel" / f"{rel.name}.rel"
     diag = ""
     if ref_path.is_file():
         ref = ref_path.read_bytes()
@@ -2777,6 +2815,15 @@ def _sync_expected_to_linked(
     return updated, unchanged
 
 
+def _require_retail_elf(units, cfg: Config, log: Logger, carve) -> None:
+    """Link and prove the ELF is retail before built objects become targets.
+
+    A mirrored target is a copy of our own build, so a wrong object mirrored
+    here would then score 100% against itself.
+    """
+    _verify_main_elf_sha256(link(units, cfg, log, carve), log, strict=True)
+
+
 def _mirror_expected(
     units: list[dict], log: Logger, *, force: Optional[set[str]] = None
 ) -> tuple[int, int, int]:
@@ -2863,6 +2910,7 @@ def do_objdiff_setup(cfg: Config, log: Logger) -> Path:
         build_rel(rel_desc, cfg, log)
 
     # 2 & 3. Mirror expected, then write objdiff.json.
+    _require_retail_elf(units, cfg, log, carve)
     objdiff_cfg = cfg.objdiff_cfg
     unit_entries = _objdiff_units(cfg, carve)
     _mirror_expected(unit_entries, log)
@@ -2957,7 +3005,7 @@ def do_reseed_expected(
     log.info(f"reseed link wall {time.perf_counter() - link_started:.2f}s")
     # Same gate as the full compile path. The mirror below is the baseline
     # objdiff scores against, so it moves only after both hashes match.
-    _verify_main_elf_sha256(out_elf, log)
+    _verify_main_elf_sha256(out_elf, log, strict=True)
     for rel_desc in cfg.rels:
         build_rel(rel_desc, cfg, log)
 
@@ -3126,6 +3174,11 @@ def do_reseed_paths(
             "one objdiff unit name."
         )
     carve = maybe_carve(cfg, log)
+    unit_entries = _objdiff_units(cfg, carve)
+    # Resolve EVERY name before the build and before ANY mirror is written: a
+    # typo fails at once, and a half-applied reseed is worse than a refused
+    # one, because the tree then looks repaired.
+    resolved = [_resolve_unit_entry(n, unit_entries) for n in names]
     units = discover(cfg, carve, log)
     log.info(
         f"reseed-path: rebuilding {len(units)} compile units so the "
@@ -3133,11 +3186,8 @@ def do_reseed_paths(
     )
     workers = DEFAULT_PARALLELISM if jobs is None else jobs
     _compile_many(units, cfg, log, jobs=workers, cold=cold)
+    _require_retail_elf(units, cfg, log, carve)
 
-    unit_entries = _objdiff_units(cfg, carve)
-    # Resolve EVERY name before writing ANY mirror: a half-applied reseed is
-    # worse than a refused one, because the tree then looks repaired.
-    resolved = [_resolve_unit_entry(n, unit_entries) for n in names]
     entries = list({e["base_path"]: e for e in resolved}.values())
     force = {e["base_path"] for e in entries}
     _, _, forced = _mirror_expected(unit_entries, log, force=force)
@@ -3181,11 +3231,10 @@ def do_reseed_path(
     ``asm/cod/31B580.rodata``), its repo-relative ``build/<rel>.o`` /
     ``expected/build/<rel>.o`` path, or the bare ``<rel>.o`` / ``<rel>`` tail.
 
-    Compile-only (no link): the mirror is a per-`.o` freeze, so refreshing it
-    needs a fresh ``build/<rel>.o`` but not the linked ELF — and skipping the
-    link keeps this escape hatch usable even when an unrelated link stage is
-    mid-repair.  Only the one named mirror is overwritten; every other
-    ``expected/build/*.o`` keeps its pin.
+    It links and checks the ELF against retail before it copies anything: a
+    mirror is the reference the report scores against, so it is refreshed only
+    from a build that equals retail. Only the one named mirror is overwritten;
+    every other ``expected/build/*.o`` keeps its pin.
 
     Reseeding several mirrors?  Call ``do_reseed_paths`` (or pass
     ``--reseed-paths``) instead of looping here: one build serves any number

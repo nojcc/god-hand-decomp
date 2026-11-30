@@ -1,7 +1,7 @@
 # god-hand-decomp
 
-[![Code](https://decomp.dev/LucasPicoli/god-hand-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://decomp.dev/LucasPicoli/god-hand-decomp)
-[![Functions](https://decomp.dev/LucasPicoli/god-hand-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://decomp.dev/LucasPicoli/god-hand-decomp)
+[![Code (boot ELF)](https://decomp.dev/LucasPicoli/god-hand-decomp.svg?mode=shield&label=Code%20%28boot%20ELF%29&measure=matched_code_percent)](https://decomp.dev/LucasPicoli/god-hand-decomp)
+[![Functions (boot ELF)](https://decomp.dev/LucasPicoli/god-hand-decomp.svg?mode=shield&label=Functions%20%28boot%20ELF%29&measure=matched_functions)](https://decomp.dev/LucasPicoli/god-hand-decomp)
 
 Matching decompilation of **God Hand** (PS2, 2006, Clover Studio / Capcom). The
 goal is to rewrite the game's machine code as C/C++ that, compiled with the
@@ -24,6 +24,23 @@ Produce C/C++ that compiles back into a byte-identical `SLUS_215.03` plus
 matching `.rel` overlays, using the original PS2 toolchain (ee-gcc 2.96 + the
 SN linker + dvp-as). The sole aim of this project is to decompile the game;
 there is no port.
+
+### Scope
+
+"The full game" means the EE side of the disc: every piece below marked in scope.
+
+| Piece | On the disc | Code | In scope | Counted by the badges | State today |
+|---|---|---:|---|---|---|
+| Boot ELF code | `SLUS_215.03` `.text` | 2.84 MB | yes | yes | being matched to C |
+| Boot ELF data | `.data`, `.rodata`, `.sndata` | 675 KB of data | yes | no | from assembly; the C units define no data yet |
+| VU microcode | 39 programs inside the boot ELF's `.data` | 55 KB | yes, as VU assembly (`.vsm`), since it was never C | no | rebuilt from bytes extracted from the disc; no `.vsm` source yet |
+| EE overlays | 81 `.rel` files in `_DATA.AFS` | about 0.5 MB | yes | only `r207.rel` (884 B) | `r207.rel` rebuilt from assembly; 80 not rebuilt |
+| IOP modules | `MODULES/IRX.IMS`, `MODULES/IOPRP310.IMG` | about 400 KB | no | no | shipped as the disc's binaries |
+
+The badges cover the first row, so whole-game progress is lower than they show.
+The overlays alone hold about a sixth of all EE code. The IOP modules are Sony SDK
+modules, CRI's ADX driver and two sound drivers, and the project does not
+decompile them. Everything else in `_DATA.AFS` is assets.
 
 ## How it works
 

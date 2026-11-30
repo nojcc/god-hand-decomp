@@ -36,6 +36,8 @@
 #          set, so it examined nothing.  FATAL, and reported as a failure.
 #     77   skipped (missing prerequisite, e.g. a downstream artifact not
 #          yet built); always non-fatal and reported with a yellow `∼`
+#          unless SESSION_CHECK_REQUIRE names the check: then a skip fails
+#          (pre-push sets it to "build rel", so a push always proves the bytes)
 #     78   pass-with-warnings (only meaningful for `social`); output is
 #          shown verbatim
 #     *    failure
@@ -74,7 +76,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 CHECKS_DIR="$ROOT/scripts/checks"
-DEFAULT_CHECKS=(splat rel-splat metadata build rel expected expected_stale dual_compiler_regress c_flags_necessary units score diff data_decls forced_regs inline_asm_tree naming_debt naming_sync monolith_sync jtbl_words carve_allowlist compile_units_tracked section_owner registers tu_complete atlas social)
+DEFAULT_CHECKS=(splat rel-splat metadata build rel expected expected_stale dual_compiler_regress c_flags_necessary units score diff data_decls forced_regs inline_asm_tree naming_debt naming_sync monolith_sync jtbl_words carve_allowlist compile_units_tracked section_owner registers text_coverage tu_complete atlas social)
 
 # Optional checks read local-only working files (running notes, the in-progress
 # struct atlas, naming bookkeeping) that aren't tracked in the repo, so their
@@ -168,6 +170,12 @@ for c in "${selected[@]}"; do
             printf "%b %-7s  %2ds  pass\n" "$OK_MARK" "$c" "$elapsed"
             ;;
         77)
+            if [[ " ${SESSION_CHECK_REQUIRE:-} " == *" $c "* ]]; then
+                FAILED+=1
+                printf "%b %-7s  %2ds  FAILED (skipped, but SESSION_CHECK_REQUIRE lists it)\n" "$FAIL_MARK" "$c" "$elapsed"
+                printf "%s\n" "$out" | sed 's/^/        /'
+                continue
+            fi
             SKIPPED+=1
             printf "%b %-7s  %2ds  skipped\n" "$SKIP_MARK" "$c" "$elapsed"
             printf "%s\n" "$out" | sed 's/^/        /'

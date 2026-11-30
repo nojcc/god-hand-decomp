@@ -550,3 +550,28 @@ class TestCarveSessionAtomicSmoke:
         }
         with pytest.raises(CarveError, match="TU file not found"):
             s.carve_one("func_smoke", candidate, config_path=cfg)
+
+
+def test_eeas_compat_vu0_rewrites_broadcast_ops():
+    from scripts.carver import _eeas_compat_vu0
+    src = ("    /* x */  vmulax.xyz $ACC, $vf6, $vf5x\n"
+           "    /* x */  vmaddz.xyz $vf4, $vf8, $vf5z\n"
+           "    /* x */  vsub.xyz   $vf4, $vf9, $vf4\n"
+           "    /* x */  vaddx.xyz  $vf1, $vf2, $vf3y\n")
+    out = _eeas_compat_vu0(src).splitlines()
+    assert out[0].endswith("vmulax.xyz ACC, $vf6, $vf5")
+    assert out[1].endswith("vmaddz.xyz $vf4, $vf8, $vf5")
+    assert out[2:] == src.splitlines()[2:]  # no broadcast, or a field that disagrees
+
+
+def test_revert_reports_every_path_it_cannot_restore(tmp_path):
+    from scripts.carver import CarveError, CarveSnapshot, _revert_auto_carve
+    cfg = tmp_path / "compile_config.json"
+    cfg.write_text("after")
+    tu = tmp_path / "missing_dir" / "t.c"          # parent absent: the write fails
+    snap = CarveSnapshot(name="f", config_path=cfg, config_pre_text="before",
+                         tu_path=tu, tu_pre_text="int x;", fragment_path=tmp_path / "f.s",
+                         fragment_pre_existed=True, expected_build_snapshot=None)
+    with pytest.raises(CarveError, match=r"1 path\(s\).*missing_dir"):
+        _revert_auto_carve(snap, root=tmp_path)
+    assert cfg.read_text() == "before"             # the other restores still ran

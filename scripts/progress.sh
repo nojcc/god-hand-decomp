@@ -47,15 +47,33 @@ if [[ $REGEN -eq 1 ]]; then
         echo "  run: python compile.py --setup" >&2
         exit 1
     fi
+    # A unit scores from its own .o, so that .o must be in the ELF's link.
+    python3 - <<'PY' || exit 1
+import json, re, sys
+units = json.load(open("objdiff.json"))["units"]
+linked = set(re.findall(r"build/\S+?\.o\b", open("build/SLUS_215.03.map").read()))
+lost = [u["base_path"] for u in units if u.get("base_path")
+        and not u["base_path"].startswith("build/rel/") and u["base_path"] not in linked]
+if lost:
+    sys.exit(f"error: {len(lost)} objdiff unit(s) score an object the link never used, "
+             f"first {lost[0]}; run compile.py, or drop the unit")
+PY
     mkdir -p "$(dirname "$REPORT")"
-    "$OBJDIFF_CLI" report generate -o "$REPORT" -f json-pretty >/dev/null 2>&1 \
-        || { echo "objdiff-cli report generate failed" >&2; exit 1; }
+    # Keep objdiff's stderr: on a failure it is the only account of the cause.
+    if ! err=$("$OBJDIFF_CLI" report generate -o "$REPORT" -f json-pretty 2>&1 >/dev/null); then
+        echo "objdiff-cli report generate failed:" >&2
+        printf '%s\n' "$err" | tail -20 >&2
+        exit 1
+    fi
     # Derive the "fully linked" (objdiff complete) axis into the report.
     python3 "$ROOT/scripts/mark_complete.py" >/dev/null \
         || { echo "mark_complete failed" >&2; exit 1; }
     # Score the progress categories per function (library vs engine).
     python3 "$ROOT/scripts/report_categories.py" >/dev/null \
         || { echo "report_categories failed" >&2; exit 1; }
+    # The lint also runs in CI; run it here so a bad report is never committed.
+    python3 "$ROOT/scripts/checks/report_lint.py" "$REPORT" >&2 \
+        || { echo "report_lint failed" >&2; exit 1; }
 fi
 
 if [[ ! -f "$REPORT" ]]; then
