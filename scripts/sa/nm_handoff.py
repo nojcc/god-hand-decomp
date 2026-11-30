@@ -16,6 +16,10 @@ The NON_MATCHING source holding the function is found by its INCLUDE_ASM line.
   replaced by the solved C (include line dropped). The unit's own compiler and
   flags are used; meta.json may not change them.
 
+SN C++ (solved.cc, or a .cc draft): the unit becomes src/cod/<addr>.cc. It must
+be the approved form (lucas_rulings §9): sn-2.95.3-136, c_flags_add
+-f=-fno-exceptions, the body inside extern "C" { }. It is checked as C++.
+
 header_changes.md: each old declaration must occur exactly once in its header.
 A handoff that changes a header is verified with one full build (compile.py):
 build/SLUS_215.03.elf and build/rel/r207.rel must stay byte-identical to retail.
@@ -95,7 +99,8 @@ def supported_flag_sets() -> tuple[set[str], set[str]]:
 
 def find_nm_source(fn: str) -> Path | None:
     pat = re.compile(rf"INCLUDE_ASM\(\"[^\"]+\",\s*{fn}\);")
-    for p in sorted((ROOT / "drafts").rglob("*.c")) + sorted((ROOT / "src").rglob("*.c")):
+    for p in [q for base in ("drafts", "src") for q in sorted((ROOT / base).rglob("*"))
+              if q.suffix in (".c", ".cc")]:
         t = p.read_text(errors="ignore")
         if "NON_MATCHING" in t and pat.search(t):
             return p
@@ -142,6 +147,8 @@ def header_opts(text: str) -> dict:
 
 def check(path: Path, fn: str, o: dict) -> tuple[bool, str]:
     cmd = ["python3", "scripts/match_check.py", str(path), fn, "--compiler", o["compiler"]]
+    if path.suffix == ".cc":
+        cmd += ["--lang", "c++"]
     if "-f=-freorder-blocks" in o.get("c_flags_drop", []):
         cmd.append("--drop-reorder")
     cmd += [f"--wrap-arg={f}" for f in o.get("c_flags_add", [])]
@@ -354,10 +361,11 @@ def apply_header_changes(changes: list[dict], j: Journal) -> str | None:
 def process(folder: Path, apply: bool, j: Journal) -> tuple[str, str]:
     """Verify one handoff; with apply, splice and register it, writing every file through j."""
     fn = folder.name
-    cs = sorted(folder.glob("*.c"))
-    solved = folder / "solved.c" if (folder / "solved.c").is_file() else (cs[0] if len(cs) == 1 else None)
+    cs = sorted(folder.glob("*.c")) + sorted(folder.glob("*.cc"))
+    named = [folder / n for n in ("solved.c", "solved.cc") if (folder / n).is_file()]
+    solved = named[0] if len(named) == 1 else (cs[0] if len(cs) == 1 and not named else None)
     if solved is None:
-        return "rejected", "no single solved .c file in folder"
+        return "rejected", "no single solved .c or .cc file in folder"
     text = solved.read_text()
     meta = json.loads((folder / "meta.json").read_text()) if (folder / "meta.json").is_file() else {}
     if (p := asm_problem(text)):
@@ -375,6 +383,7 @@ def process(folder: Path, apply: bool, j: Journal) -> tuple[str, str]:
     old = src.read_text()
     WORK.mkdir(parents=True, exist_ok=True)
 
+    cxx = solved.suffix == ".cc" or src.suffix == ".cc"
     rest = None
     if unit is None:
         if len(re.findall(r"INCLUDE_ASM\(", old)) != 1:
@@ -411,11 +420,16 @@ def process(folder: Path, apply: bool, j: Journal) -> tuple[str, str]:
                         + (["call_loop_pad"] if o.get("call_loop_pad") else [])
                         + [f"+{f}" for f in o["c_flags_add"]] + [f"-{f}" for f in o["c_flags_drop"]])
         body = re.sub(r"^/\* (?:sn-|cygnus-|ee-)[^\n]*\*/\n", "", body.lstrip("\n"), count=1)
-        new = f"/* {o['compiler']} */\n" + body.lstrip("\n")
+        if cxx:
+            if o["compiler"] != "sn-2.95.3-136" or "-f=-fno-exceptions" not in o["c_flags_add"]:
+                return "rejected", "an SN C++ unit needs sn-2.95.3-136 and c_flags_add -f=-fno-exceptions"
+            if 'extern "C"' not in body:
+                return "rejected", 'an SN C++ unit keeps its body inside extern "C" { }'
+        new = f"/* {o['compiler']} matched TU. */\n" + body.lstrip("\n")
         addr = handoff_addr(src, fn, cfg)
         if addr is None:
             return "rejected", f"cannot derive an address-based file name for {fn}"
-        dest = ROOT / "src" / "cod" / f"{addr}.c"
+        dest = ROOT / "src" / "cod" / f"{addr}{'.cc' if cxx else '.c'}"
         if dest.exists() and dest != src:
             return "rejected", f"{dest.relative_to(ROOT)} already exists"
         if dest == src and rest is not None:
@@ -449,7 +463,7 @@ def process(folder: Path, apply: bool, j: Journal) -> tuple[str, str]:
         if (err := apply_header_changes(changes, j)):
             return "rejected", err
 
-    probe = WORK / (dest.stem + ".c")
+    probe = WORK / dest.name
     probe.write_text(new)
     ok, why = check(probe, fn, o)
     if not ok:

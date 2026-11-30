@@ -30,6 +30,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CARVE_DIR = "src/cod/"
+# C units and SN C++ units (the .cc form) are both compile units.
+SUFFIXES = (".c", ".cc", ".cpp")
 
 
 def git_allowed() -> bool:
@@ -44,10 +46,10 @@ def tracked_carves(root: Path) -> list[str]:
         # Every carve on disk: each one must be allowlisted before it can be
         # committed, so checking the superset is the stricter test.
         return sorted(p.relative_to(root).as_posix()
-                      for p in (root / CARVE_DIR).rglob("*.c"))
+                      for p in (root / CARVE_DIR).rglob("*") if p.suffix in SUFFIXES)
     out = subprocess.run(["git", "ls-files", CARVE_DIR],
                          cwd=root, capture_output=True, text=True, check=True).stdout
-    return sorted(p for p in out.split("\n") if p.endswith(".c"))
+    return sorted(p for p in out.split("\n") if p.endswith(SUFFIXES))
 
 
 def allowlisted(root: Path) -> set[str]:
