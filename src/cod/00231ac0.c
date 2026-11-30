@@ -12,7 +12,6 @@
 #include "godhand/player.h"
 #include "godhand/angle.h"
 
-
 #define RES(off) EM_RES_REC(EM_RES(self), off)
 
 /* A turn in place: step 0 picks the turn motion for the enemy type and sets the

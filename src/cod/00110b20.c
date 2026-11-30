@@ -9,7 +9,6 @@
 #include "godhand/player.h"
 #include "godhand/vecInline.h"
 
-
 extern int GetField_68C_1D0C10(char *a0);
 extern void Obj0000_Set_Field_68C_Zero_1D0C18(int *a0);
 extern void func_0012AFE8(pl00 *self, cOmWeapon *weapon);

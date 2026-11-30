@@ -1,4 +1,4 @@
-/* cygnus-2.96 */
+/* cygnus-2.96 matched TU. */
 typedef struct M2vDecState {
     char pad000[0x14];
     int bit_rate_value;                         /* 0x14 */
@@ -195,6 +195,7 @@ char *parseEsc(char *ctx, char *start)
         (d->expected_ext_id != 0 && d->expected_ext_id != d->extension_start_code_identifier)) {
         d->err_count = d->err_count + 1;
     }
+    /* The 4 || 7 pair stays grouped: ungrouped, 5 instructions differ. */
     if ((d->last_header != 1 &&
          (d->extension_start_code_identifier == 1 || d->extension_start_code_identifier == 2 ||
           d->extension_start_code_identifier == 5)) ||

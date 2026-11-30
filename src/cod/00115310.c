@@ -10,7 +10,6 @@
 #include "godhand/motion.h"
 #include "godhand/sceVu0.h"
 
-
 static __inline__ int motionBlock_at(char *block, int ofs)
 {
     return *(int *)(block + ofs) + (int)block;

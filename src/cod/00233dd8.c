@@ -11,7 +11,6 @@
 #include "godhand/player.h"
 #include "godhand/rand.h"
 
-
 #define RES(off) EM_RES_REC(EM_RES(self), off)
 
 /* A swing with the held weapon: step 0 picks one of two swings at random (enemy
@@ -20,7 +19,7 @@
  * swing state (stepArg 1 on level 5) and sets the turn time, shortened below
  * level 5; step 1 turns toward the player while it runs and ends the phase with
  * the motion. From level 3, func_00262AA8 may switch to another action when the
- * motion allows it (moveFlags 0x10) and nothing has hit the enemy. */
+ * motion allows it (seqFlags 0x10) and nothing has hit the enemy. */
 __attribute__((section(".text.func_00233DD8")))
 void func_00233DD8(cEm00 *self)
 {

@@ -20895,9 +20895,6 @@
   ],
   "carved_funcs": [
     {
-      "_comment": "VU0 macromode byte-match (1 pick; src/cod/0027b7.c)."
-    },
-    {
       "name": "func_0010C5A8",
       "unit": "asm/cod/000000",
       "vaddr": "0x0010C5A8",
@@ -21309,6 +21306,9 @@
       "vaddr": "0x00277348",
       "size": 500,
       "tu": "src/cod/00277348.cc"
+    },
+    {
+      "_comment": "VU0 macromode byte-match (1 pick; src/cod/0027b7.c)."
     },
     {
       "name": "InitObjVtable_27B768",

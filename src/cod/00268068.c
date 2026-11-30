@@ -14,7 +14,6 @@ static __inline__ void cEm00_setState(cEm00 *self, unsigned char mode, unsigned 
     self->stepArg = stepArg;
 }
 
-
 /* Picks a reaction for an alerted enemy (emFlags 0x200000 and emFlags2
  * 0x8000000 set; unless forced, only once unk760 exceeds 75 degrees). Below
  * level 5, with unk760 over 75 degrees, phase 8 may start: on a coin flip, or

@@ -15,7 +15,6 @@
 #include "godhand/rand.h"
 #include "godhand/cVec.h"
 
-
 /* |x| */
 static __inline__ float absf(float x)
 {

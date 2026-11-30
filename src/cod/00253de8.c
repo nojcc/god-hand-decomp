@@ -11,7 +11,6 @@
 #include "godhand/motion.h"
 #include "godhand/rand.h"
 
-
 #define EMFLAG_FLINCH           0x1000
 #define EMFLAG2_GET_UP          0x100000
 #define EMFLAG1644_STAY_DOWN    0x800000

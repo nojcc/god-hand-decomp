@@ -15,8 +15,6 @@ static __inline__ void pl00_setSwing(pl00 *self, int a, int b, int c, int d)
     Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, a, b, c, 0, d);
 }
 
-
-/* Defined as int func_0010B2E8(BusyOwner *self, int flag); BusyOwner is its view of pl00. */
 /* Defined with WeaponCarrier *self, 0012b2e0.c's view of pl00's weapon slot at 0x698. */
 extern void WeaponCarrier_damageHeldWeapon(pl00 *self, int damage);
 extern void func_0010A438(void *a0);

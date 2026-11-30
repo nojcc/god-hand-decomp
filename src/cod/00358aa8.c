@@ -153,6 +153,7 @@ int sfply_ResetHn(SfdHnReset *hn)
         totTime1 = seek->totTime1;
         seekPos = seek->seekPos;
     } else {
+        /* This zeroing order is retail's; the declaration order makes 4 instructions differ. */
         seekPos = 0;
         totTime1 = 0;
         totTime0 = 0;
@@ -161,6 +162,7 @@ int sfply_ResetHn(SfdHnReset *hn)
     }
 
     {
+        /* vi is bound before both reads; reading hn->vptsInfo directly makes 61 instructions differ. */
         SfdVptsInfo *vi = &hn->vptsInfo;
         vptsLen = vi->cnt * 16;
         vpts = vi->ptr;

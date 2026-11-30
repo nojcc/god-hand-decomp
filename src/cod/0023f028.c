@@ -11,7 +11,6 @@
 #include "godhand/motion.h"
 #include "godhand/rand.h"
 
-
 #define EMFLAG_GUARD            0x8000
 #define EMFLAG2_IN_SIGHT        0x08000000
 #define EMMOVE_HIT_FRAME        0x1

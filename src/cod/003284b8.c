@@ -40,7 +40,7 @@ void adxstmf_stat_exec(ADXStm *stm)
             stm->rdbytes += nbytes;
             stm->ck.data = 0;
             stm->ck.len = 0;
-            endSct = stm->nsct;
+            endSct = stm->nsct; /* read here: reading nsct at the test moves 12 instructions */
             if (stm->cursct == stm->nsct2 && stm->eosfn != 0) {
                 /* ADXStm.h types eosfn with two parameters; retail only passes eosobj in $a0 (0x32859C). */
                 ((void (*)(void *))stm->eosfn)(stm->eosobj);

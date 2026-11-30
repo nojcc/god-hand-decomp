@@ -1,4 +1,4 @@
-/* cygnus-2.96 */
+/* cygnus-2.96 matched TU. */
 #include "godhand/sftim.h"
 #include "godhand/MpvHandle.h"
 

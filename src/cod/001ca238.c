@@ -35,7 +35,7 @@ static inline void cDamageGive_setParam(cDamageGive *give, int unk40, int unk44)
 
 /* Thrown weapon steps: aim along vel and start the trail (0), fly, stop at a
  * wall and hit (1), burst (2), then wait out the burst and end (3). The
- * rotation is the 0x100 vector cOmBase calls posPrev. */
+ * rotation is cOmBase's rot vector at 0x100. */
 __attribute__((section(".text.func_001CA238")))
 void func_001CA238(cOmWeapon *self)
 {
