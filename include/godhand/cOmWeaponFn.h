@@ -41,10 +41,4 @@ void cOmWeapon_SetBreak(cOmWeapon *self);
 /* Drop the weapon. */
 void cOmWeapon_setFall(cOmWeapon *self);
 
-/* Hand weapon to parent with the hold offsets of type (two loaders with the same table). */
-void SetOrientByType_26AF20(cOmBase *parent, cOmWeapon *weapon, unsigned int type);
-void cOmWeapon_loadEffectParamsByType(cOmBase *parent, cOmWeapon *weapon, unsigned int type);
-/* Hand weapon to self's right or left hand with self's kind's grip. */
-void cOmBase_attachWeaponGrip(cOmBase *self, cOmWeapon *weapon, int left);
-
 #endif /* GODHAND_COMWEAPONFN_H */

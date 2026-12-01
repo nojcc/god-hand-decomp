@@ -80,4 +80,20 @@ void LineObj_checkWaterHit(cOmWeapon *self);
 void func_001C9AF0(cOmWeapon *self);
 void func_001CA238(cOmWeapon *self);
 
+void Obj1D00_SetState6_Variant6_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_6_2_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_6_4_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_6_8_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_6_C_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_6_E_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_7_1A_a1(cOmBase *self, int arg);
+void Obj1D00_SetState_6_A(cOmBase *self);
+void Obj1D00_SetState_7_16(cOmBase *self);
+int Obj1D00_GetField_665(cOmWeapon *self);
+/* Hand weapon a1 to parent a0 with the hold offsets of type a2 (two loaders with the same table). */
+void SetOrientByType_26AF20(void *a0, int a1, unsigned int a2);
+void cOmWeapon_loadEffectParamsByType(void *a0, int a1, unsigned int a2);
+/* Hand weapon to self's right or left hand with self's kind's grip. */
+void cOmBase_attachWeaponGrip(cOmBase *self, void *weapon, int left);
+
 #endif

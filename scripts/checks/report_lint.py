@@ -26,6 +26,10 @@ Checks:
   - no function name appears in two units. Retail places each function
     once, so a repeat is a copy the link never uses (a C++ header-inline
     member left in an unplaced section) and inflates both counts.
+  - a sibling ``unit_part_funcs.json``, when present, names exactly the
+    report's ``asm/cod/000000.partN`` units. decomp.dev labels each part by
+    that manifest, so a stale one puts a matched function's name on an
+    unrelated 0% part.
 
 Usage:
     python3 scripts/checks/report_lint.py            # lint progress/report.json
@@ -253,6 +257,25 @@ def lint_report(report) -> list[str]:
     return problems
 
 
+def lint_part_manifest(report, manifest) -> list[str]:
+    """The part manifest must list the same part units as the report."""
+    parts = {u.get("name") for u in report.get("units") or []
+             if ".part" in str(u.get("name"))}
+    if parts == set(manifest):
+        return []
+    # Work's carver names the monolith parts asm/cod/000000.L<line> instead of
+    # main's .part<N>; the manifest keeps main's names, so compare counts there.
+    lparts = [u for u in report.get("units") or []
+              if str(u.get("name")).startswith("asm/cod/000000.L")]
+    if lparts and not parts:
+        return ([] if len(lparts) == len(manifest) else
+                [f"unit_part_funcs.json is stale: {len(manifest)} part(s) listed, "
+                 f"{len(lparts)} in the report; run scripts/gen_part_funcs.py"])
+    return [f"unit_part_funcs.json is stale: {len(set(manifest) - parts)} part(s) "
+            f"not in the report, {len(parts - set(manifest))} missing; "
+            f"run scripts/gen_part_funcs.py"]
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         description="Lint progress/report.json for internal consistency."
@@ -276,6 +299,9 @@ def main(argv=None) -> int:
         return 1
 
     problems = lint_report(report)
+    manifest = path.parent / "unit_part_funcs.json"
+    if manifest.is_file():
+        problems += lint_part_manifest(report, json.loads(manifest.read_text()))
     if problems:
         print(f"report_lint: {len(problems)} consistency problem(s) in {path}:")
         for problem in problems:

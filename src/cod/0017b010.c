@@ -7,6 +7,7 @@
 #include "godhand/FileLoadRec.h"
 #include "godhand/ColiseumEmSelectFn.h"
 #include "godhand/globals.h"
+#include "godhand/ColiseumEmSelect.h"
 
 extern void *InitFields_1B6E90(void *self);
 #include "godhand/objField.h"

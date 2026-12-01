@@ -2,6 +2,7 @@
 #include "godhand/cCoreSave.h"
 #include "godhand/cSnd.h"
 #include "godhand/globals.h"
+#include "godhand/ColiseumEmSelect.h"
 
 /* sn-2.95.3-136 matched TU. */
 
@@ -11,14 +12,9 @@ extern void ColiseumUi_StartFade(void *a0, int a1);
 extern void func_001F44E0(void *a0);
 extern void func_001F4068(void *a0, unsigned short a1, void *a2, int a3);
 extern void func_001F4248(void *a0, int a1);
-extern void CustomIDWork_placeByIndex(void *a0, int a1, int a2);
-extern void func_001F55C0(void *a0, int a1, int a2, int a3);
 
 extern void MarkObj_setPulse(void *a0, int a1);
-extern void func_001F4700(void *a0);
-extern void func_001F4758(void *a0);
 extern int D_007474A0;
-extern char D_003BE8B0[];
 
 __attribute__((section(".text.func_001F3930")))
 void func_001F3930(void *a0)
@@ -87,10 +83,10 @@ void func_001F3930(void *a0)
             }
             for (i = 0; i < 7; i++)
                 func_001F4068(s1, i,
-                              &D_003BE8B0[(*(short *)(s1 + 0x37D4) + i) * 0x28],
+                              &D_003BE8B0[*(short *)(s1 + 0x37D4) + i],
                               1);
             *(T28 *)(s1 + 0x37A8) =
-                *(T28 *)&D_003BE8B0[*(short *)(s1 + 0x37D0) * 0x28];
+                *(T28 *)&D_003BE8B0[*(short *)(s1 + 0x37D0)];
             func_001F4248(s1, 1);
             CustomIDWork_placeByIndex(s1 + 0x60, *(unsigned short *)(s1 + 0x37D2), 1);
             func_001F55C0(s1 + 0x60, *(short *)(s1 + 0x37D6), 7,

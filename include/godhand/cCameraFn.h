@@ -13,7 +13,5 @@
 void cCamera_reset(struct cCamera *self);
 /* Run the vtable's move step, then stepVib, then update. */
 void cCamera_move(struct cCamera *self);
-/* cCamera_reset, then clear 0x1C0. */
-void func_00139090(struct cCamera *self);
 
 #endif /* GODHAND_CCAMERAFN_H */

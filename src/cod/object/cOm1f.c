@@ -2,8 +2,6 @@
 #include "godhand/cOm1f.h"
 #include "godhand/cModel.h"
 
-extern void cOmBase_setMeshDispFromLayer(cOm1f *self, int a, int b);
-
 /* Switch between the two set types: clear the child's mesh flag bits and
  * rebuild the parts, then show the mesh layer for the type and (type 0)
  * set the child's flag bits again. */

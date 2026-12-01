@@ -3,19 +3,16 @@
 #include "godhand/criStm.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/globals.h"
+#include "godhand/ColiseumEmSelect.h"
 
 extern void displayScrollLayer(int a0, int a1);
 extern void InitAllocBuffer_14FE08(void *a0, int a1);
 extern void func_0031A300(void *a0, int a1, void *a2);
 extern void func_0031A320(void *a0, int a1);
 extern void SetCustomIDSlotNumber_1F4C40(void *a0, int a1, int a2);
-extern void Panel_showSlotMark(void *a0, int a1, int a2, int a3);
 extern void func_001F4CA8(void *a0, int a1, int a2, int a3);
-extern void CustomIDOwner_setColumnNumber(void *a0, int a1, int a2, int a3);
 extern void NoOp_1F5098(void *a0, int a1, int a2, int a3);
-extern void CustomIDOwner_setTimeRow(void *a0, int a1, int a2, int a3);
 extern void SetCustomIDSlotNumberAlt_1F5210(void *a0, int a1, int a2, int a3);
-extern void func_001F5278(void *a0, int a1, int a2);
 extern void func_002E0DE8(int a0, int a1, int a2, void *a3);
 extern void func_00381CE0(void *a0, void *a1);
 extern void func_00380DC0(void *a0);

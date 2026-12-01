@@ -33,7 +33,9 @@ struct cDamageTake;
 /* The address of a record in the resource blob. The blob starts with a
  * table of offsets from its own start; res is the blob's address as an int
  * and off the table slot. */
-#define EM_RES_REC(res, off) (*(int *)((res) + (off)) + (res))
+#define EM_RES_REC(res, off) (EM_RES_SLOT(res, off) + (res))
+/* Table slot off itself: the record's offset from the blob's start. */
+#define EM_RES_SLOT(res, off) (*(int *)((res) + (off)))
 /* The blob's address as an int: the data pack at 0x304. */
 #define EM_RES(obj) ((int)(obj)->pack)
 
@@ -355,7 +357,9 @@ typedef struct cEm00 {
     char unk174C[0x18];
     float unk1764;                          /* 0x1764 zeroed by func_002022D0, counted down by speedRate in func_00208BE0, read by func_00262AA8; func_00248FE0 sets 300.0 */
     float unk1768;                          /* 0x1768 */
-    char unk176C[0x34];
+    char unk176C[0x4];
+    float unk1770;                          /* 0x1770 set to 15.0 by two of enemy 0x25B's attacks (func_0021A538) */
+    char unk1774[0x2C];
     int unk17A0;                            /* 0x17A0 the object this enemy turns toward, cleared when its motion ends */
     char unk17A4[4];
     int unk17A8;                            /* 0x17A8 */

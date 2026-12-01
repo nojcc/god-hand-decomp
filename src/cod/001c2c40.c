@@ -4,6 +4,7 @@
 #include "godhand/Poker.h"
 #include "godhand/ColiseumEmSelectFn.h"
 #include "godhand/CustomIDWork.h"
+#include "godhand/ColiseumEmSelect.h"
 
 extern void cModel_setTextureExchange(void *model, int set, int rec, int flag);
 

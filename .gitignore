@@ -94,7 +94,6 @@
 !include/godhand/mul64.h
 !include/godhand/vblank.h
 !include/godhand/vu0.h
-!include/godhand/vblank.h
 !include/godhand/shadowPacket.h
 !include/include_asm.h
 !include/labels.inc
@@ -4626,7 +4625,6 @@
 !include/godhand/newlibStdlib.h
 !include/godhand/sceDma.h
 !include/godhand/sceMpeg.h
-!include/godhand/sceSnprintf.h
 !include/godhand/sceTimer.h
 !include/godhand/scrollLayer.h
 !include/godhand/IDPanelScreen.h
@@ -4644,7 +4642,6 @@
 !include/godhand/cShopPanel.h
 !include/godhand/tim2.h
 !include/godhand/typeInfo.h
-!include/godhand/sceDma.h
 !include/godhand/objCtor.h
 !include/godhand/objFactory.h
 !include/godhand/cOmBaseFn.h
@@ -5386,7 +5383,6 @@
 !src/cod/003bb468.c
 !src/cod/003bb980.c
 !src/cod/003bbec0.c
-!src/cod/003bbec0.c!include/godhand/emPhaseTable.h
 !src/cod/0016df38.c
 !src/cod/001eb030.c
 !src/cod/0020cd00.c
@@ -5394,3 +5390,5 @@
 !src/cod/0025d0b8.c
 !src/cod/00284af8.c
 !src/cod/002a5ec0.c
+!src/cod/00299de0.c
+!src/cod/0029ac10.c

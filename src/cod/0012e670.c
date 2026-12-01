@@ -3,6 +3,7 @@
 #include "godhand/cOmWeaponFn.h"
 #include "godhand/motion.h"
 #include "godhand/globals.h"
+#include "godhand/cOmWeapon.h"
 
 extern void *SearchData(void *a, void *b, int c);
 extern void ClearLinkedNodeList_12ECF0(void *p);

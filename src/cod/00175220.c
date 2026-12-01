@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
+#include "godhand/cOmBase.h"
 
 extern void *cModel_getMeshPtr(void *a0, int a1);
 extern void func_00174FD0(char *a0, int a1, float *a2, float *a3);
@@ -8,7 +9,6 @@ extern void func_001997E8(char *a0, int a1, float *a2, float *a3);
 extern void func_0019F8D0(char *a0, int a1, float *a2, float *a3);
 extern void func_00188548(char *a0, int a1, float *a2, float *a3);
 extern void func_0018ADA8(char *a0, int a1, float *a2, float *a3);
-extern void cOmBase_setMeshDispFromLayer(void *a0, int a1, int a2);
 extern void SetField380Bit2000ForTag_1B7300(void *a0, int a1, int a2);
 extern void func_001953E8(char *a0, int a1, float *a2, float *a3);
 extern void func_001B55A0(void *a0);

@@ -5,6 +5,7 @@
 #include "godhand/motion.h"
 #include "godhand/globals.h"
 #include "godhand/cGameObj.h"
+#include "godhand/pl00.h"
 
 extern void cPlCamera_setCamUpdate(struct cPlCamera *self, int snap);
 extern int moveMotion(void *a0);

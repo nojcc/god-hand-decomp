@@ -5,6 +5,7 @@
 #include "godhand/cIDBase.h"
 #include "godhand/cEm00.h"
 #include "godhand/globals.h"
+#include "godhand/PanelObj.h"
 
 extern void displayScrollLayer(int layer, int show);
 extern void Obj0000_Set_Fields_68_6C_From_D_007474A0_1615D0(void *self);
@@ -12,8 +13,6 @@ extern void cIDManager_setIDData(void *mgr, int kind, int res);
 extern void cIDBase_initialize(void *self, int kind, int arg);
 extern void cIDBase_resetAnim(void *self);
 extern void **D_003C2384;
-extern void CustomIDWork_SetOffsetPosX(void *work, int x);
-extern void CustomIDWork_SetMoveOffsetPosX(void *work, int from, int to, int frames);
 extern void func_001DEE60(void *ui, int sub, int on);
 
 /* Enemy constructor: base setup, method table, aim lock byte, zeroed vectors and the type name. */
@@ -219,7 +218,6 @@ void cEm00_tickPhaseDispatchC(cEm00 *self) {
 
 /* Slide a side panel: 0 snaps it off screen, 1 snaps it on, 2 slides it off, 3 slides it on (10 frames); the two arrow sub panels are shown for modes 1 and 2. */
 
-#define PANEL_OFFSET_WORK   0x250   /* CustomIDWork of the panel, offset in the ui object */
 #define PANEL_OFF_X         0x12C   /* x offset of the panel when off screen */
 #define PANEL_SLIDE_FRAMES  10
 #define PANEL_SUB_A         4
@@ -228,26 +226,26 @@ void cEm00_tickPhaseDispatchC(cEm00 *self) {
 __attribute__((section(".text.Panel_slideSidePanelArrows")))
 void Panel_slideSidePanelArrows(void *ui, int mode)
 {
-    char *s0 = (char *)ui;
+    PanelObj *s0 = ui;
     switch (mode & 0xFF) {
     default:
     case 0:
-        CustomIDWork_SetOffsetPosX(s0 + PANEL_OFFSET_WORK, PANEL_OFF_X);
+        CustomIDWork_SetOffsetPosX(&s0->elem[PANEL_SUB_A], PANEL_OFF_X);
         func_001DEE60(s0, PANEL_SUB_A, 0);
         func_001DEE60(s0, PANEL_SUB_B, 0);
         break;
     case 1:
-        CustomIDWork_SetOffsetPosX(s0 + PANEL_OFFSET_WORK, 0);
+        CustomIDWork_SetOffsetPosX(&s0->elem[PANEL_SUB_A], 0);
         func_001DEE60(s0, PANEL_SUB_A, 0);
         func_001DEE60(s0, PANEL_SUB_B, 1);
         break;
     case 2:
-        CustomIDWork_SetMoveOffsetPosX(s0 + PANEL_OFFSET_WORK, PANEL_OFF_X, 0, PANEL_SLIDE_FRAMES);
+        CustomIDWork_SetMoveOffsetPosX(&s0->elem[PANEL_SUB_A], PANEL_OFF_X, 0, PANEL_SLIDE_FRAMES);
         func_001DEE60(s0, PANEL_SUB_A, 0);
         func_001DEE60(s0, PANEL_SUB_B, 1);
         break;
     case 3:
-        CustomIDWork_SetMoveOffsetPosX(s0 + PANEL_OFFSET_WORK, 0, PANEL_OFF_X, PANEL_SLIDE_FRAMES);
+        CustomIDWork_SetMoveOffsetPosX(&s0->elem[PANEL_SUB_A], 0, PANEL_OFF_X, PANEL_SLIDE_FRAMES);
         break;
     }
 }

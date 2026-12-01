@@ -37,4 +37,18 @@ void PanelObj_setArrowMode(PanelObj *self, unsigned char mode);
 /* Set element 8's local x to its left (left != 0) or right x for the language. */
 void func_001DF7D0(PanelObj *self, int left);
 
+void UiRecord_setDispSubs6to10(void *ui, int on);
+/* Release the ID base. */
+void func_001DEDA8(PanelObj *self);
+/* Draw the ID base. */
+void func_001DEE20(PanelObj *self);
+/* Slide element 1 vertically for state sel and show or hide element 1. */
+void CustomIDOwner_setSlideStateB(void *self, unsigned char sel);
+void func_001DF528(PanelObj *self, unsigned char idx, unsigned short mode);
+/* Slide the panel in or out by mode (0..3) and show or hide its two side elements: PokerUi_slidePanel moves element 2, Panel_slideSidePanelArrows element 4. */
+void PokerUi_slidePanel(PanelObj *ui, int mode);
+void Panel_slideSidePanelArrows(void *ui, int mode);
+/* The same for element 14, showing elements 14 and 15 in every mode but 0. */
+void UiPanel_setSlideMode(PanelObj *self, unsigned char mode);
+
 #endif

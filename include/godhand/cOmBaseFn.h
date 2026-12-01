@@ -18,8 +18,6 @@ long cOmBase_canItemDrop(cOmBase *self);
 /* The common setup step: build the model from the pack; 0 (and the object
  * released) when that fails. */
 int func_001B6FB8(cOmBase *self);
-/* Show (show 1) or hide (show 0) every mesh of the given layer. */
-void cOmBase_setMeshDispFromLayer(cOmBase *self, int layer, int show);
 
 /* The cOm classes' common death: release the object. */
 void cOmBase_dieCommon(cOmBase *self);

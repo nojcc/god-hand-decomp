@@ -147,4 +147,21 @@ void func_00112CB8(pl00 *self);
 /* Throw the object in sub6A0 toward the locked-on target or forward. */
 void func_0012B618(pl00 *self);
 
+/* 1 when bit 0x1000 of the flag word at 0x15F4 is set, else 0. */
+int Obj0000_IsSet_Field_15F4_Bit_1000_12C530(pl00 *self);
+/* 1 when bit 0x100000 of the flag word at 0x15F4 is set, else 0. */
+int Obj0000_IsSet_Field_15F4_Bit_100000_12CA48(pl00 *self);
+/* 1 when bit 0x1000000 of the flag word at 0x15F4 is set, else 0. */
+int Obj0000_IsSet_Field_15F4_Bit_1000000_12CED8(pl00 *self);
+/* Spend heat gauge through cHeatSys and switch to heat mode when the flags
+ * allow; nonzero when it switched. a0 is the player. */
+int func_00123938(void *a0, int a1);
+/* Pick the enemy the player (a0) catches; returns 1 and sets unk648 when one
+ * is found. */
+int func_00124540(void *a0, int a1);
+/* Scan the five slots at 0x5B0 of the player (a0). With a1 set, 1 when any
+ * slot holds an object. Otherwise 0 at the first slot in motion 0x2A2 or
+ * 0x2A5, 1 at the first slot in a busy motion, else 0. */
+int func_0010B2E8(void *a0, int a1);
+
 #endif

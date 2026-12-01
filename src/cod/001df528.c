@@ -2,6 +2,7 @@
 #include "godhand/PanelObj.h"
 #include "godhand/CustomIDWork.h"
 #include "godhand/globals.h"
+#include "godhand/PanelObj.h"
 
 extern void CustomIDWork_SetColorAnimNormal_2D68D8(void *a0, int a1, int a2, int a3);
 
