@@ -3134,6 +3134,7 @@
 !include/godhand/cOm4f.h
 !include/godhand/cOmb0.h
 !include/godhand/cOmBase.h
+!include/godhand/cOmBreak.h
 !include/godhand/cOmbb.h
 !include/godhand/cOmWeapon.h
 !include/godhand/cEmWeaponSpawn.h
@@ -5392,3 +5393,4 @@
 !src/cod/002a5ec0.c
 !src/cod/00299de0.c
 !src/cod/0029ac10.c
+!src/cod/00262aa8.c

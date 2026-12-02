@@ -55,9 +55,9 @@ typedef char ColiseumEmSelect_cardNode_check[(int)&((ColiseumEmSelect *)0)->card
 
 /* Methods of the display at idBase (0x60); each takes the display. */
 /* Release, move (after running the elements) or draw the ID base. */
-void func_001F46E0(ColiseumEmDisp *self);
+void func_001F46E0(void *a0);
 void func_001F4700(ColiseumEmDisp *self);
-void func_001F4758(ColiseumEmDisp *self);
+void func_001F4758(void *a0);
 /* Hide everything, show elements 0..9, elements 0x61..0x67 and the gauge block 0x50..0x60. */
 void DispMenu_open(void *self);
 /* Hide both marks of slot no and, if lit, show the left (right 0) or the right one. */

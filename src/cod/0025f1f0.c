@@ -1,19 +1,17 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cOmWeapon.h"
-#include "godhand/cOmWeaponFn.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cSnd.h"
 #include "godhand/ColiseumBattle.h"
 
-extern void KillEffect(void *owner, int id, int mode);
+extern void cOmWeapon_setFall(cOmWeapon *self);
+
+extern void KillEffect(int a0, int a1, int a2);
 
 /* Death phase machine: switches the body's collision off; step 0 kills the
  * effects, clears the hit points, drops weapons fx1 and fx5 and counts the
@@ -35,8 +33,8 @@ void func_0025F1F0(cEm00 *self)
     }
     switch (self->step) {
     case 0:
-        KillEffect(self, 1, 2);
-        KillEffect(self, 9, 2);
+        KillEffect((int)self, 1, 2);
+        KillEffect((int)self, 9, 2);
         func_002A8718((cGameObj *)self);
         self->hp = 0;
         if (self->emFlags2 & 0x1000) {
@@ -62,9 +60,10 @@ void func_0025F1F0(cEm00 *self)
                 self->timer = 15.0f;
                 self->timer2 = 18.0f;
             }
+            /* the bit test repeats the enclosing one; without it the body is 4 words short */
             if ((self->emFlags2 & 0x100000) && (self->emNo == 0x249 || self->emNo == 0x24E)) {
                 cSnd_SeCall_2CBA48(&D_005FEE00, 0, 2, (cObj *)self, 0, 0, 0, 0);
-                KillEffect(self, 0xB, 2);
+                KillEffect((int)self, 0xB, 2);
                 SetEffect(0x58, 0xB2, (cObj *)self, 0, -1, EFFECT_FOLLOW_OWNER);
                 self->seqFlags |= 1;
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0x1B, 0x52, 0, 0x123);
@@ -88,6 +87,7 @@ void func_0025F1F0(cEm00 *self)
                 cOmWeapon_setFall(self->weapon36D);
                 self->weapon36D = 0;
             }
+            /* the XOR compare is retail's: emNo != 0x21F is 1 word off */
             if ((self->emNo ^ 0x21F) != 0 && self->weapon375) {
                 cOmWeapon_setFall(self->weapon375);
                 self->weapon375 = 0;

@@ -29,30 +29,22 @@ typedef struct pl00VtEnt {
 typedef struct pl00 {
     cGameObj base;
     char unk5B0[0x5D8 - 0x5B0];
-    int unk5D8;                         /* 0x5D8 */
-    float unk5DC;                       /* 0x5DC */
+    int unk5D8;                         /* 0x5D8 4: turn toward unk15FC instead of running on */
+    float unk5DC;                       /* 0x5DC the catch sets it to 1.25 with speedRate */
     unsigned short comboSlot;           /* 0x5E0 slot of the combo being run */
     unsigned short comboSet;            /* 0x5E2 combo set */
     unsigned short comboTicks;          /* 0x5E4 cleared when a combo starts */
     unsigned short comboStage;          /* 0x5E6 cleared when a combo starts */
-    char unk5E8[0x5F0 - 0x5E8];
-    short unk5F0;                       /* 0x5F0 */
+    char unk5E8[0x5F2 - 0x5E8];
     unsigned short unk5F2;              /* 0x5F2 style: func_001269E0 picks each motion's records by it */
     char unk5F4[0x600 - 0x5F4];
     float unk600;                       /* 0x600 */
-    float unk604;                       /* 0x604 */
-    float unk608;                       /* 0x608 */
-    float unk60C;                       /* 0x60C */
-    char unk610[0x61E - 0x610];
-    unsigned char unk61E;               /* 0x61E */
+    float unk604;                       /* 0x604 its sign picks the side the run step turns to */
+    float unk608;                       /* 0x608 how far the run step turns (past pi/6); past pi/2 the rush punch takes its 0x254 motions */
+    float unk60C;                       /* 0x60C at 10000 or more the run step sets unk1602 to 2 */
+    char unk610[0x61F - 0x610];
     unsigned char unk61F;               /* 0x61F while set, the hit countdown at 0x568 also sets unk15F4 bit 0x8000 */
-    char unk620;
-    unsigned char unk621;               /* 0x621 */
-    unsigned char unk622;               /* 0x622 */
-    unsigned char unk623;               /* 0x623 */
-    char unk624[2];
-    signed char unk626;                 /* 0x626 */
-    char unk627[0x630 - 0x627];
+    char unk620[0x630 - 0x620];
     cVec unk630;                        /* 0x630 func_0012A578 scales the player's offset from this point */
     cGameObj *held;                     /* 0x640 the object the player holds, 0 while none */
     char unk644[4];
@@ -65,7 +57,7 @@ typedef struct pl00 {
     char *unk678;                       /* 0x678 */
     char unk67C[0x68C - 0x67C];
     cGameObj *unk68C;                   /* 0x68C object flagged always-drawn with the player */
-    char unk690[0x694 - 0x690];
+    struct cEm00 *unk690;               /* 0x690 an enemy; func_00262AA8 compares it with the enemy it runs for */
     struct cEm00 *unk694;               /* 0x694 the enemy that has caught the player (cEmManage_SetPlCatched) */
     cGameObj *sub698;                   /* 0x698 */
     cGameObj *unk69C;                   /* 0x69C copied into sub698 */
@@ -80,21 +72,19 @@ typedef struct pl00 {
     int unk15B0;                        /* 0x15B0 pl00_stepCountedAttack: 1 once a unit is near, 2 once the hit is counted */
     int stepCount;                      /* 0x15B4 frames left of the current step's count */
     int unk15B8;                        /* 0x15B8 */
-    int unk15BC;                        /* 0x15BC */
+    int unk15BC;                        /* 0x15BC frames to the rush punch's shout, 0 while none */
     float stepScale;                    /* 0x15C0 scale on nullSpeed x and z while a knockdown motion runs */
     float unk15C4;                      /* 0x15C4 */
     char unk15C8[0x15F0 - 0x15C8];
-    float unk15F0;                      /* 0x15F0 */
+    float unk15F0;                      /* 0x15F0 the run step sets it from D_003BD484 */
     int unk15F4;                        /* 0x15F4 flag word */
     char unk15F8[0x15FC - 0x15F8];
-    float unk15FC;                      /* 0x15FC */
+    float unk15FC;                      /* 0x15FC heading turned toward while unk5D8 is 4 */
     char unk1600;
     char unk1601;                       /* 0x1601 */
-    char unk1602;
+    char unk1602;                       /* 0x1602 set to 2 by the run step (see unk60C) */
     char unk1603;                       /* 0x1603 */
-    char unk1604[0x160C - 0x1604];
-    int unk160C;                        /* 0x160C */
-    float unk1610;                      /* 0x1610 */
+    char unk1604[0x1614 - 0x1604];
     unsigned char unk1614;              /* 0x1614 which of three counter motions runs next, 0 to 2 */
     signed char comboCount;             /* 0x1615 hits in the current combo */
     short comboTimer;                   /* 0x1616 frames left before the combo ends */
@@ -102,8 +92,7 @@ typedef struct pl00 {
     char unk161A[0x161C - 0x161A];
     int unk161C;                        /* 0x161C */
     int unk1620;                        /* 0x1620 sound handle, stopped with cSnd_SeStop */
-    char unk1624[0x165C - 0x1624];
-    int unk165C;                        /* 0x165C */
+    char unk1624[0x1660 - 0x1624];
     int unk1660[2];                     /* 0x1660 [0] blend record 0, [1] blend record 1 */
     int moveA;                          /* 0x1668 the move being run (blend record 0) */
     int moveB;                          /* 0x166C blend record 1 */
@@ -142,10 +131,6 @@ int ComboObj_startNext(pl00 *self);
 /* Whether combo set `set` is used up: it is the current set and the slot has
  * reached the set's size. */
 int func_0012C000(pl00 *self, unsigned int set);
-void func_0010F720(pl00 *self);
-void func_00112CB8(pl00 *self);
-/* Throw the object in sub6A0 toward the locked-on target or forward. */
-void func_0012B618(pl00 *self);
 
 /* 1 when bit 0x1000 of the flag word at 0x15F4 is set, else 0. */
 int Obj0000_IsSet_Field_15F4_Bit_1000_12C530(pl00 *self);

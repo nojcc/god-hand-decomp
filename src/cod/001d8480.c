@@ -1,7 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
-#include "godhand/BlackJackFn.h"
-#include "godhand/PanelObjFn.h"
 #include "godhand/cSnd.h"
 #include "godhand/gameWork.h"
 
@@ -41,7 +39,7 @@ void func_001D8480(Poker *self)
         Poker_placeCard(self->hand[2]->obj, &D_00568160);
         Poker_placeCard(self->hand[3]->obj, &D_00568160);
         Poker_placeCard(self->hand[4]->obj, &D_00568160);
-        SetField_56_1DEBE8(self, 0);
+        SetField_56_1DEBE8((char *)self, 0);
         self->phase++;
         break;
     case 1:
@@ -114,24 +112,25 @@ void func_001D8480(Poker *self)
         break;
     }
     case 8: {
-        long shown = self->hand[0]->flags;
+        /* each flag word read as 64 bits (lwu, dsra, andi), as retail tests it */
+        long shown = (unsigned int)self->hand[0]->flags;
 
         if ((shown >> 3 & 1) == 0) {
             break;
         }
-        shown = self->hand[1]->flags;
+        shown = (unsigned int)self->hand[1]->flags;
         if ((shown >> 3 & 1) == 0) {
             break;
         }
-        shown = self->hand[2]->flags;
+        shown = (unsigned int)self->hand[2]->flags;
         if ((shown >> 3 & 1) == 0) {
             break;
         }
-        shown = self->hand[3]->flags;
+        shown = (unsigned int)self->hand[3]->flags;
         if ((shown >> 3 & 1) == 0) {
             break;
         }
-        shown = self->hand[4]->flags;
+        shown = (unsigned int)self->hand[4]->flags;
         if ((shown >> 3 & 1) == 0) {
             break;
         }
@@ -139,7 +138,7 @@ void func_001D8480(Poker *self)
         break;
     }
     case 9:
-        SetField_56_1DEBE8(self, POKER_STATE_DRAW);
+        SetField_56_1DEBE8((char *)self, POKER_STATE_DRAW);
         self->phase = 0;
         self->state = POKER_STATE_DRAW;
         break;

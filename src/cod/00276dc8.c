@@ -1,12 +1,12 @@
 /* sn-2.95.3-136 */
 /* func_00276DC8: take the push direction from the link's heading (sn-2.95.3-136) */
-#include "godhand/cEm00Fn.h"
-#include "godhand/mtx.h"
+#include "godhand/cEm00.h"
 #include "godhand/cGameObj.h"
 #include "godhand/vu0.h"
 #include "godhand/sceVu0.h"
 #include "godhand/cEmLinked.h"
 
+extern void MtxInitRotY(void *mtx, float angle);
 
 /* Take the push direction from the link's heading when it can push, then run the step. */
 __attribute__((section(".text.func_00276DC8")))
@@ -16,7 +16,7 @@ void func_00276DC8(cEmLinked *self)
 
     self->mode = EMLINK_MODE_FREE;
     link = self->link;
-    if (link != 0 && func_002744B8((cEm00 *)link) != 0) {
+    if (link != 0 && func_002744B8(link) != 0) {
         struct {
             float mtx[4][4];            /* 0x00 */
             cVec v;                     /* 0x40 */

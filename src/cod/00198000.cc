@@ -1,37 +1,27 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 120 words off. */
+
 #include "godhand/cOmBase.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
 #include "godhand/effectPos.h"
 #include "godhand/cSnd.h"
-#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakOne {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0xC];
-    int fxId;                           /* 0x5EC */
-    int fxKind;                         /* 0x5F0 */
-    char unk5F4[0x10];
-    cDamageUnit *bodyHit;               /* 0x604 */
-    char unk608[0x8];
-    cOmBreakDebris debris[10];          /* 0x610..0x9D0 */
-    unsigned int broken[1];             /* 0x9D0 */
-    short timer;                        /* 0x9D4 */
-    char unk9D6[4];
-    signed char lastPart;               /* 0x9DA */
-    char unk9DB[5];
-} cOmBreakOne;                          /* 0x9E0 */
+extern void MtxMultiply(void *dst, void *a, void *b);
 
-/* const keeps the byte-pair table out of reload paths. */
+/* const: a .rodata table; SN keeps its byte pairs out of reload paths (non-const: 63 words off). */
 extern const cOmPartGroup D_00424FE0[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
-extern void SetSlotDeadBitB_198A58(void *a0, unsigned int a1);
+extern void SetSlotDeadBitB_198A58(int a0, unsigned int a1);
 extern void func_00198AC8(char *p, unsigned int layer, int idx);
 extern void func_00147C88(void *a0, void *a1, int a2);
 
@@ -49,6 +39,7 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
+    /* The const int & helper; a by-value copy: 116 words off. */
     if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }
@@ -72,8 +63,8 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *vel,
 
 /* Single-part breakable object phase machine (phases 0..5): break the hit part,
  * return to mode 0 if no broken bit is set; otherwise launch unbroken part and
- * core as debris, trigger break effect/sound, wait 18 frames (phase 1), sync
- * layer-3 matrices to the core and break the core (phase 2), wait 25 frames
+ * core as debris, trigger break effect/sound, wait 18 frames (phase 1), break each part
+ * still whole, sync layer-3 matrices to the core and break the core (phase 2), wait 25 frames
  * then disable bodyHit (phase 3), fade tint.w over 15 frames (phase 4), and
  * enter mode 3 (phase 5). */
 __attribute__((section(".text.func_00198000")))
@@ -89,7 +80,7 @@ void func_00198000(cOmBreakOne *self)
             func_00198AC8((char *)self, 0, 2);
             break;
         }
-        SetSlotDeadBitB_198A58(self, self->lastPart);
+        SetSlotDeadBitB_198A58((int)self, self->lastPart);
         n = 0;
         {
             unsigned int i;

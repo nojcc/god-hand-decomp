@@ -2,9 +2,8 @@
 #include "godhand/cCoreSave.h"
 #include "godhand/cEm00.h"
 #include "godhand/motion.h"
-#include "godhand/cGameObjFn.h"
 
-extern int Obj0000_Get_Byte_17C3_NZ_2_276468(void *a0);
+extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float s);
 extern void cObjBase_addNullSpeed(void *a0, float s);
 extern void func_0026DB00(void *a0, int a1, int a2);
@@ -29,18 +28,18 @@ __attribute__((section(".text.func_00249EF8"))) void func_00249EF8(cEm00 *self)
                 b2 = EM_RES(self);
                 a2v = EM_RES_REC(b2, 0x3D6C);
                 if (self->sub0 != 0)
-                    Obj2810_SetState_2_a1(self->sub0, 1);
+                    Obj2810_SetState_2_a1((char *)self->sub0, 1);
                 if (self->sub1 != 0)
-                    SetBytes2F4Mode2_2831B0(self->sub1, 1);
+                    SetBytes2F4Mode2_2831B0((char *)self->sub1, 1);
                 if (self->sub2 != 0)
-                    ClearBytes2F4To2F7_283170(self->sub2);
+                    ClearBytes2F4To2F7_283170((char *)self->sub2);
             } else {
                 if (self->sub0 != 0)
-                    Obj2810_SetState_2_a1(self->sub0, 0);
+                    Obj2810_SetState_2_a1((char *)self->sub0, 0);
                 if (self->sub1 != 0)
-                    SetBytes2F4Mode2_2831B0(self->sub1, 0);
+                    SetBytes2F4Mode2_2831B0((char *)self->sub1, 0);
                 if (self->sub2 != 0)
-                    ClearBytes2F4To2F7_283170(self->sub2);
+                    ClearBytes2F4To2F7_283170((char *)self->sub2);
             }
             func_002A8578(self, a1v, a2v, 0xA, 0.0f, t0, 0);
         }

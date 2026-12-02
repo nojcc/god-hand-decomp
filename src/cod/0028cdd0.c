@@ -2,6 +2,7 @@
 #include "godhand/cEm00Fn.h"
 #include "godhand/cloth.h"
 #include "godhand/vu0.h"
+#include "godhand/cEm00.h"
 
 __attribute__((section(".text.func_0028CDD0")))
 void func_0028CDD0(cEm00 *self)

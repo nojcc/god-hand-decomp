@@ -1,5 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cScrSpriteDraw.h"
+#include "godhand/DogRace.h"
 
 extern int D_003C2388;
 extern void *cIDManager_getTexAddr(int a, int b, int c);

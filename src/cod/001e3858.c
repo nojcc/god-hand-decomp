@@ -4,6 +4,7 @@
 #include "godhand/Slot1.h"
 #include "godhand/scrollLayer.h"
 #include "godhand/globals.h"
+#include "godhand/scrollLayer.h"
 
 extern int cModel_setMeshDisplay(void *model, char *name, int on);
 

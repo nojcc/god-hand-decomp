@@ -1,8 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 
-#include "godhand/cEm00Fn.h"
-#include "godhand/cNodeFn.h"
-#include "godhand/cModel.h"
+#include "godhand/cEm00.h"
 #include "godhand/DispMgr.h"
 #include "godhand/globals.h"
 #include "godhand/cGameObj.h"
@@ -10,9 +8,12 @@
 
 extern int SearchData(int a0, void *a1, int a2);
 extern int cModel_setupModel(void *a0, int a1, int a2, int a3, int a4);
+extern void ReleaseObj(void *a0);
 extern void cOmBase_setTexChange(void *a0, int a1);
 extern void cParts_setRotationOrder(void *a0, int a1);
+extern void cNode_updateWorldMatrix(void *a0);
 extern void func_00147C88(void *a0, void *a1, int a2);
+
 __attribute__((section(".text.func_001B6FB8")))
 int func_001B6FB8(void *a0)
 {
@@ -66,21 +67,22 @@ int func_001B6FB8(void *a0)
 
 __attribute__((section(".text.func_00270C78")))
 void func_00270C78(cEm00 *self) {
+    cEm00 *s0 = self;
     int t;
-    if (self->emNo == 0x265 && (self->emFlags2 & 0x20000000)) {
+    if (s0->emNo == 0x265 && (s0->emFlags2 & 0x20000000)) {
         t = 0x9F;
-        self->stepArg = 1;
-        self->phase = t;
-        self->mode = 0;
+        s0->stepArg = 1;
+        s0->phase = t;
+        s0->mode = 0;
     } else {
-        if (self->emNo == 0x279) {
-            ReleaseField6ECByTag564_26B1E8(self);
+        if (s0->emNo == 0x279) {
+            ReleaseField6ECByTag564_26B1E8(s0);
         }
-        self->mode = 1;
-        self->phase = 0xF;
-        self->stepArg = 0;
+        s0->mode = 1;
+        s0->phase = 0xF;
+        s0->stepArg = 0;
     }
-    self->step = 0;
+    s0->step = 0;
 }
 
 #include "godhand/vu0.h"
@@ -89,16 +91,16 @@ void func_00270C78(cEm00 *self) {
 
 
 __attribute__((section(".text.func_002B60D0")))
-cVec *func_002B60D0(cVec *dst, cNode *self) {
-    cVec rot;
-    cNode_updateWorldMatrix(self);
-    VU0_SQC2_VF0(&rot, 0);
-    if (self->scale.x != 0.0f &&
-        self->scale.y != 0.0f &&
-        self->scale.z != 0.0f) {
-        func_00147C88(&rot, self->matWorld, 0);
+void *func_002B60D0(void *a0, void *a1) {
+    unsigned char buf[16] __attribute__((aligned(16)));
+    cNode_updateWorldMatrix(a1);
+    VU0_SQC2_VF0(buf, 0);
+    if (*(float *)((char *)a1 + 0x20) != 0.0f &&
+        *(float *)((char *)a1 + 0x24) != 0.0f &&
+        *(float *)((char *)a1 + 0x28) != 0.0f) {
+        func_00147C88(buf, (char *)a1 + 0xB0, 0);
     }
-    VU0_LQC2(4, &rot, 0);
-    VU0_SQC2(4, dst, 0);
-    return dst;
+    VU0_LQC2(4, buf, 0);
+    VU0_SQC2(4, a0, 0);
+    return a0;
 }

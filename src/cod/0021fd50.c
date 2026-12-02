@@ -1,20 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cOmWeapon.h"
-#include "godhand/cOmWeaponFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cCamera.h"
 #include "godhand/cEmManage.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
-#include "godhand/angle.h"
-#include "godhand/rand.h"
+
+extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0, void *t1);
+extern int Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08(cOmBase *self);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern void func_00129718(void *a0, void *a1, int a2);
+extern int func_0026F1D8(void *a0);
+extern int func_00270DB0(cEm00 *self);
+extern int irand(void);
 
 /* A weapon or combo attack: step 0 picks the first swing's motion, volumes,
  * turn time and effect for the enemy type, step 1 runs it; steps 2-3 swing
@@ -37,7 +40,7 @@ void func_0021FD50(cEm00 *self)
     float angle;
 
     self->unk186A = 2;
-    self->emFlags2 |= 0x400;
+    self->emFlags2 |= CEM00_FLAG2_ATTACKING;
     switch (self->emNo) {
     case 0x20B:
     case 0x220:
@@ -711,7 +714,7 @@ void func_0021FD50(cEm00 *self)
         /* fallthrough */
     case 1:
         if (0.0f < self->timer2) {
-            self->emFlags |= 0x800000;
+            self->emFlags |= EMFLAG_RUSH;
             self->timer2 -= self->speedRate;
         }
         if (self->emNo == 0x208 && self->fx4 != 0
@@ -927,7 +930,7 @@ void func_0021FD50(cEm00 *self)
         self->rot.y = Adjust_theta(self->rot.y);
     }
         if (0.0f < self->timer2) {
-            self->emFlags |= 0x800000;
+            self->emFlags |= EMFLAG_RUSH;
             self->timer2 -= self->speedRate;
         }
         if (moveMotion(self) != 0) {
@@ -1554,6 +1557,6 @@ void func_0021FD50(cEm00 *self)
         self->timerC = 1;
     }
     if (self->timerC != 0) {
-        self->emFlags2 &= 0xFFFFFBFF;
+        self->emFlags2 &= ~CEM00_FLAG2_ATTACKING;
     }
 }

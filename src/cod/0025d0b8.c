@@ -1,14 +1,19 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cSnd.h"
-#include "godhand/cVec.h"
 #include "godhand/motion.h"
-#include "godhand/rand.h"
+
+extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0, void *t1);
+extern int cEm00_startHitUnitAim(cEm00 *self);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern void func_00262750(void *a0, int a1);
+extern unsigned int func_00271EB0(cEm00 *self);
+extern int func_002740D8(char *a0);
+extern void func_00274FE8(void *a0);
+extern int irand(void);
 
 /* The frame: home * speedRate is built in tmp and returned in ret, as the
  * C++ operator* returns it, then assigned to nullSpeed. */
@@ -20,8 +25,9 @@ typedef struct ChargeFrame {
 /* The enemy's charge: steps 0-1 start the charge motion, sounds and trails
  * and run along home (scaled by the speed rate) until the charge hits or the
  * motion ends; steps 2-3 play the stop motion, slowing down, then pick the
- * next state; steps 4-5 keep charging for up to 60 frames. Steps 4 and up
- * need emFlags bit 0x4000000, and step 2 skips to 4 without it. */
+ * next state; steps 4-5 keep charging for up to 60 frames. Step 2 skips to 4
+ * while emFlags bit 0x4000000 is clear, and steps 4 and up go back to 2 once
+ * it is set. */
 __attribute__((section(".text.func_0025D0B8")))
 void func_0025D0B8(cEm00 *self)
 {
@@ -29,7 +35,7 @@ void func_0025D0B8(cEm00 *self)
     unsigned short sel;
     unsigned int hit;
 
-    self->emFlags |= 0x1000;
+    self->emFlags |= EMFLAG_ARMOR;
     if (self->step == 2 && !(self->emFlags & 0x4000000))
         self->step = 4;
     if (self->step >= 4 && (self->emFlags & 0x4000000))
@@ -41,7 +47,7 @@ void func_0025D0B8(cEm00 *self)
         self->home.y = 0.0f;
         self->home.z = 0.5f;
         self->home.w = 1.0f;
-        if (func_002740D8(self) != 0) {
+        if (func_002740D8((char *)self) != 0) {
             if (irand() & 1)
                 self->unk17C3 = 1;
             else
@@ -71,7 +77,7 @@ void func_0025D0B8(cEm00 *self)
         }
         {
             float s = self->speedRate;
-            cVec *t = &f.tmp;   /* reloaded through t; reading &f.tmp by name: 20 instructions differ */
+            cVec *t = &f.tmp;   /* reloaded through t; reading &f.tmp by name here is 3 words off */
 
             VU0_LQC2(4, &self->home, 0);
             VU0_SQC2_MEM(4, &f.tmp, 0);
@@ -130,7 +136,7 @@ void func_0025D0B8(cEm00 *self)
         moveMotion(self);
         {
             float s = self->speedRate;
-            cVec *t = &f.tmp;   /* reloaded through t; reading &f.tmp by name: 20 instructions differ */
+            cVec *t = &f.tmp;   /* reloaded through t; reading &f.tmp by name here is 3 words off */
 
             VU0_LQC2(4, &self->home, 0);
             VU0_SQC2_MEM(4, &f.tmp, 0);

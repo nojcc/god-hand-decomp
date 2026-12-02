@@ -139,15 +139,13 @@ struct cDamageTake;
 
 /* Bit 31 of emFlags2: set by cEm00::setNeckMoveOff, cleared by setNeckMoveOn.
  * While it is set, func_00269B50 holds neckYaw at 0. */
+#define CEM00_FLAG2_ATTACKING 0x400 /* set while an attack runs (func_00224A28, func_002269F0, func_0021FD50) */
 #define CEM00_FLAG2_NECK_OFF 0x80000000
 
 /* The method table at 0x214. Each method is a short delta, added to this
  * before the call, a short index and a pfn. */
 typedef struct cEm00Vt {
-    char unk00[0x58];
-    short scenarioDelta;                    /* 0x58 */
-    short pad5A;
-    void (*scenario)(void *self);           /* 0x5C cObjBase_R0_scenario in cEmLinked's table (D_00448890) */
+    char unk00[0x60];
     short suspendDelta;                     /* 0x60 */
     short pad62;
     void (*suspend)(void *self, int flag);  /* 0x64 */
@@ -228,7 +226,7 @@ typedef struct cEm00 {
     char unk674[0x4];
     void *unk678;                           /* 0x678 link record of the enemy it works with, its 0x34 field is the target object */
     char unk67C[0x18];
-    struct pl00 *catchPl;                   /* 0x694 player caught by this enemy */
+    struct pl00 *catchPl;                   /* 0x694 the player this enemy has caught */
     void *unk698;                           /* 0x698 link record, its 0x34 field is the enemy being watched */
     char unk69C[4];
     int unk6A0;                             /* 0x6A0 nonzero: func_0012A108 skips its burning-bomb check */
@@ -285,7 +283,7 @@ typedef struct cEm00 {
         float time;                         /* a timer, counted down by frames */
         float angle;                        /* a wobble phase in radians */
     } stepVar;                              /* 0x15B4 the current step's counter: an int in some steps, a float in others */
-    int unk15B8;                            /* 0x15B8 a step counter; func_00284AF8 clears it */
+    int unk15B8;                            /* 0x15B8 frames counted down in a step; func_001191A0 restarts it on each press */
     float unk15BC;                          /* 0x15BC countdown, restarts at a random 90 to 180 frames */
     float stepScale;                        /* 0x15C0 scale on stepVec x and z while a knockdown motion runs */
     int unk15C4;                            /* 0x15C4 handle of the item this enemy dropped, 0 while none */
@@ -342,20 +340,22 @@ typedef struct cEm00 {
     float pitch;                            /* 0x1708 body pitch toward the ground slope */
     float unk170C;                          /* 0x170C scaled by 10.0 into unk1710 on a hard hit */
     int unk1710;                            /* 0x1710 cleared at the start of a step */
-    char unk1714[0xC];
+    float unk1714;                          /* 0x1714 */
+    int unk1718;                            /* 0x1718 */
+    float unk171C;                          /* 0x171C countdown by speedRate; func_00262AA8 refills it with 600 below level 3, else 300 */
     float unk1720;                          /* 0x1720 */
     char unk1724[0x4];
     float unk1728;                          /* 0x1728 func_00260438 sets it to 1800.0 on enemy 0x278 */
     char unk172C[0x4];
     float unk1730;                          /* 0x1730 */
-    float unk1734;                          /* 0x1734 set by func_00274150, counted down by speedRate in func_00208BE0; positive ends the wait in func_0023AFD8 */
-    char unk1738[0x4];
-    float unk173C;                          /* 0x173C set by func_00274238 (by enemy number and game level) when phase 0x69 starts; func_00208BE0 counts it down by speedRate */
+    float unk1734;                          /* 0x1734 while positive, func_00262AA8 moves the enemy to phase 0x89 */
+    char unk1738[0x8];
     float unk1740;                          /* 0x1740 */
-    char unk1744[0x4];
-    float unk1748;                          /* 0x1748 set by func_00241908, counted down by speedRate in func_00208BE0; func_00274F50 waits for it to run out */
-    char unk174C[0x18];
-    float unk1764;                          /* 0x1764 zeroed by func_002022D0, counted down by speedRate in func_00208BE0, read by func_00262AA8; func_00248FE0 sets 300.0 */
+    char unk1744[0x8];
+    float unk174C;                          /* 0x174C set by game level (1500 down to 600) when emFlags2 bit 0x04000000 clears */
+    float unk1750;                          /* 0x1750 set to 450 when emFlags2 bit 0x04000000 is set */
+    char unk1754[0x10];
+    float unk1764;                          /* 0x1764 */
     float unk1768;                          /* 0x1768 */
     char unk176C[0x4];
     float unk1770;                          /* 0x1770 set to 15.0 by two of enemy 0x25B's attacks (func_0021A538) */
@@ -367,7 +367,7 @@ typedef struct cEm00 {
     char unk17B0[0x1];
     unsigned char unk17B1;                  /* 0x17B1 index passed to func_002948C8 */
     char unk17B2[0x6];
-    unsigned char counterChance;            /* 0x17B8 on game level 2 and up: 1 counters half the time, 2 two times in three */
+    unsigned char counterChance;            /* 0x17B8 on game level 2 and up; func_00253DE8: 1 counters half the time, 2 two times in three; func_0020DA18: 1 gives 1 in 6, 2 gives 1 in 4 */
     unsigned char counterReady;             /* 0x17B9 nonzero lets the enemy start a counter attack */
     char unk17BA[0x1];
     unsigned char unk17BB;                  /* 0x17BB */
@@ -383,11 +383,11 @@ typedef struct cEm00 {
     short hitSeKey;                         /* 0x17C8 its key */
     unsigned short unk17CA;                 /* 0x17CA 30 before a motion ends */
     float unk17CC;                          /* 0x17CC set to 150.0 by func_0026F120, tested positive by func_0026F1D8 */
-    int unk17D0;                            /* 0x17D0 random; its low bits pick the frames the periodic checks run on */
-    float unk17D4;                          /* 0x17D4 enemy 0x222: set to 6.0 with unk1865 when seqFlags bit 2 fires (func_00233248); func_0026A200 moves a part with it while unk1865 counts down */
+    int unk17D0;                            /* 0x17D0 random; its low 3 bits pick the frames periodic checks run on (D_007476B0 & 7 for func_00272588) */
+    float unk17D4;                          /* 0x17D4 set to 6.0 with unk1865 = 2 when enemy 0x222's motion flag 2 fires */
     char unk17D8[0x8C];
     unsigned char unk1864;                  /* 0x1864 */
-    signed char unk1865;                    /* 0x1865 enemy 0x222: frames left of that part move, set to 2 by func_00233248, counted down by func_0026A200 */
+    unsigned char unk1865;                  /* 0x1865 */
     char unk1866[0x1];
     unsigned char hitCount;                 /* 0x1867 the hits taken in a row, counted up to 4 */
     char unk1868[0x1];
@@ -420,9 +420,6 @@ int func_00273960(cEm00 *self, float reach);
 /* Creates the object held in hand slot no. */
 void func_0026A638(cEm00 *self, int no);
 int func_0025FE30(cEm00 *self, int flags, int force);
-/* The charge's contact check, run every charge frame; func_0025D0B8 keeps
- * charging while it returns 1 or 2. */
-unsigned int func_00271EB0(cEm00 *self);
 void func_0026B600(cEm00 *self);
 void func_0026BEF0(cEm00 *self, int kind, int arg);
 /* 1 when it switched the enemy to another action, else 0. */
@@ -452,6 +449,15 @@ void EmThrower_throwHeld(cEm00 *self, int no, int keepTime);
 /* Lets go of held object no and throws it forward, faster the farther away the player is. */
 void func_0026A838(cEm00 *self, int no);
 
+/* The given mode, phase and step argument, at step 0. */
+static __inline__ void cEm00_setState(cEm00 *self, int mode, int phase, int stepArg)
+{
+    self->mode = mode;
+    self->phase = phase;
+    self->step = 0;
+    self->stepArg = stepArg;
+}
+
 typedef char cEm00_size_check[(sizeof(cEm00) == 0x1870) ? 1 : -1];
 
 /* Nonzero holds back the enemies' catch moves. */
@@ -469,6 +475,34 @@ void func_0026BBD0(cEm00 *self, struct cOmWeapon *w);
 void func_0028D138(cEm00 *self, struct cOmWeapon *weapon, int kind);
 /* Offer the player's action button on the enemy when it stands close behind the player. */
 void func_00271148(cEm00 *self);
+
+/* 1 after putting the enemy in phase 0x46, else 0; a1 == 1 skips the
+ * game-level dice. */
+int func_0020CAC8(cEm00 *self, int force);
+/* 1 after restoring hp from counterVital and starting func_00274238's kind 1,
+ * else 0. */
+int func_0020D140(cEm00 *self);
+int func_00268068(cEm00 *self, int force);
+/* Release the weapon in unk6EC: break it for enemy 0x279, drop it otherwise. */
+void ReleaseField6ECByTag564_26B1E8(void *a0);
+/* Nonzero for enemy 0x211 with emFlags2 bit 0x20 set. */
+int func_002744B8(cEm00 *em);
+/* 1 after putting enemy 0x21C in phase 0x7A, when D_00747A50 is 0x403, the
+ * float at 0x1748 is not positive and the objects at 0x568 and 0x56C of
+ * D_005864F0 have hp left; else 0. */
+int func_00274F50(struct cGameObj *a0);
+/* Return 2 when byte 0x17C3 is nonzero, else 0. */
+int Obj0000_Get_Byte_17C3_NZ_2_276468(void *a0);
+/* Raise the float at 0x15B4 to at least f12. */
+void func_0027DD10(void *a0, float f12);
+int func_0028C400(void *a0);
+/* Swing child part 0x1D of the hanging-accessory enemies. */
+void func_0028CB90(cEm00 *self);
+void func_0028CDD0(cEm00 *self);
+void func_0028CED8(void *a0);
+/* Create weapon object a1 at a0's position with its rotation cleared; 0 for a
+ * type not listed or when it can't. */
+char *func_0028D048(char *a0, int a1);
 /* Enemy 0x278: sets unk1728 to 1800 and, if no enemy 0x20F is listed, spawns another of its actor. */
 void func_00260438(cEm00 *self);
 

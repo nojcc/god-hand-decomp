@@ -24,7 +24,7 @@ void SetCustomIDDispOneOrAll_1F4778(ColiseumEmDisp *self, int id, int on);
 /* Hide elements 0x50..0x60, then show them again when on is set. */
 void func_001F4928(ColiseumEmDisp *self, int on);
 /* Set element 2's number (the gold). */
-void func_001F4B78(ColiseumEmDisp *self, int number);
+void func_001F4B78(void *a0, int a1);
 /* Set the number of element 0x18 + slot (slot 0..6) and show or hide it. */
 void SetCustomIDSlotNumber_1F4C40(ColiseumEmDisp *self, unsigned short slot, int number, int on);
 /* Set the number of element 0x42 + slot (slot 0..6) and show or hide it. */

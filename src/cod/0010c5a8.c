@@ -1,27 +1,38 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/pl00Fn.h"
+#include "godhand/pl00.h"
 #include "godhand/cEm00.h"
 #include "godhand/cCamera.h"
-#include "godhand/cModelFn.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cVec.h"
 #include "godhand/fpu.h"
 #include "godhand/motion.h"
+#include "godhand/globals.h"
 
 extern float D_003BD484;
-extern float D_003BD478;
 extern void Add_nullspeedDir(cObjBase *self, float yaw);
 extern void cEm00_startJumpSetup(cEm00 *self);
+extern void Obj0000_Clear_Fields_640_648_124E58(char *a0);
+extern void SetMotionStep(void *a0, float f12);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern void cModel_calcNullPart(cModel *self);
 
-/* Run/chase step: approach the point at unk630, pick the run motion and
- * step speed, turn and apply the null speed. */
+/* The player's run step. Every frame hp is kept at 1 or more and unk674 is
+ * 0.04 times the XZ distance to the point at unk630. Step 0 starts the run
+ * motion (the 0x6B4 pair, with stepArg set to 1, while D_005CB010 or stepArg
+ * is set; the 0x4AC pair, with the partner in sub6A0 on its 0x4B4 pair, while
+ * there is one; otherwise the 0x68 pair) and falls into step 1, which runs at speed 1.6 or 1.3 in
+ * those cases. With unk5D8 other than 4 it turns by up to D_003BD478 toward
+ * the side unk604 gives while unk61F is set, and moves on the motion's null
+ * speed; with unk5D8 at 4 it turns toward unk15FC by up to pi/8 and moves
+ * along unk15FC. While unk61F is set, unk1602 becomes 2 once unk60C reaches
+ * 10000, and stepArg without D_005CB010 sets bit 0x8000 of unk15F4. Unless
+ * the heat switch (func_00123938) takes over, it ends with the jump check. */
 __attribute__((section(".text.func_0010C5A8")))
 void func_0010C5A8(pl00 *self)
 {
     cVec d;
     CVEC_TEMPS;
     float dist;
-    unsigned char st;
 
     CVEC_ZERO(d);
     if (self->base.hp <= 0)
@@ -29,17 +40,17 @@ void func_0010C5A8(pl00 *self)
 
     CVEC_SET_SUB(d, self->base.pos, &self->unk630);
 
+    /* FPU_SQRT_S: __builtin_sqrtf schedules the sqrt.s differently */
     FPU_SQRT_S(dist, d.x * d.x + d.z * d.z);
     self->unk674 = dist * 0.04f;
 
-    st = self->base.step;
-    switch (st) {
+    switch (self->base.step) {
     case 0: {
         int motA, motB;
 
         self->comboSlot = 0;
         self->comboSet = 0;
-        Obj0000_Clear_Fields_640_648_124E58(self);
+        Obj0000_Clear_Fields_640_648_124E58((char *)self);
         if (D_005CB010 != 0 || self->base.stepArg != 0) {
             motA = EM_RES_REC(EM_RES(&self->base), 0x6B4);
             motB = EM_RES_REC(EM_RES(&self->base), 0x6B8);
@@ -59,6 +70,7 @@ void func_0010C5A8(pl00 *self)
         func_002A8578(self, motA, motB, 0xA, 0.0f, 0, 0);
         self->base.step++;
     }
+        /* fall through */
     case 1:
         if (D_005CB010 != 0 || self->base.stepArg != 0) {
             self->base.speedRate = 1.6f;

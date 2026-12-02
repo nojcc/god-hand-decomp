@@ -6,8 +6,6 @@
 #include "godhand/motion.h"
 #include "godhand/cSnd.h"
 #include "godhand/capVu0.h"
-#include "godhand/cObjBaseFn.h"
-#include "godhand/pl00Fn.h"
 
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern float capVu0MagnitudeXZ(void *a0, void *a1);
@@ -15,11 +13,23 @@ extern void func_0010A438(void *a0);
 extern void func_00124EC0(void *a0);
 extern void func_002DB7A8(void);
 extern int cGameObj_isDownedEnemy(cGameObj *self, cGameObj *target);
+extern void InvokeVirtualAtField214AndForward_124E68(char *a0, float f12);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
 
-/* The player's rush punch. Mashing the punch buttons raises the rush level
- * (stateWork[1], 0 to 5), which picks a faster motion for the next round;
- * stateWork[0] counts frames between presses, stateWork[2] is the press
- * window and stateWork[3] the countdown to the shout. */
+/* The player's rush punch. Step 0 sets the blend records, starts the rush
+ * motion and a lunge toward the held target (0.15 per unit of XZ distance
+ * past 0.5, when that is under 2.5), and steps 1 and 3 play a round, turning
+ * toward the target; the lunge stops within 0.8 of it. When a round ends,
+ * another one starts (step 2) while the press window (unk15B8) is open and
+ * the held target passes cGameObj_isDownedEnemy; otherwise steps 4 and 5
+ * play the finish and go back to mode 0. Every frame a press of a face
+ * button (0xF0) raises the rush level (stepCount, 0 to 5) when it came sooner
+ * than the level's limit and lowers it when later, and opens the window for
+ * 10 frames; with no press, the level drops every 5 frames once the window
+ * has closed. The level picks the next round's motion. The heat switch
+ * (func_00123938) ends the state at once; otherwise the shout (SE 0xDA)
+ * plays 90 frames in, unless the finish has started. */
 __attribute__((section(".text.func_0010F720")))
 void func_0010F720(pl00 *self)
 {
@@ -48,15 +58,15 @@ void func_0010F720(pl00 *self)
         }
         self->unk15BC = 90;
         self->base.step++;
-        /* fallthrough */
+        /* fall through */
     case 1:
         func_002DB7A8();
         if (self->held != 0)
             self->unk648 = 30;
-        InvokeVirtualAtField214AndForward_124E68(self, 0.1308997f);
+        InvokeVirtualAtField214AndForward_124E68((char *)self, 0.1308997f);
         if (moveMotion(self) != 0) {
             target = self->held;
-            if (target != 0 && self->unk15B8 > 0 && cGameObj_isDownedEnemy((cGameObj *)self, target) != 0)
+            if (target != 0 && self->unk15B8 > 0 && cGameObj_isDownedEnemy(&self->base, target) != 0)
                 self->base.step = 2;
             else
                 self->base.step = 4;
@@ -119,19 +129,19 @@ void func_0010F720(pl00 *self)
         func_002A8578(self, start, end, 3, 0.0f, 0, 0);
         }
         self->base.step++;
-        /* fallthrough */
+        /* fall through */
     case 3:
         func_002DB7A8();
         func_00124EC0(self);
         if (self->held != 0)
             self->unk648 = 30;
-        InvokeVirtualAtField214AndForward_124E68(self, 0.1308997f);
+        InvokeVirtualAtField214AndForward_124E68((char *)self, 0.1308997f);
         if (moveMotion(self) != 0) {
             if (self->unk15B8 > 0)
                 self->base.step = 2;
             else
                 self->base.step = 4;
-            if (self->held == 0 || cGameObj_isDownedEnemy((cGameObj *)self, self->held) == 0)
+            if (self->held == 0 || cGameObj_isDownedEnemy(&self->base, self->held) == 0)
                 self->base.step = 4;
         }
         self->base.seqFlags |= 0x40;
@@ -141,7 +151,7 @@ void func_0010F720(pl00 *self)
         func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x204), EM_RES_REC(EM_RES(&self->base), 0x208), 3, 0.0f, 0, 0);
         self->unk15BC = 0;
         self->base.step++;
-        /* fallthrough */
+        /* fall through */
     case 5:
         if (moveMotion(self) != 0) {
             self->base.mode = 0;

@@ -2,16 +2,9 @@
 #ifndef GODHAND_ANGLE_H
 #define GODHAND_ANGLE_H
 
-#include "godhand/cVecType.h"
-
-/* Signed yaw step from cur toward the XZ direction from -> to, clamped to max
- * (main's declaration, as in cCamera.h). */
-float Turn_dest(const float *from, float cur, const float *to, float max);
-
-/* Wrap the x, y and z angles of v into -pi..pi (VU0 code at 0x1F7DA0). */
-void Adjust_theta_vec(cVec *v);
-
-/* Magnitude of a signed angle. */
+/* Magnitude of a signed angle. The result goes through the local r: the
+ * in-place `if (x < 0) x = -x` and the ternary load 0.0 and negate in other
+ * registers (func_00115310). */
 static inline float absf(float x)
 {
     float r;

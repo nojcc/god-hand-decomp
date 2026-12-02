@@ -1,15 +1,17 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cObjBase.h"
 #include "godhand/cOmWeapon.h"
-#include "godhand/cOmWeaponFn.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
-#include "godhand/rand.h"
+
+extern int Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08(cOmBase *self);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern int func_0026F1D8(void *a0);
+extern int irand(void);
 
 #define EMMOVE_HIT_FRAME    0x10        /* the motion reached its hit frame */
 #define EMMOVE_THROW_FRAME  0x01
@@ -23,7 +25,9 @@ extern int Rnd(void);
 
 /* The enemy's step after a guard or a dodge: start the recovery motion for
  * its number, then, once it ends, pick the next attack from the distance to
- * the player and a few random rolls. */
+ * the player and a few random rolls. Every frame, enemy 0x20F throws its
+ * held object on the throw frame while unk1714 is 0 or less, and enemies
+ * 0x256 and 0x27E call func_00260B30. */
 __attribute__((section(".text.func_00214DE0")))
 void func_00214DE0(cEm00 *self)
 {
@@ -35,8 +39,8 @@ void func_00214DE0(cEm00 *self)
 
     switch (self->step) {
     case 0:
-        EmThrower_throwHeld((cEm00 *)self, 0, 0);
-        EmThrower_throwHeld((cEm00 *)self, 1, 0);
+        EmThrower_throwHeld(self, 0, 0);
+        EmThrower_throwHeld(self, 1, 0);
         if (self->weapon366 != 0) {
             Obj1D00_ClearState_6(&self->weapon366->base);
         }
@@ -484,9 +488,9 @@ void func_00214DE0(cEm00 *self)
     }
     switch (self->emNo) {
     case 0x20F:
-        if (*(float *)self->unk1714 <= 0.0f && (self->seqFlags & EMMOVE_THROW_FRAME)) {
+        if (self->unk1714 <= 0.0f && (self->seqFlags & EMMOVE_THROW_FRAME)) {
             func_0026A638(self, 0);
-            EmThrower_throwHeld((cEm00 *)self, 0, 0);
+            EmThrower_throwHeld(self, 0, 0);
         }
         break;
     case 0x256:

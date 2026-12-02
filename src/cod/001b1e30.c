@@ -1,82 +1,101 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCoreSave.h"
 #include "godhand/Poker.h"
-#include "godhand/cOm71.h"
-
-/* The card's heading: y of its rotation (0x100), 0 face up and pi face down.
- * BlackJack.h names that word unk104 as an int, so it is read here as a float. */
-#define CARD_ROT_Y(card) (*(float *)&(card)->obj->unk104)
 
 extern float Adjust_theta(float);
 extern int moveMotion(int *);
+extern void cOm71_SetMotionRun(int *);
 extern void cObjBase_addNullSpeed_Rotation(int *, float);
 extern void cObjBase_addNullSpeed(int *, float);
-extern void func_001DEE60(char *ui, int element, int show);
+extern void func_001DD340(char *a0);
+extern void func_001DEE60(char *a0, int a1, int a2);
 
 __attribute__((section(".text.func_001D0CE8")))
-void func_001D0CE8(BlackJackCard *card) {
-    long f = (unsigned int)card->flags;
-    int fl;
+void func_001D0CE8(int *a0) {
+    int *s0 = a0;
+    long f = *(unsigned int *)((char *)s0 + 4);
+    int p1, p2, p3, p4;
+    float r;
     if (((f >> 1) & 1) == 0) {
         if (((f >> 2) & 1) == 0) return;
-        CARD_ROT_Y(card) += 0.15707963705062866f;
-        CARD_ROT_Y(card) = Adjust_theta(CARD_ROT_Y(card));
-        if (0.0f <= CARD_ROT_Y(card)) {
-            CARD_ROT_Y(card) = 0.0f;
-            fl = card->flags;
-            card->flags = (fl | 2) & -5;
+        p1 = s0[0];
+        *(float *)(p1 + 0x104) += 0.15707963705062866f;
+        p2 = s0[0];
+        r = Adjust_theta(*(float *)(p2 + 0x104));
+        p3 = s0[0];
+        *(float *)(p3 + 0x104) = r;
+        p4 = s0[0];
+        if (0.0f <= *(float *)(p4 + 0x104)) {
+            *(float *)(p4 + 0x104) = 0.0f;
+            *(int *)((char *)s0 + 4) = (*(int *)((char *)s0 + 4) | 2) & -5;
         }
     }
 }
 
 __attribute__((section(".text.func_001D6E20")))
-void func_001D6E20(BlackJackCard *card) {
-    long f = (unsigned int)card->flags;
-    int fl;
+void func_001D6E20(int *a0) {
+    int *s0 = a0;
+    long f = *(unsigned int *)((char *)s0 + 4);
+    int p1, p2, p3, p4;
+    float r;
     if (((f >> 3) & 1) == 0) {
         if (((f >> 4) & 1) == 0) return;
-        CARD_ROT_Y(card) += 0.20943951606750488f;
-        CARD_ROT_Y(card) = Adjust_theta(CARD_ROT_Y(card));
-        if (0.0f <= CARD_ROT_Y(card)) {
-            CARD_ROT_Y(card) = 0.0f;
-            fl = card->flags;
-            card->flags = (fl | 8) & -0x11;
+        p1 = s0[0];
+        *(float *)(p1 + 0x104) += 0.20943951606750488f;
+        p2 = s0[0];
+        r = Adjust_theta(*(float *)(p2 + 0x104));
+        p3 = s0[0];
+        *(float *)(p3 + 0x104) = r;
+        p4 = s0[0];
+        if (0.0f <= *(float *)(p4 + 0x104)) {
+            *(float *)(p4 + 0x104) = 0.0f;
+            *(int *)((char *)s0 + 4) = (*(int *)((char *)s0 + 4) | 8) & -0x11;
         }
     }
 }
 
 __attribute__((section(".text.func_001D0DF8")))
-void func_001D0DF8(BlackJackCard *card) {
-    long f = (unsigned int)card->flags;
-    int fl;
+void func_001D0DF8(int *a0) {
+    int *s0 = a0;
+    long f = *(unsigned int *)((char *)s0 + 4);
+    int p1, p2, p3, p4;
+    float r;
     if (((f >> 1) & 1) == 0) return;
     if (((f >> 2) & 1) == 0) return;
-    CARD_ROT_Y(card) += 0.15707963705062866f;
-    if (3.1415927410125732f <= CARD_ROT_Y(card)) {
-        CARD_ROT_Y(card) = 3.1415927410125732f;
-        fl = card->flags;
-        card->flags = fl & -3;
-        fl = card->flags;
-        card->flags = fl & -5;
+    p1 = s0[0];
+    *(float *)(p1 + 0x104) += 0.15707963705062866f;
+    p2 = s0[0];
+    if (3.1415927410125732f <= *(float *)(p2 + 0x104)) {
+        *(float *)(p2 + 0x104) = 3.1415927410125732f;
+        *(int *)((char *)s0 + 4) &= -3;
+        *(int *)((char *)s0 + 4) &= -5;
     }
-    CARD_ROT_Y(card) = Adjust_theta(CARD_ROT_Y(card));
+    p3 = s0[0];
+    r = Adjust_theta(*(float *)(p3 + 0x104));
+    p4 = s0[0];
+    *(float *)(p4 + 0x104) = r;
 }
 
 __attribute__((section(".text.func_001D6F30")))
-void func_001D6F30(BlackJackCard *card) {
-    long f = (unsigned int)card->flags;
-    int fl;
+void func_001D6F30(int *a0) {
+    int *s0 = a0;
+    long f = *(unsigned int *)((char *)s0 + 4);
+    int p1, p2, p3, p4;
+    float r;
     if (((f >> 3) & 1) == 0) return;
     if (((f >> 4) & 1) == 0) return;
-    CARD_ROT_Y(card) += 0.20943951606750488f;
-    if (3.1415927410125732f <= CARD_ROT_Y(card)) {
-        CARD_ROT_Y(card) = 3.1415927410125732f;
-        fl = card->flags;
-        card->flags = fl & -9;
-        fl = card->flags;
-        card->flags = fl & -0x11;
+    p1 = s0[0];
+    *(float *)(p1 + 0x104) += 0.20943951606750488f;
+    p2 = s0[0];
+    if (3.1415927410125732f <= *(float *)(p2 + 0x104)) {
+        *(float *)(p2 + 0x104) = 3.1415927410125732f;
+        *(int *)((char *)s0 + 4) &= -9;
+        *(int *)((char *)s0 + 4) &= -0x11;
     }
-    CARD_ROT_Y(card) = Adjust_theta(CARD_ROT_Y(card));
+    p3 = s0[0];
+    r = Adjust_theta(*(float *)(p3 + 0x104));
+    p4 = s0[0];
+    *(float *)(p4 + 0x104) = r;
 }
 
 __attribute__((section(".text.func_001B1E30")))
@@ -100,33 +119,33 @@ void func_001B1E30(int *a0) {
 }
 
 __attribute__((section(".text.func_001D7450")))
-void func_001D7450(Poker *self)
+void func_001D7450(char *a0)
 {
     long v;
 
-    self->bet = 0;
-    self->payout = 0;
-    Poker_resetDeck(self);
-    func_001DD340(self);
-    CustomIDWork_SetNumber_1DD218(self, self->bet);
-    func_001DD238(self, cCoreSave_getGold(&D_00569B70));
-    SetCustomIDNumberIndexed_1DD648(self, 0, 0x32);
-    SetCustomIDNumberIndexed_1DD648(self, 1, 0x14);
-    SetCustomIDNumberIndexed_1DD648(self, 2, 0xF);
-    SetCustomIDNumberIndexed_1DD648(self, 3, 0xA);
-    SetCustomIDNumberIndexed_1DD648(self, 4, 8);
-    SetCustomIDNumberIndexed_1DD648(self, 5, 8);
-    SetCustomIDNumberIndexed_1DD648(self, 6, 3);
-    SetCustomIDNumberIndexed_1DD648(self, 7, 2);
-    func_001DEE60(POKER_UI(self), 0x11, 0);
+    *(int *)(a0 + 0x3034) = 0;
+    *(int *)(a0 + 0x3038) = 0;
+    Poker_resetDeck((Poker *)a0);
+    func_001DD340(a0);
+    CustomIDWork_SetNumber_1DD218(a0, *(int *)(a0 + 0x3034));
+    func_001DD238(a0, cCoreSave_getGold(&D_00569B70));
+    SetCustomIDNumberIndexed_1DD648(a0, 0, 0x32);
+    SetCustomIDNumberIndexed_1DD648(a0, 1, 0x14);
+    SetCustomIDNumberIndexed_1DD648(a0, 2, 0xF);
+    SetCustomIDNumberIndexed_1DD648(a0, 3, 0xA);
+    SetCustomIDNumberIndexed_1DD648(a0, 4, 8);
+    SetCustomIDNumberIndexed_1DD648(a0, 5, 8);
+    SetCustomIDNumberIndexed_1DD648(a0, 6, 3);
+    SetCustomIDNumberIndexed_1DD648(a0, 7, 2);
+    func_001DEE60(a0 + 0x25B0, 0x11, 0);
 
-    v = (unsigned int)self->flags;
+    v = *(unsigned int *)(a0 + 0x3020);
     if (((v >> 3) & 1) == 0) {
-        self->phase = 0;
-        self->state = 1;
+        *(a0 + 0x3025) = 0;
+        *(a0 + 0x3024) = 1;
     } else {
-        self->phase = 0;
-        self->state = 2;
+        *(a0 + 0x3025) = 0;
+        *(a0 + 0x3024) = 2;
     }
-    self->flags = 0;
+    *(int *)(a0 + 0x3020) = 0;
 }

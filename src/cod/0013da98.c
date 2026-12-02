@@ -1,23 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/Slot2.h"
-#include "godhand/cIDBase.h"
-#include "godhand/cOmBase.h"
-#include "godhand/mtx.h"
-#include "godhand/DogRace.h"
 #include "godhand/globals.h"
+#include "godhand/scrollLayer.h"
 
-extern void displayScrollLayer(int id, int on);
-extern void func_001EC088(DogRace *self);
+extern void MtxInitRotY(void *a0);
+extern void Tramp_func_0030A2B0_001508D8(int, void *, int);
+extern void func_001EC088(void *self);
 extern void cTaskWork_exit(void *work);
 
-/* dst = src rotated by angle about y. */
+struct buf_00150888 { char b[0x40]; };
+
+/* Build a Y-axis rotation matrix from the angle and hand it to the matrix trampoline. */
 __attribute__((section(".text.VecRotY")))
-void VecRotY(cVec *dst, cVec *src, float angle)
+void VecRotY(int a0, int angle)
 {
-    float m[4][4];
-    MtxInitRotY(m[0], angle);
-    Tramp_func_0030A2B0_001508D8(dst, m, src);
+    struct buf_00150888 buf;
+    MtxInitRotY(&buf);
+    Tramp_func_0030A2B0_001508D8(a0, &buf, angle);
 }
 
 #define ICONSCREEN_SUB_FLAG_DONE 0x400  /* the child object finished its animation */
@@ -28,8 +28,7 @@ typedef struct IconScreenSub {
 } IconScreenSub;
 
 typedef struct IconScreen {
-    cIDBaseObj base;                    /* 0x00 */
-    char unk48[0x92 - sizeof(cIDBaseObj)];
+    char unk00[0x92];
     unsigned short step;                /* 0x92 */
     IconScreenSub *child;               /* 0x94 */
 } IconScreen;
@@ -39,7 +38,7 @@ __attribute__((section(".text.IconScreen_waitChildDone")))
 void IconScreen_waitChildDone(IconScreen *self)
 {
     if (self->child->flags & ICONSCREEN_SUB_FLAG_DONE) {
-        cIDBase_move(&self->base);
+        cIDBase_move((cIDBaseObj *)self);
         self->step++;
     }
 }
@@ -59,14 +58,19 @@ void Slot2_hideLayerIds(Slot2 *self)
     }
 }
 
-/* Call the race's handler for the current step (with its `this` adjust), then run the shared update. */
+typedef struct StepObj {
+    int unk00;
+    int step;                           /* 0x04 index into the handler table */
+} StepObj;
+
+/* Call the handler for the current step (8 byte entries: short delta, handler at +4), then run the shared update. */
 __attribute__((section(".text.Slot2_dispatchStep")))
-void Slot2_dispatchStep(DogRace *self)
+void Slot2_dispatchStep(StepObj *self)
 {
     int i = self->step;
-    short off = *(short *)(D_003BE528 + i * 8);         /* DogRaceStepEnt rows of 8 bytes */
+    short off = *(short *)(D_003BE528 + i * 8);
     void (*fn)() = *(void (**)())(D_003BE528 + i * 8 + 4);
-    fn((char *)self + off);
+    fn((int)self + off);
     func_001EC088(self);
 }
 

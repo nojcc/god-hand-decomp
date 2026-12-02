@@ -15,17 +15,18 @@ typedef struct DogRaceTimes {
     struct { int min; int max; } place[DOGRACE_DOG_NUM];
 } DogRaceTimes;
 
-extern float frand(float lo, float hi);
-
 extern DogRaceStats D_003BE1A0[DOGRACE_DOG_NUM][DOGRACE_STATS_NUM];
 extern DogRaceTimes D_0042BC88;
 extern char D_0042BCB0[];               /* name of the race data file */
 extern cIDManager *D_003C2388;
 extern cIDManager **D_003C2384;
+extern cDvd D_00583F20;                 /* the disc read queue */
 
-extern int func_001EE780(DogRaceDog *dog, unsigned char n, DogRaceStats *stats);
-extern void func_001EBF50(char *p, unsigned short idx, void *flag);
-extern void SetField_162C_1ED488(char *a0, int a1);
+/* Kept local, with their definitions' types, as their other callers declare them. */
+extern int irand(void);
+extern int cIDManager_getLocalFileName(void *a0, void *a1, void *a2, signed char a3);
+extern void cIDManager_setIDData(cIDManager *self, int slot, void *name);
+extern void cDvd_CheckWait(cDvd *self, int id);
 
 /* Rolls dog n from one of its stat records and spawns it. */
 static __inline__ void DogRace_rollDog(DogRace *self, int n)
@@ -44,15 +45,17 @@ static __inline__ int DogRaceDog_msgNo(DogRaceDog *dog)
     return dog->stats.unk00;
 }
 
-/* The dog's finish value. */
-static __inline__ int DogRaceDog_raceTime(DogRaceDog *dog)
+/* The dog's odds times 10. */
+static __inline__ int DogRaceDog_odds10(DogRaceDog *dog)
 {
-    return dog->raceTime;
+    return dog->odds10;
 }
 
 /* Starts a race: rolls the five dogs from their stat tables, ranks them by
  * power and gives each place a finish value, then loads the race data and
- * sets up the screens, the camera and the list of dogs. */
+ * sets up the screens, the camera and the list of dogs. When cDvd_ReadAlloc
+ * returns 0 it returns there, before the wait, the displays, the camera and
+ * the dog list. */
 __attribute__((section(".text.DogRace_Load")))
 void DogRace_Load(DogRace *self)
 {
@@ -99,79 +102,81 @@ void DogRace_Load(DogRace *self)
             }
         }
         times = D_0042BC88;
+        /* unsigned: retail divides with divu */
         t = (unsigned int)irand() % (times.place[0].max - times.place[0].min) + times.place[0].min;
-        order[0]->raceTime = t;
+        order[0]->odds10 = t;
         if (t >= times.place[1].min) {
             t += (unsigned int)irand() % (times.place[1].max - t);
         } else {
             t = (unsigned int)irand() % (times.place[1].max - times.place[1].min) + times.place[1].min;
         }
-        order[1]->raceTime = t;
+        order[1]->odds10 = t;
         if (t >= times.place[2].min) {
             t += (unsigned int)irand() % (times.place[2].max - t);
         } else {
             t = (unsigned int)irand() % (times.place[2].max - times.place[2].min) + times.place[2].min;
         }
-        order[2]->raceTime = t;
+        order[2]->odds10 = t;
         if (t >= times.place[3].min) {
             t += (unsigned int)irand() % (times.place[3].max - t);
         } else {
             t = (unsigned int)irand() % (times.place[3].max - times.place[3].min) + times.place[3].min;
         }
-        order[3]->raceTime = t;
+        order[3]->odds10 = t;
         if (t >= times.place[4].min) {
             t += (unsigned int)irand() % (times.place[4].max - t);
         } else {
             t = (unsigned int)irand() % (times.place[4].max - times.place[4].min) + times.place[4].min;
         }
-        order[4]->raceTime = t;
+        order[4]->odds10 = t;
     }
     func_001EBF50((char *)self, 0, 0);
     func_001EBF50((char *)self, 1, 0);
     func_001EBF50((char *)self, 2, 0);
     func_001EBF50((char *)self, 3, 0);
     func_001EBF50((char *)self, 4, 0);
-    /* name stays live to the end: closing its block earlier moves eye and at */
+    /* name in its own block shares stack with the ranking block; with the other locals the frame grows by 0x40 */
     {
         char name[0x50];
         void **data = &self->fileData;
 
         *data = 0;
         cIDManager_getLocalFileName(D_003C2388, name, D_0042BCB0, -1);
-        job = cDvd_ReadAlloc(&D_00583F20, name, data, &D_00754220, 0, 0, 0, 0);
-        if (job == 0) {
-            return;
-        }
-        cDvd_CheckWait(&D_00583F20, job);
-        cIDManager_setIDData(*D_003C2384, 0x14, self->fileData);
-        InitDogRaceResultIdWorks(&self->result);
-        InitDogRaceUiIdWorks(&self->ui1);
-        InitDogRaceListIdWorks(&self->ui2);
-        {
-            cVec eye;
-            cVec at;
-            cVec *eyeArg;
-            cVec *atArg;
-
-            eyeArg = &eye;
-            VU0_LQC2_SQC2_MEM(4, &eye, &D_00568200);
-            atArg = &at;
-            VU0_LQC2_SQC2_MEM(4, &at, &D_00568210);
-            func_001EB718(self, eyeArg, atArg);
-        }
-        SetField_162C_1ED488((char *)&self->result, self->odds);
-        CustomID_setArrowDisp(&self->result, 0);
-        func_001ED490(&self->result, cCoreSave_getGold(&D_00569B70));
-        func_001ED178(&self->result, 0);
-        CustomIDWork_setSlotMessNo(&self->result, 0, DogRaceDog_msgNo(&self->dog[0]));
-        CustomIDWork_setSlotMessNo(&self->result, 1, DogRaceDog_msgNo(&self->dog[1]));
-        CustomIDWork_setSlotMessNo(&self->result, 2, DogRaceDog_msgNo(&self->dog[2]));
-        CustomIDWork_setSlotMessNo(&self->result, 3, DogRaceDog_msgNo(&self->dog[3]));
-        CustomIDWork_setSlotMessNo(&self->result, 4, DogRaceDog_msgNo(&self->dog[4]));
-        func_001ED050(&self->result, 0, DogRaceDog_raceTime(&self->dog[0]));
-        func_001ED050(&self->result, 1, DogRaceDog_raceTime(&self->dog[1]));
-        func_001ED050(&self->result, 2, DogRaceDog_raceTime(&self->dog[2]));
-        func_001ED050(&self->result, 3, DogRaceDog_raceTime(&self->dog[3]));
-        func_001ED050(&self->result, 4, DogRaceDog_raceTime(&self->dog[4]));
+        job = cDvd_ReadAlloc(&D_00583F20, name, (int *)data, (int)&D_00754220, 0, 0, 0, 0);
     }
+    if (job == 0) {
+        return;
+    }
+    cDvd_CheckWait(&D_00583F20, job);
+    cIDManager_setIDData(*D_003C2384, 0x14, self->fileData);
+    InitDogRaceResultIdWorks(&self->result);
+    InitDogRaceUiIdWorks(&self->ui1);
+    InitDogRaceListIdWorks(&self->ui2);
+    {
+        cVec eye;
+        cVec at;
+        /* eyeArg and atArg bound before each copy: retail computes each address ahead of it */
+        cVec *eyeArg;
+        cVec *atArg;
+
+        eyeArg = &eye;
+        VU0_LQC2_SQC2_MEM(4, &eye, &D_00568200);
+        atArg = &at;
+        VU0_LQC2_SQC2_MEM(4, &at, &D_00568210);
+        func_001EB718(self, eyeArg, atArg);
+    }
+    SetField_162C_1ED488((char *)&self->result, self->odds);
+    CustomID_setArrowDisp(&self->result, 0);
+    func_001ED490(&self->result, cCoreSave_getGold(&D_00569B70));
+    func_001ED178((char *)&self->result, 0);
+    CustomIDWork_setSlotMessNo((char *)&self->result, 0, DogRaceDog_msgNo(&self->dog[0]));
+    CustomIDWork_setSlotMessNo((char *)&self->result, 1, DogRaceDog_msgNo(&self->dog[1]));
+    CustomIDWork_setSlotMessNo((char *)&self->result, 2, DogRaceDog_msgNo(&self->dog[2]));
+    CustomIDWork_setSlotMessNo((char *)&self->result, 3, DogRaceDog_msgNo(&self->dog[3]));
+    CustomIDWork_setSlotMessNo((char *)&self->result, 4, DogRaceDog_msgNo(&self->dog[4]));
+    func_001ED050((char *)&self->result, 0, DogRaceDog_odds10(&self->dog[0]));
+    func_001ED050((char *)&self->result, 1, DogRaceDog_odds10(&self->dog[1]));
+    func_001ED050((char *)&self->result, 2, DogRaceDog_odds10(&self->dog[2]));
+    func_001ED050((char *)&self->result, 3, DogRaceDog_odds10(&self->dog[3]));
+    func_001ED050((char *)&self->result, 4, DogRaceDog_odds10(&self->dog[4]));
 }

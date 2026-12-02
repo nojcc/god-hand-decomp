@@ -1,14 +1,11 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCamera.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cVec.h"
 #include "godhand/gameWork.h"
 #include "godhand/motion.h"
@@ -25,13 +22,19 @@ extern void cEm00_GetPlMotion(void *a0, int a1, float f12, float f13);
 extern void func_002DB7A8(void);
 extern void func_00124EC0(void *obj);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
+extern void SetMotionStep(void *a0, float f12);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
 
 /* A catch of the player: step 0 puts the player at the catch point (the
  * enemy's position, or a fixed point in two rooms), the enemy beside it
- * turned to face it, and starts the player's caught motion; steps 1, 3 and 5
- * carry the enemy along with the player's velocity. Step 3 is the struggle:
+ * turned to face it, and starts the player's caught motion; steps 1 and 3
+ * carry the enemy along with the player's velocity, and step 5 for 15 frames
+ * with its own. Step 3 is the struggle:
  * the face buttons pressed in each 10-frame window set the pace (0.7 to 2.0)
- * and it ends with the motion once the 90-frame minimum has run out. */
+ * and it ends with the motion once the 90-frame minimum has run out. Steps
+ * 0, 2 and 4 start the caught motions 0x49, 0x4A and 0x4B and fall into the
+ * step after them; step 5 ends the state with the motion. */
 __attribute__((section(".text.func_001191A0")))
 void func_001191A0(cEm00 *self)
 {
@@ -76,13 +79,28 @@ void func_001191A0(cEm00 *self)
         ofs.z = -4.3902f;
         ofs.y = 0.0f;
         cVec_applyMatrix(&ofs, mtx);
-        { cVec *a_ = pl->base.pos; cVec *b_ = &ofs; cVec *t_ = &tmp_; VU0_LQC2(4, a_, 0); VU0_SQC2_MEM(4, &tmp_, 0); VU0_VADD_XYZ_IP(&tmp_, 0, b_); VU0_LQC2(4, t_, 0); VU0_SQC2_MEM(4, &ret_, 0); CVEC_PUT(&(*self->pos), ret_); }
+        /* *self->pos = *pl->base.pos + ofs: CVEC_ADD, but with the temporary
+         * bound as t_ before the copy into the return slot (CVEC_ADD reads
+         * &tmp_ by name). */
+        {
+            cVec *a_ = pl->base.pos;
+            cVec *b_ = &ofs;
+            cVec *t_ = &tmp_;
+
+            VU0_LQC2(4, a_, 0);
+            VU0_SQC2_MEM(4, &tmp_, 0);
+            VU0_VADD_XYZ_IP(&tmp_, 0, b_);
+            VU0_LQC2(4, t_, 0);
+            VU0_SQC2_MEM(4, &ret_, 0);
+            CVEC_PUT(self->pos, ret_);
+        }
         pl->base.rot.y = self->rot.y + 3.1415927f;
         pl->base.rot.y = Adjust_theta(pl->base.rot.y);
         cEm00_GetPlMotion(pl, 0x49, 0.0f, 0.0f);
         cCoreSave_addGameLevelPoint(&D_00569B70, 100);
         self->unk56A = 1;
         self->step++;
+        /* fall through */
     case 1:
         func_002DB7A8();
         if (pl != 0) {
@@ -92,8 +110,8 @@ void func_001191A0(cEm00 *self)
         if (moveMotion(self) != 0) {
             self->step++;
         }
-        cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-        cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     case 2:
         cEm00_GetPlMotion(pl, 0x4A, 0.0f, 0.0f);
@@ -102,6 +120,7 @@ void func_001191A0(cEm00 *self)
         self->step++;
         self->stepVar.count = 0;
         self->unk15B8 = 0;
+        /* fall through */
     case 3:
         func_002DB7A8();
         if (pl != 0) {
@@ -180,13 +199,14 @@ void func_001191A0(cEm00 *self)
         if (moveMotion(self) != 0 && self->unk568 <= 0) {
             self->step = 4;
         }
-        cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-        cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     case 4:
         cEm00_GetPlMotion(pl, 0x4B, 0.0f, 0.0f);
         self->unk56E = 15;
         self->step++;
+        /* fall through */
     case 5:
         /* retail checks the player here but adds the enemy's own velocity */
         if (self->unk56E != 0 && pl != 0) {
@@ -201,8 +221,8 @@ void func_001191A0(cEm00 *self)
             self->step = 0;
             self->stepArg = 0;
         }
-        cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-        cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     }
 }

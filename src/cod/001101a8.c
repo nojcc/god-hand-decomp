@@ -3,11 +3,9 @@
 #include "godhand/cGameObj.h"
 #include "godhand/cEm00.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cSnd.h"
 #include "godhand/capVu0.h"
 #include "godhand/motion.h"
-#include "godhand/pl00Fn.h"
 
 static __inline__ void pl00_setSwing(pl00 *self, int a, int b, int c, int d)
 {
@@ -15,12 +13,21 @@ static __inline__ void pl00_setSwing(pl00 *self, int a, int b, int c, int d)
     Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, a, b, c, 0, d);
 }
 
-/* Defined with WeaponCarrier *self, 0012b2e0.c's view of pl00's weapon slot at 0x698. */
-extern void WeaponCarrier_damageHeldWeapon(pl00 *self, int damage);
-extern void func_0010A438(void *a0);
+struct WeaponCarrier;
 
-/* Swing of the held weapon: wear the weapon, pick the swing motion and attack
- * parameters for the weapon type and side (stepArg), then play it out. */
+extern void WeaponCarrier_damageHeldWeapon(struct WeaponCarrier *self, int damage);
+extern void func_0010A438(void *a0);
+extern void InvokeVirtualAtField214AndForward_124E68(char *a0, float f12);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+
+/* Swing of the held weapon. While a slot is in a busy motion
+ * (func_0010B2E8) the weapon in sub698 takes 10 damage (stepArg 0) or 15
+ * (stepArg 1) a frame, and while it is still held a 0x363 or 0x3B7 plays SE
+ * 0x137. Step 0 picks the swing motion and the blend records for the
+ * weapon's actorId and side (stepArg), then falls into step 1, which turns
+ * toward the held target, stops within 1.1 of it and goes back to mode 0
+ * when the motion ends. */
 __attribute__((section(".text.func_001101A8")))
 void func_001101A8(pl00 *self)
 {
@@ -31,10 +38,10 @@ void func_001101A8(pl00 *self)
         switch (self->base.stepArg) {
         case 0:
         default:
-            WeaponCarrier_damageHeldWeapon(self, 10);
+            WeaponCarrier_damageHeldWeapon((struct WeaponCarrier *)self, 10);
             break;
         case 1:
-            WeaponCarrier_damageHeldWeapon(self, 15);
+            WeaponCarrier_damageHeldWeapon((struct WeaponCarrier *)self, 15);
             break;
         }
         if (self->sub698 != 0
@@ -69,11 +76,11 @@ void func_001101A8(pl00 *self)
                 motB = EM_RES_REC(EM_RES(&self->base), 0x928);
                 break;
             }
-            if (self->sub698 == 0) {
+            if (self->sub698 == 0) { /* retail tests sub698 again here */
                 break;
             }
             switch (self->sub698->actorId) {
-            case 0x361: /* listed in retail: the table starts at 0x361 */
+            case 0x361: /* retail's table starts at 0x361 */
             default:
                 motB = EM_RES_REC(EM_RES(&self->base), 0x3B8);
                 pl00_setSwing(self, 0x14, 0x1F, 0x32, 0x111);
@@ -152,11 +159,11 @@ void func_001101A8(pl00 *self)
                 motB = EM_RES_REC(EM_RES(&self->base), 0x930);
                 break;
             }
-            if (self->sub698 == 0) {
+            if (self->sub698 == 0) { /* retail tests sub698 again here */
                 break;
             }
             switch (self->sub698->actorId) {
-            case 0x361: /* listed in retail: the table starts at 0x361 */
+            case 0x361: /* retail's table starts at 0x361 */
             default:
                 motB = EM_RES_REC(EM_RES(&self->base), 0x3C4);
                 pl00_setSwing(self, 0x28, 0x20, 0x33, 0x111);
@@ -228,7 +235,7 @@ void func_001101A8(pl00 *self)
         if (self->held != 0) {
             self->unk648 = 0x14;
         }
-        InvokeVirtualAtField214AndForward_124E68(self, 0.19634955f);
+        InvokeVirtualAtField214AndForward_124E68((char *)self, 0.19634955f);
         if (moveMotion(self) != 0) {
             self->base.mode = 0;
             self->base.phase = 0;
@@ -240,8 +247,8 @@ void func_001101A8(pl00 *self)
             cVec *pos = self->base.pos;
 
             if (capVu0MagnitudeSqXZ(pos, cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta)) < 1.21f) {
-                ((cObjBase *)self)->nullSpeed.x = 0.0f;
-                ((cObjBase *)self)->nullSpeed.z = 0.0f;
+                self->base.nullSpeed.x = 0.0f;
+                self->base.nullSpeed.z = 0.0f;
             }
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);

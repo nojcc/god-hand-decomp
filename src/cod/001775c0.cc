@@ -1,35 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 47 words off. */
+
 #include "godhand/cOmBase.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
 #include "godhand/cObjBase.h"
 #include "godhand/cSnd.h"
-#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakPart {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0xC];
-    int fxId;                           /* 0x5EC */
-    int fxKind;                         /* 0x5F0 */
-    char unk5F4[0xC];
-    cDamageUnit *partHit[2];            /* 0x600 */
-    cDamageUnit *bodyHit;               /* 0x608 */
-    char unk60C[0x4];
-    cOmBreakDebris debris[19];          /* 0x610..0xD30 */
-    unsigned int broken[1];             /* 0xD30 */
-    short timer;                        /* 0xD34 */
-    char unkD36[2];
-    short partHp[2];                    /* 0xD38 */
-    signed char lastPart;               /* 0xD3C */
-    char unkD3D[3];
-} cOmBreakPart;                         /* 0xD40 */
+extern void MtxMultiply(void *dst, void *a, void *b);
 
-/* const lets SN keep the byte-pair addresses out of reload paths (non-const differs). */
+/* const: a .rodata table; SN keeps its byte pairs out of reload paths (non-const: 57 words off). */
 extern const cOmPartGroup D_004213A0[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
@@ -49,18 +37,21 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
+/* frame takes the dead count store retail keeps at the bottom of the frame;
+ * int frame[1] at each site: 114 words off. */
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
 
     *frame = n;
+    /* The const int & helper; a by-value copy: 11 words off. */
     if (cOmBase_inRange(idx, lo, n) & 0xFF) {
         return b->children[idx];
     }
     return 0;
 }
 
-static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos, cVec *spin, float gravity)
+static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *vel, cVec *spin, float gravity)
 {
     cVec scale;
 
@@ -68,7 +59,7 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos,
     Obj0000_Set_Field_50_173998(rec, mtx);
     ForwardVec3At30_147C60(rec, mtx);
     func_00147C88(&rec->rot, mtx, 0);
-    CopyVec3ToField20_173908((char *)rec, &pos->x);
+    CopyVec3ToField20_173908((char *)rec, &vel->x);
     CopyVec3ToField30_173938((char *)rec, &spin->x);
     cVec_set4(&scale, 1.0f, 1.0f, 1.0f, 1.0f);
     CopyVec3ToField40_173968((char *)rec, &scale.x);
@@ -77,7 +68,7 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos,
 
 /* Breakable object phase machine (phases 0..5): break the hit part and return to mode 0 if no
  * parts are marked broken; otherwise launch remaining parts and the core as debris, play the
- * break effect and sound, hold for 20 frames (phase 1), sync layer-5 child matrices and break
+ * break effect and sound, hold for 20 frames (phase 1), break each part still whole, sync layer-5 child matrices and break
  * the core (phase 2), wait 25 frames then disable body hit (phase 3), fade tint.w over 15
  * frames (phase 4), and enter mode 3 (phase 5). */
 __attribute__((section(".text.func_001775C0")))

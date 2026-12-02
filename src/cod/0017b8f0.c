@@ -6,6 +6,7 @@
 #include "godhand/cGameObj.h"
 #include "godhand/vtables.h"
 #include "godhand/globals.h"
+#include "godhand/scrollLayer.h"
 
 extern unsigned int D_00747A84[];
 extern char D_00752C00;
@@ -13,7 +14,6 @@ extern void cMc_loadRunReleaseB(void);
 extern void cTaskManager_execute(void *, void *, int);
 extern void cScenarioCursor_reinit(ScenarioCursor *self);
 extern void func_002BF420(ScenarioCursor *self);
-extern void displayScrollLayer(int id, int on);
 extern void func_002AD288(void *sub, int mode);
 extern void SetField214PtrThenInit_1B6F38(cGameObj *self, int flags);
 

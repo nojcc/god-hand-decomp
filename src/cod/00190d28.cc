@@ -1,15 +1,20 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 120 words off. */
+
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
 #include "godhand/effectPos.h"
 #include "godhand/cSnd.h"
-#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
+
+extern void MtxMultiply(void *dst, void *a, void *b);
 
 typedef struct cOmBreakFour {
     cOmBase base;                       /* 0x000 */
@@ -27,7 +32,7 @@ typedef struct cOmBreakFour {
     char unkF91[0xF];
 } cOmBreakFour;                         /* 0xFA0 */
 
-/* const keeps the byte-pair table out of reload paths (non-const differs by 128 insns). */
+/* const: a .rodata table; SN keeps its byte pairs out of reload paths (non-const: 63 words off). */
 extern const cOmPartGroup D_00424010[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
@@ -49,6 +54,7 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
+    /* The const int & helper; a by-value copy: 116 words off. */
     if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
     }

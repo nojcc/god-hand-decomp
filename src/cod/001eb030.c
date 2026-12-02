@@ -13,6 +13,9 @@
 /* D_007474A0.flags5E0 under its own symbol: retail stores it through %lo(D_00747A80). */
 extern unsigned int D_00747A80;
 
+/* Kept local, with its definition's types, as its other callers declare it. */
+extern int cSnd_SeCall(cSnd *self, int slot, short key1, int mtx, int idA, int idB);
+
 static __inline__ void DogRaceDog_show(DogRaceDog *d)
 {
     if (d->obj != 0) {
@@ -60,6 +63,7 @@ void func_001EB030(DogRace *self)
         flags |= 0x08000000;
         D_00747A80 = flags;
         {
+            /* eyeArg and atArg bound before each copy: retail computes each address ahead of it */
             cVec *eyeArg;
             cVec *atArg;
 
@@ -69,6 +73,7 @@ void func_001EB030(DogRace *self)
             VU0_LQC2_SQC2_MEM(4, &target, &D_00568210);
             func_001EB718(self, eyeArg, atArg);
         }
+        /* (self->dog + i)-> is retail's address form; self->dog[i]. is 42 words off */
         for (i = 0; i < DOGRACE_DOG_NUM; i++) {
             if (i == self->sel) {
                 CVEC_COPY(eye, &D_005681E0);
@@ -90,7 +95,7 @@ void func_001EB030(DogRace *self)
                         if ((self->dog + self->sel)->obj != 0) {
                             cOm71_SetMotion100((self->dog + self->sel)->obj);
                         }
-                        self->payout = (self->dog + self->sel)->raceTime * self->bet / 10;
+                        self->payout = (self->dog + self->sel)->odds10 * self->bet / 10;
                         func_001EE2A8(&self->ui2, self->payout);
                         func_001EE2C8(&self->ui2, cCoreSave_getGold(&D_00569B70));
                         func_001EE2E8(&self->ui2, 1, 1);
@@ -106,20 +111,20 @@ void func_001EB030(DogRace *self)
                 }
             } else {
                 if ((self->dog + i)->obj != 0) {
-                    (self->dog + i)->obj->base.objFlags |= CMODEL_F_SHOWN;
+                    (self->dog + i)->obj->base.objFlags |= 2; /* hide: DogRaceDog_show clears this bit */
                 }
             }
         }
         for (j = 0; j < DOGRACE_DOG_NUM; j++) {
             if (self->rank[j]->no == self->sel) {
-                func_001EE6C8(&self->ui2, j);
+                func_001EE6C8((char *)&self->ui2, j);
                 func_001EE730(&self->ui2, 1);
                 break;
             }
         }
         for (k = 0; k < DOGRACE_DOG_NUM; k++) {
             if (self->rank[k] != 0) {
-                CustomIDWork_setSlotMessAndPosY(&self->ui2, k, self->rank[k]->no, self->rank[k]->stats.unk00);
+                CustomIDWork_setSlotMessAndPosY((char *)&self->ui2, k, self->rank[k]->no, self->rank[k]->stats.unk00);
             }
         }
         classFADE_start(&D_00747470, 0, 10, 0, 0xFF000000, 0, 15);
@@ -130,10 +135,10 @@ void func_001EB030(DogRace *self)
             if (self->rank[0] != 0) {
                 if (self->rank[0]->no == self->sel) {
                     cSnd_BgmEventStart(&D_005FEE00, 0x25, 0, 0);
-                    cSnd_SeCall(&D_005FEE00, 0, 0x35, &self->cam->eye, 0, 0);
+                    cSnd_SeCall(&D_005FEE00, 0, 0x35, (int)&self->cam->eye, 0, 0);
                 } else {
                     cSnd_BgmEventStart(&D_005FEE00, 0x24, 0, 0);
-                    cSnd_SeCall(&D_005FEE00, 0, 0x38, &self->cam->eye, 0, 0);
+                    cSnd_SeCall(&D_005FEE00, 0, 0x38, (int)&self->cam->eye, 0, 0);
                 }
             }
             self->timer = 60;

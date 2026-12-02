@@ -10,7 +10,6 @@ extern void cObjBase_SetSeqEffect(void *a0);
 extern void IK_InverseKinematics(void *a0, void *a1);
 extern void func_0028CEA8(void *a0);
 extern void func_0028D7E8(void *a0);
-extern void func_0028CB90(void *a0);
 
 /* Phase machine on the step byte, 44 case labels. Calls func_002A8578, moveMotion,
  * cModel_calcNullPart, Add_nullspeed, cObjBase_SetSeqEffect, cModel_calcParts and 5 more. */

@@ -1,15 +1,17 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cCoreSave.h"
-#include "godhand/cIDBase.h"
 #include "godhand/cActionButton.h"
 #include "godhand/vu0.h"
 #include "godhand/cVec.h"
-#include "godhand/cNodeFn.h"
+#include "godhand/cNode.h"
+#include "godhand/scrollLayer.h"
 
-extern void displayScrollLayer(int id, int on);
+extern void cIDBase_trans(void *p);
 extern int Rnd(void);
 extern void func_001F7820(void *mgr, void *ent);
+extern void cNode_clearActiveRecursive(void *self);
+extern void func_002B6230(void *self, void *v);
 extern long func_001B8030(void *obj);
 
 #define DRAW_FLAG_ENABLED  0x20000000   /* IdDrawObj.flags: the display is switched on */
@@ -21,8 +23,7 @@ typedef struct IdOwner {
 } IdOwner;
 
 typedef struct IdDrawObj {
-    cIDBaseObj base;                    /* 0x00 */
-    char unk48[0x94 - sizeof(cIDBaseObj)];
+    char unk00[0x94];
     void *child;                        /* 0x94 */
     char unk98[4];
     IdOwner *owner;                     /* 0x9C */
@@ -53,7 +54,7 @@ void IdDrawObj_transIfShown(IdDrawObj *self)
     if (self->owner->hp == 0) return;
     if ((self->flags & DRAW_FLAG_ENABLED) == 0) return;
     if (cCoreSave_getStateBit0(&D_00569B70) != 0) return;
-    cIDBase_trans(&self->base);
+    cIDBase_trans(self);
 }
 
 #define LAYER_A  0x1E

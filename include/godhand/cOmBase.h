@@ -31,7 +31,7 @@
 /* Bits of flags2 (0x5B8). */
 #define COMBASE_FLAG_HIDDEN   0x40      /* bit 6 */
 #define COMBASE_FLAG_FALL     0x10      /* bit 4 */
-#define COMBASE_OBJ_HELD      0x10u     /* objFlags bit 4 */
+#define COMBASE_OBJ_HELD      0x10      /* objFlags bit 4 */
 
 typedef struct cOmBase {
     CGAMEOBJ_FIELDS                         /* 0x000..0x5AC */
@@ -100,6 +100,7 @@ typedef struct cOmPartGroup {
 /* 1 when lo <= v < hi. Retail's SN C++ objects build this as a flag (slt,
  * then andi 0xFF where it is tested) from reference parameters, which is
  * why the bounds are const int &. */
+/* long: a 64-bit flag puts the andi at the test, not at the slt; int is 18 to 32 words off. */
 static __inline__ long cOmBase_inRange(const int &v, const int &lo, const int &hi)
 {
     long in = 0;

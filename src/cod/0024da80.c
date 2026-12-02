@@ -1,17 +1,32 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCamera.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cSnd.h"
 #include "godhand/motion.h"
 #include "godhand/rand.h"
-#include "godhand/angle.h"
 #include "godhand/player.h"
+
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern int func_0026F1D8(void *a0);
+extern int irand(void);
+
+/* Magnitude of a signed angle. */
+static inline float absf(float x)
+{
+    float r;
+
+    if (x < 0.0f) {
+        r = -x;
+    } else {
+        r = x;
+    }
+    return r;
+}
 
 /* Guard wait step machine. Before step 0 an enemy 0x241 may switch to step 4,
  * and an attacker more than 135 degrees off the facing sends it to step 2.
@@ -410,7 +425,7 @@ void func_0024DA80(cEm00 *self)
                         }
                         if (go != 0 && func_00262AA8(self) != 0) {
                             self->unk17C0 = 0;
-                            self->emFlags |= 0x800000;
+                            self->emFlags |= EMFLAG_RUSH;
                         }
                     }
                     break;
@@ -660,7 +675,7 @@ void func_0024DA80(cEm00 *self)
                             }
                             if (go != 0 && func_00262AA8(self) != 0) {
                                 self->unk17C0 = 0;
-                                self->emFlags |= 0x800000;
+                                self->emFlags |= EMFLAG_RUSH;
                             }
                         }
                         break;
@@ -682,7 +697,7 @@ void func_0024DA80(cEm00 *self)
         /* fallthrough */
     case 5:
         if (self->timer != 0.0f) {
-            self->emFlags |= 0x800000;
+            self->emFlags |= EMFLAG_RUSH;
             self->timer -= self->speedRate;
         }
         if (self->timerA != 0) {

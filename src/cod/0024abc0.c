@@ -2,9 +2,8 @@
 #include "godhand/cCoreSave.h"
 #include "godhand/cEm00.h"
 #include "godhand/motion.h"
-#include "godhand/cGameObjFn.h"
 
-extern int Obj0000_Get_Byte_17C3_NZ_2_276468(void *a0);
+extern int moveMotion(void *a0);
 extern int irand(void);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float a1);
 extern void cObjBase_addNullSpeed(void *a0, float a1);
@@ -41,12 +40,12 @@ __attribute__((section(".text.func_0024ABC0"))) void func_0024ABC0(cEm00 *self)
             v1 = (char *)EM_RES(self);
             func_002A8578(self, EM_RES_REC((int)v1, 0x3D9C), EM_RES_REC((int)v1, 0x3DA0), 0xA, 0.0f,
                           nb, 0);
-            if (self->sub0 != 0)
-                Obj2810_ClearState_6(self->sub0);
-            if (self->sub1 != 0)
-                SetBytes2F4Mode5_283258(self->sub1);
-            if (self->sub2 != 0)
-                SetBytes2F4Mode5_283258(self->sub2);
+            if ((void *)self->sub0 != 0)
+                Obj2810_ClearState_6((void *)self->sub0);
+            if ((void *)self->sub1 != 0)
+                SetBytes2F4Mode5_283258((void *)self->sub1);
+            if ((void *)self->sub2 != 0)
+                SetBytes2F4Mode5_283258((void *)self->sub2);
             self->timer = 0.0f;
             switch (cCoreSave_getGameLevel(&D_00569B70)) {
                 default:

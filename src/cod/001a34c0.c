@@ -21,7 +21,7 @@ extern void func_00147C88(void *a0, void *a1, int a2);
 
 
 
-/* groupIdx is passed by func_001A3860 and unused here. */
+/* groupIdx isn't read; func_001A3860 passes it (in $t0). */
 __attribute__((section(".text.func_001A34C0")))
 void func_001A34C0(char *a0, int a1, float *a2, float *a3, int groupIdx)
 {

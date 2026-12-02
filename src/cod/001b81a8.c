@@ -7,6 +7,7 @@
 #include "godhand/DogRace.h"
 #include "godhand/cOmBaseFn.h"
 #include "godhand/globals.h"
+#include "godhand/DogRace.h"
 
 extern void *SearchData(void *pack, void *name, int which);
 extern int D_007474A0;

@@ -1,13 +1,14 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/player.h"
 #include "godhand/motion.h"
+
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern int func_00275888(cGameObj *self, float dist);
 
 #define EM_FAR                  99999.9f
 #define GAME_LEVEL_HARDEST      5
@@ -27,8 +28,9 @@
     }
 
 /* Rush attack phase machine: wind up turning to the player, rush up to four
- * motions long while still far away, then one of three finishers chosen by
- * how the rush ended, each going back to idle when its motion ends. */
+ * motions long while still far away, then, if it got close, a three-motion
+ * finisher (steps 4 to 9), else one closing motion (steps 10 and 11), going
+ * back to idle when the last motion ends. */
 __attribute__((section(".text.func_00229D08")))
 void func_00229D08(cEm00 *self)
 {

@@ -1,16 +1,22 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 63 words off. */
+
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
 #include "godhand/cObjBase.h"
 #include "godhand/cSnd.h"
 #include "godhand/effectPos.h"
-#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/rand.h"
 #include "godhand/vu0.h"
+
+extern void MtxMultiply(void *dst, void *a, void *b);
+extern int irand(void);
 
 #define VT_LOCKON_POS 16
 
@@ -35,7 +41,7 @@ typedef struct cOmBreakColl {
     char unkDAC[4];
 } cOmBreakColl;                         /* 0xDB0 */
 
-/* const lets SN keep the byte-pair addresses out of reload paths (non-const differs). */
+/* const: a .rodata table; SN keeps its byte pairs out of reload paths (non-const: 102 words off). */
 extern const cOmPartGroup D_00420FA8[];
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
@@ -57,18 +63,21 @@ static __inline__ void omBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
+/* frame takes the dead count store retail keeps at the bottom of the frame;
+ * int frame[1] at each site: 99 words off. */
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
 
     *frame = n;
+    /* The const int & helper; a by-value copy: 11 words off. */
     if (cOmBase_inRange(idx, lo, n) & 0xFF) {
         return b->children[idx];
     }
     return 0;
 }
 
-static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos, cVec *spin, float gravity)
+static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *vel, cVec *spin, float gravity)
 {
     cVec scale;
 
@@ -76,7 +85,7 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos,
     Obj0000_Set_Field_50_173998(rec, mtx);
     ForwardVec3At30_147C60(rec, mtx);
     func_00147C88(&rec->rot, mtx, 0);
-    CopyVec3ToField20_173908((char *)rec, &pos->x);
+    CopyVec3ToField20_173908((char *)rec, &vel->x);
     CopyVec3ToField30_173938((char *)rec, &spin->x);
     cVec_set4(&scale, 1.0f, 1.0f, 1.0f, 1.0f);
     CopyVec3ToField40_173968((char *)rec, &scale.x);
@@ -107,16 +116,19 @@ static __inline__ void debris_setSpin(cOmBreakDebris *rec, const cVec *v)
     debris_copyVec(&rec->spin, v);
 }
 
-static __inline__ long isBelowFloor(float y, float floorY)
+/* A helper, not pos.y < self->floorY at the call: the plain compare is 9 words off. */
+static __inline__ int isBelowFloor(float y, float floorY)
 {
     return (y < floorY) ? 1 : 0;
 }
 
 /* Breakable object with floor bounce and collision handle (phases 0..6): break the hit part,
  * release collision and launch remaining parts + core as debris (phase 0), wait for the core
- * to drop below floorY and bounce its velocity/spin (phase 1), count down timer (phase 2),
- * sync layer-3 child matrices and break layer 1 (phase 3), wait 25 frames and disable body
- * hit (phase 4), fade tint.w over 15 frames (phase 5), and enter mode 3 (phase 6). */
+ * to drop below floorY and bounce its velocity/spin while counting timer down (phase 1), count down timer (phase 2),
+ * break each part still whole, sync layer-3 child matrices and break layer 1 (phase 3), wait 25 frames and disable body
+ * hit (phase 4), fade tint.w over 15 frames (phase 5), and enter mode 3 (phase 6).
+ * The one-iteration loops and the one-case switch on lastPart are the one-part form of
+ * the sibling units' two-part loops. */
 __attribute__((section(".text.func_00172850")))
 void func_00172850(cOmBreakColl *self)
 {

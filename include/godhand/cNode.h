@@ -52,7 +52,7 @@ cNode *func_002B5E90(cNode *self, int n);
 /* *dst = node self's world scale (func_002B6080) or rotation (func_002B60D0),
  * read from its updated world matrix. Both return dst. */
 cVec *func_002B6080(cVec *dst, cNode *self);
-cVec *func_002B60D0(cVec *dst, cNode *self);
+void *func_002B60D0(void *a0, void *a1);
 /* cNode's destructor: put back cNode's method table, then free the node
  * when bit 0 of a1 is set. Retail has two more copies of it, func_002FBDD8
  * and func_003028E8. */

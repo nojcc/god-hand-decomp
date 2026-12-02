@@ -2,13 +2,15 @@
 #include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 
-extern void ClearFields_20_24_28_30_1FC7F8(void *a0);
-
+/* A slot of the node pools at D_00569B80 and D_0056C380 (0x40 stride); the
+ * globals stay char[] in globals.h. */
 typedef struct DmgNodePoolSlot {
     cDamageNode node;
     char pad30[0x10];
 } DmgNodePoolSlot;
 
+/* The spares' type goes through this inline; storing pool->giveSpare.type and
+ * takeSpare.type directly is 53 words, 8 off. */
 static __inline__ void set_type(cDamageUnit *u, signed char t)
 {
     u->type = t;
@@ -21,10 +23,12 @@ void func_001FDEA8(cDamageManage *pool)
     cDamageGive *give;
     DmgNodePoolSlot *node;
     DmgNodePoolSlot *bigNode;
+    /* unsigned counters: int is 53 words, 8 off. */
     unsigned int i;
     unsigned int j;
     unsigned int k;
 
+    /* do-while over the gives: a for loop is 59 words, 6 off. */
     give = pool->give;
     do {
         func_001FCDB8(give);

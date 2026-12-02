@@ -1,7 +1,7 @@
 #include "godhand/DogRace.h"
+
 extern void CustomIDWork_ResetMoveOffsetPos(void *);
 
-/* Start (enabled set) or stop the sideways bob of element 28. */
 __attribute__((section(".text.func_001EE730")))
 void func_001EE730(DogRaceList *self, int enabled)
 {

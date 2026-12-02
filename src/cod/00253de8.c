@@ -1,15 +1,19 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cSnd.h"
 #include "godhand/motion.h"
-#include "godhand/rand.h"
+
+extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0, void *t1);
+extern int cEm00_startHitUnitAim(cEm00 *self);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern int func_0026F1D8(void *a0);
+extern void func_00274FE8(void *a0);
+extern int irand(void);
 
 #define EMFLAG2_GET_UP          0x100000
 #define EMFLAG1644_STAY_DOWN    0x800000
@@ -22,25 +26,13 @@
 static inline void Em_endFlinchDown(cEm00 *self)
 {
     if (self->emFlags2 & EMFLAG2_GET_UP) {
-        self->mode = 2;
-        self->phase = 2;
-        self->step = 0;
-        self->stepArg = 0;
+        cEm00_setState(self, 2, 2, 0);
     } else if (self->flags1644 & EMFLAG1644_STAY_DOWN) {
-        self->mode = 2;
-        self->phase = 3;
-        self->step = 0;
-        self->stepArg = 0;
+        cEm00_setState(self, 2, 3, 0);
     } else if (func_0025FE30(self, 0x1000000, 0) != 0) {
-        self->mode = 2;
-        self->phase = 2;
-        self->step = 0;
-        self->stepArg = 0;
+        cEm00_setState(self, 2, 2, 0);
     } else {
-        self->mode = 2;
-        self->phase = 1;
-        self->step = 0;
-        self->stepArg = 0;
+        cEm00_setState(self, 2, 1, 0);
     }
 }
 
@@ -332,6 +324,7 @@ void func_00253DE8(cEm00 *self)
                     break;
                 }
             }
+            /* redundant after the hp > 0 guard; without it the body is 5 words short */
             if (self->hp <= 0) {
                 counter = 0;
             }

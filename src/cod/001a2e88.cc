@@ -1,44 +1,22 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 14 words off. */
+
 #include "godhand/cOmBase.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/objField.h"
-#include "godhand/mtx.h"
 #include "godhand/rand.h"
 #include "godhand/cSnd.h"
 #include "godhand/vu0.h"
 #include "godhand/effectPos.h"
 
-/* Project-named view of the 0xDA0-byte gimmick with vtable D_00426F88 (allocated at 0x315890). */
-typedef struct cOmPartBreak {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0xC];
-    int effectId;                       /* 0x5EC effect started when the gimmick falls apart */
-    int effectKind;                     /* 0x5F0 */
-    char unk5F4[0x1C];
-    cOmBreakDebris debris[20];      /* 0x610 */
-    unsigned int broken[1];             /* 0xD90 one bit per part, from the top bit down */
-    int brokenNum;                      /* 0xD94 */
-    short timer;                        /* 0xD98 */
-    char unkD9A[4];
-    signed char hitPart;                /* 0xD9E part the last hit landed on */
-    unsigned char hitNew;               /* 0xD9F */
-} cOmPartBreak;                         /* 0xDA0 */
-
-/* A run of child models: children first .. first + num - 1. */
-typedef struct cOmPartBreakRange {
-    unsigned char first;                /* 0x0 */
-    unsigned char num;                  /* 0x1 */
-} cOmPartBreakRange;
-
-/* Child runs per piece kind: 3 and 4 are the two parts, 2 is the body child,
- * 5 falls with it. Declared const so SN hoists D_00427040[5] out of the case 2
- * loop (non-const adds 3 words and changes 97 insns). */
-extern const cOmPartBreakRange D_00427040[];
+extern void MtxMultiply(void *dst, void *a, void *b);
 
 extern void func_00147C88(void *a0, void *a1, int a2);
 extern void func_001A37F0(void *a0, int a1);
-extern void func_001A3860(cOmPartBreak *self, unsigned int part, int kind);
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
 
 /* Tests bit i (MSB-first) in the part-broken bitset. */
@@ -55,10 +33,10 @@ static __inline__ void omPartBreak_setVec3(cVec *v, float x, float y, float z)
     v->z = z;
 }
 
-/* Bounds check taking const int& so SN keeps retail's signed slti/bltz test on
- * both unsigned-byte and loop indices (passing v by value changes 11 insns). */
 /* Fetches child idx through the bounds check retail inlines, keeping the dead
- * store to *frame at sp+0x30 (case 0) and sp+0x00 (case 2). */
+ * store to *frame at sp+0x30 (case 0) and sp+0x00 (case 2); int frame[1] at
+ * both sites: 66 words off. The const int & helper keeps retail's signed
+ * slti/bltz test on both byte and loop indices; a by-value copy: 11 words off. */
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
@@ -72,7 +50,7 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 
 /* Launches one debris slot from a child matrix with initial linear/angular
  * velocity and gravity. */
-static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos, cVec *spin, float gravity)
+static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *vel, cVec *spin, float gravity)
 {
     cVec scale;
 
@@ -80,7 +58,7 @@ static __inline__ void debris_launch(cOmBreakDebris *rec, float *mtx, cVec *pos,
     Obj0000_Set_Field_50_173998(rec, mtx);
     ForwardVec3At30_147C60(rec, mtx);
     func_00147C88(&rec->rot, mtx, 0);
-    CopyVec3ToField20_173908((char *)rec, &pos->x);
+    CopyVec3ToField20_173908((char *)rec, &vel->x);
     CopyVec3ToField30_173938((char *)rec, &spin->x);
     cVec_set4(&scale, 1.0f, 1.0f, 1.0f, 1.0f);
     CopyVec3ToField40_173968((char *)rec, &scale.x);

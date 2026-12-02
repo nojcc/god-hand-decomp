@@ -1,12 +1,18 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmBase.h"
-#include "godhand/angle.h"
-#include "godhand/cDamageUnitFn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cEmManage.h"
-#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
+extern void MtxCopy(void *dst, void *src);
+extern void MtxInitRotVec(void *a0, float *a1, unsigned char order);
+extern void MtxMulScaleVec(int a0, int a1, int a2);
+extern void Adjust_theta_vec(cVec *v);
+extern void cDamageUnit_SetDamageCollFlashActive(char *self, int active, short val);
+
+/* rot through an offset and a separate cVec *: vec_add_ip(&rec->rot, ...) then
+ * Adjust_theta_vec is 2 words off. */
 #define DEBRIS_ROT_OFF ((int)&((cOmBreakDebris *)0)->rot)
 
 typedef struct cOmBreakDyn {
@@ -21,8 +27,8 @@ typedef struct cOmBreakDyn {
 
 extern void func_001C3540(cOmBreakDyn *self);
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
-extern void CopyVec3ToField30_147C40(void *mtx, void *src);
-extern int GetField_54_173900(void *a0);
+extern void CopyVec3ToField30_147C40(float *a0, float *a1);
+extern unsigned char GetField_54_173900(unsigned char *a0);
 
 static __inline__ void vec_scale_to(cVec *out, const cVec *in, float s)
 {
@@ -40,7 +46,7 @@ static __inline__ void vec_add_ip(cVec *dst, const cVec *rhs)
 
 static __inline__ void debris_update(cOmBreakDebris *rec, float minVelY)
 {
-    if (GetField_54_173900(rec) == 1) {
+    if (GetField_54_173900((unsigned char *)rec) == 1) {
         float rate = cEmManage_GetSpeedRate(&D_005864F0);
         cVec step __attribute__((aligned(16)));
 
@@ -57,9 +63,9 @@ static __inline__ void debris_update(cOmBreakDebris *rec, float minVelY)
         {
             float mtx[16] __attribute__((aligned(16)));
 
-            MtxInitRotVec(mtx, &rec->rot, 0);
-            CopyVec3ToField30_147C40(mtx, &rec->pos);
-            MtxMulScaleVec(mtx, mtx, &rec->scale);
+            MtxInitRotVec(mtx, &rec->rot.x, 0);
+            CopyVec3ToField30_147C40(mtx, &rec->pos.x);
+            MtxMulScaleVec((int)mtx, (int)mtx, (int)&rec->scale);
             MtxCopy(rec->mtx, mtx);
         }
         rec->vel.y += rec->gravity * rate;
@@ -85,7 +91,7 @@ void func_001C2DA0(cOmBreakDyn *self)
         func_001C3540(self);
         SetField5B0Bit2ClearBit8_1B7908(&self->base);
         if (self->bodyHit != 0) {
-            cDamageUnit_SetDamageCollFlashActive(self->bodyHit, 1, 4);
+            cDamageUnit_SetDamageCollFlashActive((char *)self->bodyHit, 1, 4);
         }
         self->base.phase = 1;
         self->timer = 30;

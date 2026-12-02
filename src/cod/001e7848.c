@@ -1,9 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/CustomIDWork.h"
-#include "godhand/SlotUi.h"
 #include "godhand/cCamManager.h"
-#include "godhand/DogRace.h"
 #include "godhand/cCamera.h"
+#include "godhand/DogRace.h"
 
 extern int cIDBase_release();
 
@@ -11,37 +9,37 @@ extern int cIDBase_release();
 
 
 __attribute__((section(".text.func_001E7848")))
-void func_001E7848(SlotUi *self, int number) { CustomIDWork_SetNumber(&self->mark[3], number); }
+void func_001E7848(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x1C4), a1); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E7868")))
-void func_001E7868(SlotUi *self, int number) { CustomIDWork_SetNumber(&self->mark[4], number); }
+void func_001E7868(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x240), a1); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E7888")))
-void func_001E7888(SlotUi *self, int number) { CustomIDWork_SetNumber(&self->mark[5], number); }
+void func_001E7888(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x2BC), a1); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E78A8")))
-void func_001E78A8(SlotUi *self, int number) { CustomIDWork_SetNumber(&self->mark[6], number); }
+void func_001E78A8(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x338), a1); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E78C8")))
-void func_001E78C8(SlotUi *self, int number) { CustomIDWork_SetNumber(&self->mark[7], number); }
+void func_001E78C8(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x3B4), a1); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E78E8")))
-void func_001E78E8(SlotUi *self, int number) { CustomIDWork_SetNumber(&self->mark[8], number); }
+void func_001E78E8(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x430), a1); }
 
 /* clone */
 
@@ -81,7 +79,7 @@ void func_001EB9F8(void) {
 
 
 __attribute__((section(".text.func_001ECBD0")))
-void func_001ECBD0(DogRaceResult *self) { cIDBase_release(&self->id); }
+void func_001ECBD0(void *a0) { cIDBase_release((char *)a0 + 0x10); }
 
 /* clone */
 

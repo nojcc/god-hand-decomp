@@ -1,18 +1,21 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cEmManage.h"
-#include "godhand/angle.h"
+#include "godhand/cCamera.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
 
-#define EMFLAG2_ATTACKING   0x400u     /* unsigned: the clear needs the lui/ori mask */
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern void func_00129718(void *a0, void *a1, int a2);
+extern void func_00262750(void *a0, int a1);
+extern int func_00270DB0(cEm00 *self);
+extern int func_00275888(cGameObj *self, float dist);
+
 #define FACING_MAX          0.5235988f  /* 30 degrees */
 #define FX_KIND_ENEMY       0x58
 #define FX_GRAB_MISS        0x1C
@@ -37,7 +40,7 @@ void func_00224A28(cEm00 *self)
     cEffectParam_init(&prm);
     self->unk186A = 2;
     prm.size = self->scale.y;
-    self->emFlags2 |= EMFLAG2_ATTACKING;
+    self->emFlags2 |= CEM00_FLAG2_ATTACKING;
     prm.unk70 = 0;
     prm.unk72 = 0;
     prm.unk74 = 0;
@@ -191,6 +194,6 @@ void func_00224A28(cEm00 *self)
         self->emFlags |= EMFLAG_ARMOR;
     }
     if (self->timerC != 0) {
-        self->emFlags2 &= ~EMFLAG2_ATTACKING;
+        self->emFlags2 &= ~CEM00_FLAG2_ATTACKING;
     }
 }

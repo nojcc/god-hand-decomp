@@ -6,8 +6,7 @@
 #include "godhand/cSnd.h"
 #include "godhand/cOmBase.h"
 #include "godhand/CustomIDWork.h"
-#include "godhand/Poker.h"
-#include "godhand/cDamageUnitFn.h"
+#include "godhand/rand.h"
 
 extern unsigned short D_00747A50;
 extern cEma2 *cEmManage_findEma2Near(cEmManage *self, cVec *pos, float radius);
@@ -22,8 +21,8 @@ extern void cSndSeVoice_Stop(cSndSeVoice *voice);
 extern void cSndBgmNode_FadeOut(cSndBgmNode *node, float time);
 extern void cSndBgmNode_SetFlagsFadeOut(cSndBgmNode *node, int flags, float time);
 extern void func_002CB070(cSnd *self);
-extern float frand(float lo, float hi);
 extern void CustomIDWork_SetLocalPosXY(CustomIDWork *work, int x, int y);
+extern void SetCustomIDDispOneOrAll_1DD258(void *self, int entry, int on);
 extern void CustomIDWork_SetOffsetPosX(CustomIDWork *work, int x);
 extern void CustomIDWork_ResetColorAnim(CustomIDWork *work);
 extern void CustomIDWork_SetNoDisp(CustomIDWork *work, int hide);
@@ -197,13 +196,15 @@ extern PosTable D_0042B628;                       /* positions of the first elem
 extern PosTable D_0042B650;                       /* positions of the second element */
 
 #define CARD_KIND_NUM    5
+#define CARD_WORK_A      0x162C   /* two CustomIDWork records inside the owner, not typed yet */
+#define CARD_WORK_B      0x16A8
 #define CARD_DISP_A      0x2D
 #define CARD_DISP_B      0x2E
 
 /* Places the two elements of card display `kind` (0 to 4) from the position
  * tables and shows or hides both. Does nothing for a kind of 5 or more. */
 __attribute__((section(".text.CustomIDOwner_placeCardKind")))
-void CustomIDOwner_placeCardKind(Poker *self, unsigned char kind, int on)
+void CustomIDOwner_placeCardKind(void *self, unsigned char kind, int on)
 {
     PosTable first;
     PosTable second;
@@ -212,8 +213,8 @@ void CustomIDOwner_placeCardKind(Poker *self, unsigned char kind, int on)
         return;
     first = D_0042B628;
     second = D_0042B650;
-    CustomIDWork_SetLocalPosXY(&self->elem[CARD_DISP_A], second.xy[kind][0], second.xy[kind][1]);
-    CustomIDWork_SetLocalPosXY(&self->elem[CARD_DISP_B], first.xy[kind][0], first.xy[kind][1]);
+    CustomIDWork_SetLocalPosXY((CustomIDWork *)((char *)self + CARD_WORK_A), second.xy[kind][0], second.xy[kind][1]);
+    CustomIDWork_SetLocalPosXY((CustomIDWork *)((char *)self + CARD_WORK_B), first.xy[kind][0], first.xy[kind][1]);
     SetCustomIDDispOneOrAll_1DD258(self, CARD_DISP_A, on);
     SetCustomIDDispOneOrAll_1DD258(self, CARD_DISP_B, on);
 }

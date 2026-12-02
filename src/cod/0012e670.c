@@ -1,9 +1,9 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCoreSave.h"
-#include "godhand/cOmWeaponFn.h"
 #include "godhand/motion.h"
 #include "godhand/globals.h"
 #include "godhand/cOmWeapon.h"
+#include "godhand/cEm00.h"
 
 extern void *SearchData(void *a, void *b, int c);
 extern void ClearLinkedNodeList_12ECF0(void *p);
@@ -25,7 +25,7 @@ extern void func_002AF720(void *a0, float x);
 extern void cEmManage_EntryEm(void *, void *, int, void *);
 extern int irand(void);
 extern unsigned char D_005864F0[];
-extern int Obj0000_Get_Byte_17C3_NZ_2_276468(void *a0);
+extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float s);
 extern void cObjBase_addNullSpeed(void *a0, float s);
 extern float fRand1_1(void);
@@ -208,7 +208,7 @@ void cMessDrawFont_setEnvInit(void *p)
 
 
 #include "godhand/vu0.h"
-#include "godhand/cEm00.h"
+#include "godhand/cGameObj.h"
 
 typedef struct EmParam {
     /* 0x00 */ int f00;
@@ -301,46 +301,47 @@ void func_002606E8(unsigned char *p, int kind)
 
 
 __attribute__((section(".text.func_002464E0")))
-void func_002464E0(cEm00 *self)
+void func_002464E0(void *a0)
 {
+    cGameObj *s2 = a0;
     int v0;
     int v1;
     int p1;
     int p2;
     int t0;
 
-    self->hitFlash = 3.0f;
-    self->unk617 = 1;
-    switch (self->step) {
+    s2->hitFlash = 3.0f;
+    *(char *)((char *)s2 + 0x617) = 1;
+    switch (s2->step) {
     case 0:
-        self->unk1864 = 0;
-        v0 = EM_RES(self);
+        *(char *)((char *)s2 + 0x1864) = 0;
+        v0 = *(int *)((char *)s2 + 0x304);
         p1 = *(int *)(v0 + 0x2504) + v0;
         p2 = *(int *)(v0 + 0x2508) + v0;
-        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
-        self->emFlags = self->emFlags & 0xDFFFFFFF;
-        func_002A8578(self, p1, p2, 0xA, 0.0f, t0, 0);
-        self->step = self->step + 1;
+        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(s2) & 0xFFFF;
+        *(int *)((char *)s2 + 0x16D0) = *(int *)((char *)s2 + 0x16D0) & 0xDFFFFFFF;
+        func_002A8578(s2, p1, p2, 0xA, 0.0f, t0, 0);
+        s2->step = s2->step + 1;
     case 1:
-        if (moveMotion(self) != 0) {
-            self->step = self->step + 1;
+        if (moveMotion(s2) != 0) {
+            s2->step = s2->step + 1;
         }
-        cObjBase_addNullSpeed_Rotation(self, 1.0f);
-        cObjBase_addNullSpeed(self, 1.0f);
+        cObjBase_addNullSpeed_Rotation(s2, 1.0f);
+        cObjBase_addNullSpeed(s2, 1.0f);
         break;
     case 2:
-        self->unk1864 = 0;
-        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
-        v1 = EM_RES(self);
-        func_002A8578(self, *(int *)(v1 + 0x24EC) + v1, *(int *)(v1 + 0x24F0) + v1,
+        *(char *)((char *)s2 + 0x1864) = 0;
+        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(s2) & 0xFFFF;
+        v1 = *(int *)((char *)s2 + 0x304);
+        func_002A8578(s2, *(int *)(v1 + 0x24EC) + v1, *(int *)(v1 + 0x24F0) + v1,
                       0xA, 0.0f, t0, 0);
-        self->step = self->step + 1;
+        s2->step = s2->step + 1;
     case 3:
-        moveMotion(self);
-        cObjBase_addNullSpeed_Rotation(self, 1.0f);
-        cObjBase_addNullSpeed(self, 1.0f);
-        if (self->emFlags & 0x20000000) {
-            func_002705D8(self);
+        moveMotion(s2);
+        cObjBase_addNullSpeed_Rotation(s2, 1.0f);
+        cObjBase_addNullSpeed(s2, 1.0f);
+        if (*(int *)((char *)s2 + 0x16D0) & 0x20000000) {
+            func_002705D8(s2);
         }
         break;
     }
@@ -358,47 +359,48 @@ void func_002464E0(cEm00 *self)
 
 
 __attribute__((section(".text.func_00247050")))
-void func_00247050(cEm00 *self)
+void func_00247050(void *a0)
 {
+    cGameObj *s0 = a0;
     int v1;
     int t0;
 
-    self->unk617 = 1;
-    switch (self->step) {
+    *(char *)((char *)s0 + 0x617) = 1;
+    switch (s0->step) {
     case 0:
-        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
-        v1 = EM_RES(self);
-        func_002A8578(self, *(int *)(v1 + 0x10A8) + v1, *(int *)(v1 + 0x10AC) + v1,
+        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(s0) & 0xFFFF;
+        v1 = *(int *)((char *)s0 + 0x304);
+        func_002A8578(s0, *(int *)(v1 + 0x10A8) + v1, *(int *)(v1 + 0x10AC) + v1,
                       0xA, 0.0f, t0, 0);
-        self->timer = fRand1_1() * 150.0f + 150.0f;
-        self->step = self->step + 1;
+        *(float *)((char *)s0 + 0x600) = fRand1_1() * 150.0f + 150.0f;
+        s0->step = s0->step + 1;
     case 1:
-        moveMotion(self);
-        cObjBase_addNullSpeed_Rotation(self, 1.0f);
-        cObjBase_addNullSpeed(self, 1.0f);
-        self->timer = self->timer - self->speedRate;
-        if (self->timer <= 0.0f) {
-            self->step = 2;
+        moveMotion(s0);
+        cObjBase_addNullSpeed_Rotation(s0, 1.0f);
+        cObjBase_addNullSpeed(s0, 1.0f);
+        *(float *)((char *)s0 + 0x600) = *(float *)((char *)s0 + 0x600) - s0->speedRate;
+        if (*(float *)((char *)s0 + 0x600) <= 0.0f) {
+            s0->step = 2;
         }
-        if (0.0f < self->slideTime) {
-            func_002705D8(self);
+        if (0.0f < *(float *)((char *)s0 + 0x16C0)) {
+            func_002705D8(s0);
         }
         break;
     case 2:
-        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
-        v1 = EM_RES(self);
-        func_002A8578(self, *(int *)(v1 + 0x11A8) + v1, *(int *)(v1 + 0x11B4) + v1,
+        t0 = Obj0000_Get_Byte_17C3_NZ_2_276468(s0) & 0xFFFF;
+        v1 = *(int *)((char *)s0 + 0x304);
+        func_002A8578(s0, *(int *)(v1 + 0x11A8) + v1, *(int *)(v1 + 0x11B4) + v1,
                       0xA, 0.0f, t0, 0);
-        if (self->weapon366 != 0) {
-            Obj1D00_SetState_6_E_a1(&self->weapon366->base, 0);
+        if (*(void **)((char *)s0 + 0x6F0) != 0) {
+            Obj1D00_SetState_6_E_a1(*(void **)((char *)s0 + 0x6F0), 0);
         }
-        self->step = self->step + 1;
+        s0->step = s0->step + 1;
     case 3:
-        if (moveMotion(self) != 0) {
-            self->step = 0;
+        if (moveMotion(s0) != 0) {
+            s0->step = 0;
         }
-        cObjBase_addNullSpeed_Rotation(self, 1.0f);
-        cObjBase_addNullSpeed(self, 1.0f);
+        cObjBase_addNullSpeed_Rotation(s0, 1.0f);
+        cObjBase_addNullSpeed(s0, 1.0f);
         break;
     }
 }

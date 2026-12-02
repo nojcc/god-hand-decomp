@@ -1,34 +1,33 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 52 words off. */
+
 #include "godhand/cOmBase.h"
-#include "godhand/angle.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cSnd.h"
-#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
+extern void MtxCopy(void *dst, void *src);
+extern void MtxInitRotVec(void *a0, float *a1, unsigned char order);
+extern void MtxMulScaleVec(int a0, int a1, int a2);
+extern void Adjust_theta_vec(cVec *v);
+
+/* rot through an offset and a separate cVec *: vec_add_ip(&rec->rot, ...) then
+ * Adjust_theta_vec is 2 words off. */
 #define DEBRIS_ROT_OFF ((int)&((cOmBreakDebris *)0)->rot)
 
-typedef struct cOmPartsBox {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x44];
-    signed char partCount;              /* 0x624 */
-    char unk625[3];
-    cOmBreakDebris *debris;             /* 0x628 */
-    short timer;                        /* 0x62C */
-    char unk62E[0x16];
-    void *coll;                         /* 0x644 */
-} cOmPartsBox;
-
 extern char D_005CAE50[];
-extern void cOmPartsBox_placeParts(cOmPartsBox *self);
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);
 extern void func_0012EC58(void *pool, void *handle);
-extern void CopyVec3ToField30_147C40(void *mtx, void *src);
-extern int GetField_54_173900(void *a0);
+extern void CopyVec3ToField30_147C40(float *a0, float *a1);
+extern unsigned char GetField_54_173900(unsigned char *a0);
 
+/* long f2 from an unsigned read: int f2 = self->flags2 is 2 words off. */
 static __inline__ long omBase_flag2Bit(cOmBase *self, int bit)
 {
     long f2 = (unsigned int)self->flags2;
@@ -52,7 +51,7 @@ static __inline__ void vec_add_ip(cVec *dst, const cVec *rhs)
 
 static __inline__ void debris_update(cOmBreakDebris *rec, float minVelY)
 {
-    if (GetField_54_173900(rec) == 1) {
+    if (GetField_54_173900((unsigned char *)rec) == 1) {
         float rate = cEmManage_GetSpeedRate(&D_005864F0);
         cVec step __attribute__((aligned(16)));
 
@@ -69,9 +68,9 @@ static __inline__ void debris_update(cOmBreakDebris *rec, float minVelY)
         {
             float mtx[16] __attribute__((aligned(16)));
 
-            MtxInitRotVec(mtx, &rec->rot, 0);
-            CopyVec3ToField30_147C40(mtx, &rec->pos);
-            MtxMulScaleVec(mtx, mtx, &rec->scale);
+            MtxInitRotVec(mtx, &rec->rot.x, 0);
+            CopyVec3ToField30_147C40(mtx, &rec->pos.x);
+            MtxMulScaleVec((int)mtx, (int)mtx, (int)&rec->scale);
             MtxCopy(rec->mtx, mtx);
         }
         rec->vel.y += rec->gravity * rate;
@@ -106,6 +105,7 @@ void func_001BC748(cOmPartsBox *self)
         }
         VU0_SQC2_VF0_MEM(&pos, 0);
         p = CVCALL_FN(&self->base, 16, cVec *(*)(void *))(CVCALL_THIS(&self->base, 16));
+        /* the inlined operator= self check; if (1) is 11 words off */
         if (&pos != p) {
             pos.x = p->x;
             pos.y = p->y;
