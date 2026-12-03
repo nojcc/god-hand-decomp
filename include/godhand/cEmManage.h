@@ -174,17 +174,10 @@ void cEmManage_ReleaseEmAll(cEmManage *self);
 int cEmManage_findFreeSlot(cEmManage *self);
 int cEmManage_countKind(cEmManage *self, int kind);
 int cEmManage_ChkActiveEm(cEmManage *self, cEmActor *em);
-struct cGameObj;
-
 int func_002919C0(cEmManage *self, int unused, int emNo);
+struct cGameObj;
 /* Search for a target in front of pos within range and angle (assembly). */
 struct cGameObj *func_00291010(cEmManage *self, cVec *pos, float dir, float range, float angle, void *skip, int mode, int arg4);
-/* The nearest listed enemy within range and angle of dir from pos, other than skip (mode 0 or 2 selects which kinds count). */
-cEmActor *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float range, float angle, cEmActor *skip, int mode);
-int cEmManage_ckEnemyActiveNear(cEmManage *self, cVec *pos, float radius);
-int cEmManage_ckEmNear(cEmManage *self, cVec *pos, cEmActor *skip, float radius);
-void cEmManage_damageEma2Near(cEmManage *self, cVec *pos);
-struct cEma2 *cEmManage_findEma2Near(cEmManage *self, cVec *pos, float radius);
 int cEmManage_DarkWorldCk(cEmManage *self);
 int func_00291FD8(cEmManage *self);
 void func_00291FE8(cEmManage *self, cVec *pos, int wait);
@@ -194,6 +187,10 @@ void cEmManage_setBigHitEff(cEmManage *self);
 void cEmManage_SetBigHitEffWait(cEmManage *self, int wait);
 int cEmManage_CkBigHitEffWait(cEmManage *self);
 int func_00292F18(cEmManage *self);
+/* When pos is 1.8 to 5 units from the player in the ground plane, sets
+ * turnBehind (more than 135 degrees off the player's heading) or turnPlus or
+ * turnMinus (more than 45 degrees to that side); otherwise it sets nothing. */
+void func_00292F70(cEmManage *self, cVec *pos);
 void cEmManage_SetSpeedRate(cEmManage *self, float rate);
 float cEmManage_GetSpeedRate(cEmManage *self);
 int cEmManage_getNextNo(cEmManage *self);

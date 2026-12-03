@@ -1,26 +1,48 @@
+/*
+ * Copyright (c) 1990 The Regents of the University of California.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms are permitted
+ * provided that the above copyright notice and this paragraph are
+ * duplicated in all such forms and that any documentation,
+ * advertising materials, and other materials related to such
+ * distribution and use acknowledge that the software was developed
+ * by the University of California, Berkeley.  The name of the
+ * University may not be used to endorse or promote products derived
+ * from this software without specific prior written permission.
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+ * IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/* Transcribed from newlib/libc/stdio/vfscanf.c in newlib 1.8.2 (1.8.1 has
+ * the same file).  The control flow is upstream's, gotos and labels included.
+ * Differences from upstream:
+ * - an ANSI definition in place of the K&R one, and no `register';
+ * - the conditionals resolved as retail was built: MB_CAPABLE and
+ *   FLOATING_POINT on, CYGNUS_NEC and hardway off;
+ * - _CONST, _PTR, _LONG_DOUBLE, u_char and u_long spelt out, and
+ *   _POINTER_INT as int (long is 64-bit here, and casting it to a pointer
+ *   warns); the _PTR, _CAST_VOID and u_char (char here) casts dropped;
+ * - MAXEXP and MAXFRACT from floatio.h given here;
+ * - a typed conversion-function pointer in place of u_long (*)();
+ * - basefix is the retail table D_0045F150, not a static local;
+ * - __sccl is not in this unit; it is func_003A79F8;
+ * - a hand va_arg for the EE's 8-byte argument slots;
+ * - the retail names of _mbtowc_r, MB_CUR_MAX, fread, strtol, strtoul and atof;
+ * - isspace and isupper as _ctype_ lookups. */
+
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/newlibStdio.h"
 #include "godhand/newlibStdlib.h"
 
-/* newlib libc/stdio/vfscanf.c (float conversions as in 4.4BSD: the digits go to atof). */
-
-typedef int wchar_t;
 #define va_arg(ap, type) (*(type *)((ap += 8) - 8))
-#define _LONG_DOUBLE double
 
-#define fread fread_3A6308
-extern int func_003A7D08(struct _reent *, int *, const char *, unsigned int, int *);
-#define _mbtowc_r func_003A7D08
-#define MB_CUR_MAX D_003FAE28
-#define atof func_003A7C28
-#define strtoul func_003A9228
-#define strtol func_003AD0C0
-#define isspace(c) (D_0045F039[(int)(c)] & 8)
-#define isupper(c) (D_0045F039[(int)(c)] & 1)
+#define isspace(c) (D_0045F039[(unsigned)(c)] & 8)
+#define isupper(c) (D_0045F039[(unsigned)(c)] & 1)
 
 extern const short D_0045F150[17];      /* basefix: avoids if tests in the integer scanner */
-#define basefix D_0045F150
 
 #define MAXEXP 308
 #define MAXFRACT 39
@@ -65,9 +87,6 @@ extern const short D_0045F150[17];      /* basefix: avoids if tests in the integ
 
 typedef unsigned long (*ConvFn)(const char *, char **, int);
 
-char *func_003A79F8(char *tab, const char *fmt);
-#define __sccl func_003A79F8
-
 /*
  * vfscanf
  */
@@ -100,7 +119,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
   short *sp;
   int *ip;
   float *flp;
-  _LONG_DOUBLE *ldp;
+  long double *ldp;
   double *dp;
   long *lp;
 
@@ -108,7 +127,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
   nread = 0;
   for (;;)
     {
-      nbytes = _mbtowc_r (_REENT, &wc, fmt, MB_CUR_MAX, &state);
+      nbytes = func_003A7D08 (_REENT, &wc, fmt, D_003FAE28, &state);
       fmt += nbytes;
       if (wc == 0)
 	return nassigned;
@@ -193,13 +212,13 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	  /* FALLTHROUGH */
 	case 'd':
 	  c = CT_INT;
-	  ccfn = (ConvFn) strtol;
+	  ccfn = (ConvFn) func_003AD0C0;
 	  base = 10;
 	  break;
 
 	case 'i':
 	  c = CT_INT;
-	  ccfn = (ConvFn) strtol;
+	  ccfn = (ConvFn) func_003AD0C0;
 	  base = 0;
 	  break;
 
@@ -208,13 +227,13 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	  /* FALLTHROUGH */
 	case 'o':
 	  c = CT_INT;
-	  ccfn = strtoul;
+	  ccfn = func_003A9228;
 	  base = 8;
 	  break;
 
 	case 'u':
 	  c = CT_INT;
-	  ccfn = strtoul;
+	  ccfn = func_003A9228;
 	  base = 10;
 	  break;
 
@@ -222,7 +241,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	case 'x':
 	  flags |= PFXOK;	/* enable 0x prefixing */
 	  c = CT_INT;
-	  ccfn = strtoul;
+	  ccfn = func_003A9228;
 	  base = 16;
 	  break;
 
@@ -241,7 +260,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	  break;
 
 	case '[':
-	  fmt = __sccl (ccltab, fmt);
+	  fmt = func_003A79F8 (ccltab, fmt);
 	  flags |= NOSKIP;
 	  c = CT_CCL;
 	  break;
@@ -254,7 +273,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	case 'p':		/* pointer format is like hex */
 	  flags |= POINTER | PFXOK;
 	  c = CT_INT;
-	  ccfn = strtoul;
+	  ccfn = func_003A9228;
 	  base = 16;
 	  break;
 
@@ -288,7 +307,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	  if (isupper (c))
 	    flags |= LONG;
 	  c = CT_INT;
-	  ccfn = (ConvFn) strtol;
+	  ccfn = (ConvFn) func_003AD0C0;
 	  base = 10;
 	  break;
 	}
@@ -361,7 +380,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	    }
 	  else
 	    {
-	      size_t r = fread (va_arg (ap, char *), 1, width, fp);
+	      size_t r = fread_3A6308 (va_arg (ap, char *), 1, width, fp);
 
 	      if (r == 0)
 		goto input_failure;
@@ -498,14 +517,14 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 		case '5':
 		case '6':
 		case '7':
-		  base = basefix[base];
+		  base = D_0045F150[base];
 		  flags &= ~(SIGNOK | PFXOK | NDIGITS);
 		  goto ok;
 
 		  /* digits 8 and 9 ok iff decimal or hex */
 		case '8':
 		case '9':
-		  base = basefix[base];
+		  base = D_0045F150[base];
 		  if (base <= 8)
 		    break;	/* not legal here */
 		  flags &= ~(SIGNOK | PFXOK | NDIGITS);
@@ -583,7 +602,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	  if (c == 'x' || c == 'X')
 	    {
 	      --p;
-	      ungetc (c, fp);
+	      /*(void)*/ ungetc (c, fp);
 	    }
 	  if ((flags & SUPPRESS) == 0)
 	    {
@@ -707,7 +726,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 	      double res;
 
 	      *p = 0;
-	      res = atof (buf);
+	      res = func_003A7C28 (buf);
 	      if (flags & LONG)
 		{
 		  dp = va_arg (ap, double *);
@@ -715,7 +734,7 @@ __svfscanf (FILE *fp, const char *fmt0, char *ap)
 		}
 	      else if (flags & LONGDBL)
 		{
-		  ldp = va_arg (ap, _LONG_DOUBLE *);
+		  ldp = va_arg (ap, long double *);
 		  *ldp = res;
 		}
 	      else

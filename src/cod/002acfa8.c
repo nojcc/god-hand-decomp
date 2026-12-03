@@ -1,18 +1,16 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cDvd.h"
 #include "godhand/globals.h"
+#include "godhand/cIDManager.h"
 
 extern signed char D_00747A0C;
-/* memset, declared void here: criStm.h's void * return changes the code. */
+extern int D_00583F20[];
 extern void func_003A52F0(void *a0, int a1, int a2);
 extern void func_003A6C58(void *a0, void *a1, void *a2);
 extern void func_003A57C4(void *a0, void *a1);
+extern int cDvd_FileExist(void *a0, void *a1);
 
-/* Append name's path for language lang (-1: the current one) to dst and
- * return 1 when that file exists; otherwise append the language 0 path and
- * return 0. mgr is not read. */
 __attribute__((section(".text.cIDManager_getLocalFileName")))
-int cIDManager_getLocalFileName(void *mgr, char *dst, char *name, signed char lang) {
+int cIDManager_getLocalFileName(cIDManager *self, char *out, char *name, signed char lang) {
     char buf[0x80];
     int idx = lang;
     buf[0] = D_0044AF78;
@@ -29,11 +27,11 @@ int cIDManager_getLocalFileName(void *mgr, char *dst, char *name, signed char la
         case 6: func_003A6C58(buf, D_0044B008, name); break;
         }
     }
-    if (cDvd_FileExist(&D_00583F20, buf)) {
-        func_003A57C4(dst, buf);
+    if (cDvd_FileExist(D_00583F20, buf)) {
+        func_003A57C4(out, buf);
         return 1;
     }
     func_003A6C58(buf, D_0044AF80, name);
-    func_003A57C4(dst, buf);
+    func_003A57C4(out, buf);
     return 0;
 }

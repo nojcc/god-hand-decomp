@@ -1,10 +1,8 @@
 /* sn-2.95.3-136: enemy setup: flag every mesh, pick a random facing, then build the two damage-give volumes (a box on
  * the body at 0x600, a sphere on part 0 at 0x608), both inactive, with their hit kinds and hit vector. */
-#include "godhand/cDamageManage.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cOmHitVolumeSetup.h"
 #include "godhand/cDamageGive.h"
-#include "godhand/cDamageUnitFn.h"
 
 #define GIVE_BOX_KIND     0x41
 #define GIVE_SPHERE_KIND  0x2E
@@ -44,7 +42,7 @@ int func_001B90D0(cEmTwoGive *self)
     cOmBase *part;
     int n;
 
-    func_001B6FB8((cOmHitVolume *)self);
+    func_001B6FB8(&self->base);
     for (i = 0; i < cModel_getMeshNum(self); i++)
         cModel_getMeshPtr(self, i)->dispFlags |= 1;
     self->base.unk580.x = 0;

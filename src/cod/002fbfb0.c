@@ -2,6 +2,7 @@
 #include "godhand/espSys.h"
 #include "godhand/gameWork.h"
 
+void UpdateObjByIndexedOp_2FBE50(void *a0);
 int func_002FC1A0(EspAnim *self);
 
 #define ESP_VCALL(self, n, type) CVCALL_FN(self, n, type)(CVCALL_THIS(self, n))

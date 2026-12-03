@@ -1,21 +1,22 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/vu0.h"
-#include "godhand/cDvd.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cOmBase.h"
+#include "godhand/sceVu0.h"
 #include "godhand/FileLoadRec.h"
-#include "godhand/ColiseumEmSelectFn.h"
 #include "godhand/globals.h"
 #include "godhand/ColiseumEmSelect.h"
 
+extern void SetCustomIDDispOneOrAll_1F4778(void *self, int no, int show);
 extern void *InitFields_1B6E90(void *self);
 #include "godhand/objField.h"
-#include "godhand/player.h"
-extern void sceVu0InversMatrix(float *dst, float *src);
 extern void func_001A6FB0(void *self);
+extern char *Getplayer(void);
 extern void func_001A70D8(void *self, cVec *pos, float radius);
 extern char *FileNameFromObjId(char *out, int objId);
+extern int cDvd_ReadAlloc(void *dvd, void *name, void *dst, void *arg, int a4, int a5, int a6, int a7);
+extern char D_00583F20[];
 extern unsigned char GetField_601_17B810(void *self);
 extern int cOmBase_checkDamage(void *self, int record);
 extern void cOl1b_setClose(void *self);
@@ -31,7 +32,7 @@ extern void func_001B7EE0(void *self, float f12);
 /* Hides both marks of slot `no` and, if `lit`, shows one of them: the left
  * one when `right` is 0, the right one otherwise. */
 __attribute__((section(".text.Panel_showSlotMark")))
-void Panel_showSlotMark(ColiseumEmDisp *self, unsigned short no, int right, int lit)
+void Panel_showSlotMark(void *self, unsigned short no, int right, int lit)
 {
     if (no < MARK_NUM) {
         SetCustomIDDispOneOrAll_1F4778(self, no + MARK_A_BASE, 0);
@@ -95,11 +96,11 @@ void func_001A6F00(Obj1A6F00 *self)
 {
     cEmSlot *slot;
     cVec pos;
-    cGameObj *player;
+    char *player;
     sceVu0InversMatrix(self->invMtx, self->mtx);
     func_001A6FB0(self);
     player = Getplayer();
-    VU0_LQC2(4, player->pos, 0);
+    VU0_LQC2(4, *(cVec **)(player + 0xF0), 0);
     VU0_SQC2(4, &pos, 0);
     func_001A70D8(self, &pos, WATCH_RADIUS);
     for (slot = cEmManage_getTop(&D_005864F0); slot != 0; slot = slot->next) {
@@ -119,7 +120,7 @@ void *FileLoadRec_start(FileLoadRec *self, int objId, int arg)
     int result = func_003078E0(objId);
     self->arg = arg;
     FileNameFromObjId(name, objId);
-    self->handle = cDvd_ReadAlloc(&D_00583F20, name, &self->data, (void *)self->arg, 0, 0, 0, 0);
+    self->handle = cDvd_ReadAlloc(D_00583F20, name, &self->data, (void *)self->arg, 0, 0, 0, 0);
     if (self->handle != 0) {
         self->result = result;
         self->state = FILELOAD_STATE_READING;

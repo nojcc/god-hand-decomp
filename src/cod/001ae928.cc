@@ -1,13 +1,17 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 277 words against retail's 289. */
+
+#include "godhand/cOmBase.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cScrSpriteDraw.h"
 
-typedef struct cOmAE928 {
+typedef struct cOm5d {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x600 - 0x5E0];
     cDamageTake *take;                  /* 0x600 */
@@ -19,8 +23,10 @@ typedef struct cOmAE928 {
     unsigned char unkAF0;               /* 0xAF0 */
     char unkAF1[3];
     int unkAF4;                         /* 0xAF4 */
-} cOmAE928;
+} cOm5d;
 
+/* Read here as bytes ([1] picks the hit-point factor); other files declare
+ * it as unsigned short. */
 extern unsigned char D_00747A50[];
 extern cVec D_00747B00;
 
@@ -32,11 +38,15 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
     return 0;
 }
 
-/* Initializes the object's cylindrical damage-take volume, stage-scaled HP,
- * solid collision sphere, mesh layers, detached debris parts, and child anchors. */
+/* cOm5d's setup: a take cylinder on part 0, 140 hit points times the stage's
+ * factor (D_00747A50[1]), a solid sphere on part 0, layers 0..3 shown and 0x40
+ * hidden, parts 2..8 detached, and the anchors of parts 1 and 0 lowered by
+ * 0.4 and 2.4 (part 1's old height kept at 0x60C). Returns 1. */
 __attribute__((section(".text.func_001AE928")))
-int func_001AE928(cOmAE928 *self)
+int func_001AE928(cOm5d *self)
 {
+    /* A local: retail subtracts it from 2.2 at run time (sub.s at 0x1AE9BC);
+     * the folded constants are 284 words against retail's 289. */
     float radius;
     float scale;
     int n;
@@ -50,7 +60,7 @@ int func_001AE928(cOmAE928 *self)
         cVec_set4(&ofs, 0.0f, -1.0f, 0.0f, 1.0f);
         self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 1);
         if (self->take != 0) {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             cOmBase *child = cOmBase_childAt(&self->base, frame, 0);
 
             cDamageUnit_AddDamageCollCylinder((cDamageUnit *)self->take,
@@ -80,8 +90,9 @@ int func_001AE928(cOmAE928 *self)
         }
 
         {
+            /* The manager through a local: &D_00462FC0 at each call is 95 words off. */
             cCollisionSolidManage *solid = &D_00462FC0;
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             cOmBase *child;
             cVec sphereOfs;
 
@@ -106,6 +117,7 @@ int func_001AE928(cOmAE928 *self)
     }
 
     self->base.flags2 |= 0x3188;
+    /* Retail switches the take volume off a second time here (0x1AEC7C; the first is at 0x1AE9E8). */
     if (self->take != 0) {
         cDamageUnit_SetDamageCollActive((cDamageUnit *)self->take, 0);
     }
@@ -117,7 +129,7 @@ int func_001AE928(cOmAE928 *self)
         childAtRange(&self->base, 1, 0)->anchor->y -= 0.4f;
     }
     {
-        int frame[3];
+        int frame[3];                  /* cOmBase_childAt's dead count store */
 
         if (cOmBase_childAt(&self->base, frame, 0) != 0) {
             cOmBase_childAt(&self->base, frame, 0)->anchor->y -= 2.4f;
@@ -125,7 +137,7 @@ int func_001AE928(cOmAE928 *self)
     }
 
     self->unkAF4 = 0;
-    self->base.objFlags |= 2;
+    self->base.objFlags |= CMODEL_F_SHOWN;
     return 1;
 }
 

@@ -1,8 +1,9 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCoreSave.h"
-#include "godhand/player.h"
 #include "godhand/globals.h"
 
+extern void cHeatSys_AddHeatGage(void *a0, int a1, float heat);
+extern int D_005CB000;
 
 /* sn-2.95.3-136 matched TU. */
 

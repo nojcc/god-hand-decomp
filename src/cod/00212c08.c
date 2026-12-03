@@ -9,6 +9,7 @@
 
 extern void *Getplayer(void);
 extern int moveMotion(void *a0);
+extern void cCamManager_setPartsCamera(void *cam, int mode);
 extern void cPartsCamera_SetParts(void *parts, void *obj, int a2, int a3);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
@@ -22,8 +23,8 @@ __attribute__((section(".text.func_00212C08"))) void func_00212C08(cEm00 *self)
     char *s1 = (char *)self;
     cEffectParam s;
     void *s2;
-    cCamManager *base;
-    struct cCamera *parts;
+    char *base;
+    char *parts;
     int a2v;
     int a3v;
     int b;
@@ -99,9 +100,9 @@ __attribute__((section(".text.func_00212C08"))) void func_00212C08(cEm00 *self)
             *(unsigned char *)(s1 + 0x616) = 1;
             *(unsigned char *)(s1 + 0x2F6) = *(unsigned char *)(s1 + 0x2F6) + 1;
         case 3:
-            base = &D_00463050;
+            base = (char *)&D_00463050;
             cCamManager_setPartsCamera(base, 0);
-            parts = &base->partsCam;
+            parts = base + 0x920;
             b = *(unsigned char *)(s1 + 0x2B4);
             spill[0] = b;
             lim = 0x1B;

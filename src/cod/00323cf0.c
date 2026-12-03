@@ -13,7 +13,6 @@ typedef struct CdReadReq {
     int size;                           /* 0x28 */
 } CdReadReq;
 
-
 extern void adxf_SetCmdHstry(int id, int phase, CdReadReq *h, int nsct, void *buf);
 extern int func_003395A0(int buf, int size, int mode);
 extern void Forward33B658_33E678(void);

@@ -1,20 +1,21 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
-#include "godhand/cIDBase.h"
-#include "godhand/heapArena.h"
 
+extern void cIDBase_trans(void);
 extern int D_0041DCC8[];
+extern void __builtin_delete(void);
+extern void cIDBase_move(void *);
 
 __attribute__((section(".text.Forward2AAC28_13F070")))
-void Forward2AAC28_13F070(cIDBaseObj * self)
+void Forward2AAC28_13F070(void)
 {
-    cIDBase_trans(self);
+    cIDBase_trans();
 }
 
 __attribute__((section(".text.SetVtable80WithConditionalForward_13F090")))
 void SetVtable80WithConditionalForward_13F090(void *a0, int a1) {
     *(int **)((char *)a0 + 0x80) = D_0041DCC8;
     if (a1 & 1) {
-        __builtin_delete(a0);
+        __builtin_delete();
     }
 }
 

@@ -1,24 +1,20 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
-#include "godhand/cOmBaseFn.h"
-#include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 114 words against retail's 122. */
 
-typedef struct cOmCylBreak {
+#include "godhand/cOmBase.h"
+#include "godhand/cDamageManage.h"
+#include "godhand/cDamageUnit.h"
+
+typedef struct cOm15 {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x22];
     short timer;                        /* 0x602 */
     cDamageTake *bodyHit;               /* 0x604 */
-} cOmCylBreak;
-
-static __inline__ void vec_set3(cVec *v, float x, float y, float z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    v->w = 1.0f;
-}
+} cOm15;
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
@@ -28,28 +24,28 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
     return 0;
 }
 
-/* Initialize the breakable cylinder prop: create its cylindrical damage-take
- * volume, show layer 0 and hide layer 0x40, set the 30-frame timer, and mark
- * up to 9 child debris parts detached from local/parent transforms. */
+/* cOm15's setup: a take cylinder, layer 0 shown and 0x40 hidden, a 30-frame
+ * timer, and parts 1..9 (as many as the model has) detached from their local
+ * and parent matrices. Returns 1. */
 __attribute__((section(".text.func_00192270")))
-int func_00192270(cOmCylBreak *self)
+int func_00192270(cOm15 *self)
 {
     cVec size;
     int i;
 
     func_001B6FB8(&self->base);
-    vec_set3(&size, 2.74f, 2.36f, 0.274f);
+    cVec_set4(&size, 2.74f, 2.36f, 0.274f, 1.0f);
     {
         cVec cyl;
         cVec ofs;
 
-        vec_set3(&cyl, size.x, size.y, size.z);
-        vec_set3(&ofs, 0.0f, size.y * 0.5f, 0.0f);
+        cVec_set4(&cyl, size.x, size.y, size.z, 1.0f);
+        cVec_set4(&ofs, 0.0f, size.y * 0.5f, 0.0f, 1.0f);
         self->bodyHit = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
         if (self->bodyHit != 0) {
             cVec rot;
 
-            vec_set3(&rot, 0.0f, 0.0f, 0.0f);
+            cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
             cDamageUnit_AddDamageCollCylinder((cDamageUnit *)self->bodyHit,
                 (const struct cMatrix *)self->base.mtx, &ofs, &rot, cyl.y, cyl.x * 0.5f);
         }

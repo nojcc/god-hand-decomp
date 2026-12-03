@@ -3,43 +3,46 @@
 #include "godhand/cCamera.h"
 #include "godhand/DogRace.h"
 
+extern int CustomIDWork_SetNumber();
+extern int cCamManager_setSubScrCamera();
+extern int cCamManager_setPlCamera();
 extern int cIDBase_release();
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E7848")))
-void func_001E7848(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x1C4), a1); }
+void func_001E7848(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x1C4); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E7868")))
-void func_001E7868(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x240), a1); }
+void func_001E7868(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x240); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E7888")))
-void func_001E7888(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x2BC), a1); }
+void func_001E7888(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x2BC); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E78A8")))
-void func_001E78A8(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x338), a1); }
+void func_001E78A8(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x338); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E78C8")))
-void func_001E78C8(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x3B4), a1); }
+void func_001E78C8(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x3B4); }
 
 /* clone */
 
 
 __attribute__((section(".text.func_001E78E8")))
-void func_001E78E8(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x430), a1); }
+void func_001E78E8(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x430); }
 
 /* clone */
 

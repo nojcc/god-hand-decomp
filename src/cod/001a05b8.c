@@ -1,7 +1,7 @@
 #include "godhand/globals.h"
 extern int D_00785798;
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern int D_00426D50;
 
 __attribute__((section(".text.GetTypeDescriptorD_1A05B8")))
@@ -62,6 +62,7 @@ void *GetTypeDescriptorE_1A0830(void)
 	return &D_00785EF8;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -111,6 +112,7 @@ void *GetTypeDescriptorF_1A0AA0(void)
 	return &D_00785F08;
 }
 
+#include "godhand/vu0.h"
 
 
 

@@ -24,6 +24,7 @@ extern void func_002CB070(cSnd *self);
 extern void CustomIDWork_SetLocalPosXY(CustomIDWork *work, int x, int y);
 extern void SetCustomIDDispOneOrAll_1DD258(void *self, int entry, int on);
 extern void CustomIDWork_SetOffsetPosX(CustomIDWork *work, int x);
+extern void CustomIDWork_SetMoveOffsetPosX(CustomIDWork *work, int from, int to, int frames);
 extern void CustomIDWork_ResetColorAnim(CustomIDWork *work);
 extern void CustomIDWork_SetNoDisp(CustomIDWork *work, int hide);
 extern void CustomIDWork_SetChildNoDisp(CustomIDWork *work, int hide);

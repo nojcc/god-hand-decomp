@@ -1,7 +1,5 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/eeKernelFn.h"
-#include "godhand/libcdvd.h"
-#include "godhand/sif.h"
+#include "godhand/eeKernel.h"
 #include "godhand/globals.h"
 
 /* ee-2.9-991111: sceCdDiskReady. Binds the scmd RPC client when it is not bound (retrying with a delay loop),
@@ -12,11 +10,14 @@ typedef unsigned int u_int;
 extern char D_003F8640[];        /* D_003F8640+0x10 == SCE_CD_debug */
 extern volatile int D_003F8670;  /* _sceCd_dr_semid */
 
+extern void func_003B1F28();                    /* scePrintf */
 extern void cmd_sem_init(void);
 extern int  PollSema(int sema);
 extern int  SignalSema(int sema);
+extern void sceSifInitRpc(int mode);
 extern int  sceCdDiskReady_old(int mode);            /* sceCdDiskReady_old */
 extern int  sceSifBindRpc(void *cd, unsigned int sid, int mode);   /* sceSifBindRpc */
+extern void func_003B2850(void *p, int size);   /* sceSifWriteBackDCache */
 
 
 __attribute__((section(".text.sceCdDiskReady")))

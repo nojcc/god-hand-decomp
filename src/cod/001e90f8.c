@@ -1,41 +1,44 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/criStm.h"
 
+extern void func_003A52F0(void *a0, int a1, int a2);
 extern void ClearFields00And30_1EE768(void *a0);
-#include "godhand/DogRace.h"
+extern void func_001ECA80(void *a0);
+extern void func_001ED548(void *a0);
+extern void func_001EDE38(void *a0);
 
-__attribute__((section(".text.DogRace__ctor")))
-DogRace *DogRace__ctor(DogRace *self) {
+__attribute__((section(".text.DogRace")))
+void *DogRace(void *a0) {
+    char *p = (char *)a0;
     int i;
     int j;
-    DogRaceDog *q;
-    DogRaceDog **r;
+    char *q;
+    int *r;
     int *s;
 
-    func_003A52F0(self, 0, 0x54);
-    self->unk54 = 0;
+    func_003A52F0(p, 0, 0x54);
+    *(int *)(p + 0x54) = 0;
 
-    q = self->dog;
+    q = p + 0x5C;
     /* `j != -1`, not `j >= 0`: retail materialises -1 in a register and closes
        this loop with `bne`, where the zero-fill loops below use `bgez`. The
        idiom picks the branch instruction, so normalising it breaks the match. */
     for (j = 4; j != -1; j--) {
         ClearFields00And30_1EE768(q);
-        q++;
+        q += 0x40;
     }
 
-    func_001ECA80(&self->result);
-    func_001ED548(&self->ui1);
-    func_001EDE38(&self->ui2);
+    func_001ECA80(p + 0x210);
+    func_001ED548(p + 0x1840);
+    func_001EDE38(p + 0x1B90);
 
-    self->cam = 0;
-    self->unk1B0 = 0xFFFF;
+    *(int *)(p + 0x200) = 0;
+    *(unsigned short *)(p + 0x1B0) = 0xFFFF;
 
-    r = self->rank;
-    s = &self->scroll[10];
+    r = (int *)(p + 0x19C);
+    s = (int *)(p + 0x1EC);
 
     for (i = 9; i >= 0; i--) {
-        self->scroll[i] = 0;
+        ((int *)(p + 0x1C4))[i] = 0;
     }
     for (i = 4; i >= 0; i--) {
         r[i] = 0;
@@ -44,5 +47,5 @@ DogRace *DogRace__ctor(DogRace *self) {
         s[i] = 0;
     }
 
-    return self;
+    return p;
 }

@@ -2,43 +2,26 @@
 #include "godhand/cCamera.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cDamageGive.h"
-#include "godhand/cModelFn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cOmBase.h"
+#include "godhand/cOmbe.h"
 #include "godhand/cSnd.h"
 #include "godhand/capVu0.h"
-#include "godhand/player.h"
 #include "godhand/rand.h"
 
-typedef struct cOmbe {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x600 - 0x5E0];
-    cDamageGive *give0;                 /* 0x600 */
-    char unk604[4];
-    cDamageGive *give1;                 /* 0x608 */
-    char unk60C[4];
-    int kind;                           /* 0x610 */
-    float speedLimit;                   /* 0x614 */
-    float unk618;                       /* 0x618 */
-    int unk61C;                         /* 0x61C */
-    char unk620[4];
-    float timer;                        /* 0x624 */
-    float unk628;                       /* 0x628 */
-    cGameObj *owner;                    /* 0x62C */
-} cOmbe;
+extern void cModel_calcParts(cModel *self);
 
-/* Initializes a thrown cOmbe projectile's velocity, facing, effects, and
- * game-level speed limit. Cases 44 and 45 stay separate around 46/47 so case
- * 42 cross-jumps to case 31 instead of falling through into 46/47. */
+/* Set up a thrown cOmbe projectile: velocity and facing from speed, the owner,
+ * the effect, timer and extra speed for its type (0 and unknown types get the
+ * default effect), its life in frames by game level, and the owner in
+ * give1's word 0x38. */
 __attribute__((section(".text.cOmbe_SetSpeed")))
-void cOmbe_SetSpeed(cGameObj *obj, cGameObj *owner, cVec *speed, int type)
+void cOmbe_SetSpeed(cOmbe *self, cGameObj *owner, const cVec *speed, int type)
 {
-    cOmbe *self = (cOmbe *)obj;
     cVec *dst = &self->base.unk580;
 
     if (dst != speed) {
-        self->base.unk580.x = speed->x;
+        dst->x = speed->x;
         dst->y = speed->y;
         dst->z = speed->z;
     }
@@ -48,6 +31,7 @@ void cOmbe_SetSpeed(cGameObj *obj, cGameObj *owner, cVec *speed, int type)
 
     self->base.rot.y = capVu0Atan2(speed->x, speed->z);
     self->owner = owner;
+    /* (cModel *): the record starts with the cModel fields */
     cModel_calcParts((cModel *)self);
 
     self->kind = type;
@@ -80,7 +64,7 @@ void cOmbe_SetSpeed(cGameObj *obj, cGameObj *owner, cVec *speed, int type)
     case 12:
         SetEffect(0xAA, 0x09, (cObj *)self, 0, 0, EFFECT_FOLLOW_OWNER);
         break;
-    case 13:
+    case 13:                            /* 12's body again, as retail has it; merged with 12: 9 words off */
         SetEffect(0xAA, 0x09, (cObj *)self, 0, 0, EFFECT_FOLLOW_OWNER);
         break;
     case 14:
@@ -119,8 +103,9 @@ void cOmbe_SetSpeed(cGameObj *obj, cGameObj *owner, cVec *speed, int type)
         break;
     case 4:
     case 16:
-        cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase(owner) + 0x23),
+        cSnd_SeCall_2CBA48(&D_005FEE00, 1, GetSeqSEBase(owner) + 0x23,
                            (cObj *)self, (cObj *)owner, 0, 0, 0);
+        /* fall through */
     case 24:
         self->unk618 = 3.0f;
         self->unk61C = 10;
@@ -198,7 +183,7 @@ void cOmbe_SetSpeed(cGameObj *obj, cGameObj *owner, cVec *speed, int type)
     case 47:
         self->timer = 150.0f;
         break;
-    case 45:
+    case 45:                            /* 44's body again: retail's table sends 44 and 45 to one block (0x1BB9A4), but one shared arm is 36 words off */
         self->unk618 = 3.0f;
         self->unk61C = 20;
         self->timer = 150.0f;
@@ -208,23 +193,24 @@ void cOmbe_SetSpeed(cGameObj *obj, cGameObj *owner, cVec *speed, int type)
     switch (cCoreSave_getGameLevel(&D_00569B70)) {
     case 1:
     default:
-        self->speedLimit = 150.0f;
+        self->life = 150.0f;
         break;
     case 2:
-        self->speedLimit = 210.0f;
+        self->life = 210.0f;
         break;
     case 3:
-        self->speedLimit = 270.0f;
+        self->life = 270.0f;
         break;
-    case 4:
-        self->speedLimit = 270.0f;
+    case 4:                             /* 3's value again, as retail has it; merged with 3: 5 words off */
+        self->life = 270.0f;
         break;
     case 5:
-        self->speedLimit = 360.0f;
+        self->life = 360.0f;
         break;
     }
 
     if (self->give1 != 0) {
+        /* (int): retail stores the owner in the word CDAMAGE_UNIT_FIELDS types int */
         self->give1->unk38 = (int)owner;
     }
 }

@@ -1,21 +1,26 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/DogRace.h"
 
-extern void CustomIDWork_Main(CustomIDWork *cw);
+extern void CustomIDWork_Main(void *a0);
+extern void cIDBase_move(void *a0);
 
-/* Run the 45 elements, then move the ID base. */
+/* sn-2.95.3-136 matched TU. */
+
+
+
+
 __attribute__((section(".text.func_001ECBF0")))
-void func_001ECBF0(DogRaceResult *self) {
-    CustomIDWork *q;
+void func_001ECBF0(void *a0) {
+    char *p = (char *)a0;
+    char *q;
     int i;
 
-    q = self->elem;
+    q = p + 0x60;
     /* `i >= 0`: retail closes this loop with `bgez` (not `bne`). The loop
        body carries a call, so ee-as omits the R5900 short-loop pad (one nop
        before the closing branch) → needs --call-loop-pad. */
-    for (i = DOGRACE_RESULT_ELEM_NUM - 1; i >= 0; i--) {
+    for (i = 0x2C; i >= 0; i--) {
         CustomIDWork_Main(q);
-        q++;
+        q += 0x7C;
     }
-    cIDBase_move(&self->id);
+    cIDBase_move(p + 0x10);
 }

@@ -1,5 +1,6 @@
 #include "godhand/menuCtl.h"
 
+extern int GuardedCall_00329FD0_329F98(int);
 extern void ADXT_Destroy(int);
 extern void func_0031C900(int);
 

@@ -1,7 +1,5 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
 
-#include "godhand/motion.h"
-
 __attribute__((section(".text.CopyVec3ToField30_147C40")))
 void CopyVec3ToField30_147C40(float *a0, float *a1) {
     a0[12] = a1[0];

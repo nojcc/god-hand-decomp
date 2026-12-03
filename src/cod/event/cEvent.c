@@ -1,5 +1,4 @@
 /* TU: cEvent [event] - recovered C++ class. */
-#include "godhand/cDvd.h"
 #include "godhand/cEvent.h"
 #include "godhand/globals.h"
 extern unsigned int D_00747A84;
@@ -7,7 +6,7 @@ extern char D_00747470[];
 
 extern void cEvent_initEnv(cEvent *, int);
 extern char *Getplayer(void);
-extern void classFADE_start(char *, int, int, int, unsigned int, unsigned int, int);
+extern void classFADE_start(char *, int, int, int, int, int, int);
 /* Start the cutscene `no`: take the player's position and angle, lock the
  * player's camera state and fade in unless the fade bit is set. */
 __attribute__((section(".text.cEvent_playStart")))
@@ -42,8 +41,10 @@ void cEvent_playStart(cEvent *self, int no) {
 }
 
 extern int D_003C2F84;
+extern char D_00583F20[];
 extern int func_002962A8(int);
 extern void func_003A6C58(void *, void *, int);
+extern int cDvd_FileExist(void *, void *);
 extern void cTaskWork_sleep(int, int);
 extern void cScenario_startSoftEvent(int, int);
 extern void cScenario__endSoftEvent(int);
@@ -53,11 +54,11 @@ extern void cEvent_playStart(cEvent *, int);
  * wait until it ends. */
 __attribute__((section(".text.cEvent_playStartWait")))
 void cEvent_playStartWait(cEvent *self, int no) {
-    char name[0x20];
+    int name[8];
     int id = func_002962A8(no);
     unsigned long a, b;
     func_003A6C58(name, D_0044A890, id);
-    if (cDvd_FileExist(&D_00583F20, name) == 0) return;
+    if (cDvd_FileExist(D_00583F20, name) == 0) return;
     while (a = D_00747A84, b = (a >> 4) & 1, b != 0) {
         cTaskWork_sleep(*(int *)(D_003C2F84 + 0x20), 1);
     }

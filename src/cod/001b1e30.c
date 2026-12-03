@@ -8,6 +8,9 @@ extern void cOm71_SetMotionRun(int *);
 extern void cObjBase_addNullSpeed_Rotation(int *, float);
 extern void cObjBase_addNullSpeed(int *, float);
 extern void func_001DD340(char *a0);
+extern void CustomIDWork_SetNumber_1DD218(char *a0, int a1);
+extern void func_001DD238(char *a0, int a1);
+extern void SetCustomIDNumberIndexed_1DD648(char *a0, int a1, int a2);
 extern void func_001DEE60(char *a0, int a1, int a2);
 
 __attribute__((section(".text.func_001D0CE8")))

@@ -1,10 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 
-#include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnit.h"
 #include "godhand/cOmBreakable.h"
-
-extern int func_001B6FB8(cOmBreakable *self);    /* cOmBase constructor step */
+#include "godhand/cDamageManage.h"
 
 extern cModelNode *cModel_getMeshPtr(cOmBreakable *self, int idx);
 
@@ -24,7 +21,7 @@ int cOmBreakable_setupSmallBox(cOmBreakable *em)
     cOmBreakPiece *pieceA;
     cOmBreakPiece *pieceB;
 
-    func_001B6FB8(em);
+    func_001B6FB8(&em->base);
     size = &v[1];
     ofs = &v[2];
     v[0].x = 0.6f;

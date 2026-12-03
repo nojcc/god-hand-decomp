@@ -1,6 +1,9 @@
-/* sn-2.95.3-136 matched TU. */
+#include "godhand/cRecordIndex.h"
 #include "godhand/cObjBase.h"
+#include "godhand/ColiseumEmSelect.h"
+#include "godhand/cCamera.h"
 #include "godhand/cloth.h"
+/* sn-2.95.3-136 matched TU. */
 
 typedef struct {
     char pad0[0x80];
@@ -17,7 +20,6 @@ typedef struct {
 } Tbl;
 
 
-extern char D_005FEC58[];
 extern Tbl D_0041F250;
 extern int D_00747A0C;
 extern void cCamera_reset(void *self);
@@ -77,7 +79,7 @@ void func_002714E8(char *self)
 {
     void *data = *(void **)(self + 0x1860);
     if (data != 0)
-        EmClothMove(*(int *)(self + 0x564), (cEm00 *)self, data, (EmCloth *)(self + 0x17E0));
+        EmClothMove(*(int *)(self + 0x564), (struct cObj *)self, data, (CLOTH_INFO *)(self + 0x17E0));
 }
 
 __attribute__((section(".text.func_0028CEA8")))
@@ -85,21 +87,21 @@ void func_0028CEA8(char *self)
 {
     void *data = *(void **)(self + 0x1630);
     if (data != 0)
-        EmClothMove(*(int *)(self + 0x564), (cEm00 *)self, data, (EmCloth *)(self + 0x15B0));
+        EmClothMove(*(int *)(self + 0x564), (struct cObj *)self, data, (CLOTH_INFO *)(self + 0x15B0));
 }
 
 __attribute__((section(".text.func_0027EDC8")))
 void func_0027EDC8(char *self)
 {
     EmClothInit(
-        *(int *)(self + 0x564), (cObj *)self, self + 0x1630, (EmCloth *)(self + 0x15B0));
+        *(int *)(self + 0x564), (struct cObj *)self, (PEN_INFO *)(self + 0x1630), (CLOTH_INFO *)(self + 0x15B0));
 }
 
 __attribute__((section(".text.func_0027EDF0")))
 void func_0027EDF0(char *self)
 {
     EmClothMove(
-        *(int *)(self + 0x564), (cEm00 *)self, self + 0x1630, (EmCloth *)(self + 0x15B0));
+        *(int *)(self + 0x564), (struct cObj *)self, (PEN_INFO *)(self + 0x1630), (CLOTH_INFO *)(self + 0x15B0));
 }
 
 __attribute__((section(".text.func_00139090")))
@@ -245,7 +247,7 @@ void func_0016EE10(Owner *s, unsigned short a1)
     unsigned char n = 0;
     char *t;
 
-    t = func_002C9060(D_005FEC58, a1);
+    t = func_002C9060(&D_005FEC58, a1);
     if (t == 0)
         return;
     PART(0x10, 0x30C7, 1)

@@ -7,6 +7,9 @@
 extern int _MemoryAlloc(void *ctx, int k, int v);
 extern void cIDBase_initialize(void *p, int a, int b);
 extern void cIDBase_restartAnim(void *p);
+extern void CustomIDWork_Initialize(void *p, void *w);
+extern void CustomIDWork_SetDisp(void *p, int f);
+extern void CustomIDWork_SetMessNo(void *p, int n);
 extern void func_001DEE60(void *p, int a, int b);
 extern char *Obj0000_Get_Field_20_Plus_A1_Shifted3_1333B8(void *p, unsigned short i);
 extern int cScrArray_SearchScroll(void *p, long v);

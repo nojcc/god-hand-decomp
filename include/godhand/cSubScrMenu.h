@@ -20,7 +20,8 @@
 #define SUBSCR_MENU_STATUS_NUM   10
 #define SUBSCR_MENU_ITEM_NUM     0x13
 #define SUBSCR_MENU_LEVEL_NUM    6
-
+#define SUBSCR_MENU_ROWS         5      /* rows the cursor moves through */
+#define SUBSCR_MENU_PAGE_WAIT    10     /* frames a page key holds the picture change */
 #define SUBSCR_MENU_STAGE_NUM    0x18   /* records in D_0041F718 */
 
 #define SUBSCR_MENU_NOPAGE  0x02        /* flags: the page keys are ignored (picture being read) */
@@ -65,7 +66,5 @@ extern cSubScrMenuStage D_0041F718[SUBSCR_MENU_STAGE_NUM]; /* stage n's record i
 
 /* Free the kept file, read `name` into it again and wait for the read. */
 void FileHolder_reload(cSubScrMenu *self, const char *name);
-/* Move the status, item and level displays. */
-void func_001661A0(cSubScrMenu *self);
 
 #endif

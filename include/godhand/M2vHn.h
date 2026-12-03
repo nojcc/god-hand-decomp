@@ -196,10 +196,9 @@ typedef struct M2vHandle {
 
 /* The header parsers' helpers. calcHvSize and calcPictureCodingExt are
  * defined on int * (0033d198.c, 00323a00.c). */
-extern void func_0036E200(void *seq);
 extern void calcHvSize(int *s);
 extern void calcNumberOfFrameCentreOffsets(M2vSeq *s);
 extern void calcPictureCodingExt(int *a0);
-extern void func_0036E378(void *seq);
+extern void func_0036E378(void *a0);
 
 #endif

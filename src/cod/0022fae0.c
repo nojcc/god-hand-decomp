@@ -1,24 +1,27 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
-#include "godhand/cOmBase.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cCamera.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
-#include "godhand/angle.h"
 #include "godhand/rand.h"
 
-/* An attack: step 0 sets the attack's motion parameters and picks its motion
- * for the enemy type (at random for some, the level 5 alternate for most),
- * the turn time and the effect it starts with, then scales the turn time by
- * the level; step 1 counts the hold time down, turns toward the player while
- * the turn time runs and ends the step with the motion. A motion hit ends the
- * attack's lock flag. */
+extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0, void *t1);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern int irand(void);
+
+/* An attack. It sets CEM00_FLAG2_ATTACKING each frame. Step 0 sets the
+ * attack's motion parameters and picks its motion for the enemy type (at
+ * random for some, the level 5 alternate for most), the turn time and the
+ * effect it starts with, then scales the turn time by the level. Step 1 sets
+ * EMFLAG_RUSH while timer2 counts down, turns toward the player while the
+ * turn time runs, and when the motion ends func_002705D8 picks the next
+ * action. After the step, func_00260B30 runs while unk1864 is 0; from the
+ * first frame with seqFlags bit 1 or 2 (timerC) CEM00_FLAG2_ATTACKING is
+ * cleared again. */
 __attribute__((section(".text.func_0022FAE0")))
 void func_0022FAE0(cEm00 *self)
 {
@@ -34,7 +37,7 @@ void func_0022FAE0(cEm00 *self)
     cVec *from;
 
     self->unk186A = 2;
-    self->emFlags2 |= 0x400;
+    self->emFlags2 |= CEM00_FLAG2_ATTACKING;
     CheckSlotsShort2FEAndSetByte1864_262A10(self);
     switch (self->step) {
     case 0:
@@ -54,7 +57,7 @@ void func_0022FAE0(cEm00 *self)
                     recA = EM_RES_REC(EM_RES(self), 0x1B38);
                     recB = EM_RES_REC(EM_RES(self), 0x1B3C);
                 }
-                self->timerA = 0x19;
+                self->timerA = 0x19; /* stored again, as retail does (0x22FB80 first); without it 8 words off */
             } else {
                 StoreMotionParamsBoth_2609A8(self, 0x14, 0xC, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x1B40);
@@ -67,9 +70,10 @@ void func_0022FAE0(cEm00 *self)
             break;
         case 0x20C:
         case 0x24F:
+            /* unsigned: retail divides with divu */
             switch ((unsigned int)irand() % 3) {
             case 0:
-            default:
+            default: /* unreachable; without it 17 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0x13, 0x3E, 0, 0xF0);
                 recA = EM_RES_REC(EM_RES(self), 0x1F5C);
                 recB = EM_RES_REC(EM_RES(self), 0x1F60);
@@ -93,7 +97,7 @@ void func_0022FAE0(cEm00 *self)
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
                     recB = EM_RES_REC(EM_RES(self), 0x1EE8);
                 }
-                self->timerA = 0x14;
+                self->timerA = 0x14; /* retail's store (0x22FDD4), overwritten below; without it 20 words off */
                 break;
             }
             /* retail sets the turn time again after the pick */
@@ -129,9 +133,10 @@ void func_0022FAE0(cEm00 *self)
             }
             break;
         case 0x279:
+            /* unsigned: retail divides with divu */
             switch ((unsigned int)irand() % 3) {
             case 0:
-            default:
+            default: /* unreachable; without it 19 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0x1B, 0x3E, 0, 0xF5);
                 recA = EM_RES_REC(EM_RES(self), 0x2054);
                 recB = EM_RES_REC(EM_RES(self), 0x2058);
@@ -187,13 +192,14 @@ void func_0022FAE0(cEm00 *self)
             }
             break;
         case 0x256:
+            /* unsigned: retail divides with divu */
             switch ((unsigned int)irand() % 3) {
             case 0:
-            default:
+            default: /* unreachable; without it 28 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x2A3C);
                 recB = EM_RES_REC(EM_RES(self), 0x2A40);
-                if (self->emFlags2 & 0x04000000) {
+                if (self->emFlags2 & 0x04000000) { /* the bit cEm00.h's unk174C/unk1750 notes describe */
                     recB = EM_RES_REC(EM_RES(self), 0x2A44);
                 }
                 self->timerA = 0x14;
@@ -202,7 +208,7 @@ void func_0022FAE0(cEm00 *self)
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x2A30);
                 recB = EM_RES_REC(EM_RES(self), 0x2A34);
-                if (self->emFlags2 & 0x04000000) {
+                if (self->emFlags2 & 0x04000000) { /* the bit cEm00.h's unk174C/unk1750 notes describe */
                     recB = EM_RES_REC(EM_RES(self), 0x2A38);
                 }
                 self->timerA = 0xA;
@@ -216,9 +222,10 @@ void func_0022FAE0(cEm00 *self)
             }
             break;
         case 0x27E:
+            /* unsigned: retail divides with divu */
             switch ((unsigned int)irand() % 3) {
             case 0:
-            default:
+            default: /* unreachable; without it 31 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x2A3C);
                 recB = EM_RES_REC(EM_RES(self), 0x2A44);
@@ -228,7 +235,7 @@ void func_0022FAE0(cEm00 *self)
                 StoreMotionParamsBoth_2609A8(self, 0x1E, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x2A30);
                 recB = EM_RES_REC(EM_RES(self), 0x2A34);
-                if (self->emFlags2 & 0x04000000) {
+                if (self->emFlags2 & 0x04000000) { /* the bit cEm00.h's unk174C/unk1750 notes describe */
                     recB = EM_RES_REC(EM_RES(self), 0x2A38);
                 }
                 self->timerA = 0xA;
@@ -243,7 +250,7 @@ void func_0022FAE0(cEm00 *self)
             break;
         case 0x275:
         case 0x276:
-            if (self->emFlags2 & 0x80) {
+            if (self->emFlags2 & 0x80) { /* raw bit: stays a number until a reader shows its meaning */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 3, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x22EC);
                 recB = EM_RES_REC(EM_RES(self), 0x22F0);
@@ -269,6 +276,7 @@ void func_0022FAE0(cEm00 *self)
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
                     recB = EM_RES_REC(EM_RES(self), 0x2DB4);
                 }
+                /* the same three stores in both arms, as retail has them; one shared tail is 11 words off */
                 self->timerA = 0x23;
                 mode = 0xA;
                 self->timer2 = 35.0f;
@@ -311,9 +319,10 @@ void func_0022FAE0(cEm00 *self)
             self->timerA = 0x1E;
             break;
         case 0x22B:
+            /* unsigned: retail divides with divu */
             switch ((unsigned int)irand() % 3) {
             case 0:
-            default:
+            default: /* unreachable; without it 39 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x260);
                 recB = EM_RES_REC(EM_RES(self), 0x264);
@@ -373,7 +382,7 @@ void func_0022FAE0(cEm00 *self)
         case 0x23A:
             switch (irand() & 1) {
             case 0:
-            default:
+            default: /* unreachable; without it 50 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x718);
                 recB = EM_RES_REC(EM_RES(self), 0x71C);
@@ -394,9 +403,10 @@ void func_0022FAE0(cEm00 *self)
             }
             break;
         case 0x25B:
+            /* unsigned: a signed switch is 58 words off */
             switch ((unsigned int)irand() & 3) {
             case 0:
-            default:
+            default: /* unreachable; without it 56 words off */
                 StoreMotionParamsBoth_2609A8(self, 0x28, 0, 0x3E, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x718);
                 recB = EM_RES_REC(EM_RES(self), 0x71C);
@@ -472,7 +482,7 @@ void func_0022FAE0(cEm00 *self)
             self->timerA = 0x32;
             break;
         case 0x265:
-            if (self->emFlags2 & 0x20000000) {
+            if (self->emFlags2 & 0x20000000) { /* raw bit: stays a number until a reader shows its meaning */
                 StoreMotionParamsBoth_2609A8(self, 0x50, 0x38, 0x3E, 0, 0x123);
                 recA = EM_RES_REC(EM_RES(self), 0x3908);
                 recB = EM_RES_REC(EM_RES(self), 0x390C);
@@ -533,12 +543,12 @@ void func_0022FAE0(cEm00 *self)
         /* fallthrough */
     case 1:
         if (0.0f < self->timer2) {
-            self->emFlags |= 0x800000;
+            self->emFlags |= EMFLAG_RUSH;
             self->timer2 -= self->speedRate;
         }
         if (self->timerA != 0) {
             self->timerA--;
-            from = self->pos;
+            from = self->pos; /* bound: &self->pos->x at the call is 5 words off */
             angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.19634955f);
             self->timer += angle;
             self->timer = Adjust_theta(self->timer);
@@ -555,10 +565,10 @@ void func_0022FAE0(cEm00 *self)
     if (self->unk1864 == 0) {
         func_00260B30(self);
     }
-    if (self->seqFlags & 3) {
+    if (self->seqFlags & (GAMEOBJ_MOTION_END | GAMEOBJ_MOTION_LOOP)) {
         self->timerC = 1;
     }
     if (self->timerC != 0) {
-        self->emFlags2 &= 0xFFFFFBFF;
+        self->emFlags2 &= ~CEM00_FLAG2_ATTACKING;
     }
 }

@@ -1,7 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/globals.h"
-#include "godhand/cEmLinked.h"
 #include "godhand/cObj.h"
+#include "godhand/cEmLinked.h"
 
 extern unsigned char D_005864F0[];
 extern float cEmManage_GetSpeedRate(void *a0);
@@ -14,11 +14,6 @@ extern void cEmManage_EntryEm(void *, void *, int, void *);
 extern char D_005850C0[];
 
 /* sn-2.95.3-136 matched TU. */
-
-
-
-
-
 
 static inline void cpy3(float *d, float *s)
 {
@@ -93,14 +88,6 @@ nohave:
 
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/vu0.h"
-
-
-
-
-
-
-
-
 
 typedef struct EmParam {
     /* 0x00 */ int f00;

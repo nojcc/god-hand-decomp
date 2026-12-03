@@ -9,6 +9,13 @@
 #include "godhand/cWorldLight.h"
 #include "godhand/cVec.h"
 
+/* Declared in work's headers, not in main's. */
+extern void Obj0000_Set_Fields_68_6C_From_D_007474A0_1615D0(cIDObj *self);
+extern int func_00161500(cIDObj *self, char *name);
+extern cGameObj *GetJacket(void);
+extern void cCamManager_setSubScrCamera(cCamManager *self, unsigned char blend);
+extern void func_002D9778(cWorldLight *self);
+
 extern cIDManager **D_003C2384;
 extern cWorldLight D_00604700;
 extern char D_0041FCD0[];               /* "idskillshop" */

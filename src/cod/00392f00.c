@@ -12,6 +12,7 @@ struct stat {
     char _pad[0x58];          /* 0x18 */
 };
 
+extern void func_0038D140(struct _IO_FILE *fp);   /* _IO_unsave_markers */
 
 
 /* libio fileops.c :: _IO_file_seekoff */

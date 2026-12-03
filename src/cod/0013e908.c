@@ -6,7 +6,6 @@
 #include "godhand/vu0.h"
 #include "godhand/cFont.h"
 
-extern void func_001B6FB8(cOm53 *self);
 extern void cOm53_setRiseWaitTime(cOm53 *self, int frames);
 extern void cOm53_setDownPos(cOm53 *self, float x);
 extern int cOmBase_checkDamage(cOmScripted *self, int record);
@@ -27,7 +26,7 @@ extern void func_002A58D8(cFont *self, unsigned int v);
 /* Starts the lift: base init, waits COM53_RISE_WAIT frames, sets the down position to 0. */
 __attribute__((section(".text.cOm53_start")))
 int cOm53_start(cOm53 *self) {
-    func_001B6FB8(self);
+    func_001B6FB8(&self->base);
     COM53_SCRFLAGS(self) |= 1;
     cOm53_setRiseWaitTime(self, COM53_RISE_WAIT);
     cOm53_setDownPos(self, 0.0f);
@@ -127,7 +126,7 @@ void IdHolder_releaseAnim(IdHolder *self) {
 
 /* Sets the text draw state: colour, layer, three scales; then runs the two state setters with a3 and t0. */
 __attribute__((section(".text.cFont_setDrawState")))
-void cFont_setDrawState(cFont *self, unsigned int colour, int layer, int a3, unsigned int t0, float scaleX, float f13, float f14) {
+void cFont_setDrawState(cFont *self, int colour, int layer, int a3, int t0, float scaleX, float f13, float f14) {
     self->state.colour = colour;
     self->state.layer = layer;
     self->state.scaleY = scaleX;

@@ -1,6 +1,4 @@
-#include "godhand/cModel.h"
 #include "godhand/vu0.h"
-#include "godhand/vtables.h"
 #include "godhand/globals.h"
 
 /* func_0017B870 — InitFields constructor: base-init, install vtable &D_00421BB8, zero a
@@ -14,7 +12,7 @@ __attribute__((section(".text.func_0017B870")))
 void *func_0017B870(void *a0){
   char *v1; int i;
   InitFields_1B6E90(a0);
-  *(cVtEnt **)((char*)a0+0x214) = (cVtEnt *)&D_00421BB8;
+  *(int**)((char*)a0+0x214) = &D_00421BB8;
   v1 = (char*)a0 + 0x600;
   i = 0xE;
   do {

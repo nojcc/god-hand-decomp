@@ -67,7 +67,10 @@ typedef struct GameWork {
     int flags;                  /* 0x584 GAMEWORK_* */
     int unk588;                 /* 0x588 system flags (D_00747A28); bit 0x800000 makes the next room start reload the costume */
     char sysHead[0x590 - 0x58C]; /* 0x58C where the GameSys block (D_00747A2C) starts; it overlaps the fields after it */
-    int unk590;                 /* 0x590 bit 0 set: ResetActorState_2C3440 skips the actor's exit callback */
+    /* 0x590, also read as D_00747A30: 0x2 mutes cSnd_SeCallGlobal, 0x800 turns off
+     * the big hit effects (cEmManage_setBigHitEff, func_00271810), and 0x400 is
+     * tested in 00296458.c, 00297450.c, 002ae4a8.c and 002be708.c. */
+    int unk590;
     int debugFlags;             /* 0x594 */
     int flags598;               /* 0x598 */
     int flags59C;               /* 0x59C */

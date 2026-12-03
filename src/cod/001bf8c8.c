@@ -7,7 +7,6 @@
 extern void cTaskWork_exit(cTaskWork *self);
 extern unsigned int D_00747A78;         /* system flags */
 
-
 /* A gimmick that shows a tutorial page. */
 typedef struct cOmTutorial {
     cOmBase base;                       /* 0x000 */

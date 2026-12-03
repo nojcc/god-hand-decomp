@@ -1,10 +1,9 @@
 /* sn-2.95.3-136 matched TU. */
 
 /* Set up an object with two damage-give volumes: clear its counters and 150 radius field, create a volume per slot (kinds 0 and 1), add a 3.0 sphere on its first child body to each and switch them off. Actor 0x360 is scaled 2.0. Returns 1. */
-#include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
 #include "godhand/cOmBase.h"
 #include "godhand/vu0.h"
+#include "godhand/cDamageManage.h"
 
 #define OMGIVE_RADIUS      150.0f
 #define OMGIVE_SPHERE      3.0f
@@ -35,8 +34,6 @@ typedef struct cOmTwoVol {
     int sphereB;                        /* 0x678 */
 } cOmTwoVol;
 
-extern void func_001B6FB8(void *self);
-
 __attribute__((section(".text.cOmTwoVol_init")))
 int cOmTwoVol_init(cOmTwoVol *self)
 {
@@ -46,7 +43,7 @@ int cOmTwoVol_init(cOmTwoVol *self)
     float *pa;
     cOmBase *child2;
 
-    func_001B6FB8(self);
+    func_001B6FB8(&self->base);
     self->field600 = 0;
     self->field604 = 0;
     self->radius = OMGIVE_RADIUS;

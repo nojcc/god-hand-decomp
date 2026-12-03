@@ -14,6 +14,7 @@ extern void func_001B76D8(void *self);
 extern long D_00747640;
 extern void CustomIDWork_ResetColorAnim(CustomIDWork *work);
 extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, int from, int to, int frames);
+extern void CustomIDWork_SetColorAnimNormal_2D6898(CustomIDWork *work, int color, int frames);
 extern void func_001E7470(void *self, int entry, int on);
 
 #define OM_OFFSET_MODE  0x2F4           /* mode byte, read through the raw offset as retail does */

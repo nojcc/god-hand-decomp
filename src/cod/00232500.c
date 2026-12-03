@@ -1,27 +1,34 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cOmBase.h"
-#include "godhand/cOmWeaponFn.h"
+#include "godhand/cOmWeapon.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cCamera.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
-#include "godhand/angle.h"
-#include "godhand/rand.h"
 
-/* An attack: step 0 sets the attack's motion parameters, picks its motion
- * for the enemy type (at random for some, the level 5 alternate for most)
- * and the effect it starts with, then scales the turn time by the level;
- * step 1 counts the hold time down, turns toward the player while the turn
- * time runs and ends the step with the motion. Every frame enemy 0x222
- * takes its motion's hit flag, enemy 0x208 checks its weapon, a counter can
- * cut the attack short from level 3 up, and enemy 0x264 starts its hit
- * volume once. */
+extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0, void *t1);
+extern int Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08(cOmBase *self);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern int func_0026F1D8(void *a0);
+extern int irand(void);
+
+/* An attack. It sets CEM00_FLAG2_ATTACKING each frame. Step 0 sets the
+ * attack's motion parameters, picks its motion for the enemy type (at random
+ * for some, the level 5 alternate for most) and the effect it starts with,
+ * then scales the turn time by the level. Step 1 sets EMFLAG_RUSH while
+ * timer2 counts down and turns toward the player while the turn time runs;
+ * when the motion ends func_002705D8 picks the next action and the function
+ * returns. Otherwise, after the step: enemy 0x222 clears seqFlags bit 2 and
+ * sets unk1865 and unk17D4 when it is set; enemy 0x208 sets emFlags bit 31
+ * while its fx4 object is not in state 4; func_00260B30 runs; from level 3
+ * up, when func_0026F1D8 is 0, seqFlags bit 0x10 is set and unk1864 is 0,
+ * func_00262AA8 may switch to another action, and the function returns if it
+ * does; enemy 0x264 starts its hit volume once, on seqFlags bit 1; and while
+ * timerC is set (elsewhere) CEM00_FLAG2_ATTACKING is cleared. */
 __attribute__((section(".text.func_00232500")))
 void func_00232500(cEm00 *self)
 {
@@ -36,7 +43,7 @@ void func_00232500(cEm00 *self)
     cVec *from;
 
     self->unk186A = 2;
-    self->emFlags2 |= 0x400;
+    self->emFlags2 |= CEM00_FLAG2_ATTACKING;
     CheckSlotsShort2FEAndSetByte1864_262A10(self);
     switch (self->step) {
     case 0:
@@ -148,7 +155,9 @@ void func_00232500(cEm00 *self)
             StoreMotionParamsBoth_2609A8(self, 0x14, 0, 0x37, -1, 0);
             recA = EM_RES_REC(EM_RES(self), 0x15DC);
             recB = EM_RES_REC(EM_RES(self), 0x15E0);
+            /* stored twice, as retail does: without this store 20 words off, without the one below 23 */
             self->timerA = 0xF;
+            /* fx4 is an int on main; it holds a cOmBase here */
             if (self->fx4 != 0 && Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08((cOmBase *)self->fx4) == 0) {
                 StoreMotionParamsBoth_2609A8(self, 0x14, 0, 0x37, -1, 0);
                 recA = EM_RES_REC(EM_RES(self), 0x1E70);
@@ -156,7 +165,7 @@ void func_00232500(cEm00 *self)
                 if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
                     recB = EM_RES_REC(EM_RES(self), 0x1E78);
                 }
-                SetOrientByType_26AF20((cOmBase *)self, (cOmWeapon *)self->fx4, 1);
+                SetOrientByType_26AF20(self, self->fx4, 1);
             }
             /* retail sets the turn time again after the weapon check */
             self->timerA = 0xF;
@@ -253,6 +262,7 @@ void func_00232500(cEm00 *self)
             self->timer2 = 32.0f;
             self->timerA = 0x14;
             if (self->subA != 0) {
+                /* subA is an int on main; it holds a cEm00 here */
                 func_0027DD10((cEm00 *)self->subA, 60.0f);
             }
             break;
@@ -266,7 +276,7 @@ void func_00232500(cEm00 *self)
             break;
         case 0x221:
             StoreMotionParamsBoth_2609A8(self, 0x32, 0, 0x3E, 0, 0xF0);
-            if (self->emFlags & 0x10000000) {
+            if (self->emFlags & 0x10000000) { /* raw bit: stays a number until a reader shows its meaning */
                 self->unk17C3 = 1;
             } else {
                 self->unk17C3 = 0;
@@ -349,49 +359,47 @@ void func_00232500(cEm00 *self)
     case 1:
         if (0.0f < self->timer2) {
             self->timer2 -= self->speedRate;
-            self->emFlags |= 0x800000;
+            self->emFlags |= EMFLAG_RUSH;
         }
         if (self->timerA != 0) {
             self->timerA--;
-            from = self->pos;
-            angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.196349546f);
+            from = self->pos; /* bound: &self->pos->x at the call is 6 words off */
+            angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.19634955f);
             self->timer += angle;
             self->timer = Adjust_theta(self->timer);
             self->rot.y += angle;
             self->rot.y = Adjust_theta(self->rot.y);
         }
         if (moveMotion(self) != 0) {
-            cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-            cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+            cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+            cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
             func_002705D8(self);
             return;
         }
         self->nullSpeed.z *= self->timer3;
-        cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-        cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     }
-    if (self->emNo == 0x222 && (self->seqFlags & 2)) {
-        self->seqFlags &= ~2;
+    if (self->emNo == 0x222 && (self->seqFlags & GAMEOBJ_MOTION_LOOP)) {
+        self->seqFlags &= ~GAMEOBJ_MOTION_LOOP;
         self->unk1865 = 2;
         self->unk17D4 = 6.0f;
     }
     if (self->emNo == 0x208 && self->fx4 != 0
         && Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08((cOmBase *)self->fx4) == 0) {
-        self->emFlags |= 0x80000000;
+        self->emFlags |= 0x80000000; /* raw bit: stays a number until a reader shows its meaning */
     }
     func_00260B30(self);
     if (cCoreSave_getGameLevel(&D_00569B70) >= 3 && func_0026F1D8(self) == 0
-        && (self->seqFlags & 0x10) && self->unk1864 == 0) {
-        if (func_00262AA8(self) != 0) {
-            return;
-        }
+        && (self->seqFlags & 0x10) /* raw bit, unnamed */ && self->unk1864 == 0 && func_00262AA8(self) != 0) {
+        return;
     }
-    if (self->emNo == 0x264 && (self->seqFlags & 1) && self->unk5F8 != 0) {
+    if (self->emNo == 0x264 && (self->seqFlags & GAMEOBJ_MOTION_END) && self->unk5F8 != 0) {
         self->unk5F8 = 0;
         func_0026BEF0(self, 0x16, 0);
     }
     if (self->timerC != 0) {
-        self->emFlags2 &= 0xFFFFFBFF;
+        self->emFlags2 &= ~CEM00_FLAG2_ATTACKING;
     }
 }

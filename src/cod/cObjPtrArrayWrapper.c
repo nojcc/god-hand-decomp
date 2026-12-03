@@ -1,4 +1,4 @@
-/* sn-2.95.3-136: cObjPtrArrayWrapper_insert, insert a pointer before position while the list has room. */
+/* TU: cObjPtrArrayWrapper - recovered C++ class. */
 #include "godhand/cObjPtrArrayWrapper.h"
 
 __attribute__((section(".text.cObjPtrArrayWrapper_insert")))

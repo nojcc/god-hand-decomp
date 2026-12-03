@@ -1,12 +1,12 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cEvent.h"
-#include "godhand/cDvd.h"
-#include "godhand/heapArenaFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/globals.h"
-#include "godhand/player.h"
 
+extern char D_00583F20[];
+extern int D_003C3CF0;
+extern int cDvd_ReadAlloc(void *, void *, void *, void *, int, int, int, int);
 extern int D_003C2F84;
 extern int D_003C2558;
 extern unsigned int D_00747A84[];
@@ -16,37 +16,41 @@ extern char D_00586AB0[];
 extern unsigned char D_00604700[];
 extern char D_00747470[];
 extern void cEvent_releaseWork(cEvent *);
+extern void cHeap_free(int, void *);
+extern char *Getplayer(void);
+extern char *GetJacket(void);
 extern void cScenario_moveObjPos(int, char *, float, float, float, float);
 extern void func_0();
 extern void ClearDisplayText_2974F0(cEvent *);
+extern void func_00297660(cEvent *);
 extern void cEmSetParam_setEmAll(char *);
 extern void Set_bg_mode(int, int, int, int);
-extern void classFADE_start(char *, int, int, int, unsigned int, unsigned int, int);
+extern void classFADE_start(char *, int, int, int, int, int, int);
 extern void cNowLoading_exitTask(int);
 
 /* Start reading the cutscene's display text; mark the record once the data
  * pointer has been filled in. */
 __attribute__((section(".text.cEvent_startLoadText")))
 void cEvent_startLoadText(cEvent *self) {
-    char name[0x20];
+    int name[8];
     char *fmt = D_0044A960;
     func_003A6C58(name, fmt, func_00297B80(self));
     /* raw store: the typed member lets the D_003C3CF0 load float above it */
     *(int *)((char *)self + CEVENT_OFFSET(textData)) = 0;
-    self->loadHandle = cDvd_ReadAlloc(&D_00583F20, name, &self->textData, (void *)D_003C3CF0, 0, 0, 0, 0);
+    self->loadHandle = cDvd_ReadAlloc(D_00583F20, name, &self->textData, (void *)D_003C3CF0, 0, 0, 0, 0);
     if (self->textData != 0) {
         self->flags |= CEVENT_F_TEXT_DATA;
     }
 }
 
-/* Tear the cutscene down: free its data, clear the cutscene flags of the
- * player, the jacket and the partner, put the player
- * back, clear the cutscene globals and restore the screen. */
+/* Tear the cutscene down: free its data, clear the player's cutscene flags
+ * (object offsets 0x250 and 0x6A8 are the flag word and the partner pointer),
+ * put the player back, clear the cutscene globals and restore the screen. */
 __attribute__((section(".text.cEvent_endPlay")))
 void cEvent_endPlay(cEvent *self) {
-    pl00 *player;
-    cGameObj *jacket;
-    cGameObj *partner;
+    char *player;
+    char *jacket;
+    char *partner;
     unsigned long flagsA;
     unsigned long flagsB;
     unsigned long shiftB;
@@ -63,23 +67,23 @@ void cEvent_endPlay(cEvent *self) {
     cEvent_releaseWork(self);
     text = self->textData;
     if (text != 0) {
-        cHeap_free(HEAP_OWNER(text), text);
+        cHeap_free(((int *)text)[-8], text);
     }
     D_00569B70.data->flags &= ~0x40000000;
-    player = (pl00 *)Getplayer();
+    player = Getplayer();
     jacket = GetJacket();
-    objFlags = player->base.objFlags & 0xFFFF7FFF;
-    player->base.objFlags = objFlags & 0xFFFFFFFD;
+    objFlags = *(unsigned int *)(player + 0x250) & 0xFFFF7FFF;
+    *(unsigned int *)(player + 0x250) = objFlags & 0xFFFFFFFD;
     if (jacket != 0) {
-        jacketFlags = jacket->objFlags & 0xFFFF7FFF;
-        jacket->objFlags = jacketFlags & 0xFFFFFFFD;
+        jacketFlags = *(unsigned int *)(jacket + 0x250) & 0xFFFF7FFF;
+        *(unsigned int *)(jacket + 0x250) = jacketFlags & 0xFFFFFFFD;
     }
-    partner = player->sub6A8;
+    partner = *(char **)(player + 0x6A8);
     if (partner != 0) {
-        partner->objFlags &= 0xFFFF7FFF;
-        player->sub6A8->objFlags &= 0xFFFFFFFD;
+        *(unsigned int *)(partner + 0x250) &= 0xFFFF7FFF;
+        *(unsigned int *)(*(char **)(player + 0x6A8) + 0x250) &= 0xFFFFFFFD;
     }
-    cScenario_moveObjPos(D_003C2F84, (char *)player, self->pos[0], self->pos[1], self->pos[2], self->angle);
+    cScenario_moveObjPos(D_003C2F84, player, self->pos[0], self->pos[1], self->pos[2], self->angle);
     /* D_00747A84[-3] is D_00747A78: the negative index is what puts retail's
      * single base register on D_00747A84. */
     D_00747A84[0] &= 0xDFFFFFFF;
@@ -90,7 +94,7 @@ void cEvent_endPlay(cEvent *self) {
         ClearDisplayText_2974F0(self);
         res = (char *)self->resData;
         if (res != 0) {
-            cHeap_free(HEAP_OWNER(res), res);
+            cHeap_free(((int *)res)[-8], res);
         }
         self->resData = 0;
     }

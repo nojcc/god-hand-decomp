@@ -1,18 +1,18 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 395 words against retail's 393. */
+
+#include "godhand/cOmBase.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cGrid.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cOmBaseFn.h"
 
-typedef struct cOmBoxFaces {
-    cVec v[6];
-} cOmBoxFaces;
-
-typedef struct cOmA9A30 {
+typedef struct cOm59 {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x604 - 0x5E0];
     cDamageTake *take;                  /* 0x604 */
@@ -27,19 +27,21 @@ typedef struct cOmA9A30 {
     int unk9A0;                         /* 0x9A0 */
     int unk9A4;                         /* 0x9A4 */
     char unk9A8[0x9EC - 0x9A8];
-    int ef0a;                           /* 0x9EC */
-    int ef0b;                           /* 0x9F0 */
-    int ef1a;                           /* 0x9F4 */
-    int ef1b;                           /* 0x9F8 */
-} cOmA9A30;
+    int effKind0;                       /* 0x9EC first idle effect, 0x4E2 for none */
+    int effId0;                         /* 0x9F0 0x101 for none */
+    int effKind1;                       /* 0x9F4 second idle effect */
+    int effId1;                         /* 0x9F8 */
+} cOm59;
 
 extern char D_005CAE50[];
-extern cOmBoxFaces D_00427BF0;
+extern const cCollBoxFaces D_00427BF0;
 
-/* Initializes the breakable prop's take/give damage volumes, solid collision
- * sphere, three scroll collision boxes, HP/flags, and idle effects. */
+/* cOm59's setup: a take box on part 4, a give sphere and box (parts 10 and 4),
+ * a solid sphere on part 10, three scroll-collision boxes switched off, 200 hit
+ * points, each of its two idle effects unless that effect's kind is 0x4E2 or
+ * its id 0x101, and phase 4. Returns 1. */
 __attribute__((section(".text.func_001A9A30")))
-int func_001A9A30(cOmA9A30 *self)
+int func_001A9A30(cOm59 *self)
 {
     cVec baseSize;
     cVec boxSize;
@@ -60,7 +62,7 @@ int func_001A9A30(cOmA9A30 *self)
 
     self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 1);
     if (self->take != 0) {
-        int frame[3];
+        int frame[3];                  /* cOmBase_childAt's dead count store */
         cOmBase *child = cOmBase_childAt(&self->base, frame, 4);
         cVec rot;
 
@@ -77,7 +79,7 @@ int func_001A9A30(cOmA9A30 *self)
         cOmBase *child;
 
         {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             child = cOmBase_childAt(&self->base, frame, 10);
         }
         {
@@ -89,7 +91,7 @@ int func_001A9A30(cOmA9A30 *self)
                 &spOfs, 2.0f);
         }
         {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             child = cOmBase_childAt(&self->base, frame, 4);
         }
         {
@@ -107,12 +109,14 @@ int func_001A9A30(cOmA9A30 *self)
     }
 
     {
+        /* The manager through a local: &D_00462FC0 at each call is 392 words
+         * against retail's 393. */
         cCollisionSolidManage *solid = &D_00462FC0;
         cOmBase *child;
 
         cCollisionSolidManage_CreateUnit(solid, (struct cGameObj *)self, 0, 1.0f);
         {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             child = cOmBase_childAt(&self->base, frame, 10);
         }
         {
@@ -131,8 +135,8 @@ int func_001A9A30(cOmA9A30 *self)
         cVec c1;
         cVec c2;
         cVec csize;
-        cOmBoxFaces faces;
-        float *mtx;
+        cCollBoxFaces faces;
+        float *mtx;                     /* self->base.mtx at each call: 4 words off */
 
         cVec_set4(&c0, 0.0f, 0.0f, 10.0f, 1.0f);
         cVec_set4(&c1, 0.0f, 0.0f, 15.0f, 1.0f);
@@ -142,30 +146,31 @@ int func_001A9A30(cOmA9A30 *self)
         mtx = self->base.mtx;
 
         self->coll0 = func_0012EAD8(D_005CAE50, self, mtx, &c0, &zeroRot, &csize,
-                                    &faces.v[0], &faces.v[1], &faces.v[2],
-                                    &faces.v[3], &faces.v[4], &faces.v[5]);
+                                    &faces.face[0], &faces.face[1], &faces.face[2],
+                                    &faces.face[3], &faces.face[4], &faces.face[5]);
         self->coll1 = func_0012EAD8(D_005CAE50, self, mtx, &c1, &zeroRot, &csize,
-                                    &faces.v[0], &faces.v[1], &faces.v[2],
-                                    &faces.v[3], &faces.v[4], &faces.v[5]);
+                                    &faces.face[0], &faces.face[1], &faces.face[2],
+                                    &faces.face[3], &faces.face[4], &faces.face[5]);
         self->coll2 = func_0012EAD8(D_005CAE50, self, mtx, &c2, &zeroRot, &csize,
-                                    &faces.v[0], &faces.v[1], &faces.v[2],
-                                    &faces.v[3], &faces.v[4], &faces.v[5]);
+                                    &faces.face[0], &faces.face[1], &faces.face[2],
+                                    &faces.face[3], &faces.face[4], &faces.face[5]);
     }
 
+    /* Signed masks: flags &= ~1 is 394 words against retail's 393. */
     self->coll0->flags = (int)self->coll0->flags & ~1;
     self->coll1->flags = (int)self->coll1->flags & ~1;
     self->coll2->flags = (int)self->coll2->flags & ~1;
     self->base.hpMax = 200;
     self->base.hp = 200;
-    self->base.objFlags |= 0x10000;
-    self->base.flags2 &= ~0x40;
+    self->base.objFlags |= CMODEL_F_HIDDEN;
+    self->base.flags2 &= ~COMBASE_FLAG_HIDDEN;
     self->base.flags2 |= 0x1588;
 
-    if (self->ef0a != 0x4E2 && self->ef0b != 0x101) {
-        SetEffect(self->ef0a, self->ef0b, (cObj *)self, 0, 3, EFFECT_FOLLOW_OWNER);
+    if (self->effKind0 != 0x4E2 && self->effId0 != 0x101) {
+        SetEffect(self->effKind0, self->effId0, (cObj *)self, 0, 3, EFFECT_FOLLOW_OWNER);
     }
-    if (self->ef1a != 0x4E2 && self->ef1b != 0x101) {
-        SetEffect(self->ef1a, self->ef1b, (cObj *)self, 0, 0xB, (cObj *)self);
+    if (self->effKind1 != 0x4E2 && self->effId1 != 0x101) {
+        SetEffect(self->effKind1, self->effId1, (cObj *)self, 0, 0xB, (cObj *)self);
     }
 
     self->base.mode = 0;

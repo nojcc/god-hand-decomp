@@ -1,24 +1,20 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 278 words against retail's 287. */
+
+#include "godhand/cOmBase.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
-#include "godhand/cModelFn.h"
-#include "godhand/cOmBaseFn.h"
-#include "godhand/cOmEffSlots.h"
 
-typedef struct cOm176D60 {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x600 - 0x5E0];
-    cDamageTake *partHit[2];            /* 0x600 */
-    cDamageGive *bodyHit;               /* 0x608 */
-    char unk60C[0xD38 - 0x60C];
-    short partHp[2];                    /* 0xD38 */
-} cOm176D60;
+extern void cModel_calcParts(cModel *self);
 
-extern const cOmPartGroup D_004213A0[6];
-
+/* A helper, not self->base.partNum in the loop test: the plain read is
+ * 301 words against retail's 287. */
 static __inline__ unsigned char getPartNum(cOmBase *b) { return b->partNum; }
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
@@ -29,10 +25,12 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
     return 0;
 }
 
-/* Initialize a two-support breakable structure: damage give/take boxes,
- * layer visibility, part calculation, and debris part flags. */
+/* cOl13's setup: a give box on the body (group 2), a take box on each
+ * support (groups 0 and 1) with 1 hit point each, layers 0..2 shown and
+ * 0x40..0x42 hidden, the parts rebuilt, and groups 3..5 detached from their
+ * local and parent matrices. Returns 1. */
 __attribute__((section(".text.func_00176D60")))
-int func_00176D60(cOm176D60 *self)
+int func_00176D60(cOmBreakPart *self)
 {
     int g;
     int i;
@@ -45,18 +43,18 @@ int func_00176D60(cOm176D60 *self)
         cVec_set4(&giveSize, 7.5f, 0.4f, 2.0f, 1.0f);
         cVec_set4(&giveOfs, 0.0f, -0.2f, 0.0f, 1.0f);
 
-        self->bodyHit = cDamageManage_CreateDamageGive(&D_00574380, 2, (struct cGameObj *)self);
+        self->bodyHit = (cDamageUnit *)cDamageManage_CreateDamageGive(&D_00574380, 2, (struct cGameObj *)self);
         if (self->bodyHit != 0) {
             cOmBase *child = childAtRange(&self->base, D_004213A0[2].first, 0);
             cVec rot;
 
             cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-            func_001FD9D8((cDamageUnit *)self->bodyHit,
+            func_001FD9D8(self->bodyHit,
                           (const struct cMatrix *)child->mtx,
                           &giveOfs, &rot, &giveSize);
             self->bodyHit->kind = 0x53;
             self->bodyHit->power = 10;
-            cDamageUnit_SetDamageCollActive((cDamageUnit *)self->bodyHit, 0);
+            cDamageUnit_SetDamageCollActive(self->bodyHit, 0);
         }
 
         {
@@ -68,15 +66,15 @@ int func_00176D60(cOm176D60 *self)
             cVec_set4(&takeOfs0, 0.0f, 0.0f, 0.0f, 1.0f);
             cVec_set4(&takeOfs1, 0.0f, 0.0f, 0.0f, 1.0f);
 
-            self->partHit[0] = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
-            self->partHit[1] = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
+            self->partHit[0] = (cDamageUnit *)cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
+            self->partHit[1] = (cDamageUnit *)cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
 
             if (self->partHit[0] != 0) {
                 cOmBase *child = childAtRange(&self->base, D_004213A0[0].first, 0);
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->partHit[0],
+                func_001FD9D8(self->partHit[0],
                               (const struct cMatrix *)child->mtx,
                               &takeOfs0, &rot, &takeSize);
                 self->partHit[0]->flags |= 1;
@@ -86,7 +84,7 @@ int func_00176D60(cOm176D60 *self)
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->partHit[1],
+                func_001FD9D8(self->partHit[1],
                               (const struct cMatrix *)child->mtx,
                               &takeOfs1, &rot, &takeSize);
                 self->partHit[1]->flags |= 1;
@@ -102,7 +100,7 @@ int func_00176D60(cOm176D60 *self)
     cOmBase_setMeshDispFromLayer(&self->base, 0x40, 0);
     cOmBase_setMeshDispFromLayer(&self->base, 0x41, 0);
     cOmBase_setMeshDispFromLayer(&self->base, 0x42, 0);
-    cModel_calcParts((struct cModel *)self);
+    cModel_calcParts((cModel *)self);
 
     for (g = 3; g < 6; g++) {
         for (i = D_004213A0[g].first; i < D_004213A0[g].first + D_004213A0[g].num && i < getPartNum(&self->base); i++) {

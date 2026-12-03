@@ -19,6 +19,7 @@ extern cDataManager D_00580D20;
 extern int cDataManager_isLoaded(cDataManager *self, int kind);
 extern void cDataManager_resetKind(cDataManager *self, int kind, int arg);
 extern void CustomIDWork_SetOffsetPosY(CustomIDWork *self, int y);
+extern void CustomIDWork_SetMoveOffsetPosY(CustomIDWork *self, int from, int to, int frames);
 extern void SetCustomIDDispOneOrAll_1DD258(void *self, int sel, int on);
 extern void ColiseumBattle_DefeatAllEnemies(ColiseumBattle *self);
 extern int IsEntryActive_1C2490(int entry);

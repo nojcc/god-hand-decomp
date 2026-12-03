@@ -1,38 +1,49 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/gameWork.h"
 #include "godhand/player.h"
 #include "godhand/motion.h"
-#include "godhand/rand.h"
 
-#define EMFLAG_GUARD            0x8000
-#define EMFLAG2_IN_SIGHT        0x08000000
-#define EMMOVE_HIT_FRAME        0x1
-#define EM_PHASE_TAUNT          0x6B
+extern int cEmManage_ckEmNear(cEmManage *self, cVec *pos, cEmActor *skip, float radius);
+extern int cEmManage_ckEnemyActiveNear(cEmManage *self, cVec *pos, float radius);
+extern void cEmManage_damageEma2Near(cEmManage *self, cVec *pos);
+extern struct cEma2 *cEmManage_findEma2Near(cEmManage *self, cVec *pos, float radius);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+extern void func_002A74E0(void *a0, void *a1, int a2);
+extern unsigned char func_002A7CA0(cGameObj *self, cVec *out);
+extern int irand(void);
 
-/* Ends the guard: half the time taunt (phase 0x6B), else go back to idle. */
+/* Ends the guard: half the time phase 0x6B, else func_002705D8 picks the next action. */
 static inline void Em_leaveGuard(cEm00 *self)
 {
     if (irand() & 1) {
-        self->mode = 0;
-        self->phase = EM_PHASE_TAUNT;
-        self->step = 0;
-        self->stepArg = 0;
+        cEm00_setState(self, 0, 0x6B, 0);
     } else {
         func_002705D8(self);
     }
 }
 
-/* Guard phase machine: raise the guard, hold it while nothing is close, and
- * drop it when the player or another enemy comes near, the player is in
- * sight close by, or the enemy is knocked back; on the hit frame of the
- * motion, damage the cEma2 standing close. */
+/* The guard. Step 0 starts the raise motion; the listed enemies take another
+ * motion pair and set unk568, which sends a dropped guard to step 2. Step 1:
+ * when the raise motion ends with no cEma2 within 4, the enemy goes to phase 3
+ * and the function returns. While stepArg is 0 the
+ * guard drops when, on the enemy's frame of 8, the player is closer than 8
+ * (playerDist under 64) and unk510 is under 8 (on that frame with playerDist
+ * under 64 it also clears CEM00_FLAG2_STORED_WAIT, turns toward the player with
+ * func_002A74E0 and sets the bit again when func_002A7CA0 returns nonzero); when the player is closer than 3
+ * (playerDist under 9); or, on that frame, when an active enemy is within 4 or
+ * another enemy within 3. It also drops while the enemy slides (slideTime above
+ * 0) or unk16EC is positive. A dropped guard goes to step 2 (the lowering
+ * motion) for enemies with unk568, and otherwise ends: phase 0x6B half the time
+ * or func_002705D8's next action (the slide and unk16EC drops always take
+ * func_002705D8). Step 3 waits for the lowering motion, then takes
+ * func_002705D8's action when unk16EC is positive or half the time, else phase
+ * 0x6B. On the first frame of each run of seqFlags bit 1 it damages the cEma2
+ * standing close. */
 __attribute__((section(".text.func_0023F028")))
 void func_0023F028(cEm00 *self)
 {
@@ -74,9 +85,10 @@ void func_0023F028(cEm00 *self)
             break;
         }
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
+        /* unsigned: retail divides with divu */
         switch ((unsigned int)self->unk17D0 % 3) {
         case 0:
-        default:
+        default: /* unreachable; without it 15 words off */
             start = 0.0f;
             break;
         case 1:
@@ -91,7 +103,10 @@ void func_0023F028(cEm00 *self)
         }
         func_002A8578(self, motA, motB, 0xA, start, sel, 0);
         self->timerA = 1;
-        self->emFlags &= ~EMFLAG_GUARD;
+        /* emFlags 0x8000: func_0023AAD0 and three other states set it, and this state clears it here and
+         * where the guard drops; its readers (func_00208BE0 at 0x209A60, func_0020F3C0 at 0x20F550) don't
+         * show what it means, so it stays a number */
+        self->emFlags &= ~0x8000;
         self->step++;
         /* fallthrough */
     case 1:
@@ -100,10 +115,7 @@ void func_0023F028(cEm00 *self)
             if (cEmManage_findEma2Near(&D_005864F0, self->pos, 4.0f) == 0) {
                 cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
                 cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
-                self->mode = 0;
-                self->phase = 3;
-                self->step = 0;
-                self->stepArg = 0;
+                cEm00_setState(self, 0, 3, 0);
                 return;
             }
         }
@@ -111,19 +123,19 @@ void func_0023F028(cEm00 *self)
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         if (self->stepArg == 0) {
             if (self->playerDist < 64.0f && (D_007474A0.frame & 7) == (self->unk17D0 & 7)) {
-                self->emFlags2 &= ~EMFLAG2_IN_SIGHT;
-                func_002A74E0((cGameObj *)self, Getplayer()->pos, 1);
+                self->emFlags2 &= ~CEM00_FLAG2_STORED_WAIT;
+                func_002A74E0(self, Getplayer()->pos, 1);
                 if (func_002A7CA0((cGameObj *)self, &self->unk16A0) != 0) {
-                    self->emFlags2 |= EMFLAG2_IN_SIGHT;
+                    self->emFlags2 |= CEM00_FLAG2_STORED_WAIT;
                 }
                 if (self->unk510 < 8.0f) {
-                    self->emFlags &= ~EMFLAG_GUARD;
+                    self->emFlags &= ~0x8000;
                     Em_leaveGuard(self);
                     break;
                 }
             }
             if (self->playerDist < 9.0f) {
-                self->emFlags &= ~EMFLAG_GUARD;
+                self->emFlags &= ~0x8000;
                 if (self->unk568 != 0) {
                     self->step = 2;
                 } else {
@@ -133,7 +145,7 @@ void func_0023F028(cEm00 *self)
             }
             if ((D_007474A0.frame & 7) == (self->unk17D0 & 7)) {
                 if (cEmManage_ckEnemyActiveNear(&D_005864F0, self->pos, 4.0f) != 0) {
-                    self->emFlags &= ~EMFLAG_GUARD;
+                    self->emFlags &= ~0x8000;
                     if (self->unk568 != 0) {
                         self->step = 2;
                     } else {
@@ -142,7 +154,7 @@ void func_0023F028(cEm00 *self)
                     }
                 }
                 if (cEmManage_ckEmNear(&D_005864F0, self->pos, (cEmActor *)self, 3.0f) != 0) {
-                    self->emFlags &= ~EMFLAG_GUARD;
+                    self->emFlags &= ~0x8000;
                     if (self->unk568 != 0) {
                         self->step = 2;
                     } else {
@@ -153,7 +165,7 @@ void func_0023F028(cEm00 *self)
             }
         }
         if (self->slideTime > 0.0f) {
-            self->emFlags &= ~EMFLAG_GUARD;
+            self->emFlags &= ~0x8000;
             if (self->unk568 != 0) {
                 self->step = 2;
             } else {
@@ -162,7 +174,7 @@ void func_0023F028(cEm00 *self)
             }
         }
         if (self->unk16EC > 0) {
-            self->emFlags &= ~EMFLAG_GUARD;
+            self->emFlags &= ~0x8000;
             if (self->unk568 != 0) {
                 self->step = 2;
             } else {
@@ -175,26 +187,23 @@ void func_0023F028(cEm00 *self)
         self->unk1864 = 0;
         func_002A8578(self, EM_RES_REC(EM_RES(self), 0x1430), EM_RES_REC(EM_RES(self), 0x1434), 0xA, 0.0f, 0, 0);
         self->timerA = 1;
-        self->emFlags &= ~EMFLAG_GUARD;
+        self->emFlags &= ~0x8000;
         self->step++;
         /* fallthrough */
     case 3:
         if (moveMotion(self) != 0) {
-            self->emFlags &= ~EMFLAG_GUARD;
+            self->emFlags &= ~0x8000;
             if (self->unk16EC > 0 || (irand() & 1)) {
                 func_002705D8(self);
             } else {
-                self->mode = 0;
-                self->phase = EM_PHASE_TAUNT;
-                self->step = 0;
-                self->stepArg = 0;
+                cEm00_setState(self, 0, 0x6B, 0);
             }
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     }
-    if (self->seqFlags & EMMOVE_HIT_FRAME) {
+    if (self->seqFlags & GAMEOBJ_MOTION_END) {
         if (self->timerA != 0) {
             self->timerA = 0;
             cEmManage_damageEma2Near(&D_005864F0, self->pos);

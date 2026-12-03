@@ -41,6 +41,4 @@ typedef struct cFont {
 
 typedef char cFont_state_check[(sizeof(cFont) == CFONT_STATE_OFFSET + 0x3C) ? 1 : -1];
 
-void cFont_setDrawState(cFont *self, unsigned int colour, int layer, int a3, unsigned int t0, float scaleX, float f13, float f14);
-
 #endif

@@ -1,15 +1,15 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
-#include "godhand/heapArena.h"
 #include "godhand/globals.h"
 
 extern int D_0041DCC8[];
+extern void __builtin_delete(void);
 extern void pl00_reset(void);
 
 __attribute__((section(".text.InitPtrField80AndForward_144AD0")))
 void InitPtrField80AndForward_144AD0(void *a0, int a1) {
     *(int **)((char *)a0 + 0x80) = D_0041DCC8;
     if (a1 & 1) {
-        __builtin_delete(a0);
+        __builtin_delete();
     }
 }
 

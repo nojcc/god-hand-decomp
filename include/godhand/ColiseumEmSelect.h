@@ -9,72 +9,37 @@
 #ifndef GODHAND_COLISEUMEMSELECT_H
 #define GODHAND_COLISEUMEMSELECT_H
 
-#include "godhand/cIDBase.h"
-#include "godhand/CustomIDWork.h"
-#include "godhand/ColiseumBattle.h"
-
-/* The global record at **D_003C2384; only the two words cleared at close are named. */
-typedef struct ColiseumHost {
-    char unk00[0xA8];
-    int pickA;                  /* 0xA8 */
-    int pickB;                  /* 0xAC */
-} ColiseumHost;
-
-#define COLISEUMEM_ITEM     0x1F    /* the seven item boxes, elements 0x1F..0x25 */
-#define COLISEUMEM_ELEM_NUM 0x6F    /* display elements; SetCustomIDDispOneOrAll_1F4778 takes 0x6F for all of them */
-
-/* The pick screen's display at 0x60: a cIDBase and the elements its methods
- * (0x1F45D8..0x1F5650) show, number and move. */
-typedef struct ColiseumEmDisp {
-    int unk000;                         /* 0x000 cleared by func_001F45D8 */
-    char unk004[0x10 - 4];
-    cIDBaseObj id;                      /* 0x010 the elements' display */
-    char unk058[0x60 - 0x10 - sizeof(cIDBaseObj)];
-    CustomIDWork elem[COLISEUMEM_ELEM_NUM]; /* 0x060 */
-} ColiseumEmDisp;                       /* 0x3664 */
-
 typedef struct ColiseumEmSelect {
     char unk000[0x04];
     int vtIndex;                /* 0x04 index into the D_003BF0A8 dispatch table */
-    int step;                   /* 0x08 */
-    int unk0C;                  /* 0x0C */
-    char unk010[0x54 - 0x10];
-    unsigned int flags;         /* 0x54 COLISEUM_FLAG_* */
-    char unk058[0x60 - 0x58];
+    char unk008[0x60 - 8];
     char idBase[0x10];          /* 0x60 sub-object released at close */
-    char unk70[0x37A8 - 0x70];
-    ColiseumRing ring;          /* 0x37A8 the ring under the cursor */
-    short cursor;               /* 0x37D0 ring under the cursor */
-    short row;                  /* 0x37D2 cursor row in the list, 0..6 */
-    short top;                  /* 0x37D4 ring in the first row */
-    short ringNum;              /* 0x37D6 rings in the list */
+    char unk70[0x37D8 - 0x70];
     int *cardNode;              /* 0x37D8 heap node, 0 when none */
 } ColiseumEmSelect;
-
-typedef char ColiseumEmSelect_cardNode_check[(int)&((ColiseumEmSelect *)0)->cardNode == 0x37D8 ? 1 : -1];
 
 /* Methods of the display at idBase (0x60); each takes the display. */
 /* Release, move (after running the elements) or draw the ID base. */
 void func_001F46E0(void *a0);
-void func_001F4700(ColiseumEmDisp *self);
+void func_001F4700(void *a0);
 void func_001F4758(void *a0);
 /* Hide everything, show elements 0..9, elements 0x61..0x67 and the gauge block 0x50..0x60. */
 void DispMenu_open(void *self);
 /* Hide both marks of slot no and, if lit, show the left (right 0) or the right one. */
-void Panel_showSlotMark(ColiseumEmDisp *self, unsigned short no, int right, int lit);
+void Panel_showSlotMark(void *self, unsigned short no, int right, int lit);
 /* Set column idx (0..6, element 0x26 + idx) to a number, nudged left by its digit count, and show or hide it. */
-void CustomIDOwner_setColumnNumber(ColiseumEmDisp *self, unsigned short idx, int number, int on);
+void CustomIDOwner_setColumnNumber(void *self, unsigned short idx, int number, int on);
 /* Fill row idx (0..6) of the time table, or show its "no time" message when val is 0. */
-void CustomIDOwner_setTimeRow(ColiseumEmDisp *self, unsigned short idx, int val, int show);
+void CustomIDOwner_setTimeRow(void *self, unsigned short idx, int val, int show);
 /* Show or hide element 0x49 + value (value 0..6). */
 void func_001F5278(void *self, unsigned short value, int on);
 /* Place elements 8 and 9 at the Y of position idx (0..6) and show or hide them. */
-void CustomIDWork_placeByIndex(ColiseumEmDisp *self, unsigned short idx, int on);
+void CustomIDWork_placeByIndex(char *self, unsigned short idx, int on);
 /* Show or hide elements 0x61..0x67. */
-void CustomIDOwner_setAllShown(ColiseumEmDisp *self, int on);
+void CustomIDOwner_setAllShown(void *self, int on);
 /* Scale bar element 102 to b / a (at most 1) of element 100's f6C and start the arrows 97 and 98 bobbing. */
-void func_001F5510(ColiseumEmDisp *self, int a, int b);
+void func_001F5510(char *p, int a, int b);
 /* Move bar element 102 down by element 100's f6C times a3 / a1. */
-void func_001F55C0(ColiseumEmDisp *self, int a1, int a2, int a3);
+void func_001F55C0(void *a0, int a1, int a2, int a3);
 
 #endif

@@ -1,6 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cGameObjFn.h"
 #include "godhand/cEmManage.h"
@@ -14,6 +13,11 @@
 #include "godhand/player.h"
 #include "godhand/rand.h"
 #include "godhand/cVec.h"
+
+/* Declared in work's headers, not in main's. */
+extern int irand(void);
+extern int cEma2_startHitCooldown(cEma2 *self);
+extern void func_00129718(void *player, void *other, int kind);
 
 /* |x| */
 static __inline__ float absf(float x)

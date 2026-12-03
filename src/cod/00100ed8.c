@@ -1,7 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCoreSave.h"
-#include "godhand/cloth.h"
-#include "godhand/cOmBase.h"
 
 
 /* sn-2.95.3-136 matched TU. */
@@ -10,46 +8,43 @@
 
 
 
-/* Hangs the costume cloth from child idx of parent; the cloth kind follows the costume. */
 __attribute__((section(".text.pl01__SetParent")))
-void pl01__SetParent(pl01 *self, cGameObj *parent, int idx)
+void pl01__SetParent(void *a0, void *a1, int a2)
 {
-    int frame[3];
-    cOmBase *part;
-    cOmBase *at;
-    int kind;
+    unsigned char frame[0x10] __attribute__((aligned(16)));
+    char *s0 = (char *)a0;
+    int b1, b2;
+    unsigned char ok1, ok2;
+    int parent, child;
+    int v;
 
-    if (parent == 0) {
-        return;
-    }
-    part = cOmBase_childAt((cOmBase *)self, frame, 0);
-    if (part == 0) {
-        return;
-    }
-    at = cOmBase_childAtIdx((cOmBase *)parent, frame, idx);
-    if (at == 0) {
-        return;
-    }
-    part->parent = (struct cParts *)at;
-    self->linkChild = idx;
-    self->link = parent;
-    self->work.parent = parent;
+    if (a1 == 0) return;
+    ok1 = ((*(int *)frame = b1 = *(unsigned char *)(s0 + 0x2B4)), (0 >= 0 && 0 < b1));
+    if (ok1) parent = *(int *)(*(int *)(s0 + 0x278) + 0 * 4); else parent = 0;
+    if (parent == 0) return;
+    ok2 = ((*(int *)frame = b2 = *(unsigned char *)((char *)a1 + 0x2B4)), (a2 >= 0 && a2 < b2));
+    if (ok2) child = *(int *)(*(int *)((char *)a1 + 0x278) + a2 * 4); else child = 0;
+    if (child == 0) return;
+    *(int *)(parent + 0x148) = child;
+    *(int *)(s0 + 0x20D4) = a2;
+    *(int *)(s0 + 0x20D0) = (int)a1;
+    *(int *)(s0 + 0x20A8) = (int)a1;
     switch (cCoreSave_getCostumeNo(&D_00569B70)) {
     case 2:
     case 3:
-        kind = 0xB;
+        v = 0xB;
         break;
     case 4:
     case 5:
-        kind = 7;
+        v = 7;
         break;
     case 0:
     case 1:
     case 6:
     case 7:
     default:
-        kind = 0xC;
+        v = 0xC;
         break;
     }
-    self->work.kind = kind;
+    *(int *)(s0 + 0x2088) = v;
 }

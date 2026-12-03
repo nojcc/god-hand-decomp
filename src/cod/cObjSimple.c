@@ -10,7 +10,7 @@ __attribute__((section(".text.cObjSimple_SetPendulum")))
 void cObjSimple_SetPendulum(cObjSimple *self, int id, void *a2) {
     self->pendulumId = id;
     self->pendulumOn = 1;
-    EmClothInit(id, (cObj *)self, self->pendulumData, (EmCloth *)self->clothAnchor);
+    EmClothInit(id, (cObj *)self, (PEN_INFO *)self->pendulumData, (CLOTH_INFO *)self->clothAnchor);
     if (a2) {
         func_002DF938(a2, self->clothAnchor);
     }

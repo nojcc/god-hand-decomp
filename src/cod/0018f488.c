@@ -20,6 +20,7 @@ extern void cOmBase_updateWithHitRecord(void *a0);
 extern void func_001B76D8(void *a0);
 extern unsigned short D_003F2060[];
 extern void ADXT_SetOutVol(int a0, int a1);
+extern void Slot2_selectMark(Slot1 *a0, int a1, int a2, int a3);
 extern void func_001E3D78(Slot1 *a0, int a1, int a2);
 extern void func_001E8E48(void *a0, void *a1);
 extern int cSnd_SeCall(void *a0, int a1, short a2, int a3, int a4, int a5);

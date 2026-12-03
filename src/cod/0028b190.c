@@ -1,9 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmWeapon.h"
-#include "godhand/cOmWeaponFn.h"
 
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cEmLinked.h"
@@ -14,6 +12,11 @@
 #include "godhand/cModelFn.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
+
+/* Declared in work's headers, not in main's. */
+extern void func_00283BE8(cEmLinked *self, cGameObj *parent, int idx);
+extern void cEm53_SetParent(cEmLinked *self, cGameObj *parent, int idx);
+extern void cEm57_SetParent(cEmLinked *self, cGameObj *parent, int idx);
 
 /* The base enemy keeps other records than the ones cEm00.h names for the
  * derived enemies at these offsets: KageInit's two 0x750-byte shadow work
@@ -45,8 +48,6 @@ static __inline__ void SET_EM_DATA_copy(SET_EM_DATA *dst, const SET_EM_DATA *src
 #define CEM00_WEAPON(self)  ((cOmWeapon **)((char *)(self) + 0x1638))
 #define CEM00_CHILD(self)   ((cGameObj **)((char *)(self) + 0x164C))
 
-/* Copies the room entry into the enemy (asm; its callers disagree on the types). */
-extern void func_0028EBF0(cEm00 *self, SET_EM_DATA *data, int arg);
 extern unsigned char D_00747A50[];
 extern char D_003C3F68[];
 extern char D_00448F38[];

@@ -1,6 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cDataManager.h"
-#include "godhand/gameWork.h"
+
+extern void cScenario_sleepFrames(int a0);
+extern unsigned short D_00747A50;
 
 /* sn-2.95.3-136 matched TU. */
 
@@ -58,7 +60,7 @@ void cDataManager_loadSeWait(cDataManager *self, int kind, int id, int flags) {
             break;
         }
     }
-    if (D_007474A0.room == 0x504) {
+    if (D_00747A50 == 0x504) {
         if ((unsigned int)(id - 0x250) < 2) {
             return;
         }

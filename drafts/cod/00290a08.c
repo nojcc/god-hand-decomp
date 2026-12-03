@@ -8,7 +8,6 @@
 #ifdef NON_MATCHING
 #include "godhand/cEmManage.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cOmBaseFn.h"
 #include "godhand/cVec.h"
 #include "godhand/ptrVec.h"
 #include "godhand/capVu0.h"

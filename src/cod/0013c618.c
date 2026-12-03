@@ -1,8 +1,6 @@
 #include "godhand/cOm60.h"
 #include "godhand/cOm5a.h"
 #include "godhand/cCockTutorial.h"
-#include "godhand/cDvd.h"
-#include "godhand/cCockLastBossBar.h"
 #include "godhand/globals.h"
 #include "godhand/cDamageUnit.h"
 
@@ -29,19 +27,17 @@ void InitFieldsAt90_13D1E8(char *a0) {
     *(char*)(a0 + 0x92) = 0;
 }
 
-/* Forget the message pack and the boss. */
 __attribute__((section(".text.ClearFields94And9C_13E7D8")))
-void ClearFields94And9C_13E7D8(cCockLastBossBar *self) {
-    self->data = 0;
-    self->boss = 0;
+void ClearFields94And9C_13E7D8(char *a0) {
+    *(int*)(a0 + 0x94) = 0;
+    *(int*)(a0 + 0x9C) = 0;
 }
 
-/* Forget the message pack and set the message back to none. */
 __attribute__((section(".text.ClearFields_B0_AC_147018")))
-void ClearFields_B0_AC_147018(cCockTutorial *self) {
-    unsigned int none = COCKTUT_MSG_NONE;
-    self->data = 0;
-    self->curMsg = none;
+void ClearFields_B0_AC_147018(char *a0) {
+    unsigned int v = 0xFFFF;
+    *(int*)(a0 + 0xB0) = 0;
+    *(short*)(a0 + 0xAC) = v;
 }
 
 /* End the tutorial: forget the loaded pack, set the message number back to
@@ -178,13 +174,12 @@ int SetFields_4_And_8_1FE6B8(int a0, int a1, int a2) {
     return a0;
 }
 
-/* A file entry's size in bytes (table is not read). */
 __attribute__((section(".text.BuildPackedAddr_1FFD98")))
-int BuildPackedAddr_1FFD98(PathTable *table, PathNode *node)
+int BuildPackedAddr_1FFD98(int a0, unsigned char *a1)
 {
-    unsigned int hi = node->sizeHi;
-    unsigned short lo = node->sizeLo;
-    return ((unsigned int)lo + (hi << 16)) << 4;
+    unsigned int v1 = a1[1];
+    unsigned short v0 = *(unsigned short *)(a1 + 2);
+    return ((unsigned int)v0 + (v1 << 16)) << 4;
 }
 
 __attribute__((section(".text.NoOp_1FFE00")))

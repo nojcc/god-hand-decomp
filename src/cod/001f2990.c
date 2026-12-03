@@ -1,9 +1,8 @@
-#include "godhand/CustomIDPanel.h"
+extern void cIDBase_trans(void *);
 
-/* Draw both displays of the panel. */
 __attribute__((section(".text.func_001F2990")))
-void func_001F2990(CustomIDPanel *self)
+void func_001F2990(char *self)
 {
-    cIDBase_trans(&self->id);
-    cIDBase_trans(&self->id2);
+    cIDBase_trans(self + 0x10);
+    cIDBase_trans(self + 0x930);
 }

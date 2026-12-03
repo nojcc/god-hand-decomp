@@ -1,18 +1,22 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/libio.h"
-#include "godhand/eeKernel.h"
 #include "godhand/sceDma.h"
+#include "godhand/eeKernel.h"
 
+extern void _IO_free_backup_area(int *a0);
 
 /* MATCH via ee-2.9-991111. */
 
 
 __attribute__((section(".text._IO_seekpos")))
-void _IO_seekpos(struct _IO_FILE *fp, int pos, int mode)
+void _IO_seekpos(int *a0, int a1, int a2)
 {
-    if (fp->_IO_save_base != 0)
-        _IO_free_backup_area(fp);
-    ((void (*)(struct _IO_FILE *, int, int))fp->vtable->__seekpos.pfn)(fp, pos, mode);
+    int vt;
+    void (*fn)(int *, int, int);
+    if (a0[9] != 0)
+        _IO_free_backup_area(a0);
+    vt = a0[0x14];
+    fn = (void (*)(int *, int, int))((int *)vt)[0x13];
+    fn(a0, a1, a2);
 }
 
 /* MATCH via ee-2.9-991111. */

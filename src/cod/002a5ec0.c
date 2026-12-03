@@ -11,9 +11,11 @@
 #include "godhand/gameWork.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/ColiseumEmSelect.h"
+#include "godhand/ColiseumBattle.h"
 #include "godhand/cMovie.h"
 #include "godhand/cWorldLight.h"
 #include "godhand/DispMgr.h"
+#include "godhand/cCockLoading.h"
 #include "godhand/cDataManager.h"
 #include "godhand/cScenario.h"
 #include "godhand/cSubScr.h"
@@ -21,6 +23,9 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cEmSetParam.h"
 #include "godhand/cGameLoop.h"
+
+/* Declared in work's headers, not in main's. */
+extern void func_002A94F0(HeapArena *self);
 
 typedef struct PinnedEnt {
     int kind;
@@ -124,7 +129,7 @@ void func_002A5EC0(cGameLoop *self)
     func_003A52F0(D_007474A0.unk5EC, 0, 8);
     if (GAMEWORK_AT(debugFlags) & 0x800) {
         if (D_007474A0.flags & 0x200)
-            Cockpit->nowLoading.unkBE = 0x3101;
+            ((cCockLoading *)Cockpit->nowLoading)->unkBE = 0x3101;
     }
     if (!(GAMEWORK_AT(flags) & 0x4000000))
         self->unk004 = 0;
@@ -274,7 +279,7 @@ void func_002A5EC0(cGameLoop *self)
     if (D_007474A0.room != 0x20)
         Getplayer()->hitFlash = 30.0f;
     if ((D_007474A0.debugFlags & 0x800) && (GAMEWORK_AT(flags) & 0x200))
-        Cockpit->nowLoading.unkBE = -1;
+        ((cCockLoading *)Cockpit->nowLoading)->unkBE = -1;
     GAMEWORK_AT(flags) &= ~0x200;
     GAMEWORK_AT(flags) &= ~0x40;
     GAMEWORK_AT(flags) &= ~0x4000000;

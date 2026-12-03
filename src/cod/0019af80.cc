@@ -1,19 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
-#include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
-#include "godhand/cOmBaseFn.h"
-#include "godhand/cOmEffSlots.h"
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 130 words against retail's 137. */
 
-typedef struct cOm19AF80 {
+#include "godhand/cOmBase.h"
+#include "godhand/cOmBreak.h"
+#include "godhand/cDamageManage.h"
+#include "godhand/cDamageUnit.h"
+
+typedef struct cOm2d {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x600 - 0x5E0];
     cDamageTake *take;                  /* 0x600 */
-} cOm19AF80;
+} cOm2d;
 
-extern const cOmPartGroup D_004258D8[4];
-
+/* A helper, not self->base.partNum in the loop test: the plain read is
+ * 149 words against retail's 137. */
 static __inline__ unsigned char getPartNum(cOmBase *b) { return b->partNum; }
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
@@ -24,10 +28,11 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
     return 0;
 }
 
-/* Initialize a breakable prop: damage-take box, 1 HP, layer visibility
- * (0..1 on, 0x40..0x41 off), and debris part flags for groups 2..3. */
+/* cOm2d's setup: a take box with 1 hit point, layers 0 and 1 shown and 0x40
+ * and 0x41 hidden, and groups 2 and 3 detached from their local and parent
+ * matrices. Returns 1. */
 __attribute__((section(".text.func_0019AF80")))
-int func_0019AF80(cOm19AF80 *self)
+int func_0019AF80(cOm2d *self)
 {
     cVec baseSize;
 

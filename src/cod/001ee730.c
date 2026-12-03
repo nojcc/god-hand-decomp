@@ -1,5 +1,7 @@
 #include "godhand/DogRace.h"
 
+extern void CustomIDWork_SetMoveOffsetPosXSin(
+    void *, int, unsigned short);
 extern void CustomIDWork_ResetMoveOffsetPos(void *);
 
 __attribute__((section(".text.func_001EE730")))

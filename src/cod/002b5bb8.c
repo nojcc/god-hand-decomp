@@ -1,29 +1,25 @@
-/* sn-2.95.3-136 matched TU. */
 #include "godhand/cSnd.h"
-#include "godhand/criStm.h"
-#include "godhand/heapArenaFn.h"
-#include "godhand/cMovie.h"
-
-/* Free a block taken by func_002B5AF8 and clear its slot (a1 is not read). */
 __attribute__((section(".text.FreeEntrySlot_2B5BB8")))
-void FreeEntrySlot_2B5BB8(cMovie *self, int unused, void *block)
+void FreeEntrySlot_2B5BB8(int a0, int a1, int a2)
 {
-    cMovieAlloc *slot = func_002B4FE8(self, block);
-    void *p = slot->block;
-    HeapArena *heap = slot->heap;
-
-    if (p != 0) {
-        cHeap_free(heap, p);
+    int *s0;
+    int v0;
+    int v1;
+    s0 = func_002B4FE8(a0, a2);
+    v0 = s0[0];
+    v1 = s0[1];
+    if (v0 != 0) {
+        cHeap_free(v1, v0);
     }
-    slot->block = 0;
-    slot->heap = 0;
+    s0[0] = 0;
+    s0[1] = 0;
 }
 
 __attribute__((section(".text.ClearStructFields_2C8EB0")))
 void ClearStructFields_2C8EB0(int *a0) {
     a0[0] = 0;
-    func_003A52F0((char *)a0 + 0x4, 0, 0xC);
-    func_003A52F0((char *)a0 + 0x14, 0, 0x80);
+    func_003A52F0((int)((char *)a0 + 0x4), 0, 0xC);
+    func_003A52F0((int)((char *)a0 + 0x14), 0, 0x80);
 }
 
 /* Clears the active flag of a used BGM node and refreshes its state. */

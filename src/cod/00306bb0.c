@@ -8,7 +8,7 @@ int func_00306BB0(EspDataBank *bank, int id)
 {
     EspDataBlock *blk;
     unsigned int i;
-    int res;
+    void *res;
 
     if (id < ESP_BANK_NUM) {
         blk = bank->block[id];
@@ -16,7 +16,7 @@ int func_00306BB0(EspDataBank *bank, int id)
             return 0;
         }
         for (i = 0; i < blk->count; i++) {
-            if (func_00306A48((int)blk, i, &res) != 0 && res != 0) {
+            if (func_00306A48(blk, i, &res) != 0 && res != 0) {
                 bank->res[i] = 0;
             }
         }

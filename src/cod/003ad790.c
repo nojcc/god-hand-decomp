@@ -108,7 +108,6 @@ extern double dpadd(double a, double b);	/* dpadd */
 extern double litodp(int i);			/* litodp */
 extern double sn_log(double x);			/* __ieee754_log */
 
-
 typedef union {
 	double	value;
 	long	bits;

@@ -1,8 +1,8 @@
 #include "godhand/globals.h"
 extern char D_005CAE50[];
 extern int D_007858B8;
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern char D_00785798[];
 
 __attribute__((section(".text.ClearDamageCollAndState_19FD50")))
@@ -10,7 +10,7 @@ void ClearDamageCollAndState_19FD50(void *a0) {
     int v0 = *(int*)((char*)a0 + 0x5B0);
     cDamageUnit *x = *(cDamageUnit **)((char*)a0 + 0x650);
     *(int*)((char*)a0 + 0x5B0) = (v0 & -9) | 4;
-    if (x != 0) cDamageUnit_SetDamageCollActive((cDamageUnit *)x, 0);
+    if (x != 0) cDamageUnit_SetDamageCollActive(x, 0);
     cCollisionScroll_SetCollEnableByName(D_005CAE50, *(double*)((char*)a0 + 0x540), 0);
     ClearStateAndFlag_1C7E08(a0);
 }
@@ -55,7 +55,7 @@ void FreeActorResources_19FF30(void *a0, int a1) {
     *(int **)((char*)a0 + 0x214) = &D_004268C8;
     v1 = *(cDamageTake **)((char*)a0 + 0x600);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int*)((char*)a0 + 0x600) = 0;
     }
     ResetField214FreeField180_1C2820(a0, a1);
@@ -70,6 +70,7 @@ void *GetTypeDescriptorB_1A00D0(void) {
     return &D_00785EC8;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -117,6 +118,7 @@ void *GetTypeDescriptorC_1A0340(void) {
     return &D_00785ED8;
 }
 
+#include "godhand/vu0.h"
 
 
 

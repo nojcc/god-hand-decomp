@@ -1,6 +1,6 @@
 /* sn-2.95.3-136: func_002D3D88, movie player setup: allocate the decoder work, the two stream buffers and
  * the output image, create the player, and attach the effect buffer when the high flag bit is set. */
-#include "godhand/heapArenaFn.h"
+#include "godhand/heapArena.h"
 #include "godhand/criStm.h"
 #include "godhand/cMovie.h"
 #include "godhand/globals.h"
@@ -31,6 +31,7 @@ typedef struct {
     MovieImg img;
 } MovieImgHdr;
 
+extern void *_MemoryAlloc(int size, int align, void *region);
 extern void func_003A5DA0(void *dst, void *src, int n);
 extern int mwPlyCalcWorkCprmSfd(void *cp);
 extern void func_003B0640(void *start, void *end);

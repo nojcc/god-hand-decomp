@@ -1,5 +1,5 @@
 #include "godhand/sndBank.h"
-#include "godhand/criStm.h"
+extern void *func_003A52F0(void *, int, int);
 
 __attribute__((section(".text.func_00375A78")))
 void func_00375A78(short index)

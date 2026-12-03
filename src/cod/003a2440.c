@@ -57,7 +57,6 @@ extern int *Obj0000_Get_D_003FA62C_3A4FB8(void);	/* __errno */
 extern int matherr(void *e);	/* matherr */
 extern int isnanf(float);		/* isnanf  */
 
-
 __attribute__((section(".text.sqrtf")))
 float sqrtf(float x)			/* wrapper sqrtf */
 {

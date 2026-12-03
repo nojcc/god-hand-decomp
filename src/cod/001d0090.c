@@ -1,12 +1,13 @@
 #include "godhand/cObj.h"
 #include "godhand/cGameObj.h"
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/gameWork.h"
 
 extern char *D_00754C38;
 extern char *D_00754C30;
 extern char D_0061B644;
 extern unsigned int D_00747A78;
+extern unsigned short D_00747A50;
+
 __attribute__((section(".text.setColorScrollLayer")))
 void setColorScrollLayer(int id, float r, float g, float b) {
     char **a2;
@@ -182,11 +183,11 @@ void func_001F6C40(int unused, int on) {
 
 
 __attribute__((section(".text.func_00268408")))
-int func_00268408(char *o) {
+int func_00268408(cGameObj *o) {
     int st;
     int a;
 
-    st = *(int *)(o + 0x564);
+    st = o->emNo;
     if (st < 0x20F) {
         return 0;
     }
@@ -195,19 +196,19 @@ int func_00268408(char *o) {
             return 0;
         }
     }
-    a = *(int *)(o + 0x474);
+    a = o->groundKind;
     if (a != 1 && a != 9) {
         return 0;
     }
-    if (D_007474A0.room != 0x700) {
+    if (D_00747A50 != 0x700) {
         return 0;
     }
-    if (0.0f < *(float *)(o + 0x1744)) {
+    if (0.0f < *(float *)((char *)o + 0x1744)) {
         return 0;
     }
-    *(unsigned char *)(o + 0x2F7) = 0;
-    *(unsigned char *)(o + 0x2F4) = 0;
-    *(unsigned char *)(o + 0x2F6) = 0;
-    *(unsigned char *)(o + 0x2F5) = 0x86;
+    o->stepArg = 0;
+    o->mode = 0;
+    o->step = 0;
+    o->phase = 0x86;
     return 1;
 }

@@ -2,8 +2,7 @@
 
 #include "godhand/cDvd.h"
 #include "godhand/cOmBase.h"
-#include "godhand/CustomIDPanel.h"
-#include "godhand/DogRace.h"
+#include "godhand/CustomIDWork.h"
 #include "godhand/globals.h"
 
 extern void *sceSifAllocIopHeap(int size);
@@ -11,8 +10,10 @@ extern int Tramp_sceSifFreeSysMemory_3B5A50(void *p);
 extern int Forward2D2F78_2D3020(int a, int b, int c, int d);
 extern int Obj3290_Tramp_003313E0_9298(void *self);
 extern int Entry_releaseIfReady(void *self);
+extern void SetCustomIDDispOneOrAll_1F29C0(void *self, int sel, int on);
 extern int Rnd(void);
 extern char D_00427CD8[];
+extern void CustomIDWork_SetLocalPosY(CustomIDWork *work, int y);
 
 /* Allocate size bytes on the IOP heap, hand them to Forward2D2F78_2D3020 and store the block in *out on success; free it on failure. */
 __attribute__((section(".text.cSif_allocAndForward")))
@@ -109,10 +110,10 @@ void cOmBase_copyTargetPositions(TrackObj *self) {
     }
 }
 
-/* Hide every work, show works 5 and 6, and show 7..10 too when full is set. */
+/* Hide display 0x12, show displays 5 and 6, and show 7..10 too when full is set. */
 __attribute__((section(".text.CustomID_showDisplays")))
-void CustomID_showDisplays(CustomIDPanel *self, int full) {
-    SetCustomIDDispOneOrAll_1F29C0(self, CIDPANEL_WORK_NUM, 0);
+void CustomID_showDisplays(void *self, int full) {
+    SetCustomIDDispOneOrAll_1F29C0(self, 0x12, 0);
     SetCustomIDDispOneOrAll_1F29C0(self, 5, 1);
     SetCustomIDDispOneOrAll_1F29C0(self, 6, 1);
     if (full != 0) {
@@ -150,15 +151,23 @@ int cOmBase_rollChance(ChanceObj *self, int level) {
 
 typedef struct { int w[5]; } PosTbl;
 
+/* An ID screen with two position elements, at 0x60 and 0x11D0. */
+typedef struct IdPosScreen {
+    char unk000[0x60];
+    CustomIDWork first;                 /* 0x060 */
+    char unk0DC[0x10F4];
+    CustomIDWork second;                /* 0x11D0 */
+} IdPosScreen;
+
 /* Place both elements at the local Y of position idx (0..4). */
 __attribute__((section(".text.CustomID_placeByIndexB")))
-void CustomID_placeByIndexB(DogRaceResult *self, unsigned short idx) {
+void CustomID_placeByIndexB(IdPosScreen *self, unsigned short idx) {
     PosTbl a;
     PosTbl b;
     if (idx < 5) {
         a = *(PosTbl *)D_0042BD40;
-        CustomIDWork_SetLocalPosY(&self->elem[0], a.w[idx]);
+        CustomIDWork_SetLocalPosY(&self->first, a.w[idx]);
         b = *(PosTbl *)D_0042BD58;
-        CustomIDWork_SetLocalPosY(&self->elem[36], b.w[idx]);
+        CustomIDWork_SetLocalPosY(&self->second, b.w[idx]);
     }
 }

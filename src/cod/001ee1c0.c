@@ -1,15 +1,12 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
-#include "godhand/CustomIDWork.h"
-#include "godhand/DogRace.h"
-#include "godhand/cGameObjFn.h"
+#include "godhand/cIDManager.h"
 
-extern int *D_003C2384;
+extern void CustomIDWork_SetDisp(char *p, int v);
 
 __attribute__((section(".text.Add_nullspeed")))
-void Add_nullspeed(void *a0)
+int Add_nullspeed(char *a0)
 {
-    char *p = (char *)a0;
-    sceVu0ApplyMatrix(*(int *)(p + 0xF0), (int)(p + 0x80), (int)(p + 0x330));
+	return sceVu0ApplyMatrix(*(int *)(a0 + 0xF0), (int)(a0 + 0x80), (int)(a0 + 0x330));
 }
 
 __attribute__((section(".text.cIDBase_release")))
@@ -28,26 +25,26 @@ int cIDBase_release(int *a0)
 }
 
 __attribute__((section(".text.SetCustomIDDispOneOrAll_1EE1C0")))
-void SetCustomIDDispOneOrAll_1EE1C0(DogRaceList *self, int id, int on)
+void SetCustomIDDispOneOrAll_1EE1C0(char *a0, int a1, int a2)
 {
     int i;
-    if (on) {
-        if (id == DOGRACE_LIST_ELEM_NUM) {
-            for (i = 0; i < DOGRACE_LIST_ELEM_NUM; i++) {
+    if (a2) {
+        if (a1 == 0x1D) {
+            for (i = 0; i < 0x1D; i++) {
                 if (i != 0)
-                    CustomIDWork_SetDisp(&self->elem[i], 1);
+                    CustomIDWork_SetDisp(a0 + 0x60 + i * 0x7C, 1);
             }
-        } else if (id != 0) {
-            CustomIDWork_SetDisp(&self->elem[id], 1);
+        } else if (a1 != 0) {
+            CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x60), 1);
         }
     } else {
-        if (id == DOGRACE_LIST_ELEM_NUM) {
-            for (i = 0; i < DOGRACE_LIST_ELEM_NUM; i++) {
+        if (a1 == 0x1D) {
+            for (i = 0; i < 0x1D; i++) {
                 if (i != 0)
-                    CustomIDWork_SetDisp(&self->elem[i], 0);
+                    CustomIDWork_SetDisp(a0 + 0x60 + i * 0x7C, 0);
             }
-        } else if (id != 0) {
-            CustomIDWork_SetDisp(&self->elem[id], 0);
+        } else if (a1 != 0) {
+            CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x60), 0);
         }
     }
 }

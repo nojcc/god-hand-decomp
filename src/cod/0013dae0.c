@@ -1,5 +1,5 @@
-#include "godhand/cDamageManage.h"
 #include "godhand/cCoreSave.h"
+#include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 extern int D_00747A84;
 extern char D_007419A0[];

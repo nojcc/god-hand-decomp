@@ -15,7 +15,7 @@
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageUnit.h"
 
-#define COL0E_FLAG2_FAKE    0x100       /* flags2: the object is in the fake state */
+#define COL0E_FLAG2_REAL    0x100       /* flags2: set while not in the fake state; cOl0e_setFake clears it going fake (0x173884..0x173890) and sets it leaving (0x1738C8) */
 #define COL0E_HIT_ACTIVE    0x1         /* cOl0eHit.flags: the hit entry is live */
 
 /* The hit entry the object registered: its flags are at 0x8. */
@@ -27,7 +27,7 @@ typedef struct cOl0eHit {
 typedef struct cOl0e {
     cOmBase base;
     char unk5E0[0x20];
-    cDamageTake *damage;                /* 0x600 */
+    cDamageUnit *damage;                /* 0x600 */
     char unk604[0xD9B - 0x604];
     unsigned char fake;                 /* 0xD9B 1 while in the fake state */
     char unkD9C[0xC];

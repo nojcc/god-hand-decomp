@@ -22,6 +22,9 @@
 #define COBJ_GROUP_4        0x10000000  /* ids 0x500..0x5FF */
 #define COBJ_GROUP_5        0x00800000  /* ids 0x600..0x6FF */
 
+/* cObj.actorId (0x2FE) of the player. */
+#define ACTOR_PLAYER        0x100
+
 /* Bits of cModel.objFlags (0x250) that cObj itself sets. */
 #define COBJ_F_SUSPEND      0x8000      /* the actor is suspended */
 #define COBJ_F_PACK_LOADED  0x2000000   /* the factory loaded the pack itself instead of finding it cached */
@@ -54,6 +57,12 @@ typedef struct cObj cObj;
 #endif
 
 typedef char cObj_size_check[(sizeof(struct cObj) == 0x310) ? 1 : -1];
+
+/* The address an offset word of the data pack points at: the word at
+ * pack + off holds its offset from the pack. obj is any record with the cObj
+ * fields. */
+#define COBJ_PACK_ENTRY(obj, off) \
+    (*(int *)((obj)->pack + (off)) + (int)(obj)->pack)
 
 extern void cObj_setId(struct cObj *self, int id);
 extern void delObj(void *a0);

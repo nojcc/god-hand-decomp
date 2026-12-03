@@ -54,8 +54,6 @@ typedef struct cMovieTrack {
 
 extern void ResHolder_release(cMovieTrack *track);
 
-struct cMovie;
-
 /* The movie calls the scenario's movie object makes: cMovie_Start returns a handle, and the
  * other three take the movie manager (D_005E79D0) and that handle, which they don't read. */
 extern int cMovie_Start(void *mgr, int id, int arg);
@@ -67,61 +65,21 @@ extern void cMovie_Stop(void *mgr, int handle);
  * clears it, so it is volatile. */
 extern volatile int D_003C3CD4;
 
-struct HeapArena;
-
-/* One heap block the movie library took through the allocator hooks; a free slot has block 0. */
-typedef struct cMovieAlloc {
-    void *block;                        /* 0x00 */
-    struct HeapArena *heap;             /* 0x04 the arena it came from */
-} cMovieAlloc;
-
-#define MOVIE_ALLOC_NUM  0x40
-
 typedef struct cMovie {
     cMovieTrack *track;                 /* 0x00 MOVIE_TRACK_NUM entries */
     int player[MOVIE_TRACK_NUM];        /* 0x04 */
-    int count;                          /* 0x10 cleared by MoviePool_init */
-    unsigned char flag;                 /* 0x14 cleared by MoviePool_init */
-    char unk15[3];
+    char unk10[8];
     unsigned int busyMask;              /* 0x18 bit n set while track n plays a flagged clip */
-    cMovieAlloc alloc[MOVIE_ALLOC_NUM]; /* 0x1C */
 } cMovie;
-
-
-/* Set the movie player up: point it at the track table D_005E7E30, clear the
- * counters, hand the movie library a 59.94 fps setup record and the allocator
- * hooks func_002B48A0 and func_002B48C8, then free each track's resource node
- * and clear its player handle. */
-void MoviePool_init(cMovie *self);
-
-/* The slot whose block is `block` (0 finds a free slot), or 0. */
-cMovieAlloc *func_002B4FE8(cMovie *self, void *block);
-/* size bytes, 128-byte aligned, from the first movie arena with room, kept in a free slot. */
-void *func_002B5AF8(cMovie *self, int unused, unsigned int size);
-/* The movie library's allocator hooks on D_005E79D0; the first argument is passed on but not read.
- * The free hook returns whatever its callee leaves in v0. */
-void *func_002B48A0(int unused, unsigned int size);
-int func_002B48C8(int unused, void *block);
 
 /* One clip description in the tables D_005E7BF0 (normal) and D_005E7D10
  * (when D_00747A0C is set), 0x30 bytes each. */
 #define MOVIE_CLIP_LOCK_PAD  0x20       /* flags: hold the pad while the clip plays */
 
 typedef struct cMovieClip {
-    const char *name;                   /* 0x00 cMovieTrack_start copies it into the track */
-    char unk04[0x28];
+    char unk00[0x2C];
     unsigned int flags;                 /* 0x2C */
 } cMovieClip;                           /* 0x30 */
-
-extern cMovieClip D_005E7BF0[];
-extern cMovieClip D_005E7D10[];
-
-/* The first free track (handle 0), or -1 when all MOVIE_TRACK_NUM play. */
-int func_002B4F38(cMovie *self);
-/* The next movie handle from count, skipping 0. */
-int func_002B4F78(cMovie *self);
-/* Start the clip (its name is the first word) on track; 1 on success. */
-int cMovieTrack_start(cMovieTrack *track, const char **clip);
 
 typedef char cMovieTrack_size_check[(sizeof(cMovieTrack) == 0xAC) ? 1 : -1];
 

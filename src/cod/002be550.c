@@ -1,10 +1,3 @@
-/* sn-2.95.3-136 matched TU. */
-#include "godhand/cRelSys.h"
-
-/* Clear the slot. */
+/* func_002BE550 — field setter (auto-decoded leaf). sn-2.95.3-136. */
 __attribute__((section(".text.func_002BE550")))
-cRelSlot *func_002BE550(cRelSlot *self) {
-    self->data = 0;
-    self->ok = 0;
-    return self;
-}
+void* func_002BE550(void*a0){ *(int*)((char*)a0+0x0)=0; *(char*)((char*)a0+0x4)=0; return a0; }

@@ -1,8 +1,12 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 334 words against retail's 339. */
+
 #include "godhand/cOmBase.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/cDamageManage.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
@@ -10,23 +14,13 @@ extern "C" {
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
-typedef struct cOmBreakTwoB {
-    cOmBase base;               /* 0x000 */
-    char unk5E0[0x20];
-    cDamageTake *take[2];       /* 0x600 */
-    cDamageGive *give;          /* 0x608 */
-    char unk60C[0x78C];
-    short unkD98;               /* 0xD98 */
-    short unkD9A;               /* 0xD9A */
-} cOmBreakTwoB;
+extern void CopyVec3ToField30_147C40(float *a0, float *a1);
 
-extern const cOmPartGroup D_00426F30[6];
-extern void CopyVec3ToField30_147C40(void *mtx, void *src);
-
+/* A helper, not self->base.partNum in the loop test: the plain read is
+ * 353 words against retail's 339. */
 static __inline__ unsigned char getPartNum(cOmBase *b) { return b->partNum; }
-static __inline__ int groupFirst(int g) { return D_00426F30[g].first; }
 
-static __inline__ cOmBase *childAtRange(cOmBase *b, const int &idx, int lo)
+static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
     if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
@@ -34,10 +28,11 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, const int &idx, int lo)
     return 0;
 }
 
-/* Initialise a two-support breakable structure (variant B): damage give/take
- * boxes, layer visibility, debris part flags, and group-5 offsets relative to group 2. */
+/* cOm46's setup: a give box on the body (group 2), two take boxes with 1 hit
+ * point each, layers 0..2 shown and 0x40..0x42 hidden, groups 3..5 detached,
+ * and group 5's parts placed relative to group 2. Returns 1. */
 __attribute__((section(".text.func_001A0E98")))
-int func_001A0E98(cOmBreakTwoB *self)
+int func_001A0E98(cOmBreakPart20 *self)
 {
     int g, i;
     unsigned int n, k;
@@ -49,18 +44,18 @@ int func_001A0E98(cOmBreakTwoB *self)
 
         cVec_set4(&size, 10.4f, 0.5f, 2.3f, 1.0f);
         cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
-        self->give = cDamageManage_CreateDamageGive(&D_00574380, 2, (cGameObj *)self);
-        if (self->give != 0) {
-            cOmBase *child = childAtRange(&self->base, groupFirst(2), 0);
+        self->bodyHit = (cDamageUnit *)cDamageManage_CreateDamageGive(&D_00574380, 2, (cGameObj *)self);
+        if (self->bodyHit != 0) {
+            cOmBase *child = childAtRange(&self->base, D_00426F30[2].first, 0);
             {
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->give, (const struct cMatrix *)child->mtx, &ofs, &rot, &size);
-                self->give->kind = 0x53;
-                self->give->power = 10;
-                cDamageUnit_SetDamageCollActive((cDamageUnit *)self->give, 0);
-                self->give->flags |= 1;
+                func_001FD9D8(self->bodyHit, (const struct cMatrix *)child->mtx, &ofs, &rot, &size);
+                self->bodyHit->kind = 0x53;
+                self->bodyHit->power = 10;
+                cDamageUnit_SetDamageCollActive(self->bodyHit, 0);
+                self->bodyHit->flags |= 1;
             }
         }
         {
@@ -73,26 +68,26 @@ int func_001A0E98(cOmBreakTwoB *self)
             cVec_set4(&size1, 2.8f, 1.5f, 0.3f, 1.0f);
             cVec_set4(&ofs0, -2.7f, 0.0f, 1.58f, 1.0f);
             cVec_set4(&ofs1, 3.66f, 0.0f, 1.58f, 1.0f);
-            self->take[0] = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
-            self->take[1] = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
-            if (self->take[0] != 0) {
+            self->partHit[0] = (cDamageUnit *)cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
+            self->partHit[1] = (cDamageUnit *)cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
+            if (self->partHit[0] != 0) {
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->take[0], (const struct cMatrix *)self->base.mtx, &ofs0, &rot, &size0);
-                self->take[0]->flags |= 1;
+                func_001FD9D8(self->partHit[0], (const struct cMatrix *)self->base.mtx, &ofs0, &rot, &size0);
+                self->partHit[0]->flags |= 1;
             }
-            if (self->take[1] != 0) {
+            if (self->partHit[1] != 0) {
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->take[1], (const struct cMatrix *)self->base.mtx, &ofs1, &rot, &size1);
-                self->take[1]->flags |= 1;
+                func_001FD9D8(self->partHit[1], (const struct cMatrix *)self->base.mtx, &ofs1, &rot, &size1);
+                self->partHit[1]->flags |= 1;
             }
         }
     }
-    self->unkD98 = 1;
-    self->unkD9A = 1;
+    self->partHp[0] = 1;
+    self->partHp[1] = 1;
     cOmBase_setMeshDispFromLayer(&self->base, 0, 1);
     cOmBase_setMeshDispFromLayer(&self->base, 1, 1);
     cOmBase_setMeshDispFromLayer(&self->base, 2, 1);
@@ -108,9 +103,10 @@ int func_001A0E98(cOmBreakTwoB *self)
     {
         cVec base;
 
+        /* The count read once: re-read in the loop test it is 16 words off. */
         n = D_00426F30[5].num;
         VU0_SQC2_VF0_MEM(&base, 0);
-        ForwardVec3At30_147C60(&base, childAtRange(&self->base, groupFirst(2), 0)->mtxLocal);
+        ForwardVec3At30_147C60(&base, childAtRange(&self->base, D_00426F30[2].first, 0)->mtxLocal);
         for (k = 0; k < n; k++) {
             cOmBase *child = childAtRange(&self->base, D_00426F30[5].first + k, 0);
             {
@@ -120,6 +116,7 @@ int func_001A0E98(cOmBreakTwoB *self)
 
                 VU0_SQC2_VF0_MEM(&pos, 0);
                 ForwardVec3At30_147C60(&pos, child->mtxLocal);
+                /* pos -= base, copied back by name: retail has no self check, so not CVEC_SET_SUB. */
                 VU0_ZERO_VSUB_XYZ_TO(&diff, 0, &pos, &base);
                 VU0_LQC2(4, &diff, 0);
                 VU0_SQC2_MEM(4, &ret, 0);

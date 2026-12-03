@@ -2,8 +2,6 @@
 #include "godhand/globals.h"
 #include "godhand/eeKernel.h"
 
-#include "godhand/eeKernelFn.h"
-
 extern int iWakeupThread(int id);
 extern char D_0077DF98[];
 

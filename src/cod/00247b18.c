@@ -11,6 +11,7 @@ extern void *Getplayer(void);
 extern int moveMotion(void *a0);
 extern void cEm00_attachToTarget(void *a0, void *a1);
 
+extern void cCamManager_setPartsCamera(void *cam, int mode);
 extern void cPartsCamera_SetParts(void *parts, void *obj, int a2, int a3);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern void ReleaseObj(void *a0);
@@ -29,8 +30,8 @@ __attribute__((section(".text.func_00247B18"))) void func_00247B18(cEm00 *self)
     int spill[2];
     cEffectParam s;
     char *v;
-    cCamManager *base;
-    struct cCamera *parts;
+    char *base;
+    char *parts;
     int nb, b, lim, a2v, a3v;
     float one;
     float *fp;
@@ -54,9 +55,9 @@ __attribute__((section(".text.func_00247B18"))) void func_00247B18(cEm00 *self)
             *(unsigned char *)(s1 + 0x2F6) = *(unsigned char *)(s1 + 0x2F6) + 1;
         case 1:
             *(float *)(s1 + 0x54C) = 3.0f;
-            base = &D_00463050;
+            base = (char *)&D_00463050;
             cCamManager_setPartsCamera(base, 0);
-            parts = &base->partsCam;
+            parts = base + 0x920;
             b = *(unsigned char *)(s1 + 0x2B4);
             spill[0] = b;
             lim = 0x24;

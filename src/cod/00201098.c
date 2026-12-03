@@ -4,6 +4,10 @@
 #include "godhand/cIDBase.h"
 
 
+extern char D_00580D40[];
+extern int FindEntryValue_1FF9C0(char *table, char *name, int *size, char *key);
+extern void *_MemoryAlloc(int size, int align, int a2);
+extern void cDvd_step(cDvd *self);
 /* 2 if id is the running job, 1 if it is queued, 0 if unknown. */
 __attribute__((section(".text.cDvd_Check")))
 int cDvd_Check(cDvd *self, int id)
@@ -127,18 +131,18 @@ void func_002A9708(char *a0) {
 
 /* compiler: sn-2.95.3-136 ; extra keys: none */
 __attribute__((section(".text.cIDBase_stepJitter")))
-void cIDBase_stepJitter(cIDBaseObj *self) {
+void cIDBase_stepJitter(char *a0) {
     int i;
-    cIDBaseEnt *e;
-    if (self->playing == 0) return;
-    for (i = 0; i < self->entNum; i++) {
-        e = &self->ent[i];
-        if (e != 0) {
-            e->jit[0] = e->jit[0] + 1;
-            e->jit[1] = e->jit[1] + 1;
-            e->jit[3] = e->jit[3] + 1;
-            e->jit[4] = e->jit[4] + 1;
-            e->jit[2] = e->jit[2] + 1;
+    char *p;
+    if (*(unsigned char *)(a0 + 0x1C) == 0) return;
+    for (i = 0; i < *(int *)(a0 + 0xC); i++) {
+        p = *(char **)(a0 + 0x4) + i * 0xAC;
+        if (p != 0) {
+            *(unsigned short *)(p + 0xA0) = *(unsigned short *)(p + 0xA0) + 1;
+            *(unsigned short *)(p + 0xA2) = *(unsigned short *)(p + 0xA2) + 1;
+            *(unsigned short *)(p + 0xA6) = *(unsigned short *)(p + 0xA6) + 1;
+            *(unsigned short *)(p + 0xA8) = *(unsigned short *)(p + 0xA8) + 1;
+            *(unsigned short *)(p + 0xA4) = *(unsigned short *)(p + 0xA4) + 1;
         }
     }
 }

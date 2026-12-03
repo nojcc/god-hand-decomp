@@ -5,6 +5,8 @@
 
 extern int cIDBase_release();
 extern void cIDBase_trans(void *self);
+extern int CustomIDWork_SetDisp();
+extern int CustomIDWork_SetNumber();
 
 /* clone */
 
@@ -31,21 +33,21 @@ void func_001ED700(char *a0, int a1, int a2)
 		if (a1 == 0x6) {
 			p = a0 + 0x60;
 			for (i = 0x5; i >= 0; i--) {
-				CustomIDWork_SetDisp((CustomIDWork *)p, 1);
+				CustomIDWork_SetDisp(p, 1);
 				p += 0x7C;
 			}
 		} else {
-			CustomIDWork_SetDisp((CustomIDWork *)(a0 + (a1 * 0x7C + 0x60)), 1);
+			CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x60), 1);
 		}
 	} else {
 		if (a1 == 0x6) {
 			p = a0 + 0x60;
 			for (i = 0x5; i >= 0; i--) {
-				CustomIDWork_SetDisp((CustomIDWork *)p, 0);
+				CustomIDWork_SetDisp(p, 0);
 				p += 0x7C;
 			}
 		} else {
-			CustomIDWork_SetDisp((CustomIDWork *)(a0 + (a1 * 0x7C + 0x60)), 0);
+			CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x60), 0);
 		}
 	}
 }
@@ -84,7 +86,7 @@ void func_001F4758(void *a0) { cIDBase_trans((char *)a0 + 0x10); }
 
 
 __attribute__((section(".text.func_001F4B78")))
-void func_001F4B78(void *a0, int a1) { CustomIDWork_SetNumber((CustomIDWork *)((char *)a0 + 0x158), a1); }
+void func_001F4B78(void *a0) { CustomIDWork_SetNumber((char *)a0 + 0x158); }
 
 /* clone */
 

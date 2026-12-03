@@ -6,6 +6,7 @@
 /* sn-2.95.3-136 matched TU. */
 
 extern int moveMotion(void *a0);
+extern float SetMotionStep(void *a0, float f12);
 extern float capVu0MagnitudeSqXZ(void *a0, void *a1);
 extern int irand(void);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float s);

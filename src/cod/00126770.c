@@ -6,7 +6,6 @@
 #include "godhand/cIDBase.h"
 #include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
-#include "godhand/Poker.h"
 
 /* sn-2.95.3-136 matched TU. */
 
@@ -23,6 +22,7 @@ extern int D_007859B8;
 extern int D_00785878;
 extern void GetOrInitGlobal785878_1B8058(void);
 extern void func_002B64C0(int a0);
+extern void SetCustomIDDispOneOrAll_1DD258(int a0, int a1, int a2);
 extern void cScenario_sleepFrames(int a0);
 extern int cDvd_Check(int a0, int a1);
 extern void func_001FE370(cDamageManage *a0, int a1);
@@ -211,15 +211,15 @@ void func_00143A90(cCockPrintData *self) {
 }
 
 __attribute__((section(".text.func_001DD5A0")))
-void func_001DD5A0(Poker *self, int a1) {
-    SetCustomIDDispOneOrAll_1DD258(self, 0x25, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x26, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x27, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x28, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x29, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x2A, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x2B, a1);
-    SetCustomIDDispOneOrAll_1DD258(self, 0x2C, a1);
+void func_001DD5A0(int a0, int a1) {
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x25, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x26, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x27, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x28, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x29, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x2A, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x2B, a1);
+    SetCustomIDDispOneOrAll_1DD258(a0, 0x2C, a1);
 }
 
 __attribute__((section(".text.cDvd_CheckWaitFrame")))

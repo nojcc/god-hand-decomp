@@ -68,8 +68,7 @@ typedef struct BlackJackCard {
 } BlackJackCard;                        /* 0x8 */
 
 typedef struct BlackJack {
-    int unk0000;                        /* 0x0000 cleared by func_001D4D80 */
-    char unk0004[0x10 - 4];
+    char unk0000[0x10];
     cIDBaseObj id;                      /* 0x0010 the elements' display */
     char unk0058[0x60 - 0x10 - sizeof(cIDBaseObj)];
     CustomIDWork elem[BLACKJACK_ELEM_NUM]; /* 0x0060 */
@@ -96,10 +95,6 @@ typedef struct BlackJack {
 typedef char BlackJack_level_check[((int)&((BlackJack *)0)->level == 0x1630) ? 1 : -1];
 
 extern int D_0042AFE0[BLACKJACK_SUIT_NUM];
-
-/* Step a turning card face up (func_001D6E20) or face down (func_001D6F30). */
-void func_001D6E20(int *a0);
-void func_001D6F30(int *a0);
 
 /* Set the number the bet element (BLACKJACK_ELEM_NUMBER) shows. */
 void CustomIDWork_SetNumber_1D5760(BlackJack *self, int number);

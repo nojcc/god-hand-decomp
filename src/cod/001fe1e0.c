@@ -1,11 +1,8 @@
 /* ee-2.9-991111 matched TU. */
 #include "godhand/cSnd.h"
-#include "godhand/cGameObjFn.h"
-#include "godhand/cDamageManage.h"
-#include "godhand/cMovie.h"
 #include "godhand/FileLoadRec.h"
+#include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
-
 
 __attribute__((section(".text.func_001FE1E0")))
 cDamageGive *func_001FE1E0(cDamageManage *self) {
@@ -54,31 +51,8 @@ char *func_001FE660(void) {
     return 0;
 }
 
-/* Phase 0xC at step 0 or 2 for kinds 0 and 1. */
 __attribute__((section(".text.func_00283378")))
-void func_00283378(cGameObj *self, unsigned char kind)
-{
-    switch (kind) {
-    case 0:
-        self->mode = 0;
-        self->phase = 0xC;
-        self->step = 0;
-        self->stepArg = 0;
-        break;
-    case 1:
-        self->mode = 0;
-        self->phase = 0xC;
-        self->step = 2;
-        self->stepArg = 0;
-        break;
-    default:
-        self->mode = 0;
-        self->phase = 0xC;
-        self->step = 0;
-        self->stepArg = 0;
-        break;
-    }
-}
+void func_00283378(int a0,unsigned char a1){switch(a1){case 0:*(unsigned char*)(a0+0x2F4)=0;*(unsigned char*)(a0+0x2F5)=0xC;*(unsigned char*)(a0+0x2F6)=0;*(unsigned char*)(a0+0x2F7)=0;break;case 1:*(unsigned char*)(a0+0x2F4)=0;*(unsigned char*)(a0+0x2F5)=0xC;*(unsigned char*)(a0+0x2F6)=2;*(unsigned char*)(a0+0x2F7)=0;break;default:*(unsigned char*)(a0+0x2F4)=0;*(unsigned char*)(a0+0x2F5)=0xC;*(unsigned char*)(a0+0x2F6)=0;*(unsigned char*)(a0+0x2F7)=0;break;}}
 
 __attribute__((section(".text.func_00295660")))
 char *func_00295660(char *base) {
@@ -112,19 +86,19 @@ char *func_002A9648(void *unused, char *p, unsigned int n) {
 }
 
 __attribute__((section(".text.func_002B4FE8")))
-cMovieAlloc *func_002B4FE8(cMovie *self, void *block) {
-    cMovieAlloc *p = self->alloc;
-    cMovieAlloc *q = self->alloc;
+char *func_002B4FE8(char *base, int key) {
+    char *p = base + 0x1C;
+    char *q = base + 0x1C;
     int i = 0;
 
     do {
-        if (p->block == block) {
+        if (*(int *)p == key) {
             return q;
         }
         i++;
-        q++;
-        p++;
-    } while (i < MOVIE_ALLOC_NUM);
+        q += 8;
+        p += 8;
+    } while (i < 0x40);
     return 0;
 }
 

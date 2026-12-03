@@ -4,7 +4,8 @@
 #include "godhand/vu0.h"
 #include "godhand/sceVu0.h"
 
-/* Start an effect at pos with the default parameters and the given size. */
+/* Start an effect at pos with the default parameters and the given size;
+ * returns SetEffect's result. */
 __attribute__((section(".text.SetEffectPos")))
 int SetEffectPos(int kind, int id, cObj *owner, const cVec *pos, float size, int handle)
 {

@@ -9,7 +9,6 @@
 #define GODHAND_LIBIO_H
 
 /* _IO_FILE._flags bits. */
-#define _IO_USER_BUF   0x01     /* the reserve area is not the stream's own */
 #define _IO_LINKED     0x80     /* on _IO_list_all */
 #define _IO_IN_BACKUP  0x100    /* the get area is the backup area */
 
@@ -90,8 +89,6 @@ int _IO_switch_to_get_mode(struct _IO_FILE *fp);
 _IO_size_t _IO_default_xsputn(struct _IO_FILE *f, const void *data, _IO_size_t n);
 /* Write to_do bytes of data through the jump table and reset the put area. */
 int _IO_do_write(struct _IO_FILE *fp, const char *data, _IO_size_t to_do);
-/* Flush every line-buffered stream on _IO_list_all. */
-void _IO_flush_all_linebuffered(void);
 /* __overflow: hand ch to the stream's overflow entry. */
 int func_0038C3F0(struct _IO_FILE *f, int ch);
 /* _IO_doallocbuf: give the stream a buffer unless it has one. */
@@ -110,10 +107,5 @@ void _IO_link_in(struct _IO_FILE *fp);
 void _IO_un_link(struct _IO_FILE *fp);
 /* Put c in the put area, or hand it to __overflow when the area is full. */
 int _IO_putc(int c, struct _IO_FILE *fp);
-/* Swap the get area with the backup area (save base and end) and set the flag or clear it. */
-void _IO_switch_to_backup_area(struct _IO_FILE *fp);
-void _IO_switch_to_main_get_area(struct _IO_FILE *fp);
-/* _IO_setb: give the stream the reserve area b..eb, freeing its own old one; a nonzero a marks it the stream's own. */
-void func_0038C768(struct _IO_FILE *f, char *b, char *eb, int a);
 
 #endif

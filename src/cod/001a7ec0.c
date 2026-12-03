@@ -1,12 +1,22 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cMovie.h"
-#include "godhand/regTbl.h"
-#include "godhand/heapArenaFn.h"
 #include "godhand/cE3.h"
 #include "godhand/cOm53.h"
 #include "godhand/cMc.h"
-#include "godhand/player.h"
+
+extern void func_002B4A50(cMovie *self);
+extern void cMovieTrack_stop(cMovieTrack *track);
+extern void cE3_stepMenuClock(cE3 *self);
+extern void cE3_runDemo(cE3 *self);
+extern void KeyStop(void);
+extern void *Getplayer(void);
+extern unsigned int D_00747A84;
+extern void func_0();
+extern char cEvent_nullStr00[];
+extern void func_00394F20(void *dll);
+extern void cHeap_free(void *heap, void *block);
+extern char D_00754230[];
 
 /* 1 while the track holds a player. The unsigned char result is what makes
  * the compiler build the 0/1 with a branch, as retail does. */
@@ -14,15 +24,6 @@ static __inline__ unsigned char cMovieTrack_inUse(cMovieTrack *t) {
     if (t->handle != 0) return 1;
     return 0;
 }
-
-extern void func_002B4A50(cMovie *self);
-extern void cMovieTrack_stop(cMovieTrack *track);
-extern void cE3_stepMenuClock(cE3 *self);
-extern void cE3_runDemo(cE3 *self);
-extern void KeyStop(void);
-extern unsigned int D_00747A84;
-extern void func_0();
-extern char cEvent_nullStr00[];
 
 /* 1 when no track holds a player. */
 __attribute__((section(".text.cMovie_isIdle")))
@@ -82,7 +83,7 @@ void cE3_setEnding(cE3 *self, int kind) {
     SYSFLAG_BELOW(sys, SYS_LOCK_FLAGS) |= SYS_LOCK_MORE_A;
     SYSFLAG_BELOW(sys, SYS_LOCK_FLAGS) |= SYS_LOCK_MORE_B;
     SYSFLAG_BELOW(sys, SYS_MODE_FLAGS) |= SYS_MODE_BIT;
-    Getplayer()->hitFlash = 100.0f;
+    *(float *)((char *)Getplayer() + 0x54C) = 100.0f;
     self->ending = kind;
     self->state = CE3_STATE_DEMO;
 }
@@ -126,7 +127,7 @@ void cMc_DllRelease(cMc *self) {
         self->loaded = 0;
     }
     if (self->dll != 0) {
-        cHeap_free(&D_00754230, self->dll);
+        cHeap_free(D_00754230, self->dll);
         self->dll = 0;
     }
 }

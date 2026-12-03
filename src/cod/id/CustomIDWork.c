@@ -4,12 +4,12 @@
 /* Shows the element when `show` is 1, hides it otherwise. */
 __attribute__((section(".text.CustomIDWork_SetDisp")))
 void CustomIDWork_SetDisp(CustomIDWork *self, int show) {
-    cIDBaseEnt *obj = self->obj;
+    CustomIDObj *obj = self->obj;
     if (obj != 0) {
         if ((show ^ 1) != 0) {
-            obj->flags |= IDENT_FLAG_HIDDEN;
+            obj->flags |= CIDW_OBJ_HIDE;
         } else {
-            obj->flags &= ~IDENT_FLAG_HIDDEN;
+            obj->flags &= ~CIDW_OBJ_HIDE;
         }
     }
 }
@@ -17,7 +17,7 @@ void CustomIDWork_SetDisp(CustomIDWork *self, int show) {
 /* Sets the number the element displays. */
 __attribute__((section(".text.CustomIDWork_SetNumber")))
 void CustomIDWork_SetNumber(CustomIDWork *self, int number) {
-    cIDBaseEnt *obj = self->obj;
+    CustomIDObj *obj = self->obj;
     if (obj != 0) {
         obj->number = number;
     }

@@ -46,11 +46,4 @@ typedef struct SndCurveRef {
     signed char rec;                    /* 0x1E */
 } SndCurveRef;
 
-/* Look up x in the sound's first curve table (hdr->unk08, rec->unk00/unk02)
- * and write the linearly interpolated y to *out. Returns 0 on hit, 1 when the
- * sound has no curve (< 0), or -1 if x < 0 or the curve has no points. */
-int func_003781F8(short x, SndCurveRef *ref, unsigned short *out);
-/* Same lookup against the second curve table (hdr->curveOfs, rec->curveMono/curveStereo). */
-int func_00378398(short x, SndCurveRef *ref, unsigned short *out);
-
 #endif

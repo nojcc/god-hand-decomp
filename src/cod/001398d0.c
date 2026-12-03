@@ -1,16 +1,9 @@
-#include "godhand/cSnd.h"
-#include "godhand/BlackJack.h"
-#include "godhand/criStm.h"
-#include "godhand/seqNode.h"
-#include "godhand/cRelSys.h"
-#include "godhand/Slot2.h"
-#include "godhand/Slot2Fn.h"
 #include "godhand/globals.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/Slot2.h"
 extern int D_007474A0[];
+extern int D_0044CEE8;
 extern int D_007419A0;
 extern int D_0044E090;
-extern int D_0044CEE8;
 
 __attribute__((section(".text.InitObjectFields364_1398D0")))
 void *InitObjectFields364_1398D0(void *a0) {
@@ -46,29 +39,27 @@ void func_001BB508(void *a0) {
 }
 
 __attribute__((section(".text.SetFlagEntries21And22_1D55D0")))
-void SetFlagEntries21And22_1D55D0(BlackJack *self, int a1) {
-    SetFlagOnEntries7C_1D51B8(self, 0x21, a1);
-    SetFlagOnEntries7C_1D51B8(self, 0x22, 1);
+void SetFlagEntries21And22_1D55D0(void *a0, int a1) {
+    SetFlagOnEntries7C_1D51B8(a0, 0x21, a1);
+    SetFlagOnEntries7C_1D51B8(a0, 0x22, 1);
 }
 
 __attribute__((section(".text.SetFlagEntries7And8_1D5610")))
-void SetFlagEntries7And8_1D5610(BlackJack *self, int a1) {
-    SetFlagOnEntries7C_1D51B8(self, 0x7, a1);
-    SetFlagOnEntries7C_1D51B8(self, 0x8, 1);
+void SetFlagEntries7And8_1D5610(void *a0, int a1) {
+    SetFlagOnEntries7C_1D51B8(a0, 0x7, a1);
+    SetFlagOnEntries7C_1D51B8(a0, 0x8, 1);
 }
 
 __attribute__((section(".text.SetFlagEntries5And6_1D5650")))
-void SetFlagEntries5And6_1D5650(BlackJack *self, int a1) {
-    SetFlagOnEntries7C_1D51B8(self, 0x5, a1);
-    SetFlagOnEntries7C_1D51B8(self, 0x6, 1);
+void SetFlagEntries5And6_1D5650(void *a0, int a1) {
+    SetFlagOnEntries7C_1D51B8(a0, 0x5, a1);
+    SetFlagOnEntries7C_1D51B8(a0, 0x6, 1);
 }
 
-#define SLOT2PANEL_CLEAR_SIZE  0x54
-
 __attribute__((section(".text.InitClearStructAndSet_1E79A8")))
-void InitClearStructAndSet_1E79A8(Slot2Panel *self, int id) {
-    func_003A52F0(self, 0, SLOT2PANEL_CLEAR_SIZE);
-    self->unk00 = id;
+void InitClearStructAndSet_1E79A8(int *a0, int a1) {
+    func_003A52F0(a0, 0, 0x54);
+    *a0 = a1;
 }
 
 __attribute__((section(".text.InitStructSubfieldsAndFloat_1E8798")))
@@ -83,7 +74,7 @@ int InitStructSubfieldsAndFloat_1E8798(int a0)
 __attribute__((section(".text.ColiseumEmSelect")))
 int ColiseumEmSelect(int a0)
 {
-    func_003A52F0((void *)a0, 0, 0x54);
+    func_003A52F0(a0, 0, 0x54);
     *(int *)(a0 + 0x54) = 0;
     func_001F45D8(a0 + 0x60);
     return a0;
@@ -111,15 +102,15 @@ int InitVtableEntry_2B8AE0(int a0)
 }
 
 __attribute__((section(".text.SetValueAndValidate_2BE630")))
-unsigned char SetValueAndValidate_2BE630(cRelSlot *slot, void *data)
+unsigned char SetValueAndValidate_2BE630(int *a0, int a1)
 {
 	int r;
-	slot->data = data;
-	r = func_002BE6A0(slot);
-	slot->ok = r;
-	if ((r & 0xFF) == 0)
-		slot->data = 0;
-	return slot->ok;
+	*a0 = a1;
+	r = func_002BE6A0(a0);
+	*(char *)((char *)a0 + 4) = (char)r;
+	if (((unsigned int)r & 0xFF) == 0)
+		*a0 = 0;
+	return *(unsigned char *)((char *)a0 + 4);
 }
 
 __attribute__((section(".text.InitSubBufferPool_2C3280")))
@@ -142,7 +133,7 @@ void InitSubsystemGroup_2CA518(void *a0)
 __attribute__((section(".text.cSndBgmNode_Ctor")))
 void *cSndBgmNode_Ctor(void *a0)
 {
-	Obj0000_Set_Field_80_372C68(a0);
+	int r = Obj0000_Set_Field_80_372C68(a0);
 	*(int **)((char *)a0 + 0x80) = &D_0044CEE8;
 	cSndBgmNode_Init(a0);
 	return a0;

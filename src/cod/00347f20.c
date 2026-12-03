@@ -3,7 +3,6 @@
 #include "godhand/mwsfHn.h"
 #include "godhand/globals.h"
 
-
 void RestartSingleLoop(MwsfHn *mw);
 int func_00348098(MwsfHn *mw);
 

@@ -5,12 +5,12 @@
 #include "godhand/FileLoadRec.h"
 #include "godhand/objFactory.h"
 extern cModelNode *cModel_getMeshPtr(cModel *self, int n);
-extern int cModel_getMeshNum(char *);
+extern int cModel_getMeshNum(cModel *self);
 
 __attribute__((section(".text.func_00312B00")))
 cObj *func_00312B00(int id, int dataId)
 {
-    char *obj;
+    cObj *obj;
     void *d;
     void *r;
     int i;
@@ -49,20 +49,20 @@ cObj *func_00312B00(int id, int dataId)
     }
     if (!obj)
         return 0;
-    obj[0x2FC] = D_003C3D18;
+    obj->unk2FC = D_003C3D18;
     D_003C3D18++;
-    cObj_setId((cObj *)obj, id);
-    *(short *)(obj + 0x300) = id;
+    cObj_setId(obj, id);
+    obj->createId = id;
     if (func_003078E0(id) != -1) {
         d = cDataManager_useDataAddress(&D_005864E0, id);
         if (d) {
-            *(void **)(obj + 0x304) = d;
-            *(void **)(obj + 0x2C8) = &D_00754220;
+            obj->pack = d;
+            obj->arena = &D_00754220;
         } else {
-            r = cDataManager_loadWait(&D_00580D20, *(unsigned short *)(obj + 0x2FE), &D_00754220, 1);
-            *(void **)(obj + 0x2C8) = &D_00754220;
-            *(int *)(obj + 0x250) |= 0x2000000;
-            *(void **)(obj + 0x304) = r;
+            r = cDataManager_loadWait(&D_00580D20, obj->actorId, &D_00754220, 1);
+            obj->arena = &D_00754220;
+            obj->objFlags |= COBJ_F_PACK_LOADED;
+            obj->pack = r;
             if (!r) {
                 delObj(obj);
                 obj = 0;
@@ -71,13 +71,13 @@ cObj *func_00312B00(int id, int dataId)
     } else if (validId(dataId)) {
         d = cDataManager_useDataAddress(&D_005864E0, dataId);
         if (d) {
-            *(void **)(obj + 0x304) = d;
-            *(void **)(obj + 0x2C8) = &D_00754220;
+            obj->pack = d;
+            obj->arena = &D_00754220;
         } else {
             r = cDataManager_loadWait(&D_00580D20, dataId, &D_00754220, 1);
-            *(void **)(obj + 0x2C8) = &D_00754220;
-            *(int *)(obj + 0x250) |= 0x2000000;
-            *(void **)(obj + 0x304) = r;
+            obj->arena = &D_00754220;
+            obj->objFlags |= COBJ_F_PACK_LOADED;
+            obj->pack = r;
             if (!r) {
                 delObj(obj);
                 obj = 0;
@@ -86,9 +86,9 @@ cObj *func_00312B00(int id, int dataId)
     }
     if (obj) {
         /* i steps twice per pass, so only the even meshes get the flag. Retail does the same. */
-        for (i = 0; i < cModel_getMeshNum(obj); i++)
+        for (i = 0; i < cModel_getMeshNum((cModel *)obj); i++)
             *(int *)((char *)cModel_getMeshPtr((cModel *)obj, i++) + 0x380) |= 0x2000;
-        *(int *)(obj + 0x250) |= 0x10000;
+        obj->objFlags |= CMODEL_F_HIDDEN;
     }
-    return (cObj *)obj;
+    return obj;
 }

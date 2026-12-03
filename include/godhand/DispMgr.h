@@ -14,16 +14,12 @@
 
 #include "godhand/cIDBase.h"
 #include "godhand/cIDBaseScreen.h"
-#include "godhand/cCockLoading.h"
-#include "godhand/cCockScroll.h"
 #include "godhand/cCockGetPoint.h"
 #include "godhand/cCockItem.h"
 #include "godhand/cCockPrintData.h"
 #include "godhand/cCockTutorial.h"
+#include "godhand/cCockScroll.h"
 #include "godhand/TrackSet.h"
-#include "godhand/IDPanelScreen.h"
-#include "godhand/cCockBossBar.h"
-#include "godhand/cCockLastBossBar.h"
 
 #define DISPMGR_SLOT_NUM  0x11          /* FindFreeSlotIndex_140C58 stops at 0x11 */
 #define DISPMGR_SLOT_OFS  0x22F0        /* byte offset of slot[0] */
@@ -35,15 +31,11 @@ typedef struct DispMgrSubMethod {
     void (*pfn)(void *self);
 } DispMgrSubMethod;
 
-#define DISPMGR_SUB_RESET  2            /* vtable entry DispMgr_reset calls */
 #define DISPMGR_SUB_HOOK   3            /* vtable entry cCockPlBar_initData calls */
 
 /* The head every registered sub-record shares: its vtable at 0x80. */
 typedef struct DispMgrSub {
-    char unk00[0x75];
-    unsigned char unk75;                /* 0x75 set to 1 by func_001415E8 */
-    unsigned char unk76;                /* 0x76 func_001415E8's value */
-    char unk77[0x80 - 0x77];
+    char unk00[0x80];
     DispMgrSubMethod *vt;               /* 0x80 */
 } DispMgrSub;
 
@@ -69,9 +61,8 @@ typedef struct DispMgrKind7 {
 } DispMgrKind7;                         /* 0xF0 */
 
 typedef struct DispMgr {
-    IDPanelScreen panel;                /* 0x0000 */
-    char unk0390[0x3A0 - sizeof(IDPanelScreen)];
-    cCockLoading nowLoading;            /* 0x03A0 the loading screen record (cNowLoading_setup) */
+    char unk0000[0x3A0];
+    char nowLoading[0x460 - 0x3A0];     /* 0x03A0 the loading screen record (cNowLoading_setup) */
     cCockPlBar plBar;                   /* 0x0460 registered as kind 3 */
     char unk06E0[0xEA0 - 0x6E0];
     cIDBaseScreen screen;               /* 0x0EA0 registered as kind 6; the action-button prompts */
@@ -86,10 +77,9 @@ typedef struct DispMgr {
     char unk1ADC[0x1AE0 - 0x1A20 - sizeof(cCockTutorial)];
     cCockPrintData gold;                /* 0x1AE0 the gold display, registered as kind 17 */
     cCockScroll scroll;                 /* 0x1CB0 the message banner */
-    cCockBossBar bossBar;               /* 0x1DC0 */
+    char unk1DC0[0x1E90 - 0x1DC0];
     TrackSet track;                     /* 0x1E90 */
-    char unk2200[0x2220 - 0x1E90 - sizeof(TrackSet)];
-    cCockLastBossBar lastBossBar;       /* 0x2220 */
+    char unk2200[DISPMGR_SLOT_OFS - 0x1E90 - sizeof(TrackSet)];
     DispMgrSlot slot[DISPMGR_SLOT_NUM]; /* 0x22F0 */
     unsigned char ready;                /* 0x23BC cleared by DispMgr_reset */
 } DispMgr;                              /* 0x23C0 */
@@ -104,16 +94,12 @@ typedef char DispMgr_getPoint_check[((int)&((DispMgr *)0)->getPoint == 0x15C0) ?
 typedef char DispMgr_item_check[((int)&((DispMgr *)0)->item == 0x1910) ? 1 : -1];
 typedef char DispMgr_tutorial_check[((int)&((DispMgr *)0)->tutorial == 0x1A20) ? 1 : -1];
 typedef char DispMgr_gold_check[((int)&((DispMgr *)0)->gold == 0x1AE0) ? 1 : -1];
+typedef char DispMgr_scroll_check[((int)&((DispMgr *)0)->scroll == 0x1CB0) ? 1 : -1];
 typedef char DispMgr_track_check[((int)&((DispMgr *)0)->track == 0x1E90) ? 1 : -1];
 typedef char DispMgr_slot_check[((int)&((DispMgr *)0)->slot == DISPMGR_SLOT_OFS) ? 1 : -1];
-typedef char DispMgr_scroll_check[((int)&((DispMgr *)0)->scroll == 0x1CB0) ? 1 : -1];
-typedef char DispMgr_bossBar_check[((int)&((DispMgr *)0)->bossBar == 0x1DC0) ? 1 : -1];
-typedef char DispMgr_lastBossBar_check[((int)&((DispMgr *)0)->lastBossBar == 0x2220) ? 1 : -1];
 typedef char DispMgr_ready_check[((int)&((DispMgr *)0)->ready == 0x23BC) ? 1 : -1];
 typedef char DispMgr_size_check[(sizeof(DispMgr) == 0x23C0) ? 1 : -1];
 
-/* Register sub of the given kind in the first free slot: 1, or 0 if the table is full. */
-int DispMgr_registerSub(DispMgr *mgr, void *sub, int kind);
 /* Clear the slots, register and set up the sub-records, then reset every registered object. */
 void DispMgr_reset(DispMgr *self);
 /* (assembly; the parameter as its callers pass it) */

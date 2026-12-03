@@ -3,48 +3,15 @@
 #include "godhand/SndEntry.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cModel.h"
-#include "godhand/cVec.h"
-#include "godhand/sceVu0Fn.h"
-#include "godhand/vu0.h"
+#include "godhand/sceVu0.h"
+#include "godhand/globals.h"
 
-typedef struct SndEntryParam {
-    char unk00[0xA];
-    unsigned short dirty;               /* 0x0A */
-    unsigned short unk0C;               /* 0x0C */
-    unsigned short unk0E;               /* 0x0E */
-    short volL;                         /* 0x10 */
-    short volR;                         /* 0x12 */
-    short pitch;                        /* 0x14 */
-    short pan;                          /* 0x16 */
-    char unk18[4];
-    unsigned short unk1C;               /* 0x1C */
-    char unk1E[0xA];
-    unsigned short unk28;               /* 0x28 */
-} SndEntryParam;
-
-extern char D_00747B20[];               /* the hidden-model list */
-extern void cSnd_CalcListenerPanDist(cSndSeVoice *v, cVec *pos, short *dist, short *pan);
-extern int UpdateEntryVolume_3751B8(SndEntryParam *e, short dist);
-extern int UpdateEntryParams_3752A0(SndEntryParam *e, short pan);
-extern int AddSoundEntry_374F30(int handle, SndEntryParam *e);
-extern int func_00308DA8(int self, int a1, int a2);
-
-static __inline__ cVec *cSnd_copyVecArg(cVec *dst, const void *src)
-{
-    VU0_LQC2_SQC2_MEM(4, dst, src);
-    return dst;
-}
-
-/* The sound system object. */
-static __inline__ cSnd *sndSys(void)
-{
-    return &D_005FEE00;
-}
+extern int func_00308DA8(void *ignore, cVec *from, cVec *to);
 
 /* Turns the voice's state into driver parameters for this frame: follows its
  * object, sets volume and pan from the listener, applies the quiet and
  * occlusion scales, then eases the values towards the ones last sent and
- * queues the entry. Returns 0 when the driver refuses a value, else 1 (also
+ * queues the entry. Returns 0 when the driver refuses a value or no driver node is free, else 1 (also
  * when nothing changed). */
 __attribute__((section(".text.func_002CEA00")))
 int func_002CEA00(cSndSeVoice *v, SndEntryParam *e)
@@ -103,24 +70,24 @@ int func_002CEA00(cSndSeVoice *v, SndEntryParam *e)
     /* Retail reads stateFlags with optFlags as one doubleword here and at the
      * 0x600000000 test below (ld 0x18 at 0x2CEBA4, 0x2CECAC) and as words
      * elsewhere (lw 0x18, lw 0x1C), so both fields stay words. A word read
-     * here: 4 words differ; v->optFlags & 6 below: 404 vs 406 words. */
+     * here: 4 words off; v->optFlags & 6 below: 404 words against 406, 9 off. */
     if ((*(unsigned long *)&v->stateFlags & 0x80004L) == 4) {
-        e->volL = (int)(e->volL * sndSys()->f64);
-        e->volR = (int)(e->volR * sndSys()->f64);
+        e->volL = (e->volL * sndSys()->f64);
+        e->volR = (e->volR * sndSys()->f64);
         e->dirty |= 0xB;
         v->flags |= 2;
     }
     if (v->stateFlags & 0x20) {
-        e->volL = (int)(e->volL * sndSys()->f70);
-        e->volR = (int)(e->volR * sndSys()->f70);
+        e->volL = (e->volL * sndSys()->f70);
+        e->volR = (e->volR * sndSys()->f70);
         e->dirty |= 0xB;
         v->flags |= 2;
     }
     if (v->stateFlags & 0x10000) {
         e->unk1C -= 0xF00;
         if (v->optFlags & 2) {
-            e->volL = (int)(e->volL * 1.4f);
-            e->volR = (int)(e->volR * 1.4f);
+            e->volL = (e->volL * 1.4f);
+            e->volR = (e->volR * 1.4f);
         }
         if (v->optFlags & 4) {
             e->volL = 0;
@@ -140,12 +107,11 @@ int func_002CEA00(cSndSeVoice *v, SndEntryParam *e)
         cVec from;
         cVec to;
 
-        if (func_00308DA8((int)D_00747B20,
-                          (int)cSnd_copyVecArg(&from, v->pos),
-                          (int)cSnd_copyVecArg(&to, &sndSys()->listenPos)) != 0) {
-            e->volL = (int)(e->volL * 0.3f);
+        if (func_00308DA8(D_00747B20, copyVecArg(&from, v->pos),
+                          copyVecArg(&to, &sndSys()->listenPos)) != 0) {
+            e->volL = (e->volL * 0.3f);
             v->curVolL = e->volL;
-            e->volR = (int)(e->volR * 0.3f);
+            e->volR = (e->volR * 0.3f);
             v->curVolR = e->volR;
             e->dirty |= 0xB;
             v->flags |= 2;
@@ -186,7 +152,7 @@ int func_002CEA00(cSndSeVoice *v, SndEntryParam *e)
         e->pan += 360;
     }
     {
-        int panDiff = e->pan - v->curPan;
+        int panDiff = e->pan - v->curPan; /* its own local; reusing d is 4 words off */
         if ((panDiff < 0 ? -panDiff : panDiff) >= 13) {
             e->pan = panDiff < 0 ? v->curPan - 12 : v->curPan + 12;
         }

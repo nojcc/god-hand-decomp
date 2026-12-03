@@ -1,12 +1,11 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cSnd.h"
-#include "godhand/sceVu0Fn.h"
 #include "godhand/globals.h"
+#include "godhand/sceVu0.h"
 
-extern cSndSeEntry *cSnd_GetSeData(cSnd *self, int slot);
-extern void cSndSeVoice_Unlink(cSndSeVoice *voice);
-
+extern void cSndSeVoice_Unlink(cSndSeVoice *v);
+extern cSndSeEntry *cSnd_GetSeData(cSnd *self, int idx);
 
 /* Starts a free voice with the given key pair and ids, at the global origin. */
 __attribute__((section(".text.cSndSeVoice_StartAtOrigin")))
@@ -27,8 +26,6 @@ int cSndSeVoice_StartAtOrigin(cSndSeVoice *v, short key0, short key1, short idA,
 }
 
 #define OBJ_MTX_OFFSET 0xF0
-
-
 
 /* Detaches a voice from the object it follows, first copying the object's position unless the voice is live (flag 1).
    The flag byte is read as ((unsigned char)flags ^ 1) & 1; the plain !(flags & 1) gives different bytes. */

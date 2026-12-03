@@ -1,6 +1,5 @@
 /* ee-2.9-991111 matched TU. */
 #include "godhand/sceDma.h"
-#include "godhand/eeKernelFn.h"
 #include "godhand/globals.h"
 
 __attribute__((section(".text.WaitDma")))

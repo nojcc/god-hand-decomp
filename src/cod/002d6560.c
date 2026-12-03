@@ -3,9 +3,9 @@
 __attribute__((section(".text.CustomIDWork_SetMessNo")))
 void CustomIDWork_SetMessNo(CustomIDWork *self, int messNo)
 {
-    cIDBaseEnt *obj = self->obj;
+    CustomIDObj *obj = self->obj;
 
     if (obj) {
-        obj->msg = messNo;
+        obj->messNo = messNo;
     }
 }

@@ -1,7 +1,6 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/globals.h"
 
-
 __attribute__((section(".text.ADXB_DecodeHeaderAc3")))
 int ADXB_DecodeHeaderAc3(char *p) {
     if (*(int *)(p + 0xC0) == 0) {

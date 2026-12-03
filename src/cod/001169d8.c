@@ -1,19 +1,26 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cActionButton.h"
-#include "godhand/espSys.h"
 #include "godhand/cOmBase.h"
-#include "godhand/cEm00Fn.h"
+#include "godhand/cEm00.h"
 #include "godhand/vu0.h"
-#include "godhand/gameWork.h"
 
 extern void func_001CFE88(void *weapon, int arg);
+extern unsigned short D_00747A50;
 extern char D_005FEA60[];
 extern int FindEntityAtPosition_2C2638(void *mgr, cVec *pos, cVec *center, float *extent);
 
+/* The enemy record: the number at 0x564 and the weapon handle array at 0x710. */
+typedef struct EmWeaponHolder {
+    char unk000[0x564];
+    int emNo;                           /* 0x564 */
+    char unk568[0x1A8];
+    void *weapon[EM_WEAPON_NUM];        /* 0x710 weapon handles, 0 = empty slot */
+} EmWeaponHolder;
+
 /* Enemy 0x211: drop up to `count` of its held weapons, in slot order, and forget their handles. */
 __attribute__((section(".text.EmWeaponHolder_dropWeapons")))
-void EmWeaponHolder_dropWeapons(cEm00 *self, unsigned int count, int arg)
+void EmWeaponHolder_dropWeapons(EmWeaponHolder *self, unsigned int count, int arg)
 {
     unsigned int i;
     unsigned int dropped;
@@ -23,10 +30,10 @@ void EmWeaponHolder_dropWeapons(cEm00 *self, unsigned int count, int arg)
         dropped = 0;
         if (count != 0) {
             do {
-                if (self->heldWeapon[i] != 0) {
+                if (self->weapon[i] != 0) {
                     dropped++;
-                    func_001CFE88(self->heldWeapon[i], arg);
-                    self->heldWeapon[i] = 0;
+                    func_001CFE88(self->weapon[i], arg);
+                    self->weapon[i] = 0;
                 }
                 i++;
             } while (i < EM_WEAPON_NUM && dropped < count);
@@ -100,7 +107,6 @@ enum PartKind {
 
 extern int PartHolder_markIfSequence(PartHolder *self);
 
-
 extern int SlotObj_markIfBothKinds(PartHolder *self);
 extern int PartHolder_markIfFound(PartHolder *self);
 
@@ -130,7 +136,7 @@ int PartHolder_classify(PartHolder *self)
     return PART_KIND_NONE;
 }
 
-#define EM_MODE_ROOM_HIT  0x700         /* room id this probe runs in */
+#define EM_MODE_ROOM_HIT  0x700         /* D_00747A50 value this probe runs in */
 #define EM_PHASE_HIT_AIM  0x37
 
 /* In room mode 0x700, look for a hit unit at the enemy's position unless
@@ -143,7 +149,7 @@ int cEm00_startRoomHitAim(cEm00 *self)
     float extent;
 
     VU0_SQC2_VF0(&center, 0);
-    if (D_007474A0.room != EM_MODE_ROOM_HIT)
+    if (D_00747A50 != EM_MODE_ROOM_HIT)
         return 0;
     if (FindEntityAtPosition_2C2638(D_005FEA60, self->pos, &center, &extent) == 0)
         return 0;
@@ -178,7 +184,6 @@ typedef struct ScriptRun {
 #define STEP_DONE     2
 
 extern void *D_003C23A4;                /* script manager */
-
 
 extern void func_002B4768(ScriptRun *run, int *time, ScriptCmd **cmd);
 
@@ -216,6 +221,7 @@ typedef struct UvScroll {
     float dv;                           /* 0x2C4 per-call step of v */
 } UvScroll;
 
+extern void func_002FBED0(UvScroll *self);
 
 /* Step u and v by their speeds, fold both back into -2..2, then run the base update. */
 __attribute__((section(".text.UvScroll_step")))
@@ -231,5 +237,5 @@ void UvScroll_step(UvScroll *self)
         self->u += UV_WRAP;
     if (self->v < -UV_WRAP)
         self->v += UV_WRAP;
-    func_002FBED0((EspAnim *)self);
+    func_002FBED0(self);
 }

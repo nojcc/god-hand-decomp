@@ -34,6 +34,8 @@ void func_0014B9A0(cModel *self, cModelNode *node, short id)
     char *w;
     char *pkt;
     char *m;
+    char *v8;
+    char *v9;
     char *vC;
     char *vD;
     int bit;

@@ -1,6 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
 #include "godhand/cEmManage.h"
+#include "godhand/gameWork.h"
 #include "godhand/vu0.h"
 #include "godhand/capVu0.h"
 #include "godhand/cCamera.h"
@@ -8,15 +9,12 @@
 #include "godhand/rand.h"
 #include "godhand/sceVu0.h"
 
-/* Current room id (GameWork.room at D_007474A0+0x5B0); no header owns D_00747A50. */
-extern unsigned short D_00747A50;
-
 #define SPAWN_EM_NO      0x278
 #define SPAWN_BLOCK_EM   0x20F          /* no copy while an enemy with this number is listed */
 #define SPAWN_FLAGS      0x4000000
 #define SPAWN_APP        0xD
-#define ROOM_RAND        0x40           /* D_00747A50: room where the copy appears at a random offset */
-#define ROOM_FIXED       0x303          /* D_00747A50: room where it appears at a fixed point */
+#define ROOM_RAND        0x40           /* room where the copy appears at a random offset */
+#define ROOM_FIXED       0x303          /* room where it appears at a fixed point */
 
 /* Stack frame in retail's order: rot matrix, spawn base, direction, return slot, temp, entry data. */
 typedef struct SpawnFrame {
@@ -45,7 +43,7 @@ void func_00260438(cEm00 *self)
     SpawnFrame f;
     float ang;
 
-    /* XOR form matches retail xori + bnez; plain != differs by 10 words. */
+    /* XOR form for retail's xori + bnez; a plain != is 3 words off. */
     if ((self->emNo ^ SPAWN_EM_NO) != 0) {
         return;
     }
@@ -54,8 +52,8 @@ void func_00260438(cEm00 *self)
         return;
     }
     VU0_SQC2_VF0_MEM(&f.pos, 0);
-    /* Switch with default first matches retail's beq chain; if/else differs by 108 words. */
-    switch (D_00747A50) {
+    /* Switch with default first for retail's beq chain; an if/else chain is 132 words, 50 off. */
+    switch (D_007474A0.room) {
     default:
         MtxInitRotY(f.mtx, self->rot.y);
         f.pos.x = 0.0f;
@@ -76,7 +74,8 @@ void func_00260438(cEm00 *self)
         break;
     }
     VU0_SQC2_VF0_MEM(&f.dir, 0);
-    /* Bind a, t, b and split the vsub so lw(self->pos) precedes addiu(&f.diff) and addiu(&f.pos). */
+    /* a, t and b bound so lw(self->pos) comes before addiu(&f.diff) and addiu(&f.pos); the vsub
+     * written on the fields by name is 9 words off. */
     {
         cVec *a = self->pos;
         cVec *t = &f.diff;
@@ -93,20 +92,23 @@ void func_00260438(cEm00 *self)
     f.dir.x = f.work.x;
     f.dir.y = f.work.y;
     f.dir.z = f.work.z;
-    /* Compute ang before SET_EM_DATA_init and store pos x, z, y to keep retail's schedule. */
+    /* ang before SET_EM_DATA_init (after it: 21 words off) and pos stored x, z, y (x, y, z: 5 off),
+     * as retail schedules them. */
     ang = capVu0Atan2(f.dir.x, f.dir.z);
     SET_EM_DATA_init(&f.data);
     f.data.objId = self->actorId;
     f.data.pos.x = f.pos.x;
     f.data.pos.z = f.pos.z;
     f.data.pos.y = f.pos.y + 5.0f;
+    /* rot is stored twice, as retail does; one store of Adjust_theta(ang) is 16 words off */
     f.data.rot = ang;
     f.data.rot = Adjust_theta(f.data.rot);
     f.data.flags = SPAWN_FLAGS;
     f.data.appPattern = SPAWN_APP;
-    f.data.seBank = SPAWN_BLOCK_EM;
+    f.data.seBank = SPAWN_BLOCK_EM;     /* 0x28 holds an emNo; renaming seBank is its own change */
     f.data.seNo = 0;
-    /* Retail writes entryNo = EM_ENTRY_NONE again after SET_EM_DATA_init (0x2605C4, 0x260620). */
+    /* Retail writes entryNo = EM_ENTRY_NONE again after SET_EM_DATA_init (0x2605C4, 0x260620);
+     * one store is 36 words off. */
     f.data.entryNo = EM_ENTRY_NONE;
     cEmManage_EntryEm(&D_005864F0, &f.data, 0, self);
 }

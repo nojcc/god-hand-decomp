@@ -1,13 +1,14 @@
 /* sn-2.95.3-136 */
 #include "godhand/cObj.h"
 #include "godhand/criStm.h"
-#include "godhand/heapArenaFn.h"
+#include "godhand/heapArena.h"
 #include "godhand/vu0.h"
-#include "godhand/vtables.h"
 #include "godhand/objFactory.h"
 
 #define OBJ_ALIGN  0x10
 
+extern cVtEnt D_00450CE8[];
+extern void *_MemoryAlloc(int a0, int a1, int a2);
 extern cObj *cObj__ctor(cObj *self);
 
 /* Allocate one from the D_00754C20 arena and construct it; 0 when the arena
@@ -17,7 +18,7 @@ cObjVec2 *func_00312E88(void)
 {
     cObjVec2 *self;
 
-    self = _MemoryAlloc(sizeof(cObjVec2), OBJ_ALIGN, &D_00754C20);
+    self = _MemoryAlloc(sizeof(cObjVec2), OBJ_ALIGN, (int)&D_00754C20);
     if (self == 0) {
         return 0;
     }

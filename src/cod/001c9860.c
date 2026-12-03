@@ -2,18 +2,17 @@
  * timer, run the current phase handler, update the model, keep the follow positions in step and
  * die when the object falls out of the stage. */
 #include "godhand/cEmManage.h"
-#include "godhand/cOmBase.h"
 extern int ClearField5B4IfFlagUnset_1B76B0(void *a0);
 extern void cModel_ScrollTexture(void *a0, float f);
 extern void func_001CF3A8(char *self);
-extern void cOmBase_dieCommon(cOmBase *self);
+extern void cModel_calcParts(void *a0);
+extern void cOmBase_dieCommon(void *a0);
 
 #include "godhand/cModel.h"
 #include "godhand/emPhaseTable.h"
 #include "godhand/cDamageGive.h"
 #include "godhand/cOmHitVolumeSetup.h"
 #include "godhand/vecInline.h"
-#include "godhand/cDamageUnitFn.h"
 
 /* A gimmick with two damage-give volumes that are parked every frame before its phase runs. */
 typedef struct cOmFallGimmick {
@@ -21,8 +20,8 @@ typedef struct cOmFallGimmick {
     char unk5E0[0x600 - 0x5E0];
     int unk600;                         /* 0x600 0 lets the object die when it falls below y -1000 */
     char unk604[0x650 - 0x604];
-    cDamageGive *give0;                 /* 0x650 */
-    char unk654[0x4];
+    cDamageGive *give;                  /* 0x650 */
+    int giveNode;                       /* 0x654 its collision node id */
     cDamageGive *give1;                 /* 0x658 */
     char unk65C[0x664 - 0x65C];
     char unk664;                        /* 0x664 cleared every frame */
@@ -39,10 +38,10 @@ void func_001C9860(cOmFallGimmick *self)
 
     if (ClearField5B4IfFlagUnset_1B76B0(self) == 0)
         return;
-    if (self->give0 != 0) {
-        self->give0->kind = 0;
-        self->give0->power = 0;
-        cDamageUnit_SetDamageCollActive((cDamageUnit *)self->give0, 0);
+    if (self->give != 0) {
+        self->give->kind = 0;
+        self->give->power = 0;
+        cDamageUnit_SetDamageCollActive((cDamageUnit *)self->give, 0);
     }
     if (self->give1 != 0) {
         self->give1->kind = 0;
@@ -58,12 +57,12 @@ void func_001C9860(cOmFallGimmick *self)
 
     cModel_ScrollTexture(self, self->base.speedRate);
     func_001CF3A8((char *)self);
-    cModel_calcParts((cModel *)self);
+    cModel_calcParts(self);
 
     vec3_copy(&self->base.posA.x, &self->base.pos->x);
     vec3_copy(&self->base.posB.x, &self->base.rot.x);
     if (self->unk600 == 0 && self->base.pos->y < -1000.0f)
-        cOmBase_dieCommon(&self->base);
+        cOmBase_dieCommon(self);
     if (self->base.actorId == 0x390)
         self->unk668 = 0x3E7;
 }

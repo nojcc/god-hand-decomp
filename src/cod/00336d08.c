@@ -1,5 +1,5 @@
-#include "godhand/globals.h"
 /* cygnus-2.96: ADXT_SetOutPos, sets the decoder's output callback once the stream is running. */
+#include "godhand/globals.h"
 typedef struct {
     char pad0[0xE8];
     void *dec;     /* 0xE8 */

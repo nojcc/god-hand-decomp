@@ -1,11 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
 
-#include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnit.h"
 #include "godhand/cOmDamageBox.h"
 #include "godhand/player.h"
-
-extern int func_001B6FB8(cOmDamageBox *self);    /* cOmBase constructor step */
+#include "godhand/cDamageManage.h"
 
 /* Set up a 0.872 x 1.34 damage-take cylinder and a radius 2.5 damage-give sphere sized by the player's power, 50 hit points, and flag every piece. */
 __attribute__((section(".text.cOmDamageBox_setupGuard")))
@@ -23,7 +20,7 @@ int cOmDamageBox_setupGuard(cOmDamageBox *em)
     cOmBreakPiece *pieceA;
     cOmBreakPiece *pieceB;
 
-    func_001B6FB8(em);
+    func_001B6FB8(&em->base);
     ofs = &v[2];
     v[0].x = 0.872f;
     v[0].y = 1.34f;

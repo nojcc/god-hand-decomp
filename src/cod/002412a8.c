@@ -4,6 +4,7 @@
 /* sn-2.95.3-136 matched TU. */
 
 extern unsigned char D_005864F0[];
+extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
 extern void cObjBase_addNullSpeed(void *a0, float f);
 

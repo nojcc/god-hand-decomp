@@ -1,7 +1,6 @@
 /* TU: cDamageManage [battle] - recovered C++ class. */
 #include "godhand/cDamageManage.h"
 
-/* A give record for owner, set up for kind; 0 when the setup fails. */
 __attribute__((section(".text.cDamageManage_CreateDamageGive")))
 cDamageGive *cDamageManage_CreateDamageGive(cDamageManage *self, int kind, struct cGameObj *owner) {
     cDamageGive *p = func_001FE1E0(self);
@@ -10,7 +9,6 @@ cDamageGive *cDamageManage_CreateDamageGive(cDamageManage *self, int kind, struc
     return p;
 }
 
-/* Release give's volumes and reset it; 0 when give is 0. */
 __attribute__((section(".text.cDamageManage_ReleaseDamageGive")))
 int cDamageManage_ReleaseDamageGive(cDamageManage *self, cDamageGive *give) {
     if (give == 0) {

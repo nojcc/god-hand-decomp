@@ -9,10 +9,6 @@
 #ifndef GODHAND_IOPREQ_H
 #define GODHAND_IOPREQ_H
 
-/* IopReq.devtype */
-#define SRD_DEV_DVD     1
-#define SRD_DEV_HOST    2
-
 /* IopReq.state */
 #define SRD_STAT_IDLE   0
 #define SRD_STAT_REQ    1       /* filled in, not started */
@@ -22,7 +18,7 @@
 
 typedef struct IopReq {
     signed char used;           /* 0x00 1 while SRD_Create has handed it out */
-    signed char devtype;        /* 0x01 SRD_DEV_* */
+    signed char devtype;        /* 0x01 1 DVD, 2 host file */
     signed char state;          /* 0x02 SRD_STAT_* */
     char unk03;
     int break_flg;              /* 0x04 1 asks the server to cancel the read */
@@ -38,17 +34,14 @@ typedef struct IopReq {
 } IopReq;
 typedef char IopReq_size_check[(sizeof(IopReq) == 0x38) ? 1 : -1];
 
-/* SRD settings, set in data and only read. */
-extern int D_003D8458;              /* 1: the CD error poll runs inside the SRD lock */
-extern int D_003D845C;              /* nonzero: poll the CD error status while a read runs */
-
 /* SRD counters and flags. The user thread (dvCi/htCi requests, SRD_WaitComplete)
  * and the file-system server (adxt_ExecFsSvr) both step the request: each takes
  * the SVM_TestAndSet lock D_003D844C first, and func_00331BF0 spins until the
- * other thread clears it, so these words change under the reader. */
+ * other thread clears it, so these words change under the reader.
+ * Plain, D_003D8464 gives 120 vs 122 words in func_00331718 and D_003D8468
+ * 3 differing words in srd_exec_hst. */
 extern volatile int D_003D8464;     /* 1 while func_003315D8 is inside the CD error poll */
 extern volatile int D_003D8468;     /* reads started */
-extern volatile int D_003D8494;     /* last CD error status */
 
 /* Poll the CD error status while a DVD read runs; 1 after a hard error. */
 int func_003315D8(IopReq *req);

@@ -22,8 +22,7 @@
 #define POKER_CARD_RESET 0x9    /* BlackJackCard.flags of every card after a deck reset */
 
 typedef struct Poker {
-    int unk0000;                        /* 0x0000 cleared by func_001DD068 */
-    char unk0004[0x10 - 4];
+    char unk0000[0x10];
     cIDBaseObj id;                      /* 0x0010 the elements' display */
     char unk0058[0x60 - 0x10 - sizeof(cIDBaseObj)];
     CustomIDWork elem[POKER_ELEM_NUM];  /* 0x0060 */
@@ -128,49 +127,6 @@ static __inline__ unsigned char Poker_tick(int *timer)
     return 0;
 }
 
-/* Load the table's ID data file (set 0x12) from disc, then set up the ID screen and the panel. */
-void IdScreen_loadIdData(Poker *self);
-/* Move the display and the panel. */
-void PokerId_Move(Poker *self);
-/* Draw the panel and the display, then the table's sprites. */
-void PokerId__Trans(Poker *self);
-/* The methods on the display at the start of the table. */
-/* Clear word 0, construct the ID base and the 77 elements; returns self. */
-Poker *func_001DD068(Poker *self);
-/* Construct the display and the panel, clear word 0x2E50; returns p. */
-void *func_001DF858(char *p);
-/* Release, move or draw the ID base (func_001DD1A0 runs the elements first). */
-void func_001DD180(Poker *self);
-void func_001DD1A0(Poker *self);
-void func_001DD1F8(Poker *self);
-/* Set element 0x12's (CustomIDWork_SetNumber_1DD218) or element 0x10's (func_001DD238) number. */
-void CustomIDWork_SetNumber_1DD218(Poker *self, int a1);
-void func_001DD238(Poker *self, int number);
-/* Show (a2 set) or hide element a1; a1 POKER_ELEM_NUM means every element but 0. */
-void SetCustomIDDispOneOrAll_1DD258(Poker *self, int a1, int a2);
-/* Show or hide elements 0x25..0x2C. */
-void func_001DD5A0(Poker *self, int a1);
-/* Set the number of the element table D_0042B5B0 maps slot a1 (0..7) to. */
-void SetCustomIDNumberIndexed_1DD648(Poker *self, unsigned int a1, int a2);
-/* Set the score element's number and shift it left by its digit count. */
-void CustomIDOwner_setScoreNumber(Poker *self, int number);
-/* Switch three entry groups for menu state a1. */
-void func_001DD770(Poker *self, unsigned char a1);
-void func_001DD840(Poker *self, unsigned char a1);
-void func_001DD910(Poker *self, unsigned char a1);
-void func_001DD9E0(Poker *self, unsigned char a1);
-/* Show or hide the element D_0042B5D0 maps slot a1 (0..4) to. */
-void func_001DDAB0(Poker *self, unsigned char a1, int a2);
-/* Switch the two elements D_0042B600 gives slot a1 (0..4) for state a2. */
-void func_001DDDB0(Poker *self, unsigned char a1, unsigned char a2);
-/* Start or stop the sideways wobble of element 0x2D. */
-void func_001DE050(Poker *self, int enabled);
-/* Slide element 0x3E for state mode of panel sel. */
-void func_001DE5F8(Poker *self, unsigned char sel, unsigned char mode);
-/* Highlight the element D_0042B698 maps sel (0..7) to and move the marker element 0x1C to it. */
-void func_001DE858(Poker *self, unsigned char sel);
-/* Set the offset of the element D_0042B5D0 maps slot a1 (0..4) to. */
-void func_001DEBF0(Poker *self, unsigned char a1, int a2, int a3);
 /* Set the display's draw mode (cIDBaseObj.mode at 0x56; the definition still takes the table as char *). */
 void SetField_56_1DEBE8(char *a0, int a1);
 /* Put all 52 cards back in the deck face down and empty the hand. */

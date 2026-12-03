@@ -29,7 +29,7 @@ __attribute__((section(".text.func_00173638")))
 void func_00173638(void *a0, int a1) {
     cDamageUnit **ebase = (cDamageUnit **)((char *)a0 + 0x600);
     int *base;
-    if (ebase[a1] != 0) cDamageUnit_SetDamageCollActive((cDamageUnit *)ebase[a1], 0);
+    if (ebase[a1] != 0) cDamageUnit_SetDamageCollActive(ebase[a1], 0);
     base = (int *)((char *)a0 + 0xD90);
     base[(unsigned int)a1 >> 5] |= (unsigned int)0x80000000 >> (a1 & 0x1F);
 }

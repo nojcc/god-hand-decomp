@@ -34,10 +34,9 @@ typedef struct cOmWeapon {
     float fallSpeed;                        /* 0x630 */
     char unk634[0xC];
     cVec vel;                               /* 0x640 launch velocity */
-    struct cDamageGive *give;               /* 0x650 */
-    int giveNode;                           /* 0x654 */
-    struct cDamageGive *give2;              /* 0x658 */
-    char unk65C[4];
+    struct cDamageGive *give;               /* 0x650 the thrown weapon's hit volume */
+    int giveNode;                           /* 0x654 its collision node id */
+    char unk658[0x8];
     float life;                             /* 0x660 frames left before a dropped weapon breaks */
     unsigned char unk664;                   /* 0x664 */
     unsigned char unk665;                   /* 0x665 */
@@ -71,14 +70,14 @@ void Obj1D00_ClearState_9(cOmBase *self);
 void func_001CFB28(cOmWeapon *self, const cVec *vel, struct cGameObj *thrower);
 void func_001D0140(cOmWeapon *self, const cVec *vel, struct cGameObj *thrower);
 void func_001D0240(cOmWeapon *self, const cVec *vel, struct cGameObj *thrower);
+/* Break the weapon into its debris pieces. */
+void cOmWeapon_SetBreak(cOmWeapon *self);
 
 typedef char cOmWeapon_size_check[(sizeof(cOmWeapon) == 0x790) ? 1 : -1];
 
 /* Once per weapon: cast a line from posA to pos and, on a water surface,
  * splash and play the splash sound. */
 void LineObj_checkWaterHit(cOmWeapon *self);
-void func_001C9AF0(cOmWeapon *self);
-void func_001CA238(cOmWeapon *self);
 
 void Obj1D00_SetState6_Variant6_a1(cOmBase *self, int arg);
 void Obj1D00_SetState_6_2_a1(cOmBase *self, int arg);
@@ -90,6 +89,8 @@ void Obj1D00_SetState_7_1A_a1(cOmBase *self, int arg);
 void Obj1D00_SetState_6_A(cOmBase *self);
 void Obj1D00_SetState_7_16(cOmBase *self);
 int Obj1D00_GetField_665(cOmWeapon *self);
+/* Throw a weapon at target with a random arc and spin and enter state 0xC. */
+void func_001CFD60(cOmWeapon *self, int target);
 /* Hand weapon a1 to parent a0 with the hold offsets of type a2 (two loaders with the same table). */
 void SetOrientByType_26AF20(void *a0, int a1, unsigned int a2);
 void cOmWeapon_loadEffectParamsByType(void *a0, int a1, unsigned int a2);

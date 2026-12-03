@@ -2,22 +2,21 @@
 #include "godhand/cArea.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cCamManager.h"
-#include "godhand/heapArena.h"
-#include "godhand/CustomIDWork.h"
 
+extern int __builtin_delete();
+extern int cCamManager_setSubScrCamera();
 
 /* clone */
 
-/* Constructor: no object, every animation stopped. */
-__attribute__((section(".text.CustomIDWork__ctor")))
-CustomIDWork *CustomIDWork__ctor(CustomIDWork *self) {
-    self->unk00 = 0;
-    self->localFlags = 0;
-    self->offsFlags = 0;
-    self->colorFlags = 0;
-    self->scaleFlags = 0;
-    self->obj = 0;
-    return self;
+__attribute__((section(".text.CustomIDWork")))
+int CustomIDWork(int a0) {
+    *(int*)((char*)a0 + 0x0) = 0;
+    *(int*)((char*)a0 + 0x8) = 0;
+    *(int*)((char*)a0 + 0x28) = 0;
+    *(int*)((char*)a0 + 0x48) = 0;
+    *(int*)((char*)a0 + 0x5C) = 0;
+    *(int*)((char*)a0 + 0x4) = 0;
+    return a0;
 }
 
 /* clone */
@@ -40,11 +39,10 @@ void CustomIDWork_SetColorAnimNormal_2D68D8(int a0, int a1, int a2, int a3) {
 /* clone */
 
 
-/* Destructor: frees self when bit 0 of the flags is set. */
 __attribute__((section(".text.CustomIDWork__dtor")))
-void CustomIDWork__dtor(CustomIDWork *self, int flags) {
-    if (flags & 1) {
-        __builtin_delete(self);
+void CustomIDWork__dtor(int a0, int a1) {
+    if (a1 & 1) {
+        __builtin_delete();
     }
 }
 

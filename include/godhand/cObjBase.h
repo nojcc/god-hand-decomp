@@ -76,7 +76,11 @@ static __inline__ void cEffectParam_zero(cVec *v) {
     VU0_SQC2_VF0_MEM(v, 0);
 }
 
-/* The default effect parameters: white, unit scale and size, nothing set. */
+/* The default effect parameters: white, unit scale and size, nothing set.
+ * The words and bytes after size go in field order, as retail stores them at
+ * 0x271810; with unk4C and unk4F stored first that body is 8 words off. The
+ * other users store unk4C and unk4F first in retail and build the same bytes
+ * from either order. */
 static __inline__ void cEffectParam_init(cEffectParam *p)
 {
     cVec_set4(&p->color, 1.0f, 1.0f, 1.0f, 1.0f);

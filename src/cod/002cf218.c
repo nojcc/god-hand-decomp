@@ -3,12 +3,14 @@
 #include "godhand/cSnd.h"
 #include "godhand/cBgmData.h"
 
-extern void cSndBgmNode_FadeOut(cSndBgmNode *node, float time);
-extern void cSndBgmNode_FadeTo(cSndBgmNode *node, float level, float time);
-extern cSndBgmNode *cSnd_FindBgmNode(cSnd *self, int bank, int reqNo);
-
+extern cBgmData *cSnd_GetBgmData(cSnd *, int);
+extern cBgmHead *cBgmData_GetHeadPtr(cBgmData *);
+extern cBgmTbl *cBgmData_GetTblPtr(cBgmData *, int);
+extern void cBgmData_Reset(cBgmData *);
+extern void cSndBgmNode_FadeTo(cSndBgmNode *, float, float);
 extern float GetSequenceBlendWeight_373938(cSndBgmNode *, int);
 extern void UpdateSequenceNodeWeighted_373560(cSndBgmNode *, int, float);
+extern void cSndBgmNode_FadeOut(cSndBgmNode *, float);
 
 __attribute__((section(".text.cSnd_SeCheckParam")))
 int cSnd_SeCheckParam(void *self, short a, short b, int c)
@@ -52,7 +54,7 @@ void cSnd_BgmFadeOutAll(cSnd *self, int bgmPt, int keepReq, float time)
 __attribute__((section(".text.cSnd_BgmEvIsReady")))
 int cSnd_BgmEvIsReady(cSnd *self, int bgmPt, int reqNo)
 {
-    cSndBgmNode *node = cSnd_FindBgmNode(self, bgmPt, reqNo);
+    int node = cSnd_FindBgmNode(self, bgmPt, reqNo);
     if (node != 0 && cSndBgmNode_IsDone(node) == 0)
         return 0;
     return 1;

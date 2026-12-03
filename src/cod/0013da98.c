@@ -6,6 +6,7 @@
 
 extern void MtxInitRotY(void *a0);
 extern void Tramp_func_0030A2B0_001508D8(int, void *, int);
+extern void cIDBase_move(void *p);
 extern void func_001EC088(void *self);
 extern void cTaskWork_exit(void *work);
 
@@ -38,7 +39,7 @@ __attribute__((section(".text.IconScreen_waitChildDone")))
 void IconScreen_waitChildDone(IconScreen *self)
 {
     if (self->child->flags & ICONSCREEN_SUB_FLAG_DONE) {
-        cIDBase_move((cIDBaseObj *)self);
+        cIDBase_move(self);
         self->step++;
     }
 }

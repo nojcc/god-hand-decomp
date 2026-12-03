@@ -1,54 +1,41 @@
-/* cygnus-2.96 */
+/* cygnus-2.96 matched TU. */
 #include "godhand/sfxlib.h"
+#include "godhand/StageBuf.h"
 #include "godhand/globals.h"
 
-/* View of SfxCtx with the two decoder handles; the 0x30 handle is the
- * pointer SFXA_MakeAlpLumiTbl takes. */
-typedef struct SfxOpenView {
-    char pad0[0x24];
-    int dec24;                  /* 0x24 */
-    char pad28[0x8];
-    int *dec30;                 /* 0x30 */
-} SfxOpenView;
+extern int D_003EE338[];                /* [0] open handle count, [1] number of records */
 
-extern unsigned char D_003EE338[];
-extern void *sfx_SearchFreeHn(void);
-extern int func_0035FB78(int ver, int a1, int a2);
-extern void StageBuf_init(void *w, int work, int size);
-extern int func_0035FEF0(void);
-extern int func_0036CAB0(void);
-extern void SFX_Destroy(int a0);
-
-/* Open an SFX handle: take a free slot, check the version and create its two decoders. */
+/* Open an SFX handle: take a free record, check the work size, set the record
+ * up over the work buffer and create its Z and A handles. */
 __attribute__((section(".text.func_0035F970")))
-SfxOpenView *func_0035F970(int work, int ver, int a2, int a3)
+StageBuf *func_0035F970(int work, int size, int a2, int a3)
 {
-    SfxOpenView *s;
-    int h;
-    int h2;
+    StageBuf *hn;
+    void *zhn;
+    void *ahn;
 
-    s = sfx_SearchFreeHn();
-    if (s == 0)
+    hn = sfx_SearchFreeHn();
+    if (hn == 0)
         return 0;
-    if (func_0035FB78(ver, a2, a3) != 1) {
+    if (func_0035FB78(size, a2, a3) != 1) {
         SFXLIB_Error(0, 0, D_00459FE0);
         return 0;
     }
-    StageBuf_init(s, work, ver);
-    h = func_0035FEF0();
-    if (h == 0) {
+    StageBuf_init(hn, work, size);
+    zhn = func_0035FEF0();
+    if (zhn == 0) {
         SFXLIB_Error(0, 0, D_0045A010);
-        SFX_Destroy((int)s);
+        SFX_Destroy((int)hn);
         return 0;
     }
-    s->dec24 = h;
-    h2 = func_0036CAB0();
-    if (h2 == 0) {
+    hn->zhn = zhn;
+    ahn = func_0036CAB0();
+    if (ahn == 0) {
         SFXLIB_Error(0, 0, D_0045A030);
-        SFX_Destroy((int)s);
+        SFX_Destroy((int)hn);
         return 0;
     }
-    (*(int *)D_003EE338)++;
-    s->dec30 = (int *)h2;
-    return s;
+    D_003EE338[0]++;
+    hn->ahn = ahn;
+    return hn;
 }

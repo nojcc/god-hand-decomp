@@ -2,7 +2,6 @@
 
 #include "godhand/cCoreSave.h"
 #include "godhand/sndTiming.h"
-#include "godhand/criStm.h"
 
 
 

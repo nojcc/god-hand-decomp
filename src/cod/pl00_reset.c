@@ -1,42 +1,43 @@
 /* TU: pl00_reset [player] - recovered method extracted to its own TU
    (sn-2.95.3-136 cc1 ICEs on this body inside the full pl00.c). */
-#include "godhand/motion.h"
-#include "godhand/cModel.h"
-#include "godhand/cObj.h"
-#include "godhand/cOmWeapon.h"
-#include "godhand/cEm00.h"
-#include "godhand/pl00.h"
-#include "godhand/player.h"
+/* pl00_reset — sn-2.95.3-136. Player reset: clears state bytes, rebuilds the
+ * model (move/calcParts/IK/calcWorldParts), refreshes the held-object model,
+ * fixes the 0x15F4 flag word, resets heat mode and clears 0x640. */
 
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern void func_00126770(void *a0);
+#include "godhand/motion.h"
+#include "godhand/pl00.h"
+extern void cModel_calcParts(void *a0);
 extern void IK_InverseKinematics(void *a0, void *a1);
+extern void cModel_calcWorldParts(void *a0);
 extern void func_001CF3A8(void *a0);
-/* Player reset: clear the state bytes, restart motion 0x28/0x2C, rebuild the model
- * (move, calcParts, IK, calcWorldParts) and the weapon in hand, fix unk15F4, leave heat
- * mode and clear the catch target (unk640). */
-__attribute__((section(".text.pl00_reset")))
-void pl00_reset(pl00 *self)
-{
-    int res;
+extern void cHeatSys_SetHeatMode(void *a0, int a1);
+extern int D_005CB000;
 
-    pl00_clearMotionCam(self, 0, 0);
-    func_00126770(self);
-    res = (int)self->base.pack;
-    self->base.mode = 0;
-    self->base.phase = 0;
-    self->base.step = 0;
-    self->base.stepArg = 0;
-    func_002A8578(self, EM_RES_REC(res, 0x28), EM_RES_REC(res, 0x2C), 0, 0.0f, 0, 0);
-    moveMotion(self);
-    cModel_calcParts((cModel *)self);
-    IK_InverseKinematics(self->base.ik, self);
-    cModel_calcWorldParts((cModel *)self);
-    if (self->sub6A8 != 0) {
-        func_001CF3A8(self->sub6A8);
-        cModel_calcParts((cModel *)self->sub6A8);
+__attribute__((section(".text.pl00_reset")))
+void pl00_reset(void *a0)
+{
+    pl00 *s0 = a0;
+    int v0;
+
+    pl00_clearMotionCam(s0, 0, 0);
+    func_00126770(s0);
+    v0 = *(int *)((char *)s0 + 0x304);
+    s0->base.mode = 0;
+    s0->base.phase = 0;
+    s0->base.step = 0;
+    s0->base.stepArg = 0;
+    func_002A8578(s0, *(int *)(v0 + 0x28) + v0, *(int *)(v0 + 0x2C) + v0, 0, 0.0f, 0, 0);
+    moveMotion(s0);
+    cModel_calcParts(s0);
+    IK_InverseKinematics((char *)s0 + 0x448, s0);
+    cModel_calcWorldParts(s0);
+    if (*(int *)((char *)s0 + 0x6A8) != 0) {
+        func_001CF3A8(*(void **)((char *)s0 + 0x6A8));
+        cModel_calcParts(*(void **)((char *)s0 + 0x6A8));
     }
-    self->unk15F4 = (self->unk15F4 & ~0x10) | 0x20;
+    s0->unk15F4 = (s0->unk15F4 & ~0x10) | 0x20;
     cHeatSys_SetHeatMode(&D_005CB000, 0);
-    self->held = 0;
+    *(int *)((char *)s0 + 0x640) = 0;
 }

@@ -11,7 +11,6 @@
 #include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cDamageUnitFn.h"
 #include "godhand/cEm00.h"
 #include "godhand/cOl2b.h"
 #include "godhand/cGameObj.h"
@@ -24,6 +23,7 @@ extern int D_003BD880;
 extern void SetField380Bit2000ForTag_1B7300(void *a0, int a1, int a2);
 extern void PartFx_initSlotJitter(char *a0, int a1, float *a2, float *a3);
 extern int D_00747A78;
+
 /* sn-2.95.3-136 */
 __attribute__((section(".text.Binit")))
 char *Binit(char *p)
@@ -160,12 +160,12 @@ void cOl2b_setInit(cOl2b *p)
 
 /* Binds the element to a screen object and remembers its resting values. */
 __attribute__((section(".text.CustomIDWork_Initialize")))
-void CustomIDWork_Initialize(CustomIDWork *self, cIDBaseEnt *obj) {
+void CustomIDWork_Initialize(CustomIDWork *self, CustomIDObj *obj) {
     if (obj != 0) {
         self->obj = obj;
-        self->restPos[0] = obj->posX;
-        self->restPos[1] = obj->posY;
-        *(int *)self->restColor = obj->colorBase.word;
+        self->restPos[0] = obj->localPos[0];
+        self->restPos[1] = obj->localPos[1];
+        *(int *)self->restColor = *(int *)obj->color;
         self->unk78 = *(unsigned char *)((char *)obj + 0x2B);
     }
 }
@@ -174,23 +174,23 @@ void CustomIDWork_Initialize(CustomIDWork *self, cIDBaseEnt *obj) {
 __attribute__((section(".text.CustomIDWork_ResetScaleAnim")))
 void CustomIDWork_ResetScaleAnim(CustomIDWork *self)
 {
-    cIDBaseEnt *obj = self->obj;
+    CustomIDObj *obj = self->obj;
 
     if (obj != 0) {
         self->scaleFlags = 0;
-        obj->sclX = self->restScale;
-        self->obj->sclY = self->restScale;
+        obj->scale[0] = self->restScale;
+        self->obj->scale[1] = self->restScale;
     }
 }
 
 /* Blends the colour from its current value to `color` over `frames` frames. */
 __attribute__((section(".text.CustomIDWork_SetColorAnimNormal_2D6898")))
 void CustomIDWork_SetColorAnimNormal_2D6898(CustomIDWork *self, int color, unsigned short frames) {
-    cIDBaseEnt *obj = self->obj;
+    CustomIDObj *obj = self->obj;
 
     if (obj != 0) {
         self->colorFlags = CIDW_ANIM_ON | CIDW_ANIM_LINEAR;
-        *(int *)self->colorFrom = obj->colorBase.word;
+        *(int *)self->colorFrom = *(int *)obj->color;
         *(int *)self->colorTo = color;
         self->colorTotal = frames;
         if (frames == 0) {
@@ -204,15 +204,15 @@ void CustomIDWork_SetColorAnimNormal_2D6898(CustomIDWork *self, int color, unsig
 __attribute__((section(".text.CustomIDWork_SetNoDisp")))
 void CustomIDWork_SetNoDisp(CustomIDWork *self, int hide)
 {
-    cIDBaseEnt *obj = self->obj;
+    CustomIDObj *obj = self->obj;
 
     if (obj == 0) {
         return;
     }
     if (hide) {
-        obj->flags |= IDENT_FLAG_NO_DRAW;
+        obj->flags |= CIDW_OBJ_HIDE_ALL;
     } else {
-        obj->flags &= ~IDENT_FLAG_NO_DRAW;
+        obj->flags &= ~CIDW_OBJ_HIDE_ALL;
     }
 }
 
@@ -378,7 +378,7 @@ int func_001B2548(cGameObj *p)
     cDamageTake *dg;
     unsigned char *sph;
 
-    func_001B6FB8(p);
+    func_001B6FB8((cOmBase *)p);
     dg = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)p, 1);
     *(cDamageTake **)((char *)p + 0x600) = dg;
     if (dg != 0) {

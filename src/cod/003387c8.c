@@ -1,7 +1,6 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/criStm.h"
 
-
 __attribute__((section(".text.PS2RNA_SetOutPan")))
 void PS2RNA_SetOutPan(char *a0, int idx, int val) {
     int r;

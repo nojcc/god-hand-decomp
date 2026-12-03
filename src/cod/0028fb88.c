@@ -1,8 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/player.h"
 #include "godhand/cEm00.h"
 #include "godhand/globals.h"
 
+extern void *Getplayer(void);
 extern int Obj0000_Get_Field_5FC_NE_Zero_12C748(void *a0);
 extern unsigned char D_00747A50[];
 
@@ -19,7 +19,7 @@ short func_0028FB88(void *a0, int a1, void *a2, void *a3, int t0)
 {
     char *s1 = (char *)a0;
     char *s2 = (char *)a2;
-    cGameObj *g;
+    void *g;
     float f;
     int n;
     short r;

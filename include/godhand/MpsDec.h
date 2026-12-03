@@ -88,8 +88,8 @@ typedef struct MpsDec {
 
 extern int MPS_CheckDelim(const unsigned char *p);
 extern int mpsdec_DecOneHd(MpsDec *d, unsigned char *p, int unused, int *len, int *kind);
-extern void func_003670E8(MpsDec *d, unsigned char *buf, int *outLen);
-extern void mpsdec_DecSysHd(MpsDec *d, unsigned char *buf, int *outLen);
-extern void func_00367DC0(MpsDec *d, unsigned char *buf, int *outHdrLen, int lenBytes);
+extern void func_003670E8(MpsDec *obj, unsigned char *buf, int *outLen);
+extern void mpsdec_DecSysHd(MpsDec *obj, unsigned char *buf, int *outLen);
+extern void func_00367DC0(MpsDec *obj, unsigned char *buf, int *outHdrLen, int lenBytes);
 
 #endif /* GODHAND_MPSDEC_H */

@@ -2,34 +2,35 @@
 #include "godhand/cEm00.h"
 #include "godhand/cSceAtManager.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/motion.h"
+#include "godhand/capVu0.h"
+
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
 
 extern cSceAtManager D_005FEA60;
-extern int FindNodeByHit_2C2490(cSceAtManager *mgr, void *shape, float *out);
-extern int moveMotion(void *self);
-extern float capVu0MagnitudeSqXZ(void *a0, void *a1);
+extern int FindNodeByHit_2C2490(cSceAtManager *self, void *shape, float *out);
 
-/* cEm00.h does not name these yet: the point the enemy walks to, and a word cleared when the walk ends. */
-#define EM_GOAL(self) ((float *)((char *)(self) + 0x6C0))
-#define EM_1734(self) (*(int *)((char *)(self) + 0x1734))
-
-/* Walk to the goal point: start the walk motion (or the turn-and-walk motion once the goal is in reach),
- * turn toward the goal while it is more than 0.5 away, and play the motion out. */
+/* Walk to the goal point that FindNodeByHit_2C2490 gives. In step 0, when it
+ * returns 1 the walk takes steps 2-3 instead. Steps 0-1 play the first motion;
+ * when it ends, unk1734 is cleared and func_002705D8 picks the next action.
+ * Steps 2-3 play the turn-and-walk motion and turn toward the goal until it is
+ * within 0.5 (after that the turn stays off); when the motion ends the walk
+ * goes back to step 0. */
 __attribute__((section(".text.func_00245538")))
 void func_00245538(cEm00 *self)
 {
-    int nb;
+    unsigned short nb;
     int mot;
     int sub;
 
-    if (self->step == 0 && FindNodeByHit_2C2490(&D_005FEA60, self->pos, EM_GOAL(self)) == 1) {
+    if (self->step == 0 && FindNodeByHit_2C2490(&D_005FEA60, self->pos, &self->walkGoal.x) == 1) {
         self->step = 2;
     }
     switch (self->step) {
     case 0:
-        nb = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
+        nb = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
             mot = EM_RES_REC(EM_RES(self), 0x348);
@@ -49,16 +50,17 @@ void func_00245538(cEm00 *self)
         }
         func_002A8578(self, mot, sub, 3, 0.0f, nb, 0);
         self->step++;
+        /* fallthrough */
     case 1:
         if (moveMotion(self) != 0) {
-            EM_1734(self) = 0;
+            self->unk1734 = 0.0f;
             func_002705D8(self);
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     case 2:
-        nb = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
+        nb = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
             mot = EM_RES_REC(EM_RES(self), 0x350);
@@ -79,9 +81,10 @@ void func_00245538(cEm00 *self)
         func_002A8578(self, mot, sub, 3, 0.0f, nb, 0);
         self->timerA = 1;
         self->step++;
+        /* fallthrough */
     case 3:
-        if (capVu0MagnitudeSqXZ(EM_GOAL(self), self->pos) > 0.25f && self->timerA != 0) {
-            cGameObj_SetTgtTurn((cGameObj *)self, (const cVec *)EM_GOAL(self), self->speedRate * 0.3926991f);
+        if (capVu0MagnitudeSqXZ(&self->walkGoal, self->pos) > 0.25f && self->timerA != 0) {
+            cGameObj_SetTgtTurn((cGameObj *)self, &self->walkGoal, self->speedRate * 0.3926991f);
         } else {
             self->timerA = 0;
         }

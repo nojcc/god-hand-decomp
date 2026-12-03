@@ -8,8 +8,9 @@
 #include "godhand/cDamageManage.h"
 #include "godhand/PanelObj.h"
 
-extern void func_001B6FB8(void *self);
 extern float fRand1_1(void);
+extern void CustomIDWork_SetOffsetPosX(void *work, int x);
+extern void CustomIDWork_SetMoveOffsetPosX(void *work, int from, int to, int frames);
 extern void func_001DEE60(void *self, int element, int show);
 
 /* Set the object up: 40 life, a 1.6 by 2.24 hit cylinder through the damage manager, no flag byte. */
@@ -39,7 +40,7 @@ int DamagedObj_setupHitCylinder(DamagedObj *self) {
     void *slot;
     float one, ca, cb;
 
-    func_001B6FB8(self);
+    func_001B6FB8(&self->base);
     one = 1.0f;
     ca = 1.6f;
     cb = 2.24f;
@@ -116,32 +117,33 @@ void EmThrower_throwHeld(cEm00 *self, int no, int keepTime) {
 
 
 
+#define PANEL_WORK_OFFSET  0x728
 #define PANEL_OFF_X        200          /* pixels to the right of its resting place */
 #define PANEL_SLIDE_FRAMES 10
 #define PANEL_ELEM_A       0xE
 #define PANEL_ELEM_B       0xF
 
 __attribute__((section(".text.UiPanel_setSlideMode")))
-void UiPanel_setSlideMode(PanelObj *self, unsigned char mode) {
+void UiPanel_setSlideMode(char *self, unsigned char mode) {
     switch (mode) {
     default:
     case 0:
-        CustomIDWork_SetOffsetPosX(&self->elem[PANEL_ELEM_A], PANEL_OFF_X);
+        CustomIDWork_SetOffsetPosX(self + PANEL_WORK_OFFSET, PANEL_OFF_X);
         func_001DEE60(self, PANEL_ELEM_A, 0);
         func_001DEE60(self, PANEL_ELEM_B, 0);
         break;
     case 1:
-        CustomIDWork_SetOffsetPosX(&self->elem[PANEL_ELEM_A], 0);
+        CustomIDWork_SetOffsetPosX(self + PANEL_WORK_OFFSET, 0);
         func_001DEE60(self, PANEL_ELEM_A, 1);
         func_001DEE60(self, PANEL_ELEM_B, 1);
         break;
     case 2:
-        CustomIDWork_SetMoveOffsetPosX(&self->elem[PANEL_ELEM_A], PANEL_OFF_X, 0, PANEL_SLIDE_FRAMES);
+        CustomIDWork_SetMoveOffsetPosX(self + PANEL_WORK_OFFSET, PANEL_OFF_X, 0, PANEL_SLIDE_FRAMES);
         func_001DEE60(self, PANEL_ELEM_A, 1);
         func_001DEE60(self, PANEL_ELEM_B, 1);
         break;
     case 3:
-        CustomIDWork_SetMoveOffsetPosX(&self->elem[PANEL_ELEM_A], 0, PANEL_OFF_X, PANEL_SLIDE_FRAMES);
+        CustomIDWork_SetMoveOffsetPosX(self + PANEL_WORK_OFFSET, 0, PANEL_OFF_X, PANEL_SLIDE_FRAMES);
         func_001DEE60(self, PANEL_ELEM_A, 1);
         func_001DEE60(self, PANEL_ELEM_B, 1);
         break;

@@ -1,7 +1,6 @@
 /* sn-2.95.3-136: func_001A3E10, enemy setup with a 1.6 x 2.2 damage-take cylinder, a radius 1.5 damage-give sphere,
  * 50 hit points and flags2 bits 7 and 8. */
 #include "godhand/cOmHitVolumeSetup.h"
-#include "godhand/cDamageUnit.h"
 #include "godhand/cDamageGive.h"
 
 __attribute__((section(".text.func_001A3E10")))
@@ -14,7 +13,7 @@ int func_001A3E10(cOmHitVolume *em)
     void *give;
     cVec *ov;
 
-    func_001B6FB8(em);
+    func_001B6FB8(&em->base);
     m = &v[2];
     v[0].x = 1.6f;
     v[0].y = 2.2f;

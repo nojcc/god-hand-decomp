@@ -36,6 +36,7 @@ typedef struct StageBuf {
     char unk68[0x2C];
 } StageBuf;                             /* 0x94 */
 
+extern void func_003A52F0(void *dst, int val, int n);
 
 /* Clear the record and carve three windows out of the 32-byte aligned buffer. */
 void StageBuf_init(StageBuf *self, int buf, int size);

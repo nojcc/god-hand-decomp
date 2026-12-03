@@ -1,4 +1,4 @@
-#include "godhand/cDamageUnit.h"
+extern void cDamageUnit_SetDamageCollActive(void *, int);
 
 __attribute__((section(".text.func_0018A3B8")))
 void func_0018A3B8(char *self, int index)

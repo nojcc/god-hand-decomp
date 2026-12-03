@@ -3,8 +3,8 @@
 
 extern char D_005CAE50[];
 extern char D_007858B8[];
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern int D_00425D48;
 extern char D_007859B8[];
 extern void func_001BFB00(void *a0, void *a1);
@@ -20,7 +20,7 @@ void ResetObjState_19D1E8(void *a0) {
     sub = *(cDamageUnit **)((char *)a0 + 0x650);
     *(int *)((char *)a0 + 0x5B0) = tmp;
     if (sub != 0) {
-        cDamageUnit_SetDamageCollActive((cDamageUnit *)sub, 0);
+        cDamageUnit_SetDamageCollActive(sub, 0);
     }
     cCollisionScroll_SetCollEnableByName(D_005CAE50, *(long *)((char *)a0 + 0x540), 0);
     ClearStateAndFlag_1C7E08(a0);
@@ -82,7 +82,7 @@ void FreeObjResource_19D5E0(void *a0, void *a1) {
     *(unsigned int *)((char *)a0 + 0x214) = (unsigned int)&D_00425E10;
     v1 = *(cDamageTake **)((char *)a0 + 0x600);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(unsigned int *)((char *)a0 + 0x600) = 0;
     }
     func_001BFB00(a0, a1);

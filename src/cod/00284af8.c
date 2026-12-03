@@ -16,6 +16,10 @@
 #include "godhand/cVec.h"
 #include "godhand/vecInline.h"
 
+/* Declared in work's headers, not in main's. */
+extern void cObjBase_KageInit(struct cObjBase *self, char *work, void *shadowData);
+extern int irand(void);
+
 /* This enemy keeps other records than the ones cEm00.h names at these
  * offsets: its room record copy over unk155C and unk1560, its attack hit
  * record at 0x670 (the base enemy's shadow work), four damage

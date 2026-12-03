@@ -1,19 +1,15 @@
-/* cygnus-2.96 */
-/* cygnus-2.96 */
+/* cygnus-2.96 matched TU. */
+#include "godhand/SfdYuv.h"
 
-extern int func_00360D50(void);
-
-typedef struct SfxCscEnt {
-    short r, g, b, a;
-} SfxCscEnt;
-
-/* Build the Y, Cb and Cr colour-conversion tables and the Y alpha ramp between lo and hi. */
+/* Fill the luma and the two chroma blocks of the YUV tables, then the luma
+ * ramp: alpha << 6 on one side of lo..hi, 0 on the other and a linear slope
+ * between them, falling when mode is 1 and rising otherwise. */
 __attribute__((section(".text.CFT_MakeArgb8888AlpLumiTbl")))
-void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, SfxCscEnt *tbl)
+void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, SfdYuvTab *tab)
 {
-    SfxCscEnt *ytbl = tbl;
-    SfxCscEnt *cbtbl = tbl + 256;
-    SfxCscEnt *crtbl = tbl + 512;
+    SfdYuvEnt *luma = tab->luma;
+    SfdYuvEnt *blue = tab->blue;
+    SfdYuvEnt *red = tab->red;
     int i;
     short y;
     int c;
@@ -22,41 +18,41 @@ void CFT_MakeArgb8888AlpLumiTbl(int mode, int lo, int hi, SfxCscEnt *tbl)
     float scale;
 
     alpha = func_00360D50();
-    for (i = 0; i < 256; i++) {
-        y = (i - 16) * 74.496f + 0.5f;
-        c = i - 128;
-        ytbl[i].b = y;
-        ytbl[i].g = y;
-        ytbl[i].r = y;
-        cbtbl[i].b = c * 129.088f + 0.5f;
-        cbtbl[i].g = c * -25.088f + 0.5f;
-        cbtbl[i].r = 0;
-        cbtbl[i].a = 0;
-        crtbl[i].g = c * -52.032f + 0.5f;
-        crtbl[i].r = c * 102.144f + 0.5f;
-        crtbl[i].b = 0;
-        crtbl[i].a = 0;
+    for (i = 0; i < SFDYUV_NUM; i++) {
+        y = (i - SFDYUV_LUMA_BIAS) * SFDYUV_Y_SCALE + SFDYUV_ROUND;
+        c = i - SFDYUV_CHROMA_BIAS;
+        luma[i].h4 = y;
+        luma[i].h2 = y;
+        luma[i].h0 = y;
+        blue[i].h4 = c * SFDYUV_B_U + SFDYUV_ROUND;
+        blue[i].h2 = c * SFDYUV_G_U + SFDYUV_ROUND;
+        blue[i].h0 = 0;
+        blue[i].h6 = 0;
+        red[i].h2 = c * SFDYUV_G_V + SFDYUV_ROUND;
+        red[i].h0 = c * SFDYUV_R_V + SFDYUV_ROUND;
+        red[i].h4 = 0;
+        red[i].h6 = 0;
     }
     range = hi - lo;
     scale = (float)alpha / (float)range;
     if (mode == 1) {
-        for (i = 0; i < 256; i++) {
+        for (i = 0; i < SFDYUV_NUM; i++) {
             if (i < lo) {
-                ytbl[i].a = alpha << 6;
+                luma[i].h6 = alpha << 6;
             } else if (i > hi) {
-                ytbl[i].a = 0;
+                luma[i].h6 = 0;
             } else {
-                ytbl[i].a = (int)((range - (i - lo)) * scale) << 6;
+                luma[i].h6 = (int)((range - (i - lo)) * scale) << 6;
             }
         }
     } else {
-        for (i = 0; i < 256; i++) {
+        for (i = 0; i < SFDYUV_NUM; i++) {
             if (i < lo) {
-                ytbl[i].a = 0;
+                luma[i].h6 = 0;
             } else if (i > hi) {
-                ytbl[i].a = alpha << 6;
+                luma[i].h6 = alpha << 6;
             } else {
-                ytbl[i].a = (int)((i - lo) * scale) << 6;
+                luma[i].h6 = (int)((i - lo) * scale) << 6;
             }
         }
     }

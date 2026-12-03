@@ -1,22 +1,21 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cDamageUnitFn.h"
 #include "godhand/fileBuf.h"
 
 extern unsigned int D_007476B0;
 
 __attribute__((section(".text.cDamageUnit_SetDamageCollFlashActiveById")))
-void cDamageUnit_SetDamageCollFlashActiveById(cDamageUnit *self, int id, int active, short flash) {
-    cDamageNode *n = self->nodes;
-    cCollisionUnit *q;
+void cDamageUnit_SetDamageCollFlashActiveById(char *o, int id, int f, short val) {
+    char *n = *(char **)(o + 0x3C);
+    unsigned int *q;
     while (n != 0) {
-        if (n->id == id) {
-            q = n->unit;
-            if (active == 1) q->flags = q->flags | COLL_UNIT_FLAG_ACTIVE;
-            else q->flags = q->flags & COLL_UNIT_FLAG_INACTIVE_MASK;
-            *(short *)((char *)n + 0x30) = flash;
+        if (*(short *)(n + 0x2C) == id) {
+            q = *(unsigned int **)(n + 0x28);
+            if (f == 1) *q = *q | 2;
+            else *q = *q & 0xFFFFFFFDU;
+            *(short *)(n + 0x30) = val;
             return;
         }
-        n = n->next;
+        n = *(char **)(n + 0x24);
     }
 }
 

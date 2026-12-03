@@ -1,21 +1,26 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
-#include "godhand/cOmEffSlots.h"
-#include "godhand/cOmBaseFn.h"
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 278 words against retail's 283. */
+
+#include "godhand/cOmBase.h"
+#include "godhand/cOmBreak.h"
 #include "godhand/cDamageManage.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cModel.h"
 #include "godhand/cVec.h"
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
-extern const cOmPartGroup D_00424ED0[4];
-extern void CopyVec3ToField30_147C40(void *mtx, void *src);
+extern void CopyVec3ToField30_147C40(float *a0, float *a1);
 
+/* A helper, not self->base.partNum in the loop test: the plain read is
+ * 297 words against retail's 283. */
 static __inline__ unsigned char getPartNum(cOmBase *b) { return b->partNum; }
-static __inline__ int groupFirst(int g) { return D_00424ED0[g].first; }
 
-static __inline__ cOmBase *childAtRange(cOmBase *b, const int &idx, int lo)
+static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
     if (cOmBase_inRange(idx, lo, b->partNum) & 0xFF) {
         return b->children[idx];
@@ -23,10 +28,11 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, const int &idx, int lo)
     return 0;
 }
 
-/* Initialise a single-support breakable structure (variant A): damage give/take
- * boxes, layer visibility, debris part flags, and group-3 offsets relative to group 1. */
+/* cOm22's setup: a give box on the body (group 1), a take box with 1 hit
+ * point, layers 0 and 1 shown and 0x40 and 0x41 hidden, groups 2 and 3
+ * detached, and group 3's parts placed relative to group 1. Returns 1. */
 __attribute__((section(".text.func_00196188")))
-int func_00196188(cOmEffSlots *self)
+int func_00196188(cOmBreakOne *self)
 {
     int g, i;
     unsigned int n, k;
@@ -38,17 +44,17 @@ int func_00196188(cOmEffSlots *self)
 
         cVec_set4(&size, 2.25f, 0.5f, 5.8f, 1.0f);
         cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
-        self->give = cDamageManage_CreateDamageGive(&D_00574380, 2, (cGameObj *)self);
-        if (self->give != 0) {
-            cOmBase *child = childAtRange(&self->base, groupFirst(1), 0);
+        self->bodyHit = (cDamageUnit *)cDamageManage_CreateDamageGive(&D_00574380, 2, (cGameObj *)self);
+        if (self->bodyHit != 0) {
+            cOmBase *child = childAtRange(&self->base, D_00424ED0[1].first, 0);
             {
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->give, (const struct cMatrix *)child->mtx, &ofs, &rot, &size);
-                self->give->kind = 0x53;
-                self->give->power = 10;
-                cDamageUnit_SetDamageCollActive((cDamageUnit *)self->give, 0);
+                func_001FD9D8(self->bodyHit, (const struct cMatrix *)child->mtx, &ofs, &rot, &size);
+                self->bodyHit->kind = 0x53;
+                self->bodyHit->power = 10;
+                cDamageUnit_SetDamageCollActive(self->bodyHit, 0);
             }
         }
         {
@@ -57,17 +63,17 @@ int func_00196188(cOmEffSlots *self)
 
             cVec_set4(&size, 0.4f, 3.4f, 0.4f, 1.0f);
             cVec_set4(&ofs, -2.0f, 0.0f, -2.5f, 1.0f);
-            self->take = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
-            if (self->take != 0) {
+            self->partHit = (cDamageUnit *)cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
+            if (self->partHit != 0) {
                 cVec rot;
 
                 cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
-                func_001FD9D8((cDamageUnit *)self->take, (const struct cMatrix *)self->base.mtx, &ofs, &rot, &size);
-                self->take->flags |= 1;
+                func_001FD9D8(self->partHit, (const struct cMatrix *)self->base.mtx, &ofs, &rot, &size);
+                self->partHit->flags |= 1;
             }
         }
     }
-    self->unk9D8 = 1;
+    self->partHp = 1;
     cOmBase_setMeshDispFromLayer(&self->base, 0, 1);
     cOmBase_setMeshDispFromLayer(&self->base, 1, 1);
     cOmBase_setMeshDispFromLayer(&self->base, 0x40, 0);
@@ -81,9 +87,10 @@ int func_00196188(cOmEffSlots *self)
     {
         cVec base;
 
+        /* The count read once: re-read in the loop test it is 64 words off. */
         n = D_00424ED0[3].num;
         VU0_SQC2_VF0_MEM(&base, 0);
-        ForwardVec3At30_147C60(&base, childAtRange(&self->base, groupFirst(1), 0)->mtxLocal);
+        ForwardVec3At30_147C60(&base, childAtRange(&self->base, D_00424ED0[1].first, 0)->mtxLocal);
         for (k = 0; k < n; k++) {
             cOmBase *child = childAtRange(&self->base, D_00424ED0[3].first + k, 0);
             {
@@ -93,6 +100,7 @@ int func_00196188(cOmEffSlots *self)
 
                 VU0_SQC2_VF0_MEM(&pos, 0);
                 ForwardVec3At30_147C60(&pos, child->mtxLocal);
+                /* pos -= base, copied back by name: retail has no self check, so not CVEC_SET_SUB. */
                 VU0_ZERO_VSUB_XYZ_TO(&diff, 0, &pos, &base);
                 VU0_LQC2(4, &diff, 0);
                 VU0_SQC2_MEM(4, &ret, 0);

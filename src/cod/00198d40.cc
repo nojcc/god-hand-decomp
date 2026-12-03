@@ -1,33 +1,40 @@
 /* sn-2.95.3-136 matched TU. */
+extern "C" {
+
+/* SN C++ (the 001abe80.cc form): rot and scale are block locals that share
+ * one stack slot, as retail's do. As plain C with a scale local of its own:
+ * 128 words against retail's 129. */
+
+#include "godhand/cOmBase.h"
 #include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/vu0.h"
 
-typedef struct cOm198D40Param {
+typedef struct cOm24Param {
     char unk00[0x2C];
     unsigned char type;                 /* 0x2C */
-} cOm198D40Param;
+} cOm24Param;
 
-typedef struct cOm198D40 {
+typedef struct cOm24 {
     cOmBase base;                       /* 0x000 */
-    cOm198D40Param *setParam;           /* 0x5E0 */
+    cOm24Param *setParam;           /* 0x5E0 */
     char unk5E4[0x600 - 0x5E4];
     cDamageTake *take;                  /* 0x600 */
-} cOm198D40;
+} cOm24;
 
-extern void func_001BFB28(void *a0);
+extern int func_001BFB28(int a0);
 
-/* Initialize a scaled breakable prop: select target dimensions by setParam->type,
- * create its damage-take box, set HP to 1, compute base scale, and finish setup. */
+/* cOm24's setup: a take box of the default size (2.0, 1.2, 0.2), 1 hit
+ * point, and a scale that takes the model to the size its set data's type
+ * picks (type 1 or 2; any other type, or no set data, keeps the default),
+ * then func_001BFB28. Returns 1. */
 __attribute__((section(".text.func_00198D40")))
-int func_00198D40(cOm198D40 *self)
+int func_00198D40(cOm24 *self)
 {
     cVec targetSize;
     cVec origSize;
     cVec hitSize;
     cVec pos;
-    cVec rot;
 
     func_001B6FB8(&self->base);
 
@@ -36,7 +43,7 @@ int func_00198D40(cOm198D40 *self)
 
     if (self->setParam != 0) {
         switch (self->setParam->type) {
-        case 0:
+        case 0:             /* retail's own case (slti/bnez at 0x198DBC): 8 words off without */
             break;
         case 1:
             targetSize.x = 1.0f;
@@ -56,6 +63,8 @@ int func_00198D40(cOm198D40 *self)
 
     self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
     if (self->take != 0) {
+        cVec rot;
+
         cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
         func_001FD9D8((cDamageUnit *)self->take, (const struct cMatrix *)self->base.mtx, &pos, &rot, &hitSize);
     }
@@ -64,14 +73,18 @@ int func_00198D40(cOm198D40 *self)
     self->base.hp = 1;
 
     {
-        VU0_SQC2_VF0_MEM(&rot, 0);
-        rot.x = targetSize.x / origSize.x;
-        rot.y = targetSize.y / origSize.y;
-        rot.z = targetSize.z / origSize.z;
-        rot.w = 1.0f;
-        cVec_copy3(&self->base.scale, &rot);
+        cVec scale;
+
+        VU0_SQC2_VF0_MEM(&scale, 0);
+        scale.x = targetSize.x / origSize.x;
+        scale.y = targetSize.y / origSize.y;
+        scale.z = targetSize.z / origSize.z;
+        scale.w = 1.0f;
+        cVec_copy3(&self->base.scale, &scale);
     }
 
-    func_001BFB28(&self->base);
+    func_001BFB28((int)self);
     return 1;
+}
+
 }

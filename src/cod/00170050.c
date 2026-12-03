@@ -1,12 +1,11 @@
 /* sn-2.95.3-136 matched TU. */
 
-#include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
 #include "godhand/vu0.h"
 #include "godhand/cEm00.h"
 #include "godhand/cOmHitVolume.h"
 
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern void sceVu0ApplyMatrix(void *out, void *mtx, void *vec);
 extern float LengthPositionToGivenLine(void *line, void *pos, void *dir, int *flag);
 extern int D_00427CF0;
@@ -15,7 +14,6 @@ extern void func_0012EC58(void *a, int b);
 extern void KillEffect(void *a0, int a1, int a2);
 extern void SetField214PtrThenInit_1B6F38(void *a, void *b);
 extern float D_00747B00[];
-extern void func_001B6FB8(void *self);
 
 /* True when the distance from the line, taken from the matrix position along its turned offset vector, is at most k. */
 __attribute__((section(".text.LengthFromLineAtTurnedOffset")))
@@ -60,7 +58,7 @@ typedef struct EffectOwner {
     int *vt;                    /* 0x214 */
     char unk218[0x604 - 0x218];
     int slot;                   /* 0x604 */
-    int damageGive;             /* 0x608 */
+    cDamageGive *damageGive;    /* 0x608 */
     int handle[3];              /* 0x60C */
 } EffectOwner;
 
@@ -76,7 +74,7 @@ void EffectOwner_destruct(EffectOwner *self, void *flag)
         self->slot = 0;
     }
     if (self->damageGive != 0) {
-        cDamageManage_ReleaseDamageGive(&D_00574380, (cDamageGive *)self->damageGive);
+        cDamageManage_ReleaseDamageGive(&D_00574380, self->damageGive);
         self->damageGive = 0;
     }
     for (i = 0; i < 3; i++) {
@@ -94,11 +92,6 @@ void EffectOwner_destruct(EffectOwner *self, void *flag)
 #define EM_ATK_REC(self)  (*(cDamageGive **)((char *)(self) + 0x680))
 #define EM_ATK_NEXT(self) (*(int *)((char *)(self) + 0x684))
 
-
-
-
-
-
 /* cEm00_armAttackVolume: arm the enemy's attack volume: radius 3.0 for enemy 0x260 else 2.0, active, hit vector
  * D_00747B00, then reset its counters. */
 __attribute__((section(".text.cEm00_armAttackVolume")))
@@ -114,9 +107,9 @@ void cEm00_armAttackVolume(cEm00 *self)
         EM_ATK_REC(self)->kind = 0x49;
         radius = 3.0f;
     }
-    cDamageUnit_SetDamageCollRadius((cDamageUnit *)(EM_ATK_REC(self)), EM_ATK_NEXT(self), radius);
+    cDamageUnit_SetDamageCollRadius((cDamageUnit *)EM_ATK_REC(self), EM_ATK_NEXT(self), radius);
     EM_ATK_REC(self)->power = 0;
-    cDamageUnit_SetDamageCollActive((cDamageUnit *)(EM_ATK_REC(self)), 1);
+    cDamageUnit_SetDamageCollActive((cDamageUnit *)EM_ATK_REC(self), 1);
     dir = D_00747B00;
     cDamageGive_SetDmgGiveHitVec(EM_ATK_REC(self), (const cVec *)dir);
     rec = EM_ATK_REC(self);
@@ -125,35 +118,33 @@ void cEm00_armAttackVolume(cEm00 *self)
     rec->unk44 = 0;
 }
 
-
 #define CYL_HEIGHT  4.0f
 #define CYL_RADIUS  0.8f
-
 
 /* Set up a hit-volume object: a damage-take unit with a cylinder at its matrix, a hit point of 1, cleared state words and an eight entry table. */
 __attribute__((section(".text.cOmHitVolume_setupCylinder")))
 int cOmHitVolume_setupCylinder(cOmHitVolume *self)
 {
-    cVec f[2];
-    cVec *nv;
+    float f[8];
+    float *nv;
     void *slot;
     float one;
 
-    func_001B6FB8(self);
+    func_001B6FB8(&self->base);
     one = 1.0f;
-    f[0].x = 0.0f;
-    f[0].y = 0.0f;
-    f[0].z = 0.0f;
-    f[0].w = one;
-    slot = cDamageManage_CreateDamageTake(&D_00574380, self, 2);
+    f[0] = 0.0f;
+    f[1] = 0.0f;
+    f[2] = 0.0f;
+    f[3] = one;
+    slot = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
     self->damageTake = slot;
     if (slot != 0) {
-        nv = &f[1];
-        f[1].x = 0.0f;
-        f[1].y = 0.0f;
-        f[1].z = 0.0f;
-        nv->w = one;
-        cDamageUnit_AddDamageCollCylinder(slot, self->base.mtx, &f[0], nv, CYL_HEIGHT, CYL_RADIUS);
+        nv = &f[4];
+        f[4] = 0.0f;
+        f[5] = 0.0f;
+        f[6] = 0.0f;
+        nv[3] = one;
+        cDamageUnit_AddDamageCollCylinder(slot, (const struct cMatrix *)self->base.mtx, (const cVec *)f, (const cVec *)nv, CYL_HEIGHT, CYL_RADIUS);
     }
     self->base.hpMax = 1;
     self->base.hp = 1;
@@ -169,51 +160,49 @@ int cOmHitVolume_setupCylinder(cOmHitVolume *self)
     return 1;
 }
 
-
 #define VOL_HALF_X  2.4f
 #define VOL_HALF_Y  1.1f
 #define VOL_HALF_Z  0.2f
-
 
 /* Set the object up: one hit point, a damage-take unit with a 2.4 x 1.1 x 0.2 volume at its position, cleared state words and a four entry table at 0x620. */
 __attribute__((section(".text.cOmHitVolume_setupThinBox")))
 int cOmHitVolume_setupThinBox(cOmHitVolume *self)
 {
-    cVec v[4];
-    cVec *m;
-    cVec *nv;
-    cVec *t;
+    float f[16];
+    float *m;
+    float *nv;
+    float *t;
     void *slot;
     float one, ca, cb, cc;
 
-    func_001B6FB8(self);
+    func_001B6FB8(&self->base);
     one = 1.0f;
     ca = VOL_HALF_X;
     cb = VOL_HALF_Y;
     cc = VOL_HALF_Z;
-    t = &v[1];
-    m = &v[2];
-    v[0].x = ca;
-    v[0].y = cb;
-    v[0].z = cc;
-    v[0].w = one;
-    v[1].x = ca;
-    v[1].y = cb;
-    v[1].z = cc;
-    t->w = one;
-    v[2].x = 0.0f;
-    v[2].y = 0.0f;
-    v[2].z = 0.0f;
-    m->w = one;
-    slot = cDamageManage_CreateDamageTake(&D_00574380, self, 2);
+    t = &f[4];
+    m = &f[8];
+    f[0] = ca;
+    f[1] = cb;
+    f[2] = cc;
+    f[3] = one;
+    f[4] = ca;
+    f[5] = cb;
+    f[6] = cc;
+    t[3] = one;
+    f[8] = 0.0f;
+    f[9] = 0.0f;
+    f[10] = 0.0f;
+    m[3] = one;
+    slot = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
     self->damageTake = slot;
     if (slot != 0) {
-        nv = &v[3];
-        v[3].x = 0.0f;
-        v[3].y = 0.0f;
-        v[3].z = 0.0f;
-        nv->w = one;
-        func_001FD9D8(slot, self->base.mtx, m, nv, t);
+        nv = &f[12];
+        f[12] = 0.0f;
+        f[13] = 0.0f;
+        f[14] = 0.0f;
+        nv[3] = one;
+        func_001FD9D8(slot, (const struct cMatrix *)self->base.mtx, (const cVec *)m, (const cVec *)nv, (const cVec *)t);
     }
     self->base.hpMax = 1;
     self->base.hp = 1;
@@ -231,42 +220,42 @@ int cOmHitVolume_setupThinBox(cOmHitVolume *self)
 
 __attribute__((section(".text.cOmHitVolume_setupBox"))) int cOmHitVolume_setupBox(cOmHitVolume *self)
 {
-  cVec v[4];
-  cVec *m;
-  cVec *nv;
-  cVec *t;
+  float f[16];
+  float *m;
+  float *nv;
+  float *t;
   void *slot;
   float one;
   float ca;
   float cb;
-  func_001B6FB8(self);
+  func_001B6FB8(&self->base);
   one = 1.0f;
   ca = 1.2f;
   cb = 1.5f;
-  t = &v[1];
-  m = &v[2];
-  v[0].x = ca;
-  v[0].y = cb;
-  v[0].z = ca;
-  v[0].w = one;
-  v[1].x = ca;
-  v[1].y = cb;
-  v[1].z = ca;
-  t->w = one;
-  v[2].x = 0.0f;
-  v[2].y = 0.0f;
-  v[2].z = 0.0f;
-  m->w = one;
-  slot = cDamageManage_CreateDamageTake(&D_00574380, self, 2);
+  t = &f[4];
+  m = &f[8];
+  f[0] = ca;
+  f[1] = cb;
+  f[2] = ca;
+  f[3] = one;
+  f[4] = ca;
+  f[5] = cb;
+  f[6] = ca;
+  t[3] = one;
+  f[8] = 0.0f;
+  f[9] = 0.0f;
+  f[10] = 0.0f;
+  m[3] = one;
+  slot = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
   self->damageTake = slot;
   if (slot != 0)
   {
-    nv = &v[3];
-    v[3].x = 0.0f;
-    v[3].y = 0.0f;
-    v[3].z = 0.0f;
-    nv->w = one;
-    func_001FD9D8(slot, self->base.mtx, m, nv, t);
+    nv = &f[12];
+    f[12] = 0.0f;
+    f[13] = 0.0f;
+    f[14] = 0.0f;
+    nv[3] = one;
+    func_001FD9D8(slot, (const struct cMatrix *)self->base.mtx, (const cVec *)m, (const cVec *)nv, (const cVec *)t);
   }
   self->unk5E8 = 0;
   self->unk5E4 = 0;

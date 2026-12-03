@@ -2,45 +2,13 @@
 #include "godhand/cSnd.h"
 #include "godhand/SndEntry.h"
 #include "godhand/cOmBase.h"
-#include "godhand/cVec.h"
 #include "godhand/gameWork.h"
-#include "godhand/vu0.h"
-
-typedef struct SndEntryParam {
-    char unk00[0xC];
-    unsigned short unk0C;               /* 0x0C */
-    unsigned short unk0E;               /* 0x0E */
-    short volL;                         /* 0x10 */
-    short volR;                         /* 0x12 */
-    short pitch;                        /* 0x14 */
-    short pan;                          /* 0x16 */
-    char unk18[4];
-    unsigned short unk1C;               /* 0x1C */
-    char unk1E[0xA];
-    unsigned short unk28;               /* 0x28 */
-} SndEntryParam;
+#include "godhand/globals.h"
 
 struct HitHost;
-extern int cSndSeVoice_ckHitSet(struct HitHost *self, void *pos);
-extern void cSnd_CalcListenerPanDist(cSndSeVoice *v, cVec *pos, short *dist, short *pan);
-extern int UpdateEntryVolume_3751B8(SndEntryParam *e, short dist);
-extern int UpdateEntryParams_3752A0(SndEntryParam *e, short pan);
-extern int BuildSoundNode_374DF8(SndEntryParam *e, int handle);
-extern char D_00747B20[];               /* the hidden-model list */
+extern int cSndSeVoice_ckHitSet(struct HitHost *self, float *pos);
 extern unsigned int D_00747A84;         /* system state word */
-extern int func_00308DA8(int self, int a1, int a2);
-
-/* The sound system object. */
-static __inline__ cSnd *sndSys(void)
-{
-    return &D_005FEE00;
-}
-
-static __inline__ cVec *cSnd_copyVecArg(cVec *dst, const void *src)
-{
-    VU0_LQC2_SQC2_MEM(4, dst, src);
-    return dst;
-}
+extern int func_00308DA8(void *ignore, cVec *from, cVec *to);
 
 /* Fills the driver parameters of a voice that starts playing: the fixed
  * volume and pitch of a global voice, the listener volume and pan of a placed
@@ -63,9 +31,8 @@ int cSndSeVoice_Play(cSndSeVoice *v, SndEntryParam *e)
         }
     }
     if (v->stateFlags & 0x100) {
-        if (func_00308DA8((int)D_00747B20,
-                          (int)cSnd_copyVecArg(&from, v->pos),
-                          (int)cSnd_copyVecArg(&to, &sndSys()->listenPos)) != 0) {
+        if (func_00308DA8(D_00747B20, copyVecArg(&from, v->pos),
+                          copyVecArg(&to, &sndSys()->listenPos)) != 0) {
             return 0;
         }
     }
@@ -89,8 +56,8 @@ int cSndSeVoice_Play(cSndSeVoice *v, SndEntryParam *e)
         }
     }
     if ((D_00747A84 & 0x8000000) && v->obj != 0) {
-        e->volL = (int)(e->volL * sndSys()->f68);
-        e->volR = (int)(e->volR * sndSys()->f68);
+        e->volL = (e->volL * sndSys()->f68);
+        e->volR = (e->volR * sndSys()->f68);
         if (e->volL > 0x80) {
             e->volL = 0x80;
         }
@@ -100,8 +67,8 @@ int cSndSeVoice_Play(cSndSeVoice *v, SndEntryParam *e)
         v->stateFlags |= 0x80000;
     }
     if (v->stateFlags & 2) {
-        e->volL = (int)(e->volL * sndSys()->f60);
-        e->volR = (int)(e->volR * sndSys()->f60);
+        e->volL = (e->volL * sndSys()->f60);
+        e->volR = (e->volR * sndSys()->f60);
         if (e->volL > 0x80) {
             e->volL = 0x80;
         }
@@ -110,11 +77,10 @@ int cSndSeVoice_Play(cSndSeVoice *v, SndEntryParam *e)
         }
     }
     if (v->stateFlags & 0x200) {
-        if (func_00308DA8((int)D_00747B20,
-                          (int)cSnd_copyVecArg(&from, v->pos),
-                          (int)cSnd_copyVecArg(&to, &sndSys()->listenPos)) != 0) {
-            e->volL = (int)(e->volL * 0.3f);
-            e->volR = (int)(e->volR * 0.3f);
+        if (func_00308DA8(D_00747B20, copyVecArg(&from, v->pos),
+                          copyVecArg(&to, &sndSys()->listenPos)) != 0) {
+            e->volL = (e->volL * 0.3f);
+            e->volR = (e->volR * 0.3f);
         }
     }
     if (D_00747A2C.unk00 >= 0) {
@@ -124,8 +90,8 @@ int cSndSeVoice_Play(cSndSeVoice *v, SndEntryParam *e)
         if (v->stateFlags & 0x10000) {
             e->unk1C -= 0xF00;
             if (v->optFlags & 2) {
-                e->volL = (int)(e->volL * 1.4f);
-                e->volR = (int)(e->volR * 1.4f);
+                e->volL = (e->volL * 1.4f);
+                e->volR = (e->volR * 1.4f);
                 if (e->volL > 0x80) {
                     e->volL = 0x80;
                 }

@@ -1,4 +1,3 @@
-#include "godhand/cDamageUnitFn.h"
 #include "godhand/cRoomSave.h"
 
 /* sn-2.95.3-136 matched TU. */
@@ -50,21 +49,21 @@ void *func_0037D0A8(int key)
 }
 
 __attribute__((section(".text.cDamageUnit_SetDamageCollFlashActive")))
-void cDamageUnit_SetDamageCollFlashActive(cDamageUnit *self, int active, short flash)
+void cDamageUnit_SetDamageCollFlashActive(char *self, int active, short val)
 {
-    cDamageNode *p;
-    cCollisionUnit *c;
+    char *p;
+    char *c;
 
-    p = self->nodes;
+    p = *(char **)(self + 0x3C);
     while (p != 0) {
-        c = p->unit;
+        c = *(char **)(p + 0x28);
         if (active == 1) {
-            c->flags = c->flags | COLL_UNIT_FLAG_ACTIVE;
+            *(int *)c = *(int *)c | 2;
         } else {
-            c->flags = c->flags & COLL_UNIT_FLAG_INACTIVE_MASK;
+            *(int *)c = *(int *)c & 0xFFFFFFFD;
         }
-        *(short *)((char *)p + 0x30) = flash;
-        p = p->next;
+        *(short *)(p + 0x30) = val;
+        p = *(char **)(p + 0x24);
     }
 }
 

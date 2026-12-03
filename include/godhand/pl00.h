@@ -50,13 +50,9 @@ typedef struct pl00 {
     char unk644[4];
     signed char unk648;                 /* 0x648 set to 0x14 while an object is held; read signed (lb) */
     unsigned char unk649;               /* 0x649 */
-    char unk64A[0x660 - 0x64A];
-    cVec unk660;                        /* 0x660 x and z copied back into pos */
-    float unk670;                       /* 0x670 heading copied back into rot.y */
+    char unk64A[0x674 - 0x64A];
     float unk674;                       /* 0x674 */
-    char *unk678;                       /* 0x678 */
-    char unk67C[0x68C - 0x67C];
-    cGameObj *unk68C;                   /* 0x68C object flagged always-drawn with the player */
+    char unk678[0x690 - 0x678];
     struct cEm00 *unk690;               /* 0x690 an enemy; func_00262AA8 compares it with the enemy it runs for */
     struct cEm00 *unk694;               /* 0x694 the enemy that has caught the player (cEmManage_SetPlCatched) */
     cGameObj *sub698;                   /* 0x698 */
@@ -64,9 +60,7 @@ typedef struct pl00 {
     cGameObj *sub6A0;                   /* 0x6A0 */
     char unk6A4[4];
     cGameObj *sub6A8;                   /* 0x6A8 */
-    char unk6AC[0x76C - 0x6AC];
-    float unk76C;                       /* 0x76C */
-    char unk770[0x1588 - 0x770];
+    char unk6AC[0x1588 - 0x6AC];
     float unk1588;                      /* 0x1588 */
     char unk158C[0x15B0 - 0x158C];
     int unk15B0;                        /* 0x15B0 pl00_stepCountedAttack: 1 once a unit is near, 2 once the hit is counted */
@@ -80,8 +74,7 @@ typedef struct pl00 {
     int unk15F4;                        /* 0x15F4 flag word */
     char unk15F8[0x15FC - 0x15F8];
     float unk15FC;                      /* 0x15FC heading turned toward while unk5D8 is 4 */
-    char unk1600;
-    char unk1601;                       /* 0x1601 */
+    char unk1600[2];
     char unk1602;                       /* 0x1602 set to 2 by the run step (see unk60C) */
     char unk1603;                       /* 0x1603 */
     char unk1604[0x1614 - 0x1604];
@@ -111,9 +104,6 @@ typedef char pl00_chk_comboSlot[((int)&((pl00 *)0)->comboSlot == 0x5E0) ? 1 : -1
 typedef char pl00_chk_held[((int)&((pl00 *)0)->held == 0x640) ? 1 : -1];
 typedef char pl00_chk_stepScale[((int)&((pl00 *)0)->stepScale == 0x15C0) ? 1 : -1];
 typedef char pl00_chk_1620[((int)&((pl00 *)0)->unk1620 == 0x1620) ? 1 : -1];
-typedef char pl00_chk_660[((int)&((pl00 *)0)->unk660 == 0x660) ? 1 : -1];
-typedef char pl00_chk_68C[((int)&((pl00 *)0)->unk68C == 0x68C) ? 1 : -1];
-typedef char pl00_chk_15F0[((int)&((pl00 *)0)->unk15F0 == 0x15F0) ? 1 : -1];
 typedef char pl00_chk_694[((int)&((pl00 *)0)->unk694 == 0x694) ? 1 : -1];
 typedef char pl00_chk_15C4[((int)&((pl00 *)0)->unk15C4 == 0x15C4) ? 1 : -1];
 typedef char pl00_chk_161C[((int)&((pl00 *)0)->unk161C == 0x161C) ? 1 : -1];

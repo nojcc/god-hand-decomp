@@ -1,23 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cOmBase.h"
-#include "godhand/criStm.h"
-#include "godhand/espSys.h"
-#include "godhand/heapArenaFn.h"
-#include "godhand/CustomIDWork.h"
-#include "godhand/DogRace.h"
 #include "godhand/gameWork.h"
 
+extern void func_002FBED0(void *self);
 extern void Pos_followGround(void *self);
 extern void cOmBase_dropTestB(void *self);
 extern void func_002E2E00(void *self);
+extern void UpdateObjByIndexedOp_2FBE50(void *self);
+extern void *_MemoryAlloc(int size, int align, void *region);
 extern void func_002D5768(void *entry, int src, int id, void *owner);
 extern int CreateSema(void *param);
+extern char D_00754200[];
 extern void cEm00_swapTextureAndShowMesh(void *self);
 extern void cModel_setTextureExchange(void *model, int texSet, int tex, int arg);
 extern void func_00194558(void *self);
 extern unsigned int cEvent_getCutNo();
 extern float cEvent_getCutFrame(void *ev);
+extern void CustomIDWork_SetDisp(char *work, int on);
 
 #define MODE_FLAG_PAUSED   0x1          /* modeFlags: the state machine is held */
 #define MODE_FLAG_SET_RATE 0x4          /* modeFlags: copy rateByte into animRate once */
@@ -38,7 +38,7 @@ typedef struct ModeObj {
 __attribute__((section(".text.ModeObj_update")))
 void ModeObj_update(ModeObj *self)
 {
-    func_002FBED0((EspAnim *)self);
+    func_002FBED0(self);
     /* retail reads the held bit as a byte and flips it with xori; a plain mask gives a different branch layout */
     if ((*(unsigned char *)&self->modeFlags ^ 1) & 1) {
         switch ((unsigned int)self->mode) {
@@ -52,7 +52,7 @@ void ModeObj_update(ModeObj *self)
             func_002E2E00(self);
             return;
         default:
-            UpdateObjByIndexedOp_2FBE50((EspAnim *)self);
+            UpdateObjByIndexedOp_2FBE50(self);
             return;
         }
     } else if (self->modeFlags & MODE_FLAG_SET_RATE) {
@@ -93,7 +93,7 @@ void EntTable_init(EntTable *self, int num, int src, int firstId)
 
     self->firstId = firstId;
     self->num = num;
-    self->entry = _MemoryAlloc(num * ENTRY_SIZE, 0x10, &D_00754200);
+    self->entry = _MemoryAlloc(num * ENTRY_SIZE, 0x10, D_00754200);
     func_003A52F0(self->entry, 0, num * ENTRY_SIZE);
     for (i = 0; i < self->num; i++) {
         func_002D5768(self->entry + i * ENTRY_SIZE, src, (unsigned short)(self->firstId + i), self);
@@ -240,31 +240,34 @@ int CutFrameCmd_resolveBefore(CutFrameCmd *self)
     }
 }
 
-#define IDWORK_SKIP   8                 /* the element that "all" leaves out */
+#define IDWORK_ALL    0x2D              /* id meaning every work entry */
+#define IDWORK_SKIP   8                 /* the entry that "all" leaves out */
+#define IDWORK_FIRST  0x60              /* offset of entry 0 */
+#define IDWORK_SIZE   0x7C
 
-/* Show or hide one element, or all of them except element 8 when id is DOGRACE_RESULT_ELEM_NUM. Element 8 alone is never touched. */
+/* Show or hide one entry of the work table, or all of them except entry 8 when id is 0x2D. Entry 8 alone is never touched. */
 __attribute__((section(".text.CustomIDWork_setDispAllButEight")))
-void CustomIDWork_setDispAllButEight(DogRaceResult *self, int id, int on)
+void CustomIDWork_setDispAllButEight(char *self, int id, int on)
 {
     int i;
 
     if (on != 0) {
-        if (id == DOGRACE_RESULT_ELEM_NUM) {
-            for (i = 0; i < DOGRACE_RESULT_ELEM_NUM; i++) {
+        if (id == IDWORK_ALL) {
+            for (i = 0; i < IDWORK_ALL; i++) {
                 if (i != IDWORK_SKIP)
-                    CustomIDWork_SetDisp(&self->elem[i], 1);
+                    CustomIDWork_SetDisp(self + IDWORK_FIRST + i * IDWORK_SIZE, 1);
             }
         } else if (id != IDWORK_SKIP) {
-            CustomIDWork_SetDisp(&self->elem[id], 1);
+            CustomIDWork_SetDisp(self + (id * IDWORK_SIZE + IDWORK_FIRST), 1);
         }
     } else {
-        if (id == DOGRACE_RESULT_ELEM_NUM) {
-            for (i = 0; i < DOGRACE_RESULT_ELEM_NUM; i++) {
+        if (id == IDWORK_ALL) {
+            for (i = 0; i < IDWORK_ALL; i++) {
                 if (i != IDWORK_SKIP)
-                    CustomIDWork_SetDisp(&self->elem[i], 0);
+                    CustomIDWork_SetDisp(self + IDWORK_FIRST + i * IDWORK_SIZE, 0);
             }
         } else if (id != IDWORK_SKIP) {
-            CustomIDWork_SetDisp(&self->elem[id], 0);
+            CustomIDWork_SetDisp(self + (id * IDWORK_SIZE + IDWORK_FIRST), 0);
         }
     }
 }

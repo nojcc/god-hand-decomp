@@ -7,8 +7,8 @@ extern char D_00785798[];
 extern void GetOrInitGlobal785798_1C3BE8(void);
 extern void SetField_0_4_8_31EEA8(void *p, void *vtbl, void *name);
 extern void InitVtable214_429C80_1C27E8(void *);
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern void func_001C7D98(void *a0);
 extern void func_001C7DE0(void *a0, void *a1);
 
@@ -78,6 +78,7 @@ void *GetObjClassDesc_19F058(void) {
     return &D_00785EA8;
 }
 
+#include "godhand/vu0.h"
 
 
 

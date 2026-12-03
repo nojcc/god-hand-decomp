@@ -4,6 +4,10 @@
 #include "godhand/cMessDrawFontCode.h"
 #include "godhand/gameWork.h"
 
+/* Declared as in work's cFont.h: unsigned colour and t0 load 0x80808080 and -1
+ * with lui/ori, as retail does at 0x2AF834; main's int definition gives li. */
+extern void cFont_setDrawState(cFont *self, unsigned int colour, int layer, int a3, unsigned int t0, float scaleX, float f13, float f14);
+
 extern void cMessDrawFont_measurePage(cMessDrawFont *self, unsigned short *text, float *maxW, float *sumH);
 extern unsigned short *cMessDrawFont_measureLineHeight(cMessDrawFont *self, unsigned short *text, float *arg, float *out);
 extern unsigned short *cMessDrawFont_measureText(cMessDrawFont *self, unsigned short *text, void *arg, float *width, float *height);

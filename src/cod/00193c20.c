@@ -1,5 +1,5 @@
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 extern int D_00785798;
 extern int D_00785878;
@@ -47,6 +47,7 @@ void *GetInstance_196008(void) {
     return p;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -82,7 +83,7 @@ void FreeObjSlotArray_1960E0(void *a0, int a1) {
     do {
         cDamageTake *v = *s0;
         if (v != 0) {
-            ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v);
+            ClearAndResetFields_1FE278(&D_00574380, v);
             *s0 = 0;
         }
         i -= 1;
@@ -91,7 +92,7 @@ void FreeObjSlotArray_1960E0(void *a0, int a1) {
     {
         cDamageGive *w = *(cDamageGive **)((char*)a0 + 0x604);
         if (w != 0) {
-            cDamageManage_ReleaseDamageGive(&D_00574380, (cDamageGive *)w);
+            cDamageManage_ReleaseDamageGive(&D_00574380, w);
             *(int*)((char*)a0 + 0x604) = 0;
         }
     }

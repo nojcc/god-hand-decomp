@@ -38,7 +38,6 @@ typedef struct SfdFrmInf {
     int v_height;                       /* 0x30 */
 } SfdFrmInf;
 
-
 __attribute__((section(".text.sfxcnv_MakeCftSrcBuf")))
 void sfxcnv_MakeCftSrcBuf(Sfx *sfx, SfdPicSrc *src, SfdFrmInf *inf)
 {

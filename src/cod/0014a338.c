@@ -1,11 +1,13 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cSnd.h"
-#include "godhand/heapArenaFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cModel.h"
 #include "godhand/DispMgr.h"
 
+extern void cHeap_free(void *a0, void *a1);
+extern void __builtin_delete(void *a0);
 extern void func_00375050(void *, int);
+extern void cSndSeVoice_Unlink(void *);
 extern void func_002B22E0(void *, int);
 
 /* func_001DBCF8 — sn-2.95.3-136 */
@@ -49,6 +51,7 @@ void cSndSeVoice_Stop(cSndSeVoice *v) {
 
 /* cModel_setMeshDisplay — sn-2.95.3-136 */
 
+extern cModelNode *cModel_getMeshPtr_14B730(cModel *self, char *name);
 /* Show or hide the mesh called name. Returns 0 when the model has no such
  * mesh. */
 __attribute__((section(".text.cModel_setMeshDisplay")))

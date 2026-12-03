@@ -57,15 +57,19 @@ typedef struct PairTbl {
 
 extern PairTbl D_003F5520;
 
-/* Reset the paired-key table, store D_0040A420 in *out (if out is set) and
- * mark each entry of the first table active by kind; 7 for an unknown kind. */
-int snInitDllSystem(int *out);
-/* Unlink tbl from the list and undo its entries; 5 if it isn't listed. */
-int func_00394F20(RegTbl *tbl);
+/* Apply relocation type to where with value. 0 for an unknown type, or for
+ * types 4, 5 and 6 when where holds a break instruction; 1 otherwise. */
 int patch(unsigned char *where, unsigned int type, unsigned int value);
+/* The value of the active entry with name and id in the registered tables; 0 if absent. */
 int func_00393FD8(int name, unsigned short id);
+/* 1 when the active entry with ent's name and id has kind 2 or 4; a match of
+ * another kind is marked inactive. Otherwise the result of func_003943D0(ent). */
 int func_003944E8(RegEnt *ent);
+/* 1 when an active entry with ent's name and id is registered; otherwise the
+ * result of func_003943D0(ent). */
 int func_003945C0(RegEnt *ent);
+/* Relocate tbl by base, resolve its entries and link it at the end of the
+ * table list. 0, or the step that failed (7 to 10). */
 int func_00394828(RegTbl *tbl, int base);
 
 #endif /* GODHAND_REGTBL_H */

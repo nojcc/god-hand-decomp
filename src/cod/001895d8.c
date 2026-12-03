@@ -13,6 +13,7 @@
 extern void cEmSetParam_setEm(cEmSetParam *param, int entry);
 extern void cEmWrap_StartAction(void *wrap);
 extern void CustomIDWork_SetOffsetPosY(CustomIDWork *self, int y);
+extern void CustomIDWork_SetMoveOffsetPosY(CustomIDWork *self, int from, int to, int frames);
 extern void func_001DEE60(void *self, int sel, int on);
 extern float Turn_dest_dir(float cur, float dest, float speed);
 extern float Adjust_theta(float f12);

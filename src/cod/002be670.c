@@ -1,11 +1,14 @@
-/* sn-2.95.3-136 matched TU. */
-#include "godhand/cRelSys.h"
+typedef struct {
+    int f0;
+    unsigned char f4;
+} ReleaseEnt;
 
-/* Unregister and clear one loaded table holder. */
+extern int func_002BE6C8(void *);
+
 __attribute__((section(".text.func_002BE670")))
-void func_002BE670(cRelSlot *entry)
+void func_002BE670(ReleaseEnt *entry)
 {
     func_002BE6C8(entry);
-    entry->ok = 0;
-    entry->data = 0;
+    entry->f4 = 0;
+    entry->f0 = 0;
 }

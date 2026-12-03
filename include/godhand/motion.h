@@ -31,8 +31,6 @@ float MotionGetParam(MotionData *mot, int kind, int sub);
 
 /* Step the object's motion; nonzero when it ended this frame (assembly). */
 int moveMotion(void *obj);
-/* Set the motion step rate at a0+0x444, negated when bit 2 of short a0+0x434 is set. */
-void SetMotionStep(void *a0, float f12);
 
 /* Start motion motA..motB (addresses in obj's resource blob) on obj at frame
  * start; sel and keep are read as 16-bit values, and func_002A84A8 runs first

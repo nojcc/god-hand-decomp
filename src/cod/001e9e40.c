@@ -1,36 +1,39 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/heapArenaFn.h"
-#include "godhand/DogRace.h"
+#include "godhand/cIDManager.h"
 
 extern void ClearObjRef_1EE9A0(void *a0);
+extern void func_001EDF60(void *a0);
+extern void func_001ED660(void *a0);
+extern void func_001ECBD0(void *a0);
+extern void cHeap_free(void *a0, void *a1);
 extern void func_001EB9F8(void *a0);
-extern void **D_003C2384;
 
 __attribute__((section(".text.DogRace_Release")))
-void DogRace_Release(DogRace *self) {
-    DogRaceDog *q;
+void DogRace_Release(void *a0) {
+    char *p = (char *)a0;
+    char *q;
     int i;
-    void *base;
+    cIDManager *mgr;
     void *node;
 
-    q = self->dog;
+    q = p + 0x5C;
     /* closes with bgez -> i >= 0 */
     for (i = 4; i >= 0; i--) {
         ClearObjRef_1EE9A0(q);
-        q++;
+        q += 0x40;
     }
 
-    func_001EDF60(&self->ui2);
-    func_001ED660(&self->ui1);
-    func_001ECBD0(&self->result);
+    func_001EDF60(p + 0x1B90);
+    func_001ED660(p + 0x1840);
+    func_001ECBD0(p + 0x210);
 
-    base = *D_003C2384;
-    ((int *)base)[0x29] = 0;
-    ((int *)base)[0x28] = 0;
+    mgr = *D_003C2384;
+    mgr->pair[0x14].tex = 0;
+    mgr->pair[0x14].data = 0;
 
-    node = self->fileData;
+    node = *(void **)(p + 0x2A0C);
     if (node != 0) {
-        cHeap_free(HEAP_OWNER(node), node);
+        cHeap_free(*(void **)((char *)node - 0x20), node);
     }
-    func_001EB9F8(self);
+    func_001EB9F8(p);
 }

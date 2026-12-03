@@ -1,6 +1,5 @@
-#include "godhand/cOmBase.h"
-#include "godhand/cOmBaseFn.h"
 extern void KillEffect(void *, int, int);
+extern void cOmBase_dieCommon(void *);
 
 __attribute__((section(".text.func_001B8448")))
 void func_001B8448(void *p)

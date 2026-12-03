@@ -1,7 +1,5 @@
 #include "godhand/cOmBase.h"
-#include "godhand/DogRace.h"
 #include "godhand/cVecType.h"
-
 
 static inline void setVec4(cVec *v, float x, float y, float z, float w)
 {

@@ -2,6 +2,8 @@
 
 extern void *func_001DD068(void *);
 extern void *func_001DEC70(void *);
+extern void CustomIDWork_SetMoveOffsetPosXSin(
+    void *, int, unsigned short);
 extern void CustomIDWork_ResetMoveOffsetPos(void *);
 
 __attribute__((section(".text.func_001DF820")))

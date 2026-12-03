@@ -1,29 +1,28 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
-#include "godhand/heapArena.h"
-#include "godhand/cCockTutorial.h"
 #include "godhand/globals.h"
 
+extern void cIDBase_trans(void *);
 extern void func_00155AE8(int pkt, int id, int buf);
 extern char D_0041DCC8[];
+extern void __builtin_delete(void);
 extern int D_007476B0;
 extern int D_00747A34;
 
-/* Draw the tutorial while a pack is loaded and its step is 1 to 4. */
 __attribute__((section(".text.ForwardIfStateActive_147460")))
-void ForwardIfStateActive_147460(cCockTutorial *self) {
+void ForwardIfStateActive_147460(char *a0) {
     char v1;
-    if (self->data == 0) return;
-    v1 = self->unkB8;
+    if (*(int *)(a0 + 0xB0) == 0) return;
+    v1 = a0[0xB8];
     if (v1 >= 5) return;
     if (v1 <= 0) return;
-    cIDBase_trans(&self->base);
+    cIDBase_trans(a0);
 }
 
 __attribute__((section(".text.InitPtrField80AndForward_1474A0")))
 void InitPtrField80AndForward_1474A0(void *a0, int a1) {
     *(char **)((char *)a0 + 0x80) = D_0041DCC8;
     if (a1 & 1) {
-        __builtin_delete(a0);
+        __builtin_delete();
     }
 }
 

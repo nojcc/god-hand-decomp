@@ -1,10 +1,9 @@
 /* sn-2.95.3-136 */
-#include "godhand/cDvd.h"
-#include "godhand/criStm.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cTaskWork.h"
 #include "godhand/gameWork.h"
 #include "godhand/cIDManager.h"
+#include "godhand/criStm.h"
 #include "godhand/cScrSpriteDraw.h"
 #include "godhand/globals.h"
 
@@ -18,6 +17,7 @@ typedef struct PolyCtx {
 
 struct cDvdState;
 
+extern char D_00583F20[];               /* cDvd state */
 extern unsigned char cDvd_stepState(struct cDvdState *self);
 extern void *Gp_draw_poly4(cVec *v, int color, int count, PolyCtx *ctx, int a5, int a6);
 
@@ -29,7 +29,7 @@ void func_002A6CA8(void *arg)
     cVec vt[4];
     PolyCtx ctx;
 
-    while (cDvd_stepState((struct cDvdState *)&D_00583F20) == 1) {
+    while (cDvd_stepState((struct cDvdState *)D_00583F20) == 1) {
         ctx.mode = 0;
         func_003A52F0(&ctx, 0, sizeof(ctx));
         ctx.mode |= 0x20;

@@ -2,7 +2,6 @@
 #include "godhand/mwsfd.h"
 #include "godhand/globals.h"
 
-
 __attribute__((section(".text.mwsffrm_SetFrmApi")))
 void mwsffrm_SetFrmApi(MwsfdHn *m, int stat)
 {

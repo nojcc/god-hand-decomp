@@ -1,4 +1,8 @@
-/* sn-2.95.3-136 matched TU. */
+/* NON_MATCHING func_002A67D0 (sn-2.95.3-136): matched on work, 1 word off on main
+ * cd287e4b6's headers: cCoreSave.h types unkB8C unsigned int (work had int), so
+ * `unkB8C &= ~1` builds 0xFFFFFFFE with lui/ori where retail has li -2 at 0x2A6BB8.
+ * Back in src once unkB8C's type is settled from its other users.
+ */
 #include "godhand/gameWork.h"
 
 #include "godhand/cCoreSave.h"
@@ -21,9 +25,15 @@
 #include "godhand/cDamageUnit.h"
 #include "godhand/cDamageManage.h"
 
+/* Declared in work's headers, not in main's. */
+extern void cSnd_quietAll(cSnd *self);
+extern void cCamManager_setPlCamera(cCamManager *self, unsigned char blend);
+
 /* The high byte of a room id. */
 #define ROOM_HI(r) (((unsigned char *)&(r))[1])
 
+extern cDvd D_00583F20;                 /* the disc read queue */
+extern void cDvd_cancelAll(cDvd *self);
 extern void *D_003C2558;
 extern char D_005FEA60[];
 extern cIDManager *D_003C2388;

@@ -1,8 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cModel.h"
-#include "godhand/Slot1.h"
-#include "godhand/scrollLayer.h"
+#include "godhand/Slot2.h"
 #include "godhand/globals.h"
 #include "godhand/scrollLayer.h"
 
@@ -114,6 +113,8 @@ void cModel_setBossMeshes(char *model, int unused, int level, float rate)
 /* Blink counters of the three prize marks: for each armed mark (bit 15) count frames, and from the 11th frame flip its on/off bit (bit 14) every frame and show or hide its layer. */
 
 
+#define SLOT2_OFFSET_MARK     0x49C     /* three blink words, not named in Slot2.h */
+#define SLOT2_OFFSET_LAYERS   0x400     /* layer id array, Slot2.h names it `layer` */
 #define BLINK_ARMED    0x8000
 #define BLINK_ON       0x4000
 #define BLINK_COUNT    0x3FFF
@@ -124,10 +125,11 @@ extern int D_003BE130[MARK_NUM];        /* layer index of each mark */
 
 
 __attribute__((section(".text.Slot2_blinkMarkTick")))
-void Slot2_blinkMarkTick(Slot1 *self)
+void Slot2_blinkMarkTick(Slot2 *self)
 {
-    unsigned short *blink = self->markFlag;
+    unsigned short *blink = (unsigned short *)((char *)self + SLOT2_OFFSET_MARK);
     int *index = D_003BE130;
+    char *layers = (char *)self + SLOT2_OFFSET_LAYERS;
     int i;
     for (i = MARK_NUM - 1; i >= 0; i--) {
         unsigned int v = *blink;
@@ -139,9 +141,9 @@ void Slot2_blinkMarkTick(Slot1 *self)
                 w = (~next & BLINK_ON) | BLINK_ARMED;
                 *blink = w;
                 if (w & BLINK_ON)
-                    displayScrollLayer(self->scrollLayer[*index], 1);
+                    displayScrollLayer(*(int *)(layers + (*index << 2)), 1);
                 else
-                    displayScrollLayer(self->scrollLayer[*index], 0);
+                    displayScrollLayer(*(int *)(layers + (*index << 2)), 0);
             }
         }
         index++;

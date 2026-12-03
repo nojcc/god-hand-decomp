@@ -1,20 +1,17 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cOmWeapon.h"
-#include "godhand/cOmWeaponFn.h"
 #include "godhand/cSnd.h"
 #include "godhand/player.h"
 #include "godhand/rand.h"
 #include "godhand/vecInline.h"
 
+extern int irand(void);
+
 #define ROCK_KIND_A     0x3B8   /* CreateObj kinds of the three rocks */
 #define ROCK_KIND_B     0x3B9
 #define ROCK_KIND_C     0x3BA
-
-extern void func_001CFD60(cOmWeapon *self, int target);
 
 /* Enemy 0x211 only: plays sound 0x107 and creates eight rocks of random kind
  * around itself, one per compass point (5 out on the axes, 3.5 on both axes
@@ -28,11 +25,13 @@ void func_0026B600(cEm00 *self)
     int kind;
     cGameObj *rock;
 
+    /* XOR form for retail's xori + bnez; a plain == is 3 words off */
     if ((self->emNo ^ EM_NO_WEAPON_HOLDER) == 0) {
         cSnd_SeCall_2CBA48(&D_005FEE00, 0, 0x107, (cObj *)self, 0, 0, 0, 0);
         for (i = 0; i < 8; i++) {
+            /* unsigned: retail divides with divu */
             switch ((unsigned int)irand() % 3) {
-            default:
+            default: /* unreachable; without it 30 words off */
             case 0:
                 kind = ROCK_KIND_A;
                 break;
@@ -49,6 +48,9 @@ void func_0026B600(cEm00 *self)
             }
             cGameObj_vt(rock)->initial((char *)rock + cGameObj_vt(rock)->initialDelta);
             cVec_copy3(rock->pos, self->pos);
+            /* i & 7 is retail's andi 7 + sltiu 8 (switch (i) is 31 words off); the unreachable
+             * default costs 1 word without it; + 0.0f is retail's add.s of zero (dropping all
+             * four is 26 words off) */
             switch (i & 7) {
             default:
             case 0:

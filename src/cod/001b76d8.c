@@ -1,8 +1,7 @@
 /* sn-2.95.3-136 */
-#include "godhand/cModelFn.h"
+#include "godhand/cModel.h"
 #include "godhand/cOmBase.h"
 #include "godhand/vecInline.h"
-extern void cOmBase_dieCommon(cOmBase *self);
 
 #define COMBASE_F2_KEEP_HIDE  9                 /* flags2 bit: stay hidden */
 #define COMBASE_F2_RECALC_BIT 4                 /* flags2 bit: rebuild the parts */
@@ -13,6 +12,8 @@ extern void cOmBase_dieCommon(cOmBase *self);
 
 extern unsigned int D_00747A84;
 extern void cModel_ScrollTexture(cModel *self, float f);
+extern void cModel_calcParts(cModel *self);
+extern void cOmBase_dieCommon(int a0);
 
 static inline long cOmBase_flag2Bit(cOmBase *self, int bit)
 {
@@ -44,6 +45,6 @@ void func_001B76D8(cOmBase *self)
     vec3_copy(&self->posA.x, &self->pos->x);
     vec3_copy(&self->posB.x, &self->rot.x);
     if (self->pos->y < FALL_OUT_Y) {
-        cOmBase_dieCommon(self);
+        cOmBase_dieCommon((int)self);
     }
 }

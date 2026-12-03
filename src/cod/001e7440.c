@@ -1,9 +1,8 @@
-#include "godhand/SlotUi.h"
+extern void cIDBase_trans(void *);
 
-/* Draw the bet marks' display, then the main one. */
 __attribute__((section(".text.func_001E7440")))
-void func_001E7440(SlotUi *self)
+void func_001E7440(char *self)
 {
-    cIDBase_trans(&self->id2);
-    cIDBase_trans(&self->id);
+    cIDBase_trans(self + 0x530);
+    cIDBase_trans(self);
 }

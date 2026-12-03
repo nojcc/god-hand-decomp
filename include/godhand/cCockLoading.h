@@ -16,7 +16,4 @@ typedef struct cCockLoading {
 
 typedef char cCockLoading_size_check[sizeof(cCockLoading) == 0xC0 ? 1 : -1];
 
-/* Set up the display (id 2) and clear unkBE to -1; returns cIDBase_initialize's result. */
-int func_0013ECF0(cCockLoading *self);
-
 #endif

@@ -1,5 +1,4 @@
 /* sn-2.95.3-136 */
-#include "godhand/eeKernelFn.h"
 #include "godhand/globals.h"
 
 typedef unsigned char u_char;
@@ -24,6 +23,7 @@ typedef struct GsStoreImageWords {
     long           trxdiraddr;
 } GsStoreImageWords;
 
+extern void func_003B1F28(char *fmt, ...);
 extern unsigned long Tramp_GsGetIMR_3964A0(void);
 extern u_long func_00396008(u_long newMask);
 extern qword D_003C3CE0;

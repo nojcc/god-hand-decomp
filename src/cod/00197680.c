@@ -1,5 +1,5 @@
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 extern int D_00785878;
 extern int D_007858B8;
@@ -37,7 +37,7 @@ void *FreeObjSlotArrayB_197708(void *a0, void *a1) {
     *(int **)((char *)a0 + 0x214) = &D_00424F28;
     do {
         if (*p != 0) {
-            ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)(*p));
+            ClearAndResetFields_1FE278(&D_00574380, *p);
             *p = 0;
         }
         p++;
@@ -84,7 +84,7 @@ __attribute__((section(".text.SetSlotDeadBitB_198A58")))
 void SetSlotDeadBitB_198A58(int a0, unsigned int a1) {
     cDamageUnit **p = (cDamageUnit **)(a0 + a1 * 4 + 0x600);
     if (*p != 0) {
-        cDamageUnit_SetDamageCollActive((cDamageUnit *)(*p), 0);
+        cDamageUnit_SetDamageCollActive(*p, 0);
     }
     {
         unsigned int *base = (unsigned int *)(a0 + 0x9D0);
@@ -127,6 +127,8 @@ int *GetInstanceD_198F68(void) {
     return &D_00785D08;
 }
 
+#include "godhand/vu0.h"
+#include "godhand/cGameObj.h"
 
 
 
@@ -153,7 +155,7 @@ void FreeObjSlotD_199040(void *a0, int a1) {
     *(int **)((char*)a0 + 0x214) = &D_004250F0;
     v1 = *(cDamageTake **)((char*)a0 + 0x650);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int *)((char*)a0 + 0x650) = 0;
     }
     func_001C7DE0(a0, a1);

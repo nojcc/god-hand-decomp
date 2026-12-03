@@ -1,5 +1,4 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/eeKernelFn.h"
 #include "godhand/globals.h"
 
 /* ee-2.9-991111 */
@@ -10,6 +9,7 @@ typedef unsigned long u_long;
 #define D2_MADR (*(volatile unsigned int *)0x1000A010)
 #define D2_QWC  (*(volatile unsigned int *)0x1000A020)
 
+extern void func_003B1F28(const char *fmt);
 
 __attribute__((section(".text.sceGsPutDrawEnv")))
 int sceGsPutDrawEnv(u_long *dg)

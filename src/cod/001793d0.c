@@ -3,7 +3,6 @@
 #include "godhand/cDamageManage.h"
 #include "godhand/cSnd.h"
 #include "godhand/Poker.h"
-#include "godhand/cDamageUnitFn.h"
 #include "godhand/cObj.h"
 
 extern void func_003057D0(void *a, int b, int c);
@@ -18,7 +17,12 @@ extern void cSeData_AddLoadBits(void *a, int b);
 extern char D_00580D40[];
 extern void cIDBase_initialize(void *p, int a, int b);
 extern void cIDBase_restartAnim(void *p);
+extern void CustomIDWork_Initialize(void *p, void *w);
+extern void CustomIDWork_SetDisp(void *p, int f);
+extern void CustomIDWork_SetNumber_1DD218(void *p, int n);
+extern void func_001DD238(void *p, int n);
 extern char *Getplayer(void);
+
 __attribute__((section(".text.func_001793D0")))
 void func_001793D0(cObj *p)
 {

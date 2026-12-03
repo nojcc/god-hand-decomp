@@ -4,12 +4,12 @@
 #include "godhand/cSubScrMenu.h"
 #include "godhand/menuKey.h"
 
-#define MENU_SE_PAGE        0x164
-
-#define SUBSCR_MENU_ROWS    5
-
-/* Input step of the sub-screen menu: up and down move through the five rows,
- * the page keys step through the open stages, OK answers the row and back closes it. */
+/* Input step of the sub-screen menu. Up and down move through the five rows,
+ * wrapping. The page keys step the picked stage through 0..stageNum, wrapping,
+ * and hold the picture change for 10 frames (SUBSCR_MENU_PAGE_WAIT); they do
+ * nothing while SUBSCR_MENU_NOPAGE is set. OK sets obj.result to 1-4 for
+ * rows 0-3 and to -1 for the last row, and does nothing while
+ * SUBSCR_MENU_NOOK is set. BACK or CLOSE sets -1. */
 __attribute__((section(".text.func_00165EB8")))
 void func_00165EB8(cSubScrMenu *self)
 {
@@ -27,19 +27,19 @@ void func_00165EB8(cSubScrMenu *self)
     }
     if ((D_007474A0.rep & MENU_KEY_PAGE_NEXT) && !(self->flags & SUBSCR_MENU_NOPAGE)) {
         cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_PAGE, -1, -1, 0, 0);
-        self->flags &= ~SUBSCR_MENU_NOPAGE;
-        self->wait = 10;
+        self->flags &= ~SUBSCR_MENU_NOPAGE;     /* already clear; retail clears it again (0x165FF4): 9 words off without */
+        self->wait = SUBSCR_MENU_PAGE_WAIT;
         self->stageSel++;
     } else if ((D_007474A0.rep & MENU_KEY_PAGE_PREV) && !(self->flags & SUBSCR_MENU_NOPAGE)) {
         cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_PAGE, -1, -1, 0, 0);
-        self->flags &= ~SUBSCR_MENU_NOPAGE;
-        self->wait = 10;
+        self->flags &= ~SUBSCR_MENU_NOPAGE;     /* the same (0x16605C): 13 words off without */
+        self->wait = SUBSCR_MENU_PAGE_WAIT;
         self->stageSel--;
     }
     self->stageSel = self->stageSel < 0 ? self->stageNum
                : self->stageSel > self->stageNum ? 0 : self->stageSel;
-    /* retail tests the bit with xori then andi: !(flags & bit), (flags & bit) == 0,
-     * (flags & bit) != bit and ~flags & bit all fold into a plain bit test (1-3 off) */
+    /* retail tests the bit with xori then andi; !(flags & bit), (flags & bit) == 0 and
+     * (flags & bit) != bit test it with andi alone (3 words differ), ~flags & bit with nor (1) */
     if ((D_007474A0.trg & MENU_KEY_OK) && ((self->flags ^ SUBSCR_MENU_NOOK) & SUBSCR_MENU_NOOK)) {
         cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_OK, -1, -1, 0, 0);
         switch (self->obj.state) {

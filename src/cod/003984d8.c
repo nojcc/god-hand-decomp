@@ -1,5 +1,5 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/eeKernelFn.h"
+#include "godhand/eeKernel.h"
 #include "godhand/globals.h"
 
 extern int  sceSifCheckStatRpc(void *cd);
@@ -12,6 +12,7 @@ extern int DeleteSema(int sema);
 extern char D_003FA1C0;      /* _sceCd_cd_scmd (sceSifClientData; pass &) */
 extern int  D_003F8640[];    /* D_003F8640[4] == SCE_CD_debug */
 
+extern void func_003B1F28(const char *fmt);      /* scePrintf */
 extern void DelayThread(int usec);             /* DelayThread */
 
 
@@ -34,6 +35,7 @@ extern char D_003F9810;      /* _sceCd_cd_ncmd (sceSifClientData; pass &) */
 extern int  D_003F8674;      /* _sceCd_ncmd_num */
 extern int  D_003F8640[];    /* D_003F8640[4] == SCE_CD_debug */
 
+extern void func_003B1F28(const char *fmt);      /* scePrintf */
 extern void DelayThread(int usec);             /* DelayThread */
 
 

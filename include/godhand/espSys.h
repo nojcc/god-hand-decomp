@@ -28,8 +28,6 @@ extern int *func_003058D8(void *sys, int kind);
 extern int FindAndForwardEntry_3059A8(void *sys, int kind, void *arg);
 extern void *func_00305FB0(void *sys, int idx);
 extern void *espSys_getEffT32Addr(void *sys, int kind, int idx);
-extern void *func_00306030(void *sys, int kind, int idx);
-extern int EffEventIsCutDataExist(unsigned int id);
 extern char D_007419A0[];               /* the effect system */
 
 /* Print an effect error: the message at msg with the effect's kind and number
@@ -126,20 +124,6 @@ typedef char espEmitter_size_check[sizeof(espEmitter) == 0x260 ? 1 : -1];
 
 void func_002FA350(float *frame);
 int EspAnim_step(EspAnim *self);
-/* Run the indexed update when the owner has been released (the sign bit of
- * its objFlags), step the frame timer (func_002FBFB0), then hide or show the
- * effect by D_00741DB8 as its data asks. */
-void func_002FBED0(EspAnim *self);
-void func_002FBFB0(EspAnim *self);
-/* Hand the effect's children to its parent and unlink it, then PushEsp it. */
-void UpdateObjByIndexedOp_2FBE50(EspAnim *self);
-/* UpdateObjByIndexedOp_2FBE50 when a and b are the effect's words at 0x108 and 0x10C. */
-void func_002FEB80(EspAnim *self, int a, int b);
-/* Call vtable entry 16 (the lock-on hook) unless the effect is hidden, or its
- * owner has CMODEL_F_SHOWN and the effect lacks ESP_ANIM_KEEP_HOOK_BIT. */
-void LinkObj_callLockOn(EspAnim *self);
-/* Call virtual method 2 unless the effect has ESP_ANIM_SKIP_METHOD2. */
-void func_002FBE88(EspAnim *self);
 /* Set the end frame to len frames after the current one: always for mode 1,
  * for mode 0 only when that lengthens the run. */
 void EspAnim_setFramesLeft(EspAnim *self, unsigned short len, int mode);

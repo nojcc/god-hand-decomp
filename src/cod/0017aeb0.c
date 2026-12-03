@@ -1,7 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cSnd.h"
-#include "godhand/cEmLinked.h"
 #include "godhand/globals.h"
+#include "godhand/cEmLinked.h"
 
 extern float fRand1_1(void);
 extern void *Getplayer(void);
@@ -12,6 +12,7 @@ extern void *Getplayer(void);
 #include "godhand/cCamManager.h"
 #include "godhand/cEm00.h"
 extern void Obj1D00_SetState_7_1C(int a0);
+extern void cCamManager_setPartsCamera(void *cam, int mode);
 extern void cPartsCamera_SetParts(void *parts, void *obj, int a2, int a3);
 extern int moveMotion(void *a0);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
@@ -211,7 +212,7 @@ void func_00247588(cGameObj *p)
     int b, o1, o2, i1, i2, r;
     char *q;
     cCamManager *cam;
-    struct cCamera *parts;
+    char *parts;
     unsigned char st;
 
     ptr = Getplayer();
@@ -234,7 +235,7 @@ blockA:
 common:
     cam = &D_00463050;
     cCamManager_setPartsCamera(cam, 0);
-    parts = &cam->partsCam;
+    parts = cam->partsCam;
     i1 = 0x1B;
     if (((*(int *)frame = b = p->partNum), (i1 < b)))
         o1 = *(int *)(*(int *)((char *)p + 0x278) + i1 * 4);

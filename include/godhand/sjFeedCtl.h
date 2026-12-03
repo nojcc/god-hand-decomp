@@ -39,10 +39,7 @@ typedef struct SjFeedCtl {
     int copyMode;                       /* 0x28 1: refresh src before writing */
     char unk2C[8];
     int step;                           /* 0x34 bytes the source advances per block */
-    int bsmod;                          /* 0x38 the header's bitstream mode (low 3 bits of the bsid byte) */
 } SjFeedCtl;
-
-typedef char SjFeedCtl_chk_bsmod[((int)&((SjFeedCtl *)0)->bsmod == 0x38) ? 1 : -1];
 
 /* Copy step bytes of the in joint into src after its IEC header; 0, or -1 when the joint is short. */
 extern int func_003BA5A0(SjFeedCtl *feed);

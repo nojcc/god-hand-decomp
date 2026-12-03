@@ -1,11 +1,13 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cOmBase.h"
 
-extern void cOmBase_setMeshColorFromLayer(void *self, int layer, float r, float g, float b);
+extern void cOmBase_setMeshColorFromLayer(void *model, int layer, float r, float g, float b);
 
-/* Update mesh layer visibility (layers 2..5) and HP-ratio color tinting. */
+/* Show one of the mesh layers 2 to 4 by the HP ratio (above 0.66, above 0.33,
+ * the rest), or layer 5 tinted red once HP is 0, and tint layers 2 to 4 from
+ * blue at full HP through green (at 70%) to red. */
 __attribute__((section(".text.func_00180CD8")))
-void func_00180CD8(cOmBase *self)
+void func_00180CD8(cGameObj *self)
 {
     int hp = self->hp;
     float ratio = (float)hp / (float)self->hpMax;
@@ -36,6 +38,7 @@ void func_00180CD8(cOmBase *self)
     }
 
     {
+        /* Retail divides again here; reusing ratio: 24 words off. */
         float r = (float)self->hp / (float)self->hpMax;
 
         if (r >= 0.7f) {

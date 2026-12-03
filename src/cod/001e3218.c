@@ -1,5 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cNodeFn.h"
+#include "godhand/cNode.h"
 
 __attribute__((section(".text.Slot1_SetSlotLayer")))
 void Slot1_SetSlotLayer(int *dst, int *src) {
@@ -23,12 +23,12 @@ void func_001E8E88(int *p) {
 }
 
 __attribute__((section(".text.func_002B5E90")))
-cNode *func_002B5E90(cNode *self, int n) {
-    cNode *p;
+void *func_002B5E90(void *obj, int n) {
+    void *p;
 
-    p = self->child;
+    p = *(void **)((char *)obj + 0x8);
     while (n-- != 0) {
-        p = p->next;
+        p = *(void **)((char *)p + 0x10);
     }
     return p;
 }

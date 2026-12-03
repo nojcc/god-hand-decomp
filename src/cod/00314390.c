@@ -1,8 +1,9 @@
-#include "godhand/heapArenaFn.h"
+#include "godhand/heapArena.h"
 #include "godhand/criStm.h"
 #include "godhand/objFactory.h"
 #include "godhand/objCtor.h"
 extern int D_00747A34;
+extern char *InitFields_1B6E90(char *a0);
 
 __attribute__((section(".text.ForwardInitBuffer_314390")))
 void *ForwardInitBuffer_314390(void){

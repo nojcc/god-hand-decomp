@@ -1,9 +1,13 @@
-/* sn-2.95.3-136: object factory: build the actor for an id, stamp its serial and id, then bind or load its data pack (0x30FE68). */
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/heapArena.h"
 #include "godhand/cDataManager.h"
 #include "godhand/FileLoadRec.h"
 #include "godhand/objFactory.h"
 
+/* Build the actor for id, stamp its serial and id, then bind its data pack:
+ * the id's own file when it has one, else dataId's (none for 0xFFFF; id 0x500
+ * only gets the D_00754240 arena), the cached copy or a fresh load, with
+ * dataId's load as the fallback. 0 when there is no actor or the load fails. */
 __attribute__((section(".text.func_0030FE68")))
 cObj *func_0030FE68(int id, int dataId)
 {
@@ -16,7 +20,7 @@ cObj *func_0030FE68(int id, int dataId)
         obj = 0;
         break;
     case 0x0:
-        obj = (cObj *)func_00312E88();
+        obj = &func_00312E88()->base;
         break;
     case 0x100:
         obj = AllocAndInitSystem_312F00();
@@ -1873,6 +1877,6 @@ cObj *func_0030FE68(int id, int dataId)
         delObj(obj);
         obj = 0;
     }
-done: /* returning here or nesting the branches instead changes the code */
+done: /* returning obj at the two gotos instead is 2 words longer and 70 words off */
     return obj;
 }

@@ -1,30 +1,28 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cEm00.h"
 #include "godhand/pl00.h"
-#include "godhand/cObj.h"
+#include "godhand/cEm00.h"
 #include "godhand/motion.h"
 #include "godhand/gameWork.h"
 #include "godhand/cScrSpriteDraw.h"
 
 /* Picks a motion's two records from the pack (offsets from its start): motA is
  * the record every style shares, motB the variant for styles 0-2 (norm),
- * style 3 (alt) or any other style (other). A macro: as an inline function
- * passing the pair back through pointers, motA and motB trade registers. */
+ * style 3 (alt) or any other style (other). */
 #define PL00_PICK_MOTION(rec, norm, alt, other)                 \
     switch (style) {                                            \
     default:                                                    \
-        motA = EM_RES_REC(EM_RES(&self->base), rec);                \
-        motB = EM_RES_REC(EM_RES(&self->base), other);              \
+        motA = EM_RES_REC(EM_RES(&self->base), rec);            \
+        motB = EM_RES_REC(EM_RES(&self->base), other);          \
         break;                                                  \
     case 0:                                                     \
     case 1:                                                     \
     case 2:                                                     \
-        motA = EM_RES_REC(EM_RES(&self->base), rec);                \
-        motB = EM_RES_REC(EM_RES(&self->base), norm);               \
+        motA = EM_RES_REC(EM_RES(&self->base), rec);            \
+        motB = EM_RES_REC(EM_RES(&self->base), norm);           \
         break;                                                  \
     case 3:                                                     \
-        motA = EM_RES_REC(EM_RES(&self->base), rec);                \
-        motB = EM_RES_REC(EM_RES(&self->base), alt);                \
+        motA = EM_RES_REC(EM_RES(&self->base), rec);            \
+        motB = EM_RES_REC(EM_RES(&self->base), alt);            \
         break;                                                  \
     }
 
@@ -247,7 +245,6 @@ void func_001269E0(pl00 *self, int motion, int now)
     case 0x26:
         Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, self->moveA, 6, 1, 0, 0xA);
         Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 6, 1, 0, 0xA);
-        /* start is set in each arm: set once before the switch, the store moves. */
         switch (style) {
         default:
             start = 5.0f;

@@ -1,5 +1,5 @@
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 extern char D_00423F58[];
 extern int D_00785878;
@@ -44,6 +44,7 @@ void *GetObjSingleton_191A60(void) {
     return &D_00785BE8;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -74,7 +75,7 @@ void ResetField214FreeField600_191B38(void *a0, int a1) {
     *(int*)((char*)a0+0x214) = (int)&D_00424040;
     v1 = *(cDamageTake **)((char*)a0+0x600);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int*)((char*)a0+0x600) = 0;
     }
     ResetField214FreeField180_1C2820(a0, a1);
@@ -89,6 +90,7 @@ void *GetObjSingleton_191CE8(void) {
     return &D_00785BF8;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -122,6 +124,7 @@ void *GetObjSingleton_191F50(void) {
     return &D_00785C08;
 }
 
+#include "godhand/vu0.h"
 
 
 

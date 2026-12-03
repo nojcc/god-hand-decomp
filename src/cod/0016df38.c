@@ -14,7 +14,6 @@ typedef struct cRecordIndexEntry {
 } cRecordIndexEntry;
 
 extern cRecordIndexEntry *func_002C9008(cRecordIndex *self, int i);
-extern void func_002C90A0(cRecordIndex *self, int cat);
 extern void func_002C9950(cRecordIndex *self);
 
 #define COMBOEDIT_ROWS      8           /* technique rows shown at once */

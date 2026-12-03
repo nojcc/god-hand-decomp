@@ -1,22 +1,22 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 356 words against retail's 363. */
+
+#include "godhand/cOmBase.h"
 #include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cGrid.h"
-#include "godhand/cOmBaseFn.h"
 
-typedef struct cOmBoxFaces {
-    cVec v[6];
-} cOmBoxFaces;
-
-typedef struct cOmB3AB8 {
+typedef struct cOmb3 {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x600 - 0x5E0];
     unsigned int unk600;                /* 0x600 */
-    int unk604;                         /* 0x604 */
-    short unk608;                       /* 0x608 */
-    short unk60A;                       /* 0x60A */
+    cVec *pointTbl;                     /* 0x604 cOmb3::SetPointTbl's table */
+    unsigned short pointNum;            /* 0x608 its point count */
+    unsigned short nextPoint;           /* 0x60A cOmb3::SetNextPoint's index */
     float unk60C;                       /* 0x60C */
     int unk610;                         /* 0x610 */
     float unk614;                       /* 0x614 */
@@ -35,10 +35,10 @@ typedef struct cOmB3AB8 {
     cDamageTake *take;                  /* 0x650 */
     cDamageGive *give0;                 /* 0x654 */
     cDamageGive *give1;                 /* 0x658 */
-} cOmB3AB8;
+} cOmb3;
 
 extern char D_005CAE50[];
-extern cOmBoxFaces D_00428718;
+extern const cCollBoxFaces D_00428718;
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
@@ -48,10 +48,11 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
     return 0;
 }
 
-/* Initializes the breakable cylinder prop's take/give damage volumes, scroll
- * collision box, motion parameters, mesh layers, and detached debris parts. */
+/* cOmb3's setup: a take cylinder with 75 hit points, two give cylinders, a
+ * scroll-collision box on part 0, the point table cleared, the motion parameters at 0x60C..0x638,
+ * layers 0 and 1 shown and 0x40 hidden, and parts 1..7 detached. Returns 1. */
 __attribute__((section(".text.func_001B3AB8")))
-int func_001B3AB8(cOmB3AB8 *self)
+int func_001B3AB8(cOmb3 *self)
 {
     cVec size;
     int i;
@@ -62,7 +63,7 @@ int func_001B3AB8(cOmB3AB8 *self)
     self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
     if (self->take != 0) {
         cVec ofs;
-        int frame[3];
+        int frame[3];                  /* cOmBase_childAt's dead count store */
         cOmBase *child;
         cVec rot;
 
@@ -85,7 +86,7 @@ int func_001B3AB8(cOmB3AB8 *self)
 
         cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
         {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             child = cOmBase_childAt(&self->base, frame, 0);
         }
         {
@@ -100,6 +101,7 @@ int func_001B3AB8(cOmB3AB8 *self)
         self->give0->power = 20;
         cDamageUnit_SetDamageCollActive((cDamageUnit *)self->give0, 0);
         {
+            /* Through a local: self->give0-> at both stores is 365 words against retail's 363. */
             cDamageGive *g = self->give0;
             g->unk44 = 0xF0;
             g->unk40 = 0;
@@ -113,7 +115,7 @@ int func_001B3AB8(cOmB3AB8 *self)
 
         cVec_set4(&ofs, 0.0f, 0.0f, 0.0f, 1.0f);
         {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             child = cOmBase_childAt(&self->base, frame, 0);
         }
         {
@@ -128,6 +130,7 @@ int func_001B3AB8(cOmB3AB8 *self)
         self->give1->power = 20;
         cDamageUnit_SetDamageCollActive((cDamageUnit *)self->give1, 0);
         {
+            /* Through a local: self->give1-> at both stores is 365 words against retail's 363. */
             cDamageGive *g = self->give1;
             g->unk44 = 0xF0;
             g->unk40 = 0;
@@ -137,8 +140,8 @@ int func_001B3AB8(cOmB3AB8 *self)
     {
         cVec ofs;
         cVec rot;
-        cOmBoxFaces faces;
-        int frame[3];
+        cCollBoxFaces faces;
+        int frame[3];                  /* cOmBase_childAt's dead count store */
         cOmBase *child;
 
         cVec_set4(&ofs, 0.0f, size.y * 0.5f, 0.0f, 1.0f);
@@ -146,14 +149,14 @@ int func_001B3AB8(cOmB3AB8 *self)
         faces = D_00428718;
         child = cOmBase_childAt(&self->base, frame, 0);
         self->coll = func_0012EAD8(D_005CAE50, self, child->mtx, &ofs, &rot, &size,
-                                   &faces.v[0], &faces.v[1], &faces.v[2],
-                                   &faces.v[3], &faces.v[4], &faces.v[5]);
+                                   &faces.face[0], &faces.face[1], &faces.face[2],
+                                   &faces.face[3], &faces.face[4], &faces.face[5]);
     }
 
     self->base.flags2 |= 0x108;
-    self->unk604 = 0;
-    self->unk608 = 0;
-    self->unk60A = 0;
+    self->pointTbl = 0;
+    self->pointNum = 0;
+    self->nextPoint = 0;
     self->unk60C = 0.06666667f;
     self->unk610 = 0;
     self->unk614 = 0.0044444446f;

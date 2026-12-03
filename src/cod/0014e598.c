@@ -3,6 +3,8 @@
 #include "godhand/cObjBase.h"
 #include "godhand/objFactory.h"
 #include "godhand/globals.h"
+#include "godhand/newlibStdio.h"
+#include "godhand/newlibStdlib.h"
 
 /* sn-2.95.3-136 matched TU. */
 
@@ -22,7 +24,6 @@ extern void func_001BFAC8(void *);
 extern int D_00422B48;
 extern int D_00423C70;
 extern int D_00425AC0;
-extern int D_003FA62C;
 
 __attribute__((section(".text.Tramp_flush__7ostream_3892C0")))
 void Tramp_flush__7ostream_3892C0(void *a0) {
@@ -119,17 +120,14 @@ void *func_003184E0(void *a0){
   return self;
 }
 
-unsigned long func_003A9018(int rptr, const char *nptr, char **endptr, int base);
-long _strtol_r(int rptr, const char *nptr, char **endptr, int base);
-
 __attribute__((section(".text.func_003A9228")))
 unsigned long func_003A9228(const char *nptr, char **endptr, int base) {
-    return func_003A9018(D_003FA62C, nptr, endptr, base);
+    return func_003A9018(_REENT, nptr, endptr, base);
 }
 
 __attribute__((section(".text.func_003AD0C0")))
 long func_003AD0C0(const char *nptr, char **endptr, int base) {
-    return _strtol_r(D_003FA62C, nptr, endptr, base);
+    return _strtol_r(_REENT, nptr, endptr, base);
 }
 
 __attribute__((section(".text.UnlinkAlarm")))

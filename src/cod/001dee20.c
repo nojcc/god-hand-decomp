@@ -1,16 +1,21 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/Slot1.h"
+#include "godhand/Slot2.h"
 #include "godhand/cCamManager.h"
-#include "godhand/cIDBase.h"
-#include "godhand/CustomIDWork.h"
 #include "godhand/PanelObj.h"
 
+extern void cIDBase_trans(void *self);
+extern int CustomIDWork_SetNumber();
+extern int CustomIDWork_ResetColorAnim();
+extern int CustomIDWork_SetColorAnimSin();
+extern int cCamManager_setSubScrCamera();
+extern int cCamManager_setPlCamera();
+extern int CustomIDWork_SetDisp();
 
 /* clone */
 
 
 __attribute__((section(".text.func_001DEE20")))
-void func_001DEE20(PanelObj *self) { cIDBase_trans(&self->id); }
+void func_001DEE20(void *a0) { cIDBase_trans((char *)a0 + 0x10); }
 
 /* clone */
 
@@ -23,15 +28,15 @@ void func_001DEE40(PanelObj *self, int number) { CustomIDWork_SetNumber(&self->e
 
 
 __attribute__((section(".text.func_001DF048")))
-void func_001DF048(PanelObj *self, int a1, int a2)
+void func_001DF048(void *a0, int a1, int a2)
 {
     if (a1) {
         int b;
         int x = (((((((b & ~0xFF) | 0x60) & ~0xFF00) | 0x6000) & ~0xFF0000) | 0x600000) & ~0xFF000000) | 0x50000000;
         int y = (((((((a2 & ~0xFF) | 0xA0) & ~0xFF00) | 0xA000) & ~0xFF0000) | 0xA00000) & ~0xFF000000) | 0x80000000;
-        CustomIDWork_SetColorAnimSin(&self->elem[0x2], x, y, 3);
+        CustomIDWork_SetColorAnimSin((char *)a0 + 0x158, x, y, 3);
     } else {
-        CustomIDWork_ResetColorAnim(&self->elem[0x2]);
+        CustomIDWork_ResetColorAnim((char *)a0 + 0x158);
     }
 }
 
@@ -40,37 +45,40 @@ void func_001DF048(PanelObj *self, int a1, int a2)
 
 
 __attribute__((section(".text.func_001DF0F0")))
-void func_001DF0F0(PanelObj *self, int a1, int a2)
+void func_001DF0F0(void *a0, int a1, int a2)
 {
     if (a1) {
         int b;
         int x = (((((((b & ~0xFF) | 0x60) & ~0xFF00) | 0x6000) & ~0xFF0000) | 0x600000) & ~0xFF000000) | 0x50000000;
         int y = (((((((a2 & ~0xFF) | 0xA0) & ~0xFF00) | 0xA000) & ~0xFF0000) | 0xA00000) & ~0xFF000000) | 0x80000000;
-        CustomIDWork_SetColorAnimSin(&self->elem[0x4], x, y, 3);
+        CustomIDWork_SetColorAnimSin((char *)a0 + 0x250, x, y, 3);
     } else {
-        CustomIDWork_ResetColorAnim(&self->elem[0x4]);
+        CustomIDWork_ResetColorAnim((char *)a0 + 0x250);
     }
 }
 
-/* Switch to the sub-screen camera, keep it in the first slot machine's subCam and copy eye and target into it. */
+/* clone */
+
+
+
 __attribute__((section(".text.func_001E32E8")))
-void func_001E32E8(Slot1 *self, float *eye, float *target) {
+void func_001E32E8(int a0, float *a1, float *a2) {
     float *dst1;
     float *dst2;
 
     cCamManager_setSubScrCamera(&D_00463050, 0);
-    self->subCam = &D_00463050.subScr;
+    *(int *)(a0 + 0x498) = (int)&D_00463050.subScr;
     dst1 = &D_00463050.subScr.eye.x;
-    if (eye != dst1) {
-        dst1[0] = eye[0];
-        dst1[1] = eye[1];
-        dst1[2] = eye[2];
+    if (a1 != dst1) {
+        dst1[0] = a1[0];
+        dst1[1] = a1[1];
+        dst1[2] = a1[2];
     }
-    dst2 = &self->subCam->target.x;
-    if (dst2 != target) {
-        dst2[0] = target[0];
-        dst2[1] = target[1];
-        dst2[2] = target[2];
+    dst2 = (float *)(*(int *)(a0 + 0x498) + 0x200);
+    if (dst2 != a2) {
+        dst2[0] = a2[0];
+        dst2[1] = a2[1];
+        dst2[2] = a2[2];
     }
 }
 
@@ -123,30 +131,30 @@ void func_001E6910(void) {
 
 
 __attribute__((section(".text.func_001E7470")))
-void func_001E7470(SlotUi *self, int no, int show)
+void func_001E7470(char *a0, int a1, int a2)
 {
-	CustomIDWork *p;
+	char *p;
 	int i;
 
-	if (show != 0) {
-		if (no == SLOTUI_MARK_NUM) {
-			p = self->mark;
-			for (i = SLOTUI_MARK_NUM - 1; i >= 0; i--) {
+	if (a2 != 0) {
+		if (a1 == 0xA) {
+			p = a0 + 0x50;
+			for (i = 0x9; i >= 0; i--) {
 				CustomIDWork_SetDisp(p, 1);
-				p++;
+				p += 0x7C;
 			}
 		} else {
-			CustomIDWork_SetDisp(&self->mark[no], 1);
+			CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x50), 1);
 		}
 	} else {
-		if (no == SLOTUI_MARK_NUM) {
-			p = self->mark;
-			for (i = SLOTUI_MARK_NUM - 1; i >= 0; i--) {
+		if (a1 == 0xA) {
+			p = a0 + 0x50;
+			for (i = 0x9; i >= 0; i--) {
 				CustomIDWork_SetDisp(p, 0);
-				p++;
+				p += 0x7C;
 			}
 		} else {
-			CustomIDWork_SetDisp(&self->mark[no], 0);
+			CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x50), 0);
 		}
 	}
 }
@@ -155,30 +163,30 @@ void func_001E7470(SlotUi *self, int no, int show)
 
 
 __attribute__((section(".text.func_001E7538")))
-void func_001E7538(SlotUi *self, int no, int show)
+void func_001E7538(char *a0, int a1, int a2)
 {
-	CustomIDWork *p;
+	char *p;
 	int i;
 
-	if (show != 0) {
-		if (no == SLOTUI_BET_NUM) {
-			p = self->bet;
-			for (i = SLOTUI_BET_NUM - 1; i >= 0; i--) {
+	if (a2 != 0) {
+		if (a1 == 0x2) {
+			p = a0 + 0x580;
+			for (i = 0x1; i >= 0; i--) {
 				CustomIDWork_SetDisp(p, 1);
-				p++;
+				p += 0x7C;
 			}
 		} else {
-			CustomIDWork_SetDisp(&self->bet[no], 1);
+			CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x580), 1);
 		}
 	} else {
-		if (no == SLOTUI_BET_NUM) {
-			p = self->bet;
-			for (i = SLOTUI_BET_NUM - 1; i >= 0; i--) {
+		if (a1 == 0x2) {
+			p = a0 + 0x580;
+			for (i = 0x1; i >= 0; i--) {
 				CustomIDWork_SetDisp(p, 0);
-				p++;
+				p += 0x7C;
 			}
 		} else {
-			CustomIDWork_SetDisp(&self->bet[no], 0);
+			CustomIDWork_SetDisp(a0 + (a1 * 0x7C + 0x580), 0);
 		}
 	}
 }

@@ -1,14 +1,14 @@
 #include "godhand/cScenario.h"
-#include "godhand/cRelSys.h"
 #include "godhand/globals.h"
 typedef struct { char pad[0x10]; unsigned char type; } LookupEnt;
 
 extern int D_00747A30;
 extern LookupEnt *func_002C5028(cScenario *sc, unsigned short id);
 extern int func_003A6C58(char *buf, const char *fmt, ...);
+extern void func_002BE838(void *a0, char *name, int a2);
 
 __attribute__((section(".text.func_002BE708")))
-void func_002BE708(cRelSlot *slots, int arg)
+void func_002BE708(void *self, int arg)
 {
     char buf[64];
     unsigned short id = arg;
@@ -39,5 +39,5 @@ void func_002BE708(cRelSlot *slots, int arg)
         else
             func_003A6C58(buf, D_0044C170, hi, lo);
     }
-    func_002BE838(slots, buf, 0);
+    func_002BE838(self, buf, 0);
 }

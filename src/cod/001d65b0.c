@@ -1,7 +1,9 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/BlackJack.h"
 
+extern void CustomIDWork_SetOffsetPosX(void *a0, int a1);
+extern void CustomIDWork_SetMoveOffsetPosX(void *a0, int a1, int a2, int a3);
 extern void CustomIDWork_SetColorAnimNormal_2D68D8(void *a0, int a1, int a2, int a3);
+extern void SetFlagOnEntries7C_1D51B8(void *a0, int a1, int a2);
 
 /* sn-2.95.3-136 matched TU. */
 
@@ -11,33 +13,34 @@ extern void CustomIDWork_SetColorAnimNormal_2D68D8(void *a0, int a1, int a2, int
 
 
 __attribute__((section(".text.func_001D65B0")))
-void func_001D65B0(BlackJack *self, int a1, int a2, int a3) {
+void func_001D65B0(void *a0, int a1, int a2, int a3) {
+    char *s0 = (char *)a0;
     switch (a1 & 0xFFFF) {
     default:
     case 0:
-        CustomIDWork_SetOffsetPosX(&self->elem[0x16], -0x1C2);
-        SetFlagOnEntries7C_1D51B8(self, 0x16, 0);
+        CustomIDWork_SetOffsetPosX(s0 + 0xB08, -0x1C2);
+        SetFlagOnEntries7C_1D51B8(s0, 0x16, 0);
         break;
     case 1:
-        CustomIDWork_SetOffsetPosX(&self->elem[0x16], 0);
-        SetFlagOnEntries7C_1D51B8(self, 0x16, 1);
+        CustomIDWork_SetOffsetPosX(s0 + 0xB08, 0);
+        SetFlagOnEntries7C_1D51B8(s0, 0x16, 1);
         break;
     case 2:
-        CustomIDWork_SetMoveOffsetPosX(&self->elem[0x16], -0x1C2, 0, 0x14);
-        SetFlagOnEntries7C_1D51B8(self, 0x16, 1);
+        CustomIDWork_SetMoveOffsetPosX(s0 + 0xB08, -0x1C2, 0, 0x14);
+        SetFlagOnEntries7C_1D51B8(s0, 0x16, 1);
         break;
     case 3:
-        CustomIDWork_SetMoveOffsetPosX(&self->elem[0x16], 0, 0x1C2, 0x14);
-        SetFlagOnEntries7C_1D51B8(self, 0x16, 1);
+        CustomIDWork_SetMoveOffsetPosX(s0 + 0xB08, 0, 0x1C2, 0x14);
+        SetFlagOnEntries7C_1D51B8(s0, 0x16, 1);
         break;
     case 4: {
-        CustomIDWork *p = &self->elem[0x16];
+        char *p = s0 + 0xB08;
         CustomIDWork_SetColorAnimNormal_2D68D8(p,
             (((((((a3 & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) | 0x00000080) & ~0xFF000000),
             (((((((a2 & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) | 0x00000080) & ~0xFF000000) | 0x80000000,
             8);
         CustomIDWork_SetOffsetPosX(p, 0);
-        SetFlagOnEntries7C_1D51B8(self, 0x16, 1);
+        SetFlagOnEntries7C_1D51B8(s0, 0x16, 1);
         break;
     }
     }

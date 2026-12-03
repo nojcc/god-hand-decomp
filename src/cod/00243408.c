@@ -1,28 +1,30 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCamera.h"
 #include "godhand/capVu0.h"
 #include "godhand/player.h"
 #include "godhand/motion.h"
 
-#define EMFLAG_NO_SOLID         0x10000
-#define EMMOVE_HIT_FRAME        0x1
-#define EMMOVE_HIT_FRAME2       0x2
+struct EmWeaponHolder;
+extern void EmWeaponHolder_dropWeapons(struct EmWeaponHolder *self, unsigned int count, int arg);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+
 #define EM_BOB_STEP             0.17453292f /* 10 degrees per frame */
 #define EM_BOB_HEIGHT           0.02f
-#define EM_PHASE_IDLE           0x7F
 
-/* Enemy 0x211's weapon-throw phase machine. It floats with the solid off,
- * turning to the player: a throw that drops one weapon per hit frame, then
- * a 90-frame wait, rounds of throws counted down by unk568 with 45-frame
- * waits, a double throw, and a 45-frame wait before going idle. The body
- * bobs up and down every frame. */
+/* Enemy 0x211's weapon throws. It turns its solid collision off and turns to
+ * the player every frame. Steps 0-1: a motion that calls func_0026B600 once,
+ * on the first frame with seqFlags bit 1. Steps 2-3: a 90-frame wait, which
+ * sets unk568 to 2. Steps 4-5: a throw motion that drops one weapon at the
+ * start of each run of seqFlags bit 1 or 2; when it ends, step 4 starts it
+ * again until unk568 counts down to 0. Steps 6-7: a 45-frame wait. Steps 8-9:
+ * a double throw, one weapon for bit 1 and one for bit 2 on the same frame.
+ * Steps 10-11: a 45-frame wait, then phase 0x7F. The body bobs up and down
+ * every frame. */
 __attribute__((section(".text.func_00243408")))
 void func_00243408(cEm00 *self)
 {
@@ -46,7 +48,7 @@ void func_00243408(cEm00 *self)
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
-        if ((self->seqFlags & EMMOVE_HIT_FRAME) && self->timerA != 0) {
+        if ((self->seqFlags & GAMEOBJ_MOTION_END) && self->timerA != 0) {
             self->timerA = 0;
             func_0026B600(self);
         }
@@ -85,10 +87,10 @@ void func_00243408(cEm00 *self)
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
-        if (self->seqFlags & (EMMOVE_HIT_FRAME | EMMOVE_HIT_FRAME2)) {
+        if (self->seqFlags & (GAMEOBJ_MOTION_END | GAMEOBJ_MOTION_LOOP)) {
             if (self->timerA != 0) {
                 self->timerA = 0;
-                EmWeaponHolder_dropWeapons(self, 1, 0);
+                EmWeaponHolder_dropWeapons((struct EmWeaponHolder *)self, 1, 0);
             }
         } else {
             self->timerA = 1;
@@ -123,14 +125,14 @@ void func_00243408(cEm00 *self)
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
-        if (self->seqFlags & (EMMOVE_HIT_FRAME | EMMOVE_HIT_FRAME2)) {
+        if (self->seqFlags & (GAMEOBJ_MOTION_END | GAMEOBJ_MOTION_LOOP)) {
             if (self->timerA != 0) {
                 self->timerA = 0;
-                if (self->seqFlags & EMMOVE_HIT_FRAME) {
-                    EmWeaponHolder_dropWeapons(self, 1, 0);
+                if (self->seqFlags & GAMEOBJ_MOTION_END) {
+                    EmWeaponHolder_dropWeapons((struct EmWeaponHolder *)self, 1, 0);
                 }
-                if (self->seqFlags & EMMOVE_HIT_FRAME2) {
-                    EmWeaponHolder_dropWeapons(self, 1, 0);
+                if (self->seqFlags & GAMEOBJ_MOTION_LOOP) {
+                    EmWeaponHolder_dropWeapons((struct EmWeaponHolder *)self, 1, 0);
                 }
             }
         } else {
@@ -150,10 +152,7 @@ void func_00243408(cEm00 *self)
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         self->timer -= self->speedRate;
         if (self->timer <= 0.0f) {
-            self->mode = 0;
-            self->phase = EM_PHASE_IDLE;
-            self->step = 0;
-            self->stepArg = 0;
+            cEm00_setState(self, 0, 0x7F, 0);
         }
         break;
     }

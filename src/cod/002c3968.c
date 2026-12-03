@@ -1,5 +1,5 @@
 #include "godhand/cScenario.h"
-#include "godhand/criStm.h"
+extern void *func_003A52F0(void *, int, int);
 
 __attribute__((section(".text.cScenario_clearTaskData")))
 void cScenario_clearTaskData(cScenario *scenario, int index)

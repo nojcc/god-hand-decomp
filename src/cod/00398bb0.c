@@ -1,5 +1,4 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/eeKernelFn.h"
 #include "godhand/globals.h"
 
 extern void cmd_sem_init(void);
@@ -18,6 +17,7 @@ extern int  D_003F9810[];    /* _sceCd_cd_ncmd (sceSifClientData) */
 
 
 
+extern void func_003B1F28();                /* scePrintf */
 extern int  func_00398DA0(int mode);        /* sceCdSync */
 
 extern int  sceSifBindRpc(void *cd, unsigned int sid, int mode);  /* sceSifBindRpc */
@@ -71,6 +71,7 @@ extern int  D_003FA1C0[];    /* _sceCd_cd_scmd (sceSifClientData) */
 
 
 
+extern void func_003B1F28();                /* scePrintf */
 extern int  sceCdSyncS(int mode);           /* sceCdSyncS */
 
 extern int  sceSifBindRpc(void *cd, unsigned int sid, int mode);  /* sceSifBindRpc */

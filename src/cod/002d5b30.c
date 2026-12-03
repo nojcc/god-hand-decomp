@@ -1,7 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/regTbl.h"
 #include "godhand/globals.h"
 
+extern int D_003F5520[];
+extern char *D_003F852C;
 extern char *D_00754C38;
 extern char D_0061B7C0[];
 extern char D_0071B7C0[];
@@ -14,32 +15,32 @@ extern char D_0071B8C0[];
 
 
 __attribute__((section(".text.snInitDllSystem")))
-int snInitDllSystem(int *out) {
-    RegEnt *p;
+int snInitDllSystem(int *a0) {
+    char *p;
     int n;
-    D_003F5520.check = 0x31415926;
-    D_003F5520.count = 0;
-    if (out != 0) {
-        *out = D_0040A420;
+    D_003F5520[1] = 0x31415926;
+    D_003F5520[0] = 0;
+    if (a0 != 0) {
+        *a0 = D_0040A420;
     }
-    n = D_003F852C->count;
-    p = D_003F852C->ents;
+    n = *(int *)(D_003F852C + 0x10);
+    p = *(char **)(D_003F852C + 0xC);
     if (n != 0) {
         do {
-            switch (p->kind) {
+            switch (*(unsigned char *)(p + 0xA)) {
             default:
                 return 7;
             case 0:
             case 1:
-                p->active = 0;
+                *(char *)(p + 0xB) = 0;
                 break;
             case 2:
             case 3:
             case 4:
-                p->active = 1;
+                *(char *)(p + 0xB) = 1;
                 break;
             }
-            p++;
+            p += 0xC;
         } while (--n != 0);
     }
     return 0;

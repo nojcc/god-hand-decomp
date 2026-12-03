@@ -1,5 +1,5 @@
 #include "godhand/vu0.h"
-#include "godhand/cCameraFn.h"
+#include "godhand/cCamera.h"
 #include "godhand/globals.h"
 
 /* cCamera — large object constructor: set the vtable at 0x35C, zero a
@@ -8,6 +8,7 @@
  * alternates v0/v1 as retail does), reset the camera, return the object.
  * sn-2.95.3-136. */
 
+extern void cCamera_reset(struct cCamera *self);
 
 /* Constructor: set the vtable, zero the vectors, lay seven identity
  * matrices (each in its own scope so the base pointer alternates as in

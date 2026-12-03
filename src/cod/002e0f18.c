@@ -2,13 +2,13 @@
 #include "godhand/fileBuf.h"
 #include "godhand/cScrSpriteDraw.h"
 #include "godhand/drawPrim.h"
+#include "godhand/gsPacket.h"
 #include "godhand/globals.h"
-
 
 /* Draw str from (x, y): one sprite per character, its 8x8 cell of the font
  * texture picked by sp_char_ck; '\n' moves to the next line, ' ' only
- * advances. Stops once the frame's character count is used up; otherwise
- * leaves the cursor after the string. */
+ * advances. Stops once the frame's character count is used up; otherwise leaves the
+ * cursor after the string. */
 __attribute__((section(".text.func_002E0F18")))
 void func_002E0F18(char *str, int x, int y, unsigned int color, int depth)
 {
@@ -16,8 +16,7 @@ void func_002E0F18(char *str, int x, int y, unsigned int color, int depth)
     cScrTexCfg cfg;
     unsigned int w;
     unsigned int h;
-    int blend;
-    unsigned int noBlend;
+    int noAlphaTest;
     unsigned int z;
     unsigned int cell;
     unsigned int u;
@@ -27,11 +26,13 @@ void func_002E0F18(char *str, int x, int y, unsigned int color, int depth)
     w = D_0061B280.charW;
     h = D_0061B280.charH;
     if (color < 0x10) {
-        noBlend = color & 8;
-        blend = noBlend == 0;
+        if (color & 8)
+            noAlphaTest = 0;
+        else
+            noAlphaTest = 1;
         color = D_003C3B60[color & 7];
     } else {
-        blend = 1;
+        noAlphaTest = 1;
     }
     z = 0xFFFF - depth;
     while (*str != 0) {
@@ -60,9 +61,9 @@ void func_002E0F18(char *str, int x, int y, unsigned int color, int depth)
                 cfg.u1 = (u + 8) * (1.0f / 256.0f);
                 cfg.v1 = (t + 8) * (1.0f / 32.0f);
                 cfg.mode = SCR_TEX_RECT;
-                if (blend) {
+                if (noAlphaTest) {
                     cfg.mode = SCR_TEX_RECT | SCR_TEX_TEST;
-                    cfg.test = 0x50000;
+                    cfg.test = GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, GS_ZTST_GEQUAL);
                 }
                 func_0015DB30(v, color, 0, &cfg, 8, 1);
                 D_0061B280.drawn++;

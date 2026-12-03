@@ -3,7 +3,6 @@
 #include "godhand/mwsfHn.h"
 #include "godhand/globals.h"
 
-
 __attribute__((section(".text.mwPlyGetStat")))
 int mwPlyGetStat(MwsfHn *mw)
 {

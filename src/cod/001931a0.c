@@ -1,7 +1,7 @@
 #include "godhand/globals.h"
 extern char D_00785798[];
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 
 __attribute__((section(".text.GetObjSingleton_1931A0")))
 void *GetObjSingleton_1931A0(void) {
@@ -46,6 +46,7 @@ void *GetOrInit_785C68_193418(void) {
     return &D_00785C68;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -91,6 +92,7 @@ void *GetInstance_1936C8(void) {
     return &D_00785C78;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -120,7 +122,7 @@ void ClearSlotResources_1937A0(void *a0, void *a1) {
     *(int *)((char *)a0 + 0x214) = (int)&D_00424878;
     v1 = *(cDamageTake **)((char *)a0 + 0x600);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int *)((char *)a0 + 0x600) = 0;
     }
     ResetField214FreeField180_1C2820(a0, a1);

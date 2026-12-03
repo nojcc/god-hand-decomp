@@ -1,10 +1,9 @@
 /* TU: PokerId [casino] - recovered C++ class. */
-#include "godhand/Poker.h"
-extern void func_001DEDC8(void *ui);
+#include "include_asm.h"
 
 __attribute__((section(".text.PokerId_Move")))
-void PokerId_Move(Poker *self) {
-    func_001DD1A0(self);
-    func_001DEDC8(POKER_UI(self));
+void PokerId_Move(char *a0) {
+    func_001DD1A0(a0);
+    func_001DEDC8(a0 + 0x25B0);
 }
 

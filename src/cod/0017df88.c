@@ -1,6 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 
 #include "godhand/cOl21.h"
+#include "godhand/cIDManager.h"
 #include "godhand/ColiseumBattle.h"
 #include "godhand/globals.h"
 
@@ -9,12 +10,15 @@ extern char D_005CAE50[];
 extern char D_00747470[];
 extern int D_00747A24[];
 extern int D_00747A78;
-extern char **D_003C2384;
 extern void KeyStop(void);
 extern void classFADE_kill(void *p);
 extern void classFADE_start(void *p, int b, int c, int d, unsigned int e, unsigned int f, int g);
 extern void ColiseumBattle_KillFade(ColiseumBattle *self);
 extern void ColiseumBattle_StartFade(ColiseumBattle *self, unsigned char mode);
+extern void func_001F28C0(void *ui);
+extern void func_001F28F0(void *ui);
+extern void func_001F2990(void *ui);
+extern void func_001F3260(void *ui);
 extern void NoOp_1F0490(ColiseumBattle *self);
 
 /* Release every collision shape this object holds back to the collision manager. */
@@ -36,23 +40,6 @@ void cOl21_releaseShapes(cOl21 *self) {
 
 /* sn-2.95.3-136 */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 __attribute__((section(".text.ColiseumBattle_StepUiIntro")))
 void ColiseumBattle_StepUiIntro(ColiseumBattle *self)
 {
@@ -60,7 +47,7 @@ void ColiseumBattle_StepUiIntro(ColiseumBattle *self)
 
     switch (self->state) {
     case 0:
-        func_001F3260(&self->ui);
+        func_001F3260(self->ui);
         self->timer = 0x3C;
         self->state = self->state + 1;
         break;
@@ -81,58 +68,24 @@ void ColiseumBattle_StepUiIntro(ColiseumBattle *self)
         break;
     }
     NoOp_1F0490(self);
-    func_001F28F0(&self->ui);
-    func_001F2990(&self->ui);
+    func_001F28F0(self->ui);
+    func_001F2990(self->ui);
 }
 
 /* sn-2.95.3-136 */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 __attribute__((section(".text.ColiseumBattle_ResetUi")))
 void ColiseumBattle_ResetUi(ColiseumBattle *self)
 {
-    char *obj;
+    cIDManager *mgr;
 
-    func_001F28C0(&self->ui);
-    obj = *D_003C2384;
-    *(int *)(obj + 0xAC) = 0;
-    *(int *)(obj + 0xA8) = 0;
+    func_001F28C0(self->ui);
+    mgr = *D_003C2384;
+    mgr->pair[0x15].tex = 0;
+    mgr->pair[0x15].data = 0;
 }
 
 /* sn-2.95.3-136 */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 __attribute__((section(".text.ColiseumBattle_StepEnter")))
 void ColiseumBattle_StepEnter(ColiseumBattle *self)

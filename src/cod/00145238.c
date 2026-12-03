@@ -1,8 +1,12 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cIDBaseScreen.h"
 #include "godhand/globals.h"
-#include "godhand/cIDBaseScreenFn.h"
 
+extern void func_00145410(void *a0);
+extern void func_00145460(void *a0);
+extern void func_00145810(void *a0);
+extern void func_00145FC8(void *a0);
+extern void func_00146190(void *a0);
 
 /* sn-2.95.3-136 matched TU. */
 

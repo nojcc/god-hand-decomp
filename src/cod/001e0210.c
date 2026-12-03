@@ -1,42 +1,50 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/gameWork.h"
 #include "godhand/cCoreSave.h"
-#include "godhand/CustomIDWork.h"
-#include "godhand/Slot1.h"
 #include "godhand/globals.h"
 
-extern void func_001E4010(Slot1 *self);
-extern void func_001E7EA0(void *reel);
-extern void func_001E33B0(Slot1 *self);
+extern int D_00747A2C;
+extern void Slot2_blinkMarkTick(int a0);
+extern void Slot2_blinkMarksAt4A2(int a0);
+extern void Slot2_blinkMarks(int a0);
+extern void Slot2_blinkMarksAt4A6(int a0);
+extern void Slot2_updateMarkAt4A8(int a0);
+extern void func_001E4010(int a0);
+extern void Slot2_stepMarkSelector(int a0);
+extern void Slot2_updateMarkAt4C0(int a0);
+extern void func_001E4610(int a0);
+extern void func_001E79E8(int a0);
+extern void func_001E7EA0(int a0);
+extern void CustomIDWork_SetNumber(int a0, int a1);
+extern void func_001E73C0(int a0);
+extern void func_001E7440(int a0);
+extern void func_001E33B0(int a0);
 
-/* Per-frame update of the first slot machine: run the state handler, blink the marks, step the reels, the board and
- * the ui, and show the saved gold. */
 __attribute__((section(".text.func_001E0210")))
-void func_001E0210(Slot1 *self)
+void func_001E0210(int a0)
 {
-    SlotUi *ui = &self->ui;
+    int p = a0 + 0x4D0;
     int v;
-    int i = self->state;
-    short off = *(short *)(D_003BE0B0 + i * 8);         /* the state table: 8-byte rows, this adjust at 0, handler at 4 */
+    int i = *(int *)(a0 + 0x4);
+    short off = *(short *)(D_003BE0B0 + i * 8);
     void (*fn)() = *(void (**)())(D_003BE0B0 + i * 8 + 4);
-    fn((char *)self + off);
-    Slot2_blinkMarkTick(self);
-    Slot2_blinkMarksAt4A2(self);
-    Slot2_blinkMarks(self);
-    Slot2_blinkMarksAt4A6(self);
-    Slot2_updateMarkAt4A8(self);
-    func_001E4010(self);
-    Slot2_stepMarkSelector(self);
-    Slot2_updateMarkAt4C0(self);
-    func_001E4610(self);
-    func_001E79E8(&self->panel);
-    func_001E7EA0(&self->reel[0]);
-    func_001E7EA0(&self->reel[1]);
-    func_001E7EA0(&self->reel[2]);
+    fn(a0 + off);
+    Slot2_blinkMarkTick(a0);
+    Slot2_blinkMarksAt4A2(a0);
+    Slot2_blinkMarks(a0);
+    Slot2_blinkMarksAt4A6(a0);
+    Slot2_updateMarkAt4A8(a0);
+    func_001E4010(a0);
+    Slot2_stepMarkSelector(a0);
+    Slot2_updateMarkAt4C0(a0);
+    func_001E4610(a0);
+    func_001E79E8(a0 + 0x370);
+    func_001E7EA0(a0 + 0x58);
+    func_001E7EA0(a0 + 0x160);
+    func_001E7EA0(a0 + 0x268);
     v = cCoreSave_getGold(&D_00569B70);
-    CustomIDWork_SetNumber(&self->ui.mark[0], v);
-    func_001E73C0(ui);
-    func_001E7440(ui);
-    if (D_00747A2C.unk00 & 0x200)
-        func_001E33B0(self);
+    CustomIDWork_SetNumber(a0 + 0x520, v);
+    func_001E73C0(p);
+    func_001E7440(p);
+    if (D_00747A2C & 0x200)
+        func_001E33B0(a0);
 }

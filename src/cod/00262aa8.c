@@ -43,8 +43,7 @@
  *   - a block-local `one` where retail returns the register it stored;
  *   - one local for every distance limit (distLimit) and one for every angle
  *     limit (angLimit);
- *   - EM_VEC_SUB and cEffectParam_initB, local variants of two header
- *     inlines.
+ *   - EM_VEC_SUB, a local variant of a header inline.
  * Renaming a local is safe. Moving a declaration or a statement is not.
  */
 #include "include_asm.h"
@@ -78,6 +77,7 @@ extern s32 IsByte2F5Eq7_WhenByte2F4Zero_10B670(void *a0);
 extern s32 func_0012C4F0(void *a0);
 extern void func_0026EE40(void *a0, s32 a1, s32 a2);
 extern s32 Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08(void *a0);
+extern void *func_00291010(void *a0, void *a1, void *a2, s32 a3, s32 t0, f32 f12, f32 f13, f32 f14);
 extern f32 Turn_dest(void *from, f32 cur, void *to, f32 max);
 extern s32 Obj0000_Get_Field_1560_Bit0_27DD00(void *a0);
 extern s32 getItemNumInRoom(void);
@@ -120,26 +120,6 @@ extern s32 cEm00_startGotoToFire(void *a0);
             (d).z = ret_.z;                                     \
         }                                                       \
     }
-
-/* cEffectParam_init of cObjBase.h with the byte fields stored in ascending
- * order, which is the order retail has here. Four matched functions take the
- * header's order, so the header stays as it is. */
-static __inline__ void cEffectParam_initB(cEffectParam *p)
-{
-    cVec_set4(&p->color, 1.0f, 1.0f, 1.0f, 1.0f);
-    cEffectParam_zero(&p->unk10);
-    cEffectParam_zero(&p->unk20);
-    cVec_set4(&p->scale, 1.0f, 1.0f, 1.0f, 1.0f);
-    p->size = 1.0f;
-    p->unk44 = 0;
-    p->flags = 0;
-    p->unk4C = -1;
-    p->unk4D = 0;
-    p->unk4E = 0;
-    p->unk4F = 0xFF;
-    p->unk50 = 0;
-    cEffectParam_zero(&p->unk60);
-}
 
 __attribute__((section(".text.func_00262AA8")))
 s32 func_00262AA8(cEm00 *self) {
@@ -943,7 +923,7 @@ block_160:
         }
         VU0_LQC2(4, (cVec *)self->pos, 0);
         VU0_SQC2_MEM(4, &d, 0);
-        if (func_00291010(&D_005864F0, &d, self->rot.y, 8.0f, 3.1415927f, self, 0, 0) != NULL) {
+        if (func_00291010(&D_005864F0, &d, self, 0, 0, self->rot.y, 8.0f, 3.1415927f) != NULL) {
             break;
         }
         self->mode = 0;
@@ -1122,7 +1102,7 @@ block_197:
                             f32 yaw = capVu0Atan2(dx, dz);
                             VU0_LQC2(4, (cVec *)self->pos, 0);
                             VU0_SQC2_MEM(4, &ret_, 0);
-                            ally = func_00291010(&D_005864F0, &ret_, yaw, 1.5f, 0.5235988f, self, 0, 0);
+                            ally = func_00291010(&D_005864F0, &ret_, self, 0, 0, yaw, 1.5f, 0.5235988f);
                         }
                         self->unk17A0 = ally;
                         if ((ally != NULL) && (ally->mode == 0) && (ally->actorId == self->actorId)) {
@@ -1650,7 +1630,7 @@ block_331:
                             f32 yaw = capVu0Atan2(dx, dz);
                             VU0_LQC2(4, (cVec *)self->pos, 0);
                             VU0_SQC2_MEM(4, &ret_, 0);
-                            ally2 = func_00291010(&D_005864F0, &ret_, yaw, 1.5f, 0.5235988f, self, 0, 0);
+                            ally2 = func_00291010(&D_005864F0, &ret_, self, 0, 0, yaw, 1.5f, 0.5235988f);
                         }
                         self->unk17A0 = ally2;
                         if ((ally2 != NULL) && (ally2->mode == 0) && (ally2->actorId == self->actorId)) {
@@ -4203,7 +4183,7 @@ block_1056:
             self->unk16E0 = 0x1E;
             goto ret0;
         }
-        cEffectParam_initB(&param);
+        cEffectParam_init(&param);
         param.unk70 = 0;
         param.size = self->scale.y;
         param.unk72 = 0;

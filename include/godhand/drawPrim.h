@@ -1,4 +1,5 @@
-/* include/godhand/drawPrim.h - the screen-space primitive drawers (sn code at 0x15B880..0x15F2D8). */
+/* include/godhand/drawPrim.h - the screen-space primitive drawers (sn code at 0x15B880..0x15F2D8),
+ * and drawCircleLine after them (0x15F2E0). */
 #ifndef GODHAND_DRAWPRIM_H
 #define GODHAND_DRAWPRIM_H
 
@@ -13,15 +14,6 @@ extern void *Gp_draw_poly4(void *v, int color, int count, void *ctx, int a5, int
  * cScrSpriteDraw_drawTex passes D_003C11B0 as drawMode and its own colorNo and fontNo. */
 void *func_0015D168(struct cScrVtx *v, unsigned int color, int arg2, void *tex, int drawMode, int arg5,
                     struct cScrTexCfg *cfg, int colorNo, int fontNo);
-/* The same quad from a TIM2 texture file. */
-void *func_0015D6E8(struct cScrVtx *v, unsigned int color, int arg2, void *tex, int drawMode, int arg5,
-                    struct cScrTexCfg *cfg, int colorNo, int fontNo);
-
-/* Queue a flat sprite over the corners v[0] and v[1] in the packed colour color,
- * with cfg's texel window and TEST value when cfg asks for them; kind and prio
- * say where it is queued. Returns the packet, or 0 when the buffer is full.
- * tex is not read. */
-void *func_0015DB30(struct cScrVtx *v, unsigned int color, void *tex, struct cScrTexCfg *cfg, int kind, int prio);
 
 /* Queue a flat sprite over the corners v[0] and v[1] in the packed colour color,
  * with cfg's texel window and TEST value when cfg asks for them; kind and prio
@@ -55,6 +47,10 @@ extern void Draw_Line2(void *pts, int n, unsigned int color, int flag);
 
 /* Draw one flat quad from four screen-space vertices. */
 extern void Draw_Poly_sc(void *v, int color);
+
+/* Draw the segment p0..p1 with radius r in colour col (assembly; the
+ * parameters as func_002DAA40 passes them). */
+void drawCircleLine(const void *p0, const void *p1, float r, unsigned int col);
 
 /* A textured four-point polygon into the packet (assembly); returns the next packet position. */
 void *Gp_draw_polyFT4(void *v, unsigned int col, int n, void *tex,

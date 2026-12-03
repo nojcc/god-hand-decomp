@@ -132,14 +132,19 @@ struct cDamageTake;
 
 /* Bits of emFlags (0x16D0). */
 #define EMFLAG_ARMOR         0x1000      /* while set, a hit that leaves hp above 0 gets no hit reaction (func_0020A178, 0x20A3E8) */
+#define EMFLAG_NO_SOLID      0x10000     /* set with the solid collision turned off (func_00243408 every frame, func_00210EE8) */
 #define EMFLAG_RUSH          0x800000    /* set every frame of an attack's approach steps; func_00208BE0 and func_0020A178 test it */
 
 /* An enemy's turn toward the player per frame at speed rate 1: pi/32. */
 #define EM_TURN_RATE         0.09817477f
 
+/* Bits of emFlags2 (0x16D4). */
+#define CEM00_FLAG2_ATTACKING 0x400 /* set while an attack runs (func_00224A28, func_002269F0, func_0021FD50) */
+/* Set when func_002A7CA0 returns a nonzero wait byte with the stored point, cleared otherwise
+ * (func_0023F028, func_0023AAD0, func_0020F3C0, func_0020FBB8, func_002112F0, func_00244CF8). */
+#define CEM00_FLAG2_STORED_WAIT 0x08000000
 /* Bit 31 of emFlags2: set by cEm00::setNeckMoveOff, cleared by setNeckMoveOn.
  * While it is set, func_00269B50 holds neckYaw at 0. */
-#define CEM00_FLAG2_ATTACKING 0x400 /* set while an attack runs (func_00224A28, func_002269F0, func_0021FD50) */
 #define CEM00_FLAG2_NECK_OFF 0x80000000
 
 /* The method table at 0x214. Each method is a short delta, added to this
@@ -213,9 +218,7 @@ typedef struct cEm00 {
     float playerDist;                       /* 0x618 squared distance to the player, ground plane */
     char unk61C[0x3];
     unsigned char unk61F;                   /* 0x61F while set, the hit countdown at 0x568 also sets unk15F4 bit 0x8000 */
-    char unk620[0x3];
-    unsigned char forceShown;               /* 0x623 while set, the frame update (func_00208BE0) raises CMODEL_F_SHOWN in objFlags */
-    char unk624[8];
+    char unk620[0xC];
     unsigned short unk62C;                  /* 0x62C */
     char unk62E[0x12];
     unsigned short entryNo;                 /* 0x640 the room table's number for it */
@@ -232,7 +235,8 @@ typedef struct cEm00 {
     int unk6A0;                             /* 0x6A0 nonzero: func_0012A108 skips its burning-bomb check */
     char unk6A4[0x10];
     struct cEm00 *foe;                      /* 0x6B4 the other enemy this one works with */
-    char unk6B8[0x18];
+    char unk6B8[0x8];
+    cVec walkGoal;                          /* 0x6C0 the point the enemy walks to (func_00245538 fills it from FindNodeByHit_2C2490) */
     cVec unk6D0;                            /* 0x6D0 */
     float unk6E0;                           /* 0x6E0 copied to the facing angle (rot.y) at the start of a step */
     struct cOm60 *held[2];                  /* 0x6E4 objects held in the hands, made by func_0026A638 */
@@ -301,8 +305,7 @@ typedef struct cEm00 {
     unsigned char unk1614;                  /* 0x1614 selector of the derived enemy, 0 to 2 */
     char unk1615[0xB];
     int unk1620;                            /* 0x1620 sound handle, stopped with cSnd_SeStop */
-    char unk1624[0xC];
-    void *unk1630;                          /* 0x1630 array freed with __builtin_vec_delete by func_0028CE70 */
+    char unk1624[0x10];
     struct cOmWeapon *unk1634;              /* 0x1634 weapon of any kind but 0x369 (func_0028D138) */
     char unk1638[0xC];
     int flags1644;                          /* 0x1644 flag word, bit 0x800000 keeps the body down */
@@ -428,6 +431,8 @@ int func_00262AA8(cEm00 *self);
 int func_0026F120(cEm00 *self);
 /* Picks the next action once the enemy's motion ends. */
 void func_00270C78(cEm00 *self);
+/* Writes the point self's hit effects start from to *pos. */
+void func_00271518(cEm00 *self, cVec *pos);
 /* Empty in retail; self is not read. */
 void func_00273630(cEm00 *self);
 /* Sets bit 1 of emFlags2 once and drops the enemy's item. */
@@ -478,15 +483,19 @@ void func_00271148(cEm00 *self);
 
 /* 1 after putting the enemy in phase 0x46, else 0; a1 == 1 skips the
  * game-level dice. */
-int func_0020CAC8(cEm00 *self, int force);
+long func_0020CAC8(void *a0, int a1);
 /* 1 after restoring hp from counterVital and starting func_00274238's kind 1,
  * else 0. */
-int func_0020D140(cEm00 *self);
+int func_0020D140(void *a0);
+/* Enemy 0x278: sets unk1728 to 1800 and, if no enemy 0x20F is listed, spawns another of its actor. */
+void func_00260438(cEm00 *self);
 int func_00268068(cEm00 *self, int force);
+/* 1 when the enemy can reach the player (alive, catchable, inside its box, line clear); it then flashes for 30 frames and stops being solid. */
+int func_00270DB0(cEm00 *self);
 /* Release the weapon in unk6EC: break it for enemy 0x279, drop it otherwise. */
 void ReleaseField6ECByTag564_26B1E8(void *a0);
 /* Nonzero for enemy 0x211 with emFlags2 bit 0x20 set. */
-int func_002744B8(cEm00 *em);
+int func_002744B8(unsigned char *p);
 /* 1 after putting enemy 0x21C in phase 0x7A, when D_00747A50 is 0x403, the
  * float at 0x1748 is not positive and the objects at 0x568 and 0x56C of
  * D_005864F0 have hp left; else 0. */
@@ -498,12 +507,10 @@ void func_0027DD10(void *a0, float f12);
 int func_0028C400(void *a0);
 /* Swing child part 0x1D of the hanging-accessory enemies. */
 void func_0028CB90(cEm00 *self);
-void func_0028CDD0(cEm00 *self);
+void func_0028CDD0(char *arg);
 void func_0028CED8(void *a0);
 /* Create weapon object a1 at a0's position with its rotation cleared; 0 for a
  * type not listed or when it can't. */
 char *func_0028D048(char *a0, int a1);
-/* Enemy 0x278: sets unk1728 to 1800 and, if no enemy 0x20F is listed, spawns another of its actor. */
-void func_00260438(cEm00 *self);
 
 #endif

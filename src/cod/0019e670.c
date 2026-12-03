@@ -5,8 +5,8 @@ extern unsigned char D_00785798[];
 extern void GetOrInitGlobal785798_1C3BE8(void);
 extern void SetField_0_4_8_31EEA8(void *, unsigned char *, unsigned char *);
 extern void InitVtable214_429C80_1C27E8(void *);
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern void ResetField214FreeField180_1C2820(void *, int);
 extern int D_00426608;
 
@@ -63,6 +63,7 @@ int *GetObjClassDesc_19E8E8(void) {
     return &D_00785E78;
 }
 
+#include "godhand/vu0.h"
 
 
 
@@ -93,7 +94,7 @@ void ResetObjVtableAndFree_19E9C0(void *a0, int a1) {
     *(int *)((char *)a0 + 0x214) = (int)&D_00426520;
     v = *(cDamageTake **)((char *)a0 + 0x600);
     if (v != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v);
+        ClearAndResetFields_1FE278(&D_00574380, v);
         *(int *)((char *)a0 + 0x600) = 0;
     }
     ResetField214FreeField180_1C2820(a0, a1);
@@ -108,6 +109,7 @@ int *GetObjClassDesc_19EB68(void) {
     return &D_00785E88;
 }
 
+#include "godhand/vu0.h"
 
 
 

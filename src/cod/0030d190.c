@@ -3,7 +3,6 @@
 #include "godhand/cSnd.h"
 #include "godhand/menuCtl.h"
 #include "godhand/cObjPtrArrayWrapper.h"
-#include "godhand/adxPly.h"
 #include "godhand/SndSlotInit.h"
 #include "godhand/sync.h"
 #include "godhand/globals.h"

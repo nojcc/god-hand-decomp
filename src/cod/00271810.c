@@ -5,31 +5,40 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cSnd.h"
 #include "godhand/cCoreSave.h"
-#include "godhand/cHeatSys.h"
 #include "godhand/player.h"
 #include "godhand/gameWork.h"
 #include "godhand/rand.h"
 #include "godhand/sceVu0.h"
-#include "godhand/vu0.h"
 #include "godhand/effectPos.h"
 
-extern void func_00271518(cEm00 *self, cVec *pos);
+extern int irand(void);
+extern int Obj0000_Get_Field_5FC_NE_Zero_12C748(char *a0);
 
-/* An enemy's hit sparks: the guard or block spark for the enemies and attack
- * kinds that have one, then the hit effect at the hit point (a spark on a
- * random body part for a kind-0x23 hit, a gold spark in front of the player
- * for some enemies), with the hit and heat sounds. */
+/* An enemy's hit effects. A take of kind 0x55 plays sound 0x12B. Enemies
+ * 0x207, 0x240, 0x249, 0x24A and 0x24E, and any other enemy hit by a take of
+ * kind 0x34 or 0x35, start effect (0x58, 0x9E) with sound 0x12B; enemies 0x275
+ * and 0x276 start (0xCD, 0x16) with it. A take of kind 0x23 (read with no
+ * null check, as retail does) then ends it: spark (0, 0xC) on one of eight
+ * parts picked at random (nothing when the model lacks it), or, for enemies
+ * 0x260, 0x264, 0x265 and 0x26A, at a random point in front of the player.
+ * Otherwise the spark goes at the point func_00271518 gives: (0, 0xC) while
+ * the enemy manager's slotWait runs, with sound 0x121 when D_005CB010 or the
+ * player's 0x5FC word is set; with seqFlags 0x100, the big spark (0x58, 0x12)
+ * unless cEmManage_CkBigHitEffWait says wait, and sound 1, both skipped when
+ * GameWork.unk590 has 0x800 or emFlags2 has 0x8000, then (0, 0x40) and sound
+ * 0x121; with D_005CB010 or the player's 0x5FC set, (0, 0x40) and 0x121;
+ * else (0, 0x40) for costumes 1, 3, 5 and 7 and (0x58, 0x10) for the rest. */
 __attribute__((section(".text.func_00271810")))
 void func_00271810(cEm00 *self)
 {
-    cVec pos;
+    cVec pos __attribute__((aligned(16)));
     cEffectParam param;
-    int frame[3];
+    int frame[3];               /* cOmBase_childAt's dead count store: 12 bytes at sp+0x90 */
     cGameObj *pl;
     cOmBase *part;
 
     pl = Getplayer();
-    VU0_SQC2_VF0_MEM(&pos, 0);
+    cVec_zero(&pos);
     cEffectParam_init(&param);
     param.size = self->scale.y;
     param.unk70 = 0;
@@ -69,7 +78,7 @@ void func_00271810(cEm00 *self)
         default:
             switch (irand() & 7) {
             case 0:
-            default:
+            default:    /* unreachable (& 7); retail's bound check at 0x271A58 lands on case 0: 35 words off without */
                 part = cOmBase_childAt((cOmBase *)self, frame, 1);
                 break;
             case 1:
@@ -109,7 +118,7 @@ void func_00271810(cEm00 *self)
             pos.x = fRand1_1() * 0.3f;
             pos.y = fRand1_1() * 0.2f + 1.5f;
             pos.z = fRand1_1() * 0.3f + 0.5f;
-            sceVu0ApplyMatrix(&pos, pl->mtx, &pos);
+            cVec_applyMatrix(&pos, pl->mtx);
             SetEffectPos(0, 0xC, 0, &pos, 1.0f, -1);
             break;
         }

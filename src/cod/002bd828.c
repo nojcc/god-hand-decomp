@@ -4,6 +4,9 @@
 #include "godhand/mtx.h"
 #include "godhand/sceVu0.h"
 
+/* Declared in work's headers, not in main's. */
+extern void MtxCopy(void *dst, void *src);
+
 typedef struct FrameBD {
     cCollisionSolidBoxWorld boxA;   /* 0x00..0x5F */
     cCollisionSolidBoxWorld boxB;   /* 0x60..0xBF */

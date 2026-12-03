@@ -1,5 +1,4 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/gameWork.h"
 #include "godhand/cSceAtManager.h"
 
 /* sn-2.95.3-136 candidate. */
@@ -20,6 +19,7 @@ typedef struct Table {
     Entry ent[1];
 } Table;
 
+extern char D_007474A0[];
 extern Table *SearchData(int a0, char *a1, int a2);
 extern int cSceAtManager_getJumpPointAt(void *a0, int a1);
 
@@ -46,7 +46,7 @@ void func_002C12C8(char *self)
     unsigned int j;
     unsigned int n;
     float v[4];
-    GameWork *g;
+    char *g;
 
     slots = (char **)(self + 0x74);
     r = (int *)slots;
@@ -55,8 +55,8 @@ void func_002C12C8(char *self)
         r++;
     }
 
-    g = &D_007474A0;
-    tbl = SearchData(*(int *)(&g->pack), D_0044C230, 0);
+    g = D_007474A0;
+    tbl = SearchData(*(int *)(g + 0x5AC), D_0044C230, 0);
     if (tbl == 0) {
         return;
     }
@@ -68,7 +68,7 @@ void func_002C12C8(char *self)
     s = slots;
     do {
         char *u;
-        GameWork *g2;
+        char *g2;
         int t;
         Entry *e;
         short a;
@@ -85,8 +85,8 @@ void func_002C12C8(char *self)
             return;
         }
         e = &tbl->ent[j];
-        g2 = &D_007474A0;
-        t = g2->room;
+        g2 = D_007474A0;
+        t = *(unsigned short *)(g2 + 0x5B0);
         if (e->type == t && e->idx == j) {
             goto next;
         }

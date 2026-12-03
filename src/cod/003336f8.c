@@ -20,7 +20,6 @@ typedef struct DrvName {
     char c[5];
 } DrvName;
 
-
 extern int strcasecmp(const char *a, const char *b);
 extern int htci_load_flist(char *path, void *buf);
 extern void *func_003A52F0(void *dst, int c, int n);

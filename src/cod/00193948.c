@@ -1,7 +1,7 @@
 #include "godhand/globals.h"
 extern int D_00785798;
-#include "godhand/cDamageManage.h"
 #include "godhand/objField.h"
+#include "godhand/cDamageManage.h"
 extern int D_00424B68;
 extern int D_005CAE50;
 extern int D_007419A0;
@@ -46,7 +46,7 @@ int ResetField214FreeField600F_193A20(void *a0, int a1) {
     *(int **)((char*)a0 + 0x214) = &D_00424960;
     v1 = *(cDamageTake **)((char*)a0 + 0x600);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int *)((char*)a0 + 0x600) = 0;
     }
     return ResetField214FreeField180_1C2820(a0, a1);
@@ -67,7 +67,7 @@ int ResetField214FreeField600G_193CA8(void *a0, int a1) {
     *(int **)((char*)a0 + 0x214) = &D_00424A48;
     v1 = *(cDamageTake **)((char*)a0 + 0x600);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int *)((char*)a0 + 0x600) = 0;
     }
     return ResetField214FreeField180_1C2820(a0, a1);
@@ -90,7 +90,7 @@ void FreeMultiResource_193FD8(void *a0, int a1) {
     *(int *)((char *)a0 + 0x214) = (int)&D_00424B68;
     v1 = *(cDamageTake **)((char *)a0 + 0x604);
     if (v1 != 0) {
-        ClearAndResetFields_1FE278(&D_00574380, (cDamageTake *)v1);
+        ClearAndResetFields_1FE278(&D_00574380, v1);
         *(int *)((char *)a0 + 0x604) = 0;
     }
     give = *(cDamageGive **)((char *)a0 + 0x608);
@@ -117,6 +117,7 @@ void *GetEInstance_195BD0(void) {
     return p;
 }
 
+#include "godhand/vu0.h"
 
 
 

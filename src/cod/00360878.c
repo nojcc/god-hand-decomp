@@ -1,5 +1,5 @@
-#include "godhand/globals.h"
 /* cygnus-2.96: SUD_SearchSudDat, scans a buffer for a tag signature and reports the last hit and its length. */
+#include "godhand/globals.h"
 extern int func_003A50B4(const void *a, const void *b, int n);
 extern int func_00360940(char *p);
 

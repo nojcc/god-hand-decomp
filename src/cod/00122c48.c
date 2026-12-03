@@ -5,16 +5,25 @@
 #include "godhand/cOmBase.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cEm00.h"
-#include "godhand/pl00Fn.h"
-#include "godhand/cBgmData.h"
 #include "godhand/globals.h"
 
+extern void *cSnd_GetSeData(cSnd *self, int bank);
+extern void *cSnd_GetBgmData(cSnd *self, int bank);
+extern void cSeData_Release(void *seData);
+extern void cSnd_SeLoadFile(cSnd *self, int bank, char *name);
+extern int cSnd_SeIsLoaded(cSnd *self, int bank);
+extern void cBgmData_Reset(void *bgm);
+extern int cBgmData_LoadNumbered(void *bgm, int a1, int a2);
+extern int cBgmData_IsEmpty(void *bgm);
+extern int cBgmData_IsReady(void *bgm);
 extern void cScenario_sleepFrames(int frames);
-extern void func_001B6FB8(void *self);
+extern char D_00580D40[];
+extern int FindEntryValue_1FF9C0(char *table, char *name, int *size, char *key);
 extern void cOmDoor_setObjCollisionCenterOnly(void *self);
 extern void SetFlagBit_1BD698(void *self);
 extern void func_001BDD88(void *self, float f);
 extern float fRand0_1(void);
+extern void Obj0000_Clear_Fields_640_648_124E58(void *a0);
 extern void CallWithAndClearField698_12AC28(void *a0);
 extern void func_0012B928(void *a0);
 
@@ -46,7 +55,7 @@ void cSnd_LoadStartupBanks(cSnd *self)
 /* cDvd_ReadToBuffer: queue a read of a named file into a caller buffer (rounded up to 64 bytes). id 0 takes
  * the next job id; size overrides the size in bytes. Returns the job id, 0 on failure. */
 __attribute__((section(".text.cDvd_ReadToBuffer")))
-int cDvd_ReadToBuffer(cDvd *self, const char *name, unsigned int buf, int id, int size, int arg70, int arg6C)
+int cDvd_ReadToBuffer(cDvd *self, char *name, unsigned int buf, int id, int size, int arg70, int arg6C)
 {
     cDvdJob *job;
     int fileNo;
@@ -58,7 +67,7 @@ int cDvd_ReadToBuffer(cDvd *self, const char *name, unsigned int buf, int id, in
     if (job == 0) {
         return 0;
     }
-    fileNo = FindEntryValue_1FF9C0(&D_00580D40, name, &job->size, job->unk0C);
+    fileNo = FindEntryValue_1FF9C0(D_00580D40, name, &job->size, job->unk0C);
     job->fileNo = fileNo;
     job->align = 0;
     job->blockNum = (unsigned int)(job->size + 0x7FF) >> 11;
@@ -145,36 +154,37 @@ extern struct Table_func_00122C48 D_003BD458;
 /* The player's mode-2 handler, entry 2 of the mode table D_003BD0B8. Clear the 0x640 and 0x698 links, update the base,
  * force phase 0 when the phase byte (0x2F5) is 2 or more, then call the method the phase table names for it. */
 __attribute__((section(".text.StepPlayerMode2ByPhase_122C48")))
-void StepPlayerMode2ByPhase_122C48(pl00 *self)
+void StepPlayerMode2ByPhase_122C48(cEm00 *self)
 {
+    char *s0 = (char *)self;
     char *e;
     int i8;
     int f0;
     int type;
     int arg;
-    int (*fp)(void *);
+    int (*fp)(int);
     long entry;
 
-    Obj0000_Clear_Fields_640_648_124E58(self);
-    CallWithAndClearField698_12AC28(self);
-    func_0012B928(self);
-    if (self->base.phase >= 2) {
-        self->base.phase = 0;
+    Obj0000_Clear_Fields_640_648_124E58(s0);
+    CallWithAndClearField698_12AC28(s0);
+    func_0012B928(s0);
+    if (self->phase >= 2) {
+        self->phase = 0;
     }
-    i8 = self->base.phase * 8;
+    i8 = self->phase * 8;
     e = (char *)&D_003BD458 + i8;
     type = *(short *)(e + 2);
     if (type >= 0) {
-        int base = *(int *)((char *)self + *(short *)(e + 4));
+        int base = *(int *)(s0 + *(short *)(e + 4));
         entry = *(long *)(base + type * 8 - 8);
-        fp = (int (*)(void *))(int)(entry >> 32);
+        fp = (int (*)(int))(int)(entry >> 32);
     } else {
-        fp = *(int (**)(void *))((char *)&D_003BD458 + i8 + 4);
+        fp = *(int (**)(int))((char *)&D_003BD458 + i8 + 4);
     }
-    f0 = D_003BD458.e[self->base.phase].f0;
+    f0 = D_003BD458.e[self->phase].f0;
     if (type >= 0)
         arg = (short)entry + f0;
     else
         arg = f0;
-    fp((char *)self + arg);
+    fp((int)(s0 + arg));
 }

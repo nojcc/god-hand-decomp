@@ -77,8 +77,7 @@ typedef struct cBgmTbl {
     unsigned char type;         /* 0x0B CBGM_TBL_UNUSED = empty */
     char unk0C[5];
     unsigned char reqNo;        /* 0x11 */
-    unsigned char f12;          /* 0x12 */
-    char unk13[0xD];
+    char unk12[0xE];
 } cBgmTbl;                      /* 0x20 */
 
 /* One BGM data record. */
@@ -89,7 +88,7 @@ typedef struct cBgmData {
     int state;                  /* 0x04 bit flags, CBGMDATA_STATE_READY when loaded */
     void *pool;                 /* 0x08 allocator the data is read into */
     cBgmHead *head;             /* 0x0C */
-    cBgmTbl *tbl;               /* 0x10 */
+    void *tbl;                  /* 0x10 */
     void *f14;                  /* 0x14 */
     int f18;                    /* 0x18 -1 = none */
     int f1C;                    /* 0x1C */
@@ -121,33 +120,5 @@ typedef struct cBgmHit {
     float scale;                /* 0x0C */
     cBgmHitEnt ent[1];          /* 0x10 */
 } cBgmHit;
-
-/* The BGM and sound-effect data API, as defined. */
-cBgmHead *cBgmData_GetHeadPtr(cBgmData *d);
-cBgmTbl *cBgmData_GetTblPtr(cBgmData *d, int n);
-cBgmData *cBgmData_Init(cBgmData *d);
-int cBgmData_IsReadDone(cBgmData *d);
-int cBgmData_LoadNumbered(cBgmData *d, int kind, int req);
-int cBgmData_PrepareDecode(cBgmData *d);
-void cBgmData_Relocate(cBgmData *d);
-void cBgmData_Reset(cBgmData *d);
-void cBgmData_UpdateLoad(cBgmData *d);
-void cSeData_AddLoadBits(cSeData *d, int bits);
-int cSeData_AllocSysMem(cSeData *d);
-int cSeData_CheckImage(cSeData *d);
-int cSeData_HasBankKeys(cSeData *d);
-cSeData *cSeData_Init(cSeData *d);
-int cSeData_IsReadDone(cSeData *d);
-int cSeData_LoadFile(cSeData *d, int bankId, char *fileName);
-int cSeData_LoadFromBuf(cSeData *d, int bankId, cSeBuf *buf, int owner);
-int cSeData_LoadNumbered(cSeData *d, int bankId, int arg);
-int cSeData_PrepareDecode(cSeData *d);
-void cSeData_RegisterBank(cSeData *d);
-void cSeData_Release(cSeData *d);
-int cSeData_ResolveBank(cSeData *d);
-void cSeData_SelectHeap(cSeData *d);
-int cSeData_IsFree(cSeData *d);
-int cBgmData_IsReady(cBgmData *d);
-int cBgmData_IsEmpty(cBgmData *d);
 
 #endif /* GODHAND_CBGMDATA_H */

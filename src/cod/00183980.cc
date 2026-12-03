@@ -1,37 +1,22 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 532 words against retail's 538. */
+
+#include "godhand/cOmBase.h"
+#include "godhand/cOl40.h"
 #include "godhand/cDamageManage.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/cGrid.h"
-#include "godhand/cObjBaseFn.h"
-#include "godhand/cOmBase.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cObjBase.h"
 #include "godhand/espSys.h"
+#include "godhand/cVec.h"
 #include "godhand/vu0.h"
 
-typedef struct cOm183980Faces {
-    unsigned int words[6][4];
-} cOm183980Faces;
-
-typedef struct cOm183980 {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x600 - 0x5E0];
-    cDamageTake *take[7];               /* 0x600 */
-    short partHpMax[7];                 /* 0x61C */
-    short partHp[7];                    /* 0x62A */
-    char unk638[0x654 - 0x638];
-    unsigned char unk654[7];            /* 0x654 */
-    unsigned char unk65B[7];            /* 0x65B */
-    char unk662[0xDF0 - 0x662];
-    cVec unkDF0;                        /* 0xDF0 */
-    cVec unkE00;                        /* 0xE00 */
-    char unkE10[0xE20 - 0xE10];
-    char shadow[0x10];                  /* 0xE20 */
-} cOm183980;
-
-extern const cOm183980Faces D_00422D00;
-extern short D_00422F70[7];
+extern const cCollBoxFaces D_00422D00;
+extern const short D_00422F70[7];
 extern char D_005CAE50[];
 extern char D_003C3FF8[];
 
@@ -45,7 +30,8 @@ extern void cOmBase_setDispModeLayers1E(cOmBase *self, int mode);
 extern void func_00185910(void *arg0, int arg1);
 extern void SetMeshLayerAndPlayEffect(void *arg0, int arg1);
 extern void cOmBase_setDispModeLayers2E(cOmBase *self, int mode);
-extern void espSys_effDataRegist(void *sys, int id, void *data);
+extern void espSys_effDataRegist(void *self, int id, void *data);
+extern void cObjBase_KageInit(cObjBase *self, char *work, void *shadowData);
 
 static __inline__ void setVital(cOmBase *b, int n)
 {
@@ -57,27 +43,28 @@ static __inline__ void setVital(cOmBase *b, int n)
     }
 }
 
-static __inline__ void setPartHp(cOm183980 *self, unsigned int idx, short hp)
+static __inline__ void setPartHp(cOl40 *self, unsigned int idx, short hp)
 {
     if (idx < 7) {
-        self->partHp[idx] = hp;
         self->partHpMax[idx] = hp;
+        self->partHp[idx] = hp;
     }
 }
 
-static __inline__ cOmBase *getChild5(cOmBase *b)
+static __inline__ cOmBase *getShakePart(cOmBase *b)
 {
-    if (cOmBase_inRange(5, 0, b->partNum)) {
-        return b->children[5];
+    if (cOmBase_inRange(OL40_SHAKE_PART, 0, b->partNum)) {
+        return b->children[OL40_SHAKE_PART];
     }
     return 0;
 }
 
-/* Initialize a seven-part destructible vehicle prop: damage-take boxes,
- * scroll-collision box, shadow, part HP table, initial display states,
- * effect data 0x298, and child 5 base position/rotation. */
+/* cOl40's setup: seven take boxes, the scroll-collision box, the shadow, hit
+ * points for the object and its seven parts from D_00422F70, the parts'
+ * display states, effect data 0x298, and part 5's shake rest pose when the
+ * object has a part 5. Returns 1. */
 __attribute__((section(".text.func_00183980")))
-int func_00183980(cOm183980 *self)
+int func_00183980(cOl40 *self)
 {
     cVec baseSize;
     unsigned int i;
@@ -162,7 +149,7 @@ int func_00183980(cOm183980 *self)
         }
 
         {
-            cOm183980Faces faces;
+            cCollBoxFaces faces;
 
             cVec_set4(&size, baseSize.x, 20.0f, baseSize.z, 1.0f);
             VU0_VADDX_XYZ_MEM(&size, 0, 0.1f);
@@ -170,15 +157,17 @@ int func_00183980(cOm183980 *self)
             cVec_set4(&rot, 0.0f, 0.0f, 0.0f, 1.0f);
             faces = D_00422D00;
             func_0012EAD8(D_005CAE50, self, self->base.mtx, &ofs, &rot, &size,
-                          &faces.words[0], &faces.words[1], &faces.words[2],
-                          &faces.words[3], &faces.words[4], &faces.words[5]);
+                          &faces.face[0], &faces.face[1], &faces.face[2],
+                          &faces.face[3], &faces.face[4], &faces.face[5]);
         }
     }
 
-    self->base.objFlags |= 0x10000;
+    self->base.objFlags |= CMODEL_F_HIDDEN;
     self->base.flags2 |= 0x1588;
-    cObjBase_KageInit((struct cObjBase *)self, self->shadow, D_003C3FF8);
+    cObjBase_KageInit((cObjBase *)self, self->shadowWork[0], D_003C3FF8);
     {
+        /* Read before the kageFlags store: setVital(&self->base, D_00422F70[0])
+         * is 10 words off. */
         int n = D_00422F70[0];
 
         self->base.kageFlags |= 0x20000000;
@@ -210,16 +199,15 @@ int func_00183980(cOm183980 *self)
 
     espSys_effDataRegist(D_007419A0, 0x298, (void *)(*(int *)((char *)self->base.pack + 0xC) + (int)self->base.pack));
 
-    if (getChild5(&self->base) != 0) {
+    if (getShakePart(&self->base) != 0) {
         cVec tmp;
-        cOmBase *c = getChild5(&self->base);
+        cOmBase *c = getShakePart(&self->base);
 
         cVec_set4(&tmp, c->mtxLocal[12], c->mtxLocal[13], c->mtxLocal[14], 1.0f);
-        cVec_copy3(&self->unkDF0, &tmp);
-        c = getChild5(&self->base);
-        VU0_LQC2(4, &c->rot, 0);
-        VU0_SQC2_MEM(4, &tmp, 0);
-        cVec_copy3(&self->unkE00, &tmp);
+        cVec_copy3(&self->shakePos, &tmp);
+        c = getShakePart(&self->base);
+        CVEC_COPY(tmp, &c->rot);
+        cVec_copy3(&self->shakeRot, &tmp);
     }
 
     return 1;

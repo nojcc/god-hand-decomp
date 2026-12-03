@@ -1,13 +1,10 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cSnd.h"
-#include "godhand/cBgmData.h"
 
-/* The sound object's own storage, addressed by retail as separate symbols. */
-extern cSndSeEntry D_005FEFF0[];        /* the sound-effect slots seEntry points at */
-extern cBgmData D_005FFCF0[];           /* the BGM data records bgm points at */
-extern cSndSeVoice D_005FFD80[];        /* the voice pool */
-extern cSndBgmNode D_00601180[];        /* the BGM node pool */
-
+extern void cSndSeRecent_Clear(void *);
+extern char D_005FFD80;
+extern char D_00601180;
+extern char D_005FEFF0;
+extern char D_005FFCF0;
 
 /* sn-2.95.3-136 matched TU. One CALL-loop -> one errata pad nop
    (needs --call-loop-pad). */
@@ -18,25 +15,25 @@ extern cSndBgmNode D_00601180[];        /* the BGM node pool */
 
 
 
-/* Points the pools at the sound object's own storage, empties both lists and clears the recent-sound ring. */
 __attribute__((section(".text.func_002C9C88")))
-cSnd *func_002C9C88(cSnd *self) {
-    cSndSeRecent *p;
+void *func_002C9C88(void *a0) {
+    char *this = (char *)a0;
+    char *p;
     int i;
 
-    self->voicePool = D_005FFD80;
-    self->bgmPool = D_00601180;
-    self->seEntry = D_005FEFF0;
-    self->bgm = D_005FFCF0;
-    self->bgmHead = 0;
-    self->voiceHead = 0;
+    *(void **)(this + 0x34) = &D_005FFD80;
+    *(void **)(this + 0x38) = &D_00601180;
+    *(void **)(this + 0x3C) = &D_005FEFF0;
+    *(void **)(this + 0x40) = &D_005FFCF0;
+    *(int *)(this + 0x18) = 0;
+    *(int *)(this + 0x1C) = 0;
 
-    p = self->recent;
+    p = this + 0x160;
     /* `i != -1`, not `i >= 0`: retail materialises -1 and closes with bne. */
     for (i = 0xF; i != -1; i--) {
         cSndSeRecent_Clear(p);
-        p++;
+        p += 0x8;
     }
 
-    return self;
+    return this;
 }

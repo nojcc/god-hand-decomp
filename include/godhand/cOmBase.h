@@ -51,6 +51,17 @@ void cOmBase_setMeshDispFromLayer(void *model, int layer, int show);
 /* 1 when the object drops an item: not gone, not marked no-drop (0x9C3), and
  * either an explicit item or one of the actor types that drop one by default. */
 long cOmBase_canItemDrop(cOmBase *self);
+/* cOmBase's initial method (slot 0x44 of its vtable at 0x428A20), which the
+ * derived classes' own initial methods call first. It builds the model from
+ * the pack; when that fails it releases the object and returns 0. Otherwise it
+ * applies the set data's texture change (byte 0x2D minus 1) when the set data
+ * at 0x5E0 has one, and rotation order 0, sets flag bits
+ * in the words at 0x254 and 0x4A8 and in flags2 (COMBASE_FLAG_HIDDEN), stores
+ * effNo -1, effArg 2 and 1.0 at 0x3A8, when its actor id (0x2FE) is 0x359
+ * adds itself to the cockpit's track set, and returns 1. */
+int func_001B6FB8(cOmBase *self);
+/* Callers that still type the object as char *, int or a local record cast to
+ * cOmBase *; the cast emits nothing. */
 /* Mode tick: count the 0x610 timer down to 0, call the current mode's handler
  * from the table at 0x429C60, then func_002A87E8 (not for actor 0x381) and
  * func_001B76D8. Does nothing when ClearField5B4IfFlagUnset_1B76B0 returns 0. */
@@ -116,16 +127,5 @@ static __inline__ long cOmBase_inRange(const int &v, const int &lo, const int &h
 
 /* The anchor point objects are placed and turned around (func_00249770, cGameObj_placeBeforeAnchor). */
 extern cVec D_005850B0;
-
-typedef struct cOmTreasureBox {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x20];
-    unsigned int unk600;                /* 0x600 bit 0 set: cOmea_ChkTreasureBox offers no button */
-    int prize;                          /* 0x604 item id drawn from the prize table */
-    cOmBase *item;                      /* 0x608 the prize object shown over the box */
-    int timer;                          /* 0x60C */
-} cOmTreasureBox;
-
-void func_001BEBA0(cOmTreasureBox *self);
 
 #endif

@@ -1,11 +1,12 @@
 /* sn-2.95.3-136: reset a state block and its buffers (0x377BC8). */
 #include "godhand/sndBank.h"
-#include "godhand/criStm.h"
 #include "godhand/seqNode.h"
 #include "godhand/sndTiming.h"
 #include "godhand/globals.h"
 
 extern char D_0076B1C0[];
+extern void *func_003A52F0(void *p, int c, int n);
+extern void sdeEfxWorkClear(void);
 extern void sdeIssWorkClear(void);
 extern void sdeStrWorkClear(void);
 extern void func_00377E28(void);

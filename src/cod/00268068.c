@@ -1,22 +1,23 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cEmManage.h"
-#include "godhand/rand.h"
 
-/* Picks a reaction for an alerted enemy (emFlags 0x200000 and emFlags2
- * 0x8000000 set; unless forced, only once unk760 exceeds 75 degrees). Below
- * level 5, with unk760 over 75 degrees, phase 8 may start: on a coin flip, or
- * for enemy 0x264 when playerDist is over 49; enemy 0x265 gives up while
- * emFlags2 bit 0x20000000 is set, and 0x220..0x222 give up on a coin flip.
- * With counterReady 2 or 3 and playerDist under 6.25 a counter attack
- * (phase 0xA) is tried on one roll in four, two rolls for enemies 0x252,
- * 0x256 and 0x27E. Otherwise, with playerDist at most 4 (49 for 0x264) and
- * none of the emFlags2 bits 0x10380 set, the listed enemies start phase 0x45
- * and enemy 0x20E phase 0x27. Returns 1 when a phase starts. */
+extern int irand(void);
+
+/* Picks a reaction for an alerted enemy. Enemy 0x26A returns 0 at once, and
+ * so does, unless forced, an enemy with unk760 below 75 degrees, and any enemy
+ * without emFlags 0x200000 or without emFlags2 0x8000000. Below level 5, with
+ * unk760 over 75 degrees, phase 8 may start (setting emFlags2 bit 0x1): on a coin
+ * flip, or for enemy 0x264 when playerDist is over 49; enemy 0x265 returns 0
+ * while emFlags2 bit 0x20000000 is set, and 0x220..0x222 return 0 on a coin
+ * flip. With counterReady 2 or 3 and playerDist under 6.25 a counter attack
+ * (phase 0xA) starts on one roll in four (a second roll for enemies 0x252,
+ * 0x256 and 0x27E) if func_00273C38 allows it. Otherwise, with playerDist at
+ * most 4 (49 for 0x264) and none of the emFlags2 bits 0x10380 set, the listed
+ * enemies start phase 0x45, and enemy 0x20E sets the manager's unk541 to 150
+ * and starts phase 0x27. Returns 1 when a phase starts, else 0. */
 __attribute__((section(".text.func_00268068")))
 int func_00268068(cEm00 *self, int force)
 {

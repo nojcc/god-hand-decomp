@@ -2,9 +2,8 @@
 
 #include "godhand/cOmBase.h"
 #include "godhand/ScenarioCursor.h"
-#include "godhand/Slot1.h"
+#include "godhand/Slot2.h"
 #include "godhand/cGameObj.h"
-#include "godhand/vtables.h"
 #include "godhand/globals.h"
 #include "godhand/scrollLayer.h"
 
@@ -60,14 +59,17 @@ void ScenarioCursor_runStep(ScenarioCursor *self)
     }
 }
 
-/* Hide every scroll layer of the first slot machine. */
+#define SLOT2_OFFSET_BANK_LAYER_IDS  0x400   /* second scroll layer id table, not named in Slot2.h */
+#define SLOT2_BANK_LAYER_ID_NUM      35
+
+/* Hide every scroll layer of the machine's second layer id table. */
 __attribute__((section(".text.Slot2_hideBankLayerIds")))
-void Slot2_hideBankLayerIds(Slot1 *self)
+void Slot2_hideBankLayerIds(Slot2 *self)
 {
-    int *id = self->scrollLayer;
+    int *id = (int *)((char *)self + SLOT2_OFFSET_BANK_LAYER_IDS);
     int i;
 
-    for (i = SLOT1_LAYER_NUM - 1; i >= 0; i--) {
+    for (i = SLOT2_BANK_LAYER_ID_NUM - 1; i >= 0; i--) {
         displayScrollLayer(*id++, 0);
     }
 }

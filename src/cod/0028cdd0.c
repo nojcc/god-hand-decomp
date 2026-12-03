@@ -1,13 +1,13 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cEm00Fn.h"
-#include "godhand/cloth.h"
+
 #include "godhand/vu0.h"
 #include "godhand/cEm00.h"
+#include "godhand/cloth.h"
 
 __attribute__((section(".text.func_0028CDD0")))
-void func_0028CDD0(cEm00 *self)
+void func_0028CDD0(char *arg)
 {
-    switch (self->emNo) {
+    switch (*(int *)(arg + 0x564)) {
     case 0x214:
     case 0x215:
     case 0x21C:
@@ -39,9 +39,9 @@ void func_0028CDD0(cEm00 *self)
             VU0_SQC2_VF0(q, 0x80);
             q += 0xA0;
         }
-        *(char **)((char *)self + 0x1630) = p;
+        *(char **)(arg + 0x1630) = p;
         if (p != 0) {
-            EmClothInit(self->emNo, (cObj *)self, p, (EmCloth *)((char *)self + 0x15B0));
+            EmClothInit(*(int *)(arg + 0x564), (struct cObj *)arg, (PEN_INFO *)p, (CLOTH_INFO *)(arg + 0x15B0));
         }
         break;
     }

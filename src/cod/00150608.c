@@ -2,10 +2,11 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cDamageUnit.h"
 #include "godhand/globals.h"
+#include "godhand/cRecordIndex.h"
 #include "godhand/cObj.h"
-#include "godhand/Poker.h"
 
 extern void SetFlagOnEntries7C_1D51B8(void *a0, int a1, int a2);
+extern void SetCustomIDDispOneOrAll_1DD258(void *a0, int a1, int a2);
 extern int D_00466470;
 extern void func_002A9790(void *);
 extern int D_004664A0;
@@ -26,14 +27,12 @@ extern void func_002AE3D0(void *);
 extern int D_005E75B0;
 extern void cCamera(void *);
 extern void InitVtableEntry_2B8AE0(void *);
-extern int D_005FEC58;
 extern void ClearHeadAndSubblocksReturnSelf(void *);
 extern int D_00603A40;
 extern void func_002D2DC8(void *);
 extern int D_00604700;
 extern void *func_002D6D80(void *);
 extern void Obj0000_Set_Vtbl_D_0044D388_2D9E18(void *);
-extern void func_001B6FB8(void *);
 extern void func_0032DB70(int);
 extern void func_0032E040(int, int);
 extern void func_0032D6F0(int);
@@ -169,22 +168,22 @@ void func_001D5690(void *a0, unsigned char a1) {
 
 
 __attribute__((section(".text.func_001DD770")))
-void func_001DD770(Poker *self, unsigned char a1) {
+void func_001DD770(void *a0, unsigned char a1) {
     switch (a1) {
     case 0:
-        SetCustomIDDispOneOrAll_1DD258(self, 0x3, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x4, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x5, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x3, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x4, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x5, 1);
         break;
     case 1:
-        SetCustomIDDispOneOrAll_1DD258(self, 0x3, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x4, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x5, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x3, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x4, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x5, 1);
         break;
     case 2:
-        SetCustomIDDispOneOrAll_1DD258(self, 0x3, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x4, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x5, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x3, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x4, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x5, 1);
         break;
     default:
         break;
@@ -196,22 +195,22 @@ void func_001DD770(Poker *self, unsigned char a1) {
 
 
 __attribute__((section(".text.func_001DD840")))
-void func_001DD840(Poker *self, unsigned char a1) {
+void func_001DD840(void *a0, unsigned char a1) {
     switch (a1) {
     case 0:
-        SetCustomIDDispOneOrAll_1DD258(self, 0x6, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x7, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x8, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x6, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x7, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x8, 1);
         break;
     case 1:
-        SetCustomIDDispOneOrAll_1DD258(self, 0x6, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x7, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x8, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x6, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x7, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x8, 1);
         break;
     case 2:
-        SetCustomIDDispOneOrAll_1DD258(self, 0x6, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x7, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0x8, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x6, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x7, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0x8, 1);
         break;
     default:
         break;
@@ -223,22 +222,22 @@ void func_001DD840(Poker *self, unsigned char a1) {
 
 
 __attribute__((section(".text.func_001DD9E0")))
-void func_001DD9E0(Poker *self, unsigned char a1) {
+void func_001DD9E0(void *a0, unsigned char a1) {
     switch (a1) {
     case 0:
-        SetCustomIDDispOneOrAll_1DD258(self, 0xc, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0xd, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0xe, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xc, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xd, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xe, 1);
         break;
     case 1:
-        SetCustomIDDispOneOrAll_1DD258(self, 0xc, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0xd, 1);
-        SetCustomIDDispOneOrAll_1DD258(self, 0xe, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xc, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xd, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xe, 1);
         break;
     case 2:
-        SetCustomIDDispOneOrAll_1DD258(self, 0xc, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0xd, 0);
-        SetCustomIDDispOneOrAll_1DD258(self, 0xe, 1);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xc, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xd, 0);
+        SetCustomIDDispOneOrAll_1DD258(a0, 0xe, 1);
         break;
     default:
         break;

@@ -1,7 +1,7 @@
 /* include/godhand/ADXStm.h - the ADX stream object (ADXSTM, CRI).
  *
  * An ADXSTM reads a source through a stream joint (SJ) in 0x800-byte
- * sectors. ADXSTMF_SetupHandleMember fills it in between the lock and unlock
+ * sectors. ADXSTM_Create-style init fills it in between the lock and unlock
  * trampolines. Names are ours, from CRI's ADXSTM. Offsets are exact. A field
  * we can't name yet stays as unkNNN padding.
  */
@@ -38,7 +38,7 @@ typedef struct ADXStm {
     int sctsize;                /* 0x2C most sectors read at a time */
     int nsct2;                  /* 0x30 the sector that runs the end callback */
     unsigned int rdbytes;       /* 0x34 bytes read so far */
-    void (*eosfn)(void *obj);   /* 0x38 run with eosobj when cursct reaches nsct2 (adxt_eos_entry) */
+    void (*eosfn)(void *obj);   /* 0x38 run with eosobj when cursct reaches nsct2 */
     void *eosobj;               /* 0x3C */
     int ndata2;                 /* 0x40 the SJ's size in bytes */
     Sint8 unk44;                /* 0x44 */
@@ -58,7 +58,5 @@ extern Sint8 D_003D849C;
 
 /* Count a read that found no SJ to read into (adds one to D_003D04CC). */
 int Obj0000_PostInc_D_003D04CC_3284A0(void);
-/* One step of a stream's read: hand a finished read to the SJ, then start the next. */
-void adxstmf_stat_exec(ADXStm *stm);
 
 #endif /* GODHAND_ADXSTM_H */

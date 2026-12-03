@@ -1,11 +1,11 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cIDManager.h"
-#include "godhand/cNodeFn.h"
 #include "godhand/globals.h"
 
 extern void func_0031EC48(float *, int *);
 extern int D_007476B0;
 extern void func_0014FF00(int a0, int a1, int a2, int a3);
+extern void func_002B6400(void *a0);
 extern int D_007858B8;
 extern unsigned char D_00785878[];
 extern void GetOrInitGlobal785878_1B8058(void);
@@ -37,9 +37,15 @@ void func_0031A600(char *a0, int a1, int a2, int a3) {
 }
 
 __attribute__((section(".text.func_002B6230")))
-void func_002B6230(cNode *self, cVec *v) {
-    func_002B6400(self);
-    cVec_copy3(&self->rot, v);
+void func_002B6230(char *a0, float *a1) {
+    float *v0;
+    func_002B6400(a0);
+    v0 = (float *)(a0 + 0x30);
+    if (v0 != a1) {
+        *(float *)(a0 + 0x30) = a1[0];
+        v0[1] = a1[1];
+        v0[2] = a1[2];
+    }
 }
 
 __attribute__((section(".text.func_001C8F30")))
@@ -53,10 +59,11 @@ void *func_001C8F30(void)
 }
 
 extern int D_007479F4;           /* address of the default id table */
-/* Address of entry idx in the data table of a slot. Falls back to the default table's
-   first entry when the slot is 0x21, idx is 0, or the table is missing or too short. */
+/* Address of entry idx in the tex table of a slot. Falls back to entry 2 of the
+   default table when the slot is 0x21, idx is 0, or the table is missing or too short;
+   0 when the entry is empty. */
 __attribute__((section(".text.cIDManager_getTexAddr")))
-int cIDManager_getTexAddr(cIDManager *self, int slot, unsigned int idx)
+void *cIDManager_getTexAddr(cIDManager *self, int slot, unsigned int idx)
 {
 	int *tbl;
 	int off, r;
@@ -64,7 +71,7 @@ int cIDManager_getTexAddr(cIDManager *self, int slot, unsigned int idx)
 	if (slot != 0x21)
 		goto work;
 common:
-	return *(int *)((char *)D_007479F4 + 0x8) + D_007479F4;
+	return (void *)(*(int *)((char *)D_007479F4 + 0x8) + D_007479F4);
 work:
 	if (idx == 0)
 		goto common;
@@ -74,8 +81,9 @@ work:
 	if ((unsigned int)tbl[0] < idx)
 		goto common;
 	off = tbl[idx];
+	/* Summed as ints: (char *)tbl + off swaps the addu's operands (1 word off). */
 	r = off + (int)tbl;
 	if (off == 0)
 		r = 0;
-	return r;
+	return (void *)r;
 }

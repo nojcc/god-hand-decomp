@@ -1,6 +1,5 @@
 /* ee-2.9-991111 matched TU. */
 #include "godhand/eeKernel.h"
-#include "godhand/criStm.h"
 
 typedef unsigned int u_int;
 
@@ -27,6 +26,7 @@ typedef struct {
 extern TimerCtl D_003FBE90;
 extern TimerCounter D_00781C40[128];
 
+extern void *func_003A52F0(void *, int, int);   /* memset */
 extern void _InitAlarm(void);
 extern int AddIntcHandler2(int, void *, int, int);
 extern int cbTimerHandler();

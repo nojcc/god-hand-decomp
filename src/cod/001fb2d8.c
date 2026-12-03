@@ -1,6 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCoreSave.h"
-#include "godhand/cNodeFn.h"
+#include "godhand/cNode.h"
 
 extern unsigned char D_00747A50[];
 
@@ -99,22 +99,23 @@ void func_002A4ED8(char *base)
 }
 
 __attribute__((section(".text.func_002B5EC0")))
-void func_002B5EC0(cNode *self)
+void func_002B5EC0(char *n)
 {
-    cNode *q;
+    char *q;
 
-    if (self->parent == 0) return;
-    q = self->next;
+    if (*(char **)(n + 4) == 0) return;
+    q = *(char **)(n + 0x10);
     if (q != 0) {
-        q->prev = self->prev;
+        *(char **)(q + 0xC) = *(char **)(n + 0xC);
     }
-    q = self->prev;
+    q = *(char **)(n + 0xC);
     if (q != 0) {
-        q->next = self->next;
+        *(char **)(q + 0x10) = *(char **)(n + 0x10);
     } else {
-        self->parent->child = self->next;
+        q = *(char **)(n + 4);
+        *(char **)(q + 8) = *(char **)(n + 0x10);
     }
-    self->next = 0;
-    self->prev = 0;
-    self->parent = 0;
+    *(char **)(n + 0x10) = 0;
+    *(char **)(n + 0xC) = 0;
+    *(char **)(n + 4) = 0;
 }

@@ -1,6 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cNode.h"
+#include "godhand/newlibStdlib.h"
 
 extern void func_003182D8(int a, int b);
 extern void func_0031CE90(int a, int b);
@@ -297,11 +298,9 @@ void func_002D9BE0(void *a0) {
     func_002D9CA8(a0);
 }
 
-double func_003A80E8(int ptr, const char *s, char **endptr);
-
 __attribute__((section(".text.func_003A8FE0")))
 double func_003A8FE0(const char *s, char **endptr) {
-    return func_003A80E8(D_003FA62C, s, endptr);
+    return func_003A80E8((struct _reent *)D_003FA62C, s, endptr); /* D_003FA62C is an int here, as _cleanup_r and the 3AD118 call take it */
 }
 
 __attribute__((section(".text.func_00150048")))

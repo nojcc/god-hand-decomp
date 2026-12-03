@@ -1,21 +1,26 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cEm00.h"
-#include "godhand/cEm00Fn.h"
 #include "godhand/cObjBase.h"
-#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cGameObjFn.h"
-#include "godhand/cOmBase.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cCamera.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
-#include "godhand/angle.h"
 
-/* A turn in place: step 0 picks the turn motion for the enemy type and sets the
- * facing to turn to, step 1 turns toward the player for a level-scaled number of
- * frames until the motion ends, step 2 starts the turn back and step 3 turns
- * toward the player until it ends. */
+extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0, void *t1);
+extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
+extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
+
+/* A turn in place. It sets CEM00_FLAG2_ATTACKING each frame. Step 0 picks the
+ * turn motion for the enemy type and the facing to turn to (enemies 0x209 and
+ * 0x21F also start effect 0x61 and a timer3 of 16 frames, 13 on level 5).
+ * Step 1 sets EMFLAG_RUSH while timer2 counts down and turns toward the player
+ * for a level-scaled number of frames; when the motion ends func_002705D8
+ * picks the next action. Only enemy 0x21F reaches step 2, when timer3 runs
+ * out: step 2 starts the turn back with effect 0x77 and step 3 turns toward
+ * the player until the motion ends and func_002705D8 runs. After the step,
+ * func_00260B30 runs while unk1864 is 0; from the first frame with seqFlags
+ * bit 1 or 2 (timerC) CEM00_FLAG2_ATTACKING is cleared again. */
 __attribute__((section(".text.func_00231AC0")))
 void func_00231AC0(cEm00 *self)
 {
@@ -26,7 +31,7 @@ void func_00231AC0(cEm00 *self)
     cVec *from;
 
     self->unk186A = 2;
-    self->emFlags2 |= 0x400;
+    self->emFlags2 |= CEM00_FLAG2_ATTACKING;
     CheckSlotsShort2FEAndSetByte1864_262A10(self);
     switch (self->step) {
     case 0:
@@ -185,13 +190,13 @@ void func_00231AC0(cEm00 *self)
         /* fallthrough */
     case 1:
         if (0.0f < self->timer2) {
-            self->emFlags |= 0x800000;
+            self->emFlags |= EMFLAG_RUSH;
             self->timer2 -= self->speedRate;
         }
         if (self->timerA != 0) {
             self->timerA--;
-            from = self->pos;
-            angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.196349546f);
+            from = self->pos; /* bound: &self->pos->x at the call is 9 words off */
+            angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.19634955f);
             self->timer += angle;
             self->timer = Adjust_theta(self->timer);
             self->rot.y += angle;
@@ -200,8 +205,8 @@ void func_00231AC0(cEm00 *self)
         if (moveMotion(self) != 0) {
             func_002705D8(self);
         }
-        cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-        cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         if (self->emNo == 0x21F) {
             self->timer3 -= self->speedRate;
             if (self->timer3 <= 0.0f) {
@@ -247,8 +252,8 @@ void func_00231AC0(cEm00 *self)
     case 3:
         if (self->timerA != 0) {
             self->timerA--;
-            from = self->pos;
-            angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.196349546f);
+            from = self->pos; /* bound: &self->pos->x at the call is 10 words off */
+            angle = Turn_dest(&from->x, self->timer, &Getplayer()->pos->x, self->speedRate * 0.19634955f);
             self->timer += angle;
             self->timer = Adjust_theta(self->timer);
             self->rot.y += angle;
@@ -257,17 +262,17 @@ void func_00231AC0(cEm00 *self)
         if (moveMotion(self) != 0) {
             func_002705D8(self);
         }
-        cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
-        cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
+        cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     }
     if (self->unk1864 == 0) {
         func_00260B30(self);
     }
-    if (self->seqFlags & 3) {
+    if (self->seqFlags & (GAMEOBJ_MOTION_END | GAMEOBJ_MOTION_LOOP)) {
         self->timerC = 1;
     }
     if (self->timerC != 0) {
-        self->emFlags2 &= 0xFFFFFBFF;
+        self->emFlags2 &= ~CEM00_FLAG2_ATTACKING;
     }
 }

@@ -1,5 +1,4 @@
 /* ee-2.9-991111 matched TU. */
-#include "godhand/criStm.h"
 
 #include "godhand/eh.h"
 #include "godhand/globals.h"

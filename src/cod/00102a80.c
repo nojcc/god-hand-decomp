@@ -18,6 +18,7 @@ extern void func_001034E0(void *a0);
 extern unsigned short D_00747A50;
 extern void InvokeVirtualAtField214AndForward_124E68(void *a0, float f12);
 extern void Obj0000_Clear_Fields_640_648_124E58(void *a0);
+extern void func_0012B618(void *a0);
 
 __attribute__((section(".text.func_00277C48")))
 void func_00277C48(void *a0)
@@ -180,7 +181,7 @@ void func_00258C40(void *a0)
 __attribute__((section(".text.func_00246088")))
 void func_00246088(void *a0)
 {
-    cEm00 *p = a0;
+    cGameObj *p = a0;
     char *v;
     float one;
     int flag;
@@ -189,16 +190,16 @@ void func_00246088(void *a0)
     flag = 1;
     switch (p->step) {
     case 0:
-        p->unk1864 = 0;
+        *(unsigned char *)((char *)p + 0x1864) = 0;
         if (D_00747A50 == 0x303) {
-            if ((p->emFlags2 & 0x2000000) == 0) {
-                p->emFlags2 |= 0x2000000;
+            if ((*(int *)((char *)p + 0x16D4) & 0x2000000) == 0) {
+                *(int *)((char *)p + 0x16D4) |= 0x2000000;
                 p->hitFlash = 10.0f;
                 flag = 0;
             }
         }
         if (flag != 0) {
-            func_00260438(p);
+            func_00260438((cEm00 *)p);
         }
         v = p->pack;
         s0v = *(int *)(v + 0xBCC) + (int)v;

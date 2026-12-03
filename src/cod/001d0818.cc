@@ -1,13 +1,16 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
-#include "godhand/cOmWeaponFn.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cOmWeapon.h"
 #include "godhand/cModel.h"
-#include "godhand/cModelFn.h"
 #include "godhand/cSnd.h"
 #include "godhand/rand.h"
 
+extern void cModel_calcParts(cModel *self);
+
+/* cOmBase_childAt with the range test built as a flag and masked with 0xFF
+ * where it is tested, as retail's andi does. A helper, not cOmBase_childAt:
+ * that is 37 words off, and dropping the & 0xFF is 4 words off. */
 static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
 {
     int n = b->partNum;
@@ -19,24 +22,29 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int *frame, int idx, int lo)
     return 0;
 }
 
-/* Break the weapon: copy holder position if held, clear hold state and return early if child 0
- * is missing; otherwise detach the collision body, switch to broken mesh layer 0x40, play the
- * break sound for the actor kind, and initialize velocity/spin for each debris child piece. */
+/* Break the weapon. A held weapon first takes its holder's position; then it
+ * is let go (no parent, see-through cleared, fully opaque) with fallSpeed
+ * 0.091. With no child 0 (the collision body) it stops there. Otherwise the
+ * body is put back under the weapon with no rotation, the weapon goes to phase
+ * 0xB, its layer 0 meshes are hidden and the broken layer 0x40 shown, it plays
+ * the break sound for its actor kind (0x3AF plays two), and each debris child
+ * from 1 on gets a random launch velocity and spin, up to the first missing
+ * child, at most 7 pieces (COMWEAPON_PIECE_NUM). */
 __attribute__((section(".text.cOmWeapon_SetBreak")))
 void cOmWeapon_SetBreak(cOmWeapon *self)
 {
-    int frame[3];
-    cParts *body;
+    int frame[3]; /* 12 bytes at sp+0x0 for the child count's dead stores (sw at 0x1D08A8 and 0x1D0A1C) */
+    cOmBase *body;
     cOmWeaponPiece *piece;
     unsigned int i;
 
     if (self->parent != 0)
         cVec_copy3(&self->base.posA, self->parent->pos);
     self->base.tint.w = 1.0f;
-    self->base.objFlags &= ~0x10U;
-    self->fallSpeed = 0.091000006f;
+    self->base.objFlags &= ~GAMEOBJ_OBJ_SEE_THROUGH;
+    self->fallSpeed = 0.091000006f; /* retail's word 0x3DBA5E36, one ulp above 0.091f; 0.091f is 1 word off */
     self->parent = 0;
-    body = (cParts *)cOmBase_childAt(&self->base, frame, 0);
+    body = cOmBase_childAt(&self->base, frame, 0);
     if (body == 0)
         return;
     body->parent = (cParts *)&self->base;
@@ -51,7 +59,7 @@ void cOmWeapon_SetBreak(cOmWeapon *self)
     cOmBase_setMeshDispFromLayer(&self->base, 0, 0);
     cOmBase_setMeshDispFromLayer(&self->base, 0x40, 1);
     switch (self->base.actorId) {
-    case 0x361:
+    case 0x361: /* listed so the jump table starts at 0x361, as retail's does; 2 words off without */
     default:
         cSnd_SeCall_2CBA48(&D_005FEE00, 0, 0x115, (cObj *)self, 0, 0, 0, 0);
         break;

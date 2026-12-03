@@ -14,8 +14,8 @@ void Forward1352F8_135328(void) {
 }
 
 __attribute__((section(".text.func_00138F98")))
-void func_00138F98(cCamManager *self) {
-    if (self->mode & CAMMGR_MODE_NO_MOVE) {
+void func_00138F98(void *a0) {
+    if (*(int *)((char *)a0 + 0x1028) & 4) {
         cCamera_move(D_005CAFF0);
     }
 }

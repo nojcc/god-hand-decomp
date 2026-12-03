@@ -1,27 +1,19 @@
 /* sn-2.95.3-136 matched TU. */
 extern "C" {
 
+/* SN C++ (the 001abe80.cc form): sibling blocks share stack slots as
+ * retail's do, and the range test takes const int &. As plain C with a
+ * by-value test: 249 words against retail's 255. */
+
+#include "godhand/cOmBase.h"
+#include "godhand/cOm1f.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cDamageManage.h"
-#include "godhand/cDamageUnitFn.h"
-#include "godhand/cModel.h"
-#include "godhand/cOm1f.h"
-#include "godhand/cOmBaseFn.h"
+#include "godhand/cDamageUnit.h"
+#include "godhand/cObjBase.h"
 #include "godhand/espSys.h"
 
-typedef struct cOm194080 {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x604 - 0x5E0];
-    cDamageTake *take;                  /* 0x604 */
-    cDamageGive *give;                  /* 0x608 */
-    int takeId;                         /* 0x60C */
-    int giveId;                         /* 0x610 */
-} cOm194080;
-
-extern void cOm1f_changeSetType(cOm1f *self, int type);
 extern void espSys_effDataRegist(void *self, int id, void *data);
-
-static __inline__ unsigned char getPartNum(cOmBase *b) { return b->partNum; }
 
 static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
 {
@@ -31,10 +23,12 @@ static __inline__ cOmBase *childAtRange(cOmBase *b, int idx, int lo)
     return 0;
 }
 
-/* Initialize cOm1f: damage give/take boxes, solid collision sphere, layer 0x42
- * visibility, child part flags (3..8), initial setType 0, and effect 0x177. */
+/* cOm1f's setup: a give box and a take box on part 2, 120 hit points, a solid
+ * sphere on part 2, layer 0x42 hidden, parts 3..8 detached, set type 0,
+ * effect data 0x177 registered and an effect started, state bytes cleared.
+ * Returns 1. */
 __attribute__((section(".text.func_00194080")))
-int func_00194080(cOm194080 *self)
+int func_00194080(cOm1f *self)
 {
     cVec baseSize;
 
@@ -50,7 +44,7 @@ int func_00194080(cOm194080 *self)
 
         self->give = cDamageManage_CreateDamageGive(&D_00574380, 2, (struct cGameObj *)self);
         if (self->give != 0) {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
             cOmBase *child = cOmBase_childAt(&self->base, frame, 2);
             cVec rot;
 
@@ -70,7 +64,7 @@ int func_00194080(cOm194080 *self)
             cVec_set4(&takeSize, baseSize.x, baseSize.y, baseSize.z, 1.0f);
             self->take = cDamageManage_CreateDamageTake(&D_00574380, (struct cGameObj *)self, 2);
             if (self->take != 0) {
-                int frame[3];
+                int frame[3];                  /* cOmBase_childAt's dead count store */
                 cOmBase *child = cOmBase_childAt(&self->base, frame, 2);
                 cVec rot;
 
@@ -86,13 +80,14 @@ int func_00194080(cOm194080 *self)
     self->base.hpMax = 120;
     self->base.hp = 120;
     {
+        /* The manager through a local: &D_00462FC0 at each call is 253 words against retail's 255. */
         cCollisionSolidManage *solid = &D_00462FC0;
         float rad = baseSize.x * 0.5f + 0.3f;
         cOmBase *child;
 
         cCollisionSolidManage_CreateUnit(solid, (struct cGameObj *)self, 0, 0.3f);
         {
-            int frame[3];
+            int frame[3];                  /* cOmBase_childAt's dead count store */
 
             child = cOmBase_childAt(&self->base, frame, 2);
         }
@@ -110,21 +105,21 @@ int func_00194080(cOm194080 *self)
     {
         int i;
 
-        for (i = 3; i < 9 && getPartNum(&self->base) != i; i++) {
+        for (i = 3; i < 9 && self->base.partNum != i; i++) {
             childAtRange(&self->base, i, 0)->partFlags |= CPARTS_NO_LOCAL;
             childAtRange(&self->base, i, 0)->partFlags |= CPARTS_NO_PARENT;
         }
     }
 
-    self->base.objFlags |= 0x10000;
-    self->base.flags2 = (self->base.flags2 & ~0x40) | 0x1188;
-    cOm1f_changeSetType((cOm1f *)self, 0);
+    self->base.objFlags |= CMODEL_F_HIDDEN;
+    self->base.flags2 = (self->base.flags2 & ~COMBASE_FLAG_HIDDEN) | 0x1188;
+    cOm1f_changeSetType(self, 0);
     {
         char *pack = (char *)self->base.pack;
 
         espSys_effDataRegist(D_007419A0, 0x177, (void *)(*(int *)(pack + 0xC) + (int)pack));
     }
-    SetEffect(1, 1, (cObj *)self, 0, 1, (cObj *)-1);
+    SetEffect(1, 1, (cObj *)self, 0, 1, EFFECT_FOLLOW_OWNER);
     self->base.mode = 0;
     self->base.phase = 0;
     self->base.step = 0;

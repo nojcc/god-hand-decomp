@@ -1,7 +1,6 @@
 /* sn-2.95.3-136: func_00178618, enemy setup with a 2 x 1 damage-take cylinder, a radius 3 damage-give sphere and
  * the enemy work defaults. */
 #include "godhand/cOmHitVolumeSetup.h"
-#include "godhand/cDamageUnit.h"
 
 __attribute__((section(".text.func_00178618")))
 int func_00178618(cOmHitVolume *em)
@@ -13,7 +12,7 @@ int func_00178618(cOmHitVolume *em)
     void *give;
     cVec *ov;
 
-    func_001B6FB8(em);
+    func_001B6FB8(&em->base);
     m = &v[2];
     v[0].x = 2.0f;
     v[0].y = 1.0f;
