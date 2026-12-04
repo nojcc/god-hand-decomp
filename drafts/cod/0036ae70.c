@@ -67,9 +67,9 @@ int mpvhdec_DecGscSj(MpvHandle *hn, SjObj *sj)
     ck = &hn->ck;
     hn->cur = 2;
     atr->f30++;
-    hn->unk3FC = 0;
-    hn->unk400 = 0;
-    atr->unk68 = 0;
+    *(int *)(hn->unk3F8 + 4) = 0;
+    *(int *)(hn->unk3F8 + 8) = 0;
+    *(int *)(atr->unk5C + 0xC) = 0;
     sj->vt->getChunk(sj, 1, 0x7FFFFFFF, ck);
 
     p = (char *)((int)ck->data & ~3);
@@ -83,13 +83,13 @@ int mpvhdec_DecGscSj(MpvHandle *hn, SjObj *sj)
     MPV_LOADW(nxt);
 
     MPV_GETBITS(tc, 25);
-    atr->tcPic = tc & 0x3F;
+    ((int *)atr->unk20)[3] = tc & 0x3F;
     tc >>= 6;
-    atr->tcSec = tc & 0x3F;
+    ((int *)atr->unk20)[2] = tc & 0x3F;
     tc >>= 7;
-    atr->tcMin = tc & 0x3F;
+    ((int *)atr->unk20)[1] = tc & 0x3F;
     tc >>= 6;
-    atr->tcHour = tc & 0x1F;
+    ((int *)atr->unk20)[0] = tc & 0x1F;
     atr->drop = tc >> 5;
     MPV_GETBIT(hn->d);
     MPV_GETBIT(hn->e);

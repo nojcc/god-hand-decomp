@@ -1,13 +1,16 @@
-/* NON_MATCHING func_001DBFB8: 5 insns, ours narrows the five rank loads to lhu where retail
- * keeps lw.
-* Declaring BjCardObj.rank volatile matches exactly, but the same
- * qualifier pushes func_001DC4C0 from 2 to so it was not adopted.
-* func_001DC4C0: 2 insns, outer-loop i copy/compare order at the back edge. */
-#include "include_asm.h"
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
 
-#ifdef NON_MATCHING
+static __inline__ int BlackJackCardObj_getRank(BlackJackCardObj *obj)
+{
+    return obj->rank;
+}
 
+/* Counts duplicate ranks in the five-card poker hand, marks duplicates with
+ * sentinel 14 (count 0), sorts the (rank, count) pairs by ascending rank, and
+ * writes them to the five output pairs. The inline rank getter keeps retail's
+ * lw loads (direct field reads narrow to lhu: 5 differing insns). */
+__attribute__((section(".text.func_001DBFB8")))
 void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
                    unsigned short *rank1, unsigned short *num1,
                    unsigned short *rank2, unsigned short *num2,
@@ -22,11 +25,11 @@ void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
     int k;
     int m;
 
-    rank[0] = work->hand[0]->obj->rank;
-    rank[1] = work->hand[1]->obj->rank;
-    rank[2] = work->hand[2]->obj->rank;
-    rank[3] = work->hand[3]->obj->rank;
-    rank[4] = work->hand[4]->obj->rank;
+    rank[0] = BlackJackCardObj_getRank(work->hand[0]->obj);
+    rank[1] = BlackJackCardObj_getRank(work->hand[1]->obj);
+    rank[2] = BlackJackCardObj_getRank(work->hand[2]->obj);
+    rank[3] = BlackJackCardObj_getRank(work->hand[3]->obj);
+    rank[4] = BlackJackCardObj_getRank(work->hand[4]->obj);
     num[0] = 1;
     num[1] = 1;
     num[2] = 1;
@@ -67,7 +70,3 @@ void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
     *num3 = num[3];
     *num4 = num[4];
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", func_001DBFB8);
-#endif

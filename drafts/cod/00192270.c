@@ -6,7 +6,6 @@
 #include "godhand/cDamageManage.h"
 #include "godhand/cDamageUnit.h"
 
-extern int func_001B6FB8(void *a0);
 extern void cOmBase_setMeshDispFromLayer(void *a0, int a1, int a2);
 
 __attribute__((section(".text.func_00192270")))
@@ -21,7 +20,7 @@ int func_00192270(char *p)
     unsigned char ok1, ok2;
     int obj1, obj2;
 
-    func_001B6FB8(p);
+    func_001B6FB8((cOmBase *)p);
     m = &f[8];
     f[1] = 2.36f;
     f[4] = 2.74f;

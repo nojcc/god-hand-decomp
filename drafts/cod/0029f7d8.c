@@ -6,6 +6,12 @@
 #include "godhand/gsPacket.h"
 
 #ifdef NON_MATCHING
+extern int D_003C1188;
+extern int D_003C1194;
+extern int D_003C11C0;
+extern unsigned char D_003C3CC8;
+extern unsigned char D_003C3CC9;
+
 /* Draw the texture at D_003C3CC8 over the screen in 32-pixel strips, blended
  * at the context's alpha (0x140D8) into frame 0x70, Z writes masked. */
 __attribute__((section(".text.func_0029F7D8")))

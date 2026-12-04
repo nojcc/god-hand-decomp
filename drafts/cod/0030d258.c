@@ -65,6 +65,7 @@ typedef struct cTaskWorkRef {
 } cTaskWorkRef;
 
 extern GameWorkBoot D_007474A0;
+extern cDvd D_00583F20;
 extern char *D_003C3BC8[];      /* data file paths */
 extern int D_003C2380;
 extern void *D_003C23A4;
@@ -72,6 +73,10 @@ extern void **D_003C2384;
 extern void *D_003C2388;
 extern char D_00450540[];
 extern cTaskWorkRef D_00752C00;
+
+extern int cDvd_ReadAlloc(cDvd *dvd, const char *name, void *dst, void *heap, int a4, int a5, int a6, int a7);
+extern void cDvd_CheckWaitFrame(cDvd *dvd, int id);
+extern void cSnd_LoadStartupBanks(void *snd);
 
 extern void func_002A4970(int font);
 extern void cMenu_loadDataTables(void *a0);
@@ -85,58 +90,5 @@ extern void func_0030D5C8(int a0, int a1);
 
 #ifdef NON_MATCHING
 /* Retail anchors the game-work addresses at D_007474A0+0x584 (flags) and derives the rest from it; ours anchors at the base. */
-__attribute__((section(".text.func_0030D358")))
-void func_0030D358(void)
-{
-    int req;
-
-    D_007474A0.flags |= 0x44000;
-    cSnd_LoadStartupBanks(&D_005FEE00);
-    req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[2], &D_007474A0.sysData, &D_00754200, 0, 0, 0, 0);
-    cDvd_CheckWaitFrame(&D_00583F20, req);
-    switch (D_007474A0.language) {
-    case 0:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[3], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    case 1:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[4], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    case 2:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[5], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    case 3:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[7], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    case 4:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[6], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    case 5:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[9], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    case 6:
-        req = cDvd_ReadAlloc(&D_00583F20, D_003C3BC8[8], &D_007474A0.langData, &D_00754200, 0, 0, 0, 0);
-        cDvd_CheckWaitFrame(&D_00583F20, req);
-        break;
-    }
-    func_002A4970(D_003C2380);
-    cMenu_loadDataTables(D_003C23A4);
-    *D_003C2384 = D_003C2388;
-    cIDManager_systemInit(D_003C2388, SearchData(D_007474A0.langData, D_00450540, 0));
-    D_007474A0.flags |= 0x80000;
-    if (D_007474A0.flags598 >= 0) {
-        cTaskManager_execute(&D_00752C00, cMc_taskBody, 2);
-    } else {
-        cTaskManager_execute(&D_00752C00, func_002A5998, 0);
-        cTaskManager_execute(&D_00752C00, func_0030D5C8, 2);
-    }
-    cTaskWork_exit(D_00752C00.task);
-}
 #else
-INCLUDE_ASM("asm/nonmatching", func_0030D358);
 #endif

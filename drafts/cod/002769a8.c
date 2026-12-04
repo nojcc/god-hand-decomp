@@ -32,6 +32,8 @@ typedef struct cHeldFrame {
 #define HELDFRAME_OFFSET(field) ((int)&((cHeldFrame *)0)->field)
 
 extern int D_00747A78;
+extern void cModel_calcParts(void *self);
+extern void func_00107C68(cOmBase *self, void *work, void *rec);
 extern void func_00276DC8(cHeldModel *self);
 
 /* Moves the model with its holder: optional child offset, then position, rotation, alpha and the visibility flags. */
@@ -72,7 +74,7 @@ void func_002769A8(cHeldModel *self)
                 p->mtx[14] += f.ofs.z;
                 p = p->next;
             }
-            func_00107C68((cOmBase *)self, (cEmLinkStep *)self->work2130, (cPtRec *)&self->unk2E4);
+            func_00107C68((cOmBase *)self, self->work2130, &self->unk2E4);
         }
     }
     if (self->holder != 0) {

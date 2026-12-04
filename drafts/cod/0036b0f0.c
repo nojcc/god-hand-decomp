@@ -13,6 +13,13 @@
 #include "godhand/criAix.h"
 #include "godhand/MpvHandle.h"
 
+typedef struct MpvMvParam {
+    int fullPel;
+    int rSize;
+    int shift;
+    int range;
+} MpvMvParam;
+
 #define READ_BE32(dst, p) \
     (dst) = *(p)++; \
     (dst) <<= 8; \
@@ -107,16 +114,16 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
 
     picType = atr->picType;
     if (picType == 1 || picType == 2) {
-        hn->unk400 = 0;
-        hn->unk3FC++;
-        atr->unk68 = hn->unk3FC << 16;
+        *(int *)(hn->unk3F8 + 8) = 0;
+        (*(int *)(hn->unk3F8 + 4))++;
+        *(int *)(atr->unk5C + 0xC) = *(int *)(hn->unk3F8 + 4) << 16;
     } else {
-        hn->unk400++;
-        atr->unk68 = ((hn->unk3FC - 1) << 16) | hn->unk400;
+        (*(int *)(hn->unk3F8 + 8))++;
+        *(int *)(atr->unk5C + 0xC) = ((*(int *)(hn->unk3F8 + 4) - 1) << 16) | *(int *)(hn->unk3F8 + 8);
     }
 
     if (picType == 2 || picType == 3) {
-        MpvMvParam *mv = &hn->mvFwd;
+        MpvMvParam *mv = (MpvMvParam *)(hn->unk2C0 + 0x30);
         int r;
         GET_BIT1(mv->fullPel);
         GET_BITS(r, 3);
@@ -126,7 +133,7 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
         mv->range = 1 << r;
     }
     if (picType == 3) {
-        MpvMvParam *mv = &hn->mvBwd;
+        MpvMvParam *mv = (MpvMvParam *)(hn->unk2C0 + 0x54);
         int r;
         GET_BIT1(mv->fullPel);
         GET_BITS(r, 3);
@@ -136,7 +143,7 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
         mv->range = 1 << r;
     }
 
-    hn->unk2D4 = hn->unk2DC;
+    *(int *)(hn->unk2C0 + 0x14) = *(int *)(hn->unk2C0 + 0x1C);
 
     for (;;) {
         if ((cur >> 31) == 0) {

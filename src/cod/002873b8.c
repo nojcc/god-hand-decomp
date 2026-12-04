@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
+#include "godhand/angle.h"
 #include "godhand/cEm00.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cGameObjFn.h"
@@ -18,12 +19,6 @@
 extern int irand(void);
 extern int cEma2_startHitCooldown(cEma2 *self);
 extern void func_00129718(void *player, void *other, int kind);
-
-/* |x| */
-static __inline__ float absf(float x)
-{
-    return x < 0.0f ? -x : x;
-}
 
 /* The step machine of an enemy sent by a goto: it waits for the goto bit,
  * walks to gotoPos (steps 16 to 19 hold it while the kind 4 search finds

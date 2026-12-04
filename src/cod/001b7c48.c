@@ -1,47 +1,39 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmBase.h"
-#include "godhand/cVec.h"
+#include "godhand/cVecType.h"
+#include "godhand/vu0.h"
 #include "godhand/fpu.h"
 
-/* dst = *src * s (cVec::operator*, binding s_ and t_ before the VU0 copy). */
-#define CVEC_MUL_TO(dst, src, s)                                \
-    {                                                           \
-        float s_ = (s);                                         \
-        cVec *t_ = &tmp_;                                       \
-                                                                \
-        VU0_LQC2_SQC2_MEM(4, &tmp_, src);                       \
-        VU0_VSCALE_XYZ_MEM(&tmp_, 0, s_);                       \
-        VU0_LQC2_SQC2_MEM(4, &(dst), t_);                       \
-    }
-
-/* dst = *src / d (cVec::operator/, copying *src to tmp_ then scaling by 1.0f / d). */
-#define CVEC_DIV_TO(dst, src, d)                                \
-    {                                                           \
-        cVec *t_ = &tmp_;                                       \
-                                                                \
-        VU0_LQC2_SQC2_MEM(4, &tmp_, src);                       \
-        VU0_VSCALE_XYZ_MEM(&tmp_, 0, 1.0f / (d));               \
-        VU0_LQC2_SQC2_MEM(4, &(dst), t_);                       \
-    }
+/* Frame temporaries in retail's stack order: operator return slot, subtraction
+ * result, and scalar-scale scratch. */
+typedef struct ParabolaFrame {
+    cVec ret;
+    cVec sub;
+    cVec tmp;
+} ParabolaFrame;
 
 /* Compute the launch velocity to carry an object from start to end along a
  * parabola peaking height above max(start->y, end->y) under gravity; when
- * height <= 0, return end - start directly. */
+ * height <= 0, store end - start directly and return. */
 __attribute__((section(".text.cOmBase_calcParabolaVector")))
 void cOmBase_calcParabolaVector(cOmBase *self, cVec *out, cVec *start, cVec *end, float height, float gravity)
 {
-    cVec ret_ __attribute__((aligned(16)));
-    cVec sub_ __attribute__((aligned(16)));
-    cVec tmp_ __attribute__((aligned(16)));
+    ParabolaFrame f;
     float peak;
     float totalT;
     float tDown;
     float vy;
 
     if (height <= 0.0f) {
-        VU0_ZERO_VSUB_XYZ_MEM(&sub_, 0, end, start);
-        VU0_LQC2_SQC2_MEM(4, &ret_, &sub_);
-        CVEC_FROM_RET(*out);
+        cVec *r = &f.ret;
+
+        VU0_ZERO_VSUB_XYZ_MEM(&f.sub, 0, end, start);
+        VU0_LQC2_SQC2_MEM(4, &f.ret, &f.sub);
+        if (out != r) {
+            out->x = f.ret.x;
+            out->y = f.ret.y;
+            out->z = f.ret.z;
+        }
         return;
     }
 
@@ -54,13 +46,40 @@ void cOmBase_calcParabolaVector(cOmBase *self, cVec *out, cVec *start, cVec *end
     FPU_SQRT_S(tDown, (peak - end->y) * -2.0f / gravity);
     totalT += tDown;
 
-    VU0_ZERO_VSUB_XYZ_MEM(&sub_, 0, end, start);
-    VU0_LQC2_SQC2_MEM(4, &ret_, &sub_);
-    CVEC_FROM_RET(*out);
+    {
+        cVec *r = &f.ret;
 
-    CVEC_MUL_TO(sub_, out, 1.0f);
-    CVEC_DIV_TO(ret_, &sub_, totalT);
-    CVEC_FROM_RET(*out);
+        VU0_ZERO_VSUB_XYZ_MEM(&f.sub, 0, end, start);
+        VU0_LQC2_SQC2_MEM(4, &f.ret, &f.sub);
+        if (out != r) {
+            out->x = f.ret.x;
+            out->y = f.ret.y;
+            out->z = f.ret.z;
+        }
+    }
+    {
+        /* Binding s and t before the VU0 copy matches cVec::operator*; inlining
+         * 1.0f is 5 words off and dropping t is 8 words off. */
+        float s = 1.0f;
+        cVec *t = &f.tmp;
+
+        VU0_LQC2_SQC2_MEM(4, &f.tmp, out);
+        VU0_VSCALE_XYZ_MEM(&f.tmp, 0, s);
+        VU0_LQC2_SQC2_MEM(4, &f.sub, t);
+    }
+    {
+        /* Self-check on r matches cVec::operator= (dropping it is 100 vs 103 words). */
+        cVec *r = &f.ret;
+
+        VU0_LQC2_SQC2_MEM(4, &f.tmp, &f.sub);
+        VU0_VSCALE_XYZ_MEM(&f.tmp, 0, 1.0f / totalT);
+        VU0_LQC2_SQC2_MEM(4, &f.ret, &f.tmp);
+        if (out != r) {
+            out->x = f.ret.x;
+            out->y = f.ret.y;
+            out->z = f.ret.z;
+        }
+    }
 
     FPU_SQRT_S(vy, gravity * -2.0f * (peak - start->y));
     out->y = vy;

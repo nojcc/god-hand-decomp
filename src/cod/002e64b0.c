@@ -1,14 +1,15 @@
-/* sn-2.95.3-136. Differs from retail in one delay slot: retail fills the
- * branch around cObj_setMeshValue as a branch-likely with the reload of
- * self->mot (one instruction longer); ours fills it with the lui of 0x51011. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cObjGround.h"
 #include "godhand/cModel.h"
+#include "godhand/cNodeFn.h"
 #include "godhand/espSys.h"
 #include "godhand/vecInline.h"
 #include "godhand/vu0.h"
+
+extern void *func_00306030(void *sys, int kind, int idx);
+extern void *StoreVecFromFieldB0_2B6160(void *a0, void *a1);
+extern void *CopyVec16From20_B62E0(void *a0, char *a1);
+extern void cObj_setMeshValue(cModel *self, long value);
 
 extern char D_0044E438[];
 extern char D_0044E460[];
@@ -107,12 +108,9 @@ int func_002E64B0(cObjGround *self, char *set)
     self->mot->tint.z = self->color[2];
     self->mot->tint.w = self->color[3];
     if (self->flags & 0x80000) {
-        cObj_setMeshValue((cModel *)self->mot, 0x51011);
+        cObj_setMeshValue((cModel *)self->mot, 0x51011L);
     }
     self->mot->texFlags |= 0x8000000;
     CVCALL_FN(self->mot, 10, void (*)(void *))(CVCALL_THIS(self->mot, 10));
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_002E64B0);
-#endif

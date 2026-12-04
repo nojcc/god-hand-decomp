@@ -9,7 +9,6 @@
 
 #ifdef NON_MATCHING
 #include "godhand/cDamageManage.h"
-extern int func_001B6FB8(void *a0);
 extern void cOmBase_setMeshDispFromLayer(void *a0, int a1, int a2);
 extern unsigned char D_004258D8[];
 
@@ -25,7 +24,7 @@ int func_0019AF80(char *p)
     unsigned char ok1, ok2;
     int obj1, obj2;
 
-    func_001B6FB8(p);
+    func_001B6FB8((cOmBase *)p);
     t = &f[4];
     m = &f[8];
     f[0] = 1.2f;
@@ -48,7 +47,7 @@ int func_0019AF80(char *p)
         f[13] = 0.0f;
         f[14] = 0.0f;
         nv[3] = 1.0f;
-        func_001FD9D8(slot, p + 0x80, m, nv, t);
+        func_001FD9D8((cDamageUnit *)slot, (const struct cMatrix *)(p + 0x80), (const cVec *)m, (const cVec *)nv, (const cVec *)t);
     }
     *(short *)(p + 0x548) = 1;
     *(short *)(p + 0x54A) = 1;

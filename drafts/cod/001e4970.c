@@ -35,6 +35,13 @@ extern void Slot2_showMarkLayers(Slot2 *self, int all);
 extern void func_001E6870(Slot2 *self, float *eye, float *at);
 extern void func_001E6910(Slot2 *self);
 extern void Slot2_update(Slot2 *self);
+extern void func_001E71B8(void *layer, int arg);
+extern void func_001E73C0(void *layer);
+extern void func_001E7440(void *layer);
+extern void SlotUi_release(void *layer);
+extern void cSnd_BattleBgmAllPause(void *snd, float fade);
+extern void cSnd_BgmEventFade(void *snd, int bgm, float a2, float a3, float a4);
+extern void cSnd_BgmFlaggedNodeKick(void *snd, float fade);
 
 #define FADE_DONE()  ((D_00747470.state >> FADE_STATE_DONE_BIT) & 1)
 
@@ -63,8 +70,8 @@ void Slot2_Execute(Slot2 *self)
     func_001E6C80(self, 0, 0);
     func_001E6D48(self, 0, 0);
     func_001E6E10(self, 0, 0);
-    func_001E71B8(&self->layer, 1);
-    CustomIDWork_SetNumber(&self->layer.mark[0], cCoreSave_getGold(&D_00569B70));
+    func_001E71B8(self->layer, 1);
+    CustomIDWork_SetNumber(&((SlotUi *)self->layer)->mark[0], cCoreSave_getGold(&D_00569B70));
     Slot2_showMarkLayers(self, 1);
     eye.x = 1.5f;
     eye.y = 113.59f;

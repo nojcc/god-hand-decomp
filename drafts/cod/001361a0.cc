@@ -8,6 +8,9 @@ extern "C" {
 #include "godhand/cVec.h"
 #include "godhand/sceVu0.h"
 
+extern void sceVu0OuterProduct(void *a0, void *a1, void *a2);
+extern float sceVu0InnerProduct(void *a0, void *a1);
+
 /* w = a x b; returns the dot product of n and w. */
 static __inline__ float cVec_turn(cVec *w, cVec *n, cVec *a, cVec *b)
 {

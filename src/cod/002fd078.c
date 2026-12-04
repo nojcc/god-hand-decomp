@@ -12,6 +12,7 @@ extern float D_00747A14;
 /* Whether y follows x: bit 7 of the record's second byte. */
 static __inline__ unsigned long espScaleRec_uniform(const espScaleRec *rec)
 {
+    /* unsigned long gives retail's lbu + dsrl 7; unsigned int is 3 words off. */
     unsigned long bits = rec->flags1;
 
     return bits >> 7;
@@ -20,95 +21,102 @@ static __inline__ unsigned long espScaleRec_uniform(const espScaleRec *rec)
 /* The scale factor the keyframes give at the node's current age, 1.0 past the last key. */
 static __inline__ float espScaleNode_keyScale(espScaleNode *self)
 {
+    espScaleKeyNode *keys = (espScaleKeyNode *)self;
     float t = self->time;
     int frame = (int)t;
     float life = (float)self->life;
     unsigned int i;
 
     for (i = 0; i < 3; i++) {
-        if (!((int)(self->u.keys.key[i + 1].t * life) < frame)) {
-            float f = (t / life - self->u.keys.key[i].t) / (self->u.keys.key[i + 1].t - self->u.keys.key[i].t);
+        if (!((int)(keys->key[i + 1].t * life) < frame)) {
+            float f = (t / life - keys->key[i].t) / (keys->key[i + 1].t - keys->key[i].t);
 
-            return self->u.keys.key[i].v * (1.0f - f) + self->u.keys.key[i + 1].v * f;
+            return keys->key[i].v * (1.0f - f) + keys->key[i + 1].v * f;
         }
     }
     return 1.0f;
 }
 
 /* Update an effect node's scale: by keyframes over its life, by a capped
- * speed, or by a damped speed plus a sine wave. */
+ * speed, or by a damped speed plus a sine wave. Leaves scale unchanged and
+ * returns early in wave mode when paused on the same frame. */
 __attribute__((section(".text.func_002FD078")))
 void func_002FD078(espScaleNode *self)
 {
     cVec sc;
 
     CopyVec16From20_B62E0(&sc, self);
-    if (self->scaleMode == 1 || (self->flags & 0x400000)) {
+    if (self->head.scaleMode == 1 || (self->head.flags & 0x400000)) {
+        espScaleKeyNode *keys = (espScaleKeyNode *)self;
         float s = espScaleNode_keyScale(self);
 
-        sc.x = self->u.keys.x * s;
-        sc.y = self->u.keys.y * s;
-        if (espScaleRec_uniform(self->rec))
+        sc.x = keys->x * s;
+        sc.y = keys->y * s;
+        if (espScaleRec_uniform(self->head.rec))
             sc.y = sc.x;
-    } else if (self->scaleMode == 0) {
-        if (((self->rec->flags & 0x2000) == 0 && (self->flags & 0x100)) || (D_00747A84 & 0x20000)) {
+    } else if (self->head.scaleMode == 0) {
+        espScaleSpeedNode *speed = (espScaleSpeedNode *)self;
+
+        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) || (D_00747A84 & 0x20000)) {
             float k = D_00741DC0 * D_00747A14;
 
-            sc.x += self->u.speed.vx * k;
-            sc.y += self->u.speed.vy * k;
+            sc.x += speed->vx * k;
+            sc.y += speed->vy * k;
         } else {
-            sc.x += self->u.speed.vx;
-            sc.y += self->u.speed.vy;
+            sc.x += speed->vx;
+            sc.y += speed->vy;
         }
-        if (self->u.speed.maxX != 0.0f) {
-            if (self->u.speed.vx > 0.0f) {
-                if (self->u.speed.maxX < sc.x)
-                    sc.x = self->u.speed.maxX;
-            } else if (self->u.speed.vx < 0.0f) {
-                if (sc.x < self->u.speed.maxX)
-                    sc.x = self->u.speed.maxX;
+        if (speed->maxX != 0.0f) {
+            if (speed->vx > 0.0f) {
+                if (speed->maxX < sc.x)
+                    sc.x = speed->maxX;
+            } else if (speed->vx < 0.0f) {
+                if (sc.x < speed->maxX)
+                    sc.x = speed->maxX;
             }
         }
-        if (self->u.speed.maxY != 0.0f) {
-            if (self->u.speed.vy > 0.0f) {
-                if (self->u.speed.maxY < sc.y)
-                    sc.y = self->u.speed.maxY;
-            } else if (self->u.speed.vy < 0.0f) {
-                if (sc.y < self->u.speed.maxY)
-                    sc.y = self->u.speed.maxY;
+        if (speed->maxY != 0.0f) {
+            if (speed->vy > 0.0f) {
+                if (speed->maxY < sc.y)
+                    sc.y = speed->maxY;
+            } else if (speed->vy < 0.0f) {
+                if (sc.y < speed->maxY)
+                    sc.y = speed->maxY;
             }
         }
-        if (espScaleRec_uniform(self->rec))
+        if (espScaleRec_uniform(self->head.rec))
             sc.y = sc.x;
-    } else if (self->scaleMode == 2) {
-        if (((self->rec->flags & 0x2000) == 0 && (self->flags & 0x100)) || (D_00747A84 & 0x20000)) {
+    } else if (self->head.scaleMode == 2) {
+        espScaleWaveNode *wave = (espScaleWaveNode *)self;
+
+        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) || (D_00747A84 & 0x20000)) {
             if (self->frame == self->prevFrame)
                 return;
         }
-        self->u.wave.x += self->u.wave.vx;
-        sc.y = self->u.wave.y;
-        sc.x = self->u.wave.x;
-        self->u.wave.vx *= self->u.wave.dampX;
-        if (self->u.wave.speedX != 0) {
-            self->u.wave.phaseX += self->u.wave.speedX;
-            if (self->u.wave.phaseX > 0x400)
-                self->u.wave.phaseX -= 0x800;
-            if (self->u.wave.phaseX < -0x400)
-                self->u.wave.phaseX += 0x800;
-            sc.x += self->u.wave.ampX * 0.01f * capVu0Sin(self->u.wave.phaseX * 0.0030679617f);
+        wave->x += wave->vx;
+        sc.y = wave->y;
+        sc.x = wave->x;
+        wave->vx *= wave->dampX;
+        if (wave->speedX != 0) {
+            wave->phaseX += wave->speedX;
+            if (wave->phaseX > 0x400)
+                wave->phaseX -= 0x800;
+            if (wave->phaseX < -0x400)
+                wave->phaseX += 0x800;
+            sc.x += wave->ampX * 0.01f * capVu0Sin(wave->phaseX * 0.0030679617f);
         }
-        if (espScaleRec_uniform(self->rec)) {
+        if (espScaleRec_uniform(self->head.rec)) {
             sc.y = sc.x;
         } else {
-            self->u.wave.y += self->u.wave.vy;
-            self->u.wave.vy *= self->u.wave.dampY;
-            if (self->u.wave.speedY != 0) {
-                self->u.wave.phaseY += self->u.wave.speedY;
-                if (self->u.wave.phaseY > 0x400)
-                    self->u.wave.phaseY -= 0x800;
-                if (self->u.wave.phaseY < -0x400)
-                    self->u.wave.phaseY += 0x800;
-                sc.y += self->u.wave.ampY * 0.01f * capVu0Sin(self->u.wave.phaseY * 0.0030679617f);
+            wave->y += wave->vy;
+            wave->vy *= wave->dampY;
+            if (wave->speedY != 0) {
+                wave->phaseY += wave->speedY;
+                if (wave->phaseY > 0x400)
+                    wave->phaseY -= 0x800;
+                if (wave->phaseY < -0x400)
+                    wave->phaseY += 0x800;
+                sc.y += wave->ampY * 0.01f * capVu0Sin(wave->phaseY * 0.0030679617f);
             }
         }
     }

@@ -30,5 +30,6 @@ void SetupFields10And14_13D3C0(IDPanelScreen *self);
 void func_0013D400(IDPanelScreen *obj);
 /* Per-frame step of the panel: fill ent, run the step, hide three entries while the save flag is set, run the five CustomIDWorks and move both displays. */
 void func_0013D540(IDPanelScreen *self);
+void func_0013D7B0(IDPanelScreen *self);
 
 #endif

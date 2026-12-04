@@ -3344,6 +3344,126 @@ Stalled permuter for `func_001377E8` was killed; no permuter or compile processe
 - `func_002E64B0` (952 B, `drafts/cod/002e64b0.c`): parked at 237/238 words (1 delay slot at `cObj_setMeshValue`).
 - `CustomIDWork_Main` (`002d5de0.c`, 1,712 B, `as: "sn"`, `fp_hazard_rules: "fdivdep"`): exact 428/428 words, 55 differing insns.
 
+---
+
+### Session 2026-12-03 (post-rebuild on main) — 8 Registered & Hash-Gate Verified (+6,148 B so far)
+
+All 8 registered exclusively via `scripts/sa/nm_handoff.py --apply`, each verified against both retail SHA-256 hashes (`SLUS_215.03.elf` + `r207.rel`), zero `-Wall` warnings, honest C under `lucas_rulings.md` (no `new_var` pointer aliases, no constants held in variables, no dead stores, no private C++ classes):
+
+1. `func_00124540` (`src/cod/00124540.c`, +1,772 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0041C830"]`): plain C MATCH (443 insns, 39 relocs). Full-ELF + r207 hash gate PASS.
+2. `func_0030D358` (`src/cod/0030d358.c`, +620 B, `sn-2.95.3-136`, `extern_jtbl: ["D_00450550"]`): plain C MATCH (155 insns, 76 relocs). Full-ELF + r207 hash gate PASS.
+3. `func_001067B8` (`src/cod/001067b8.c`, +1,084 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdiv"`): plain C MATCH (271 insns, 10 relocs; uses `FPU_SQRT_S`, no `.cc`, no `-ffast-math`). Full-ELF + r207 hash gate PASS.
+4. `func_00134CB0` (`src/cod/00134cb0.c`, +360 B, `sn-2.95.3-136`, `fp_hazard_rules: "sqrt"`): plain C MATCH (90 insns, 3 relocs). Full-ELF + r207 hash gate PASS.
+5. `func_001C8930` (`src/cod/001c8930.c`, +380 B, `sn-2.95.3-136`, `fp_hazard_rules: "sqrt"`): plain C MATCH (95 insns, 7 relocs). Full-ELF + r207 hash gate PASS.
+6. `func_0033D090` (`src/cod/0033d090.c`, +256 B, `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`): plain C MATCH (64 insns, 10 relocs; uses `godhand/adxbMix.h`, zero gotos, `*(int *)mix->ch == 0 && (short)mix->ch[2] == 0` documented). Rejected earlier permuter `output-20-1` (duplicate store). Full-ELF + r207 hash gate PASS.
+7. `func_0013DB50` (`src/cod/0013db50.c`, +828 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0041DF40"]`): plain C MATCH (207 insns, 13 relocs; `CustomIDColor off = {0,0,0,0}` via field writes in case 3 gives retail's `-0xB0` frame without `.cc`, and `func_002D69A8(work, float, float, unsigned short)` matches delay-slot `lhu $a1`). Full-ELF + r207 hash gate PASS.
+8. `func_0012AC98` (`src/cod/0012ac98.c`, +848 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdiv"`): plain C MATCH (212 insns, 4 relocs; `int frame[3]` dead-slot reservation matching `cOmBase_childAt` with no union, `VU0_ZERO_VSUB_XYZ_MEM` + `cVec *t = &tmp`). Full-ELF + r207 hash gate PASS.
+
+#### Rejections, Skips & Proposals Logged (2026-12-03)
+
+- `func_0024BDA0` (380 B): rejected earlier `build/scratch/t_24bda0_p.c` (held constant in local variable — banned under `lucas_rulings.md` §3).
+- `func_002BF420`: rejected (needs banned steering).
+- `func_0033A730` (336 B), `func_0033A8D0` (296 B), `func_0033AA48` (288 B), `func_003BA3D8` (260 B), `func_00334310` (440 B): skipped / `waiting: CRI TU-merge decision` — 1–2 insns off (`bnel` vs `bnez` / `bgezl`) due to `cygnus-2.96` `REG_EH_REGION(0)` across inlined TU siblings; logged in `progress/decisions_needed.md`.
+- `func_002AC6E0` (404 B), `func_002AC878` (320 B): skipped: `cvt.w.s` vs `trunc.w.s` (only diff).
+- `func_00162298` (1,160 B): skipped: 2 diffs (`addiu $a0, 5` vs `$v1` at `+0x278`).
+- `ADXSTMF_SetupHandleMember` (264 B): skipped: 3-insn store schedule diff under `cygnus-2.96 --drop-reorder`.
+- `func_00100530` (828 B), `func_002769A8` (736 B): `skipped: off-limits (references D_00747A78)`.
+- Permuter round 1 completed (1800s timeout): `ADX_DecodeInfoExLoop` (4,910 iters, best 595, no match), `func_0032D430` (4,777 iters, best 1025 rejected — dead code after `goto fail`), `func_0029F7D8` (4,818 iters, base 10, 0 improvements on single `or a2, a2, v0` vs `or a2, v0, a2`).
+- Permuter round 2 completed (1800s timeout):
+  - `sfmpv_DecodeFrm` (684 B, `cygnus-2.96`, `--drop-reorder`): hit score 0 at iter 644 ONLY via `volatile long long y;` — **REJECTED** under `lucas_rulings.md` §3. Best honest C: `progress/nm_work/s1203/353928_t3_ptr_y_yv.c` (171/171w, 6 diffs, exact `-0xA0` frame).
+  - `func_001F00E8` (372 B, `sn-2.95.3-136`): ~4,000+ iters, stuck at base score 10 (2 diffs: `0x80`/`0x88` `addiu $s3/$s2` swap in `progress/nm_work/s1203/1f00e8_t_no_d.c`).
+  - `func_0026A018` (488 B, `sn-2.95.3-136`, `fdiv`): ~4,500+ iters, stuck at base score 60 (2 diffs: `mov.s`/`lw` swap at `0xc4`).
+  - `func_001EA1F8` (1,592 B, `sn-2.95.3-136`, `--as sn`, `extern_jtbl D_0042BCC0`): ~3,000+ iters, only `output-90-1` (`unsigned int new_var = i` — **REJECTED** under `lucas_rulings.md` §3).
+  - `func_001377E8` (600 B, `sn-2.95.3-136`, `fdiv`): base 6 diffs (`$v0`/`$v1` swap at `0x50..0x94`).
+
+#### Active Work (Round 3)
+- `func_001C7310` + `cOmSub_setEndPos` (+2,448 B pair, `sn-2.95.3-136`): confirmed 100% 306-word twins (`0xD0/0xE0` vs `0xB0/0xC0`); plain C (`v14.c`, refined by permuter `output-165-1` dropping `b2`) is at 9 diffs (4 small scheduling/register swaps). Launching refreshed permuter Slot 1.
+
+### Session 2026-12-04 (continued) — 3 More Registered & Hash-Gate Verified (+2,036 B; cumulative 11 registered = +8,184 B)
+
+All 3 registered via `scripts/sa/nm_handoff.py --apply`, verified against both retail SHA-256 hashes (`SLUS_215.03.elf` + `r207.rel`), zero `-Wall -Werror` warnings, honest C under `lucas_rulings.md`:
+
+9. `ADXSTMF_SetupHandleMember` (`src/cod/00327a50.c`, +264 B, `cygnus-2.96`, default flags — no `c_flags_drop` needed): plain C MATCH (66 insns, 2 relocs; uses `godhand/ADXStm.h` `Sint8` fields `stat`/`reading`/`used`/`unk44`, initializes `fd`/`ofst`/`sj`/`size`/`stat`/`reading`/`sctsize`/`limit` before computing `nsct`). Zero steering. Full-ELF + r207 hash gate PASS.
+10. `func_002E64B0` (`src/cod/002e64b0.c`, +952 B, `sn-2.95.3-136`): plain C MATCH (238 insns, 26 relocs; paired with `src/cod/00149be8.c` `cObj_setMeshValue`/`func_00155D60` value param `int` -> `long` matching retail `sd $a1, 0x30($v0)` at `0x155D90`, `00149be8.c` stays 39/39 MATCH). Full build + both retail hashes PASS.
+11. `func_002EFD20` (`src/cod/002efd20.c`, +820 B, `sn-2.95.3-136`): plain C MATCH (205 insns, 14 relocs; root cause was missing prototypes for `void func_00147C88` and `cVec CopyVec16From20_B62E0(void *)` hidden-`sret` return matching `002b62e0.c`, plus `param.flags` before `param.unk70`). Zero steering. Full-ELF + r207 hash gate PASS.
+
+#### Matched & Staged, Held on Tooling Bug (+772 B)
+- `func_002F5020` (772 B, `sn-2.95.3-136` `.cc`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "fdiv,mtc1"`): **100% MATCH (193 insns, 8 relocs, 0 `-Wall -Werror` warnings)**, staged in `progress/nm_work/s1203/staged_func_002F5020/` (and `drafts/cod/002f5020.cc`). Plain C is 196 vs 193 words (`-0x100` vs `-0xD0` frame, 191 diffs); `fp_hazard_rules` none=186w, `fdiv`=190w, `mtc1`=189w, `fdiv,mtc1`=193w MATCH; zero `pTmp2`/`pDir`/`pWork` pointer aliases or private classes. Held solely because `scripts/sa/nm_handoff.py:93` uses a single-line regex that misses `compile.py:1669`'s multi-line `SUPPORTED_C_FLAG_ADDS`, rejecting `-f=-fno-exceptions` on every `.cc` handoff. Logged 1-line fix proposal in `progress/decisions_needed.md`.
+
+#### Rejections & Round-2 Permuter Closures
+- `mpvhdec_DecPscSj` (`drafts/cod/0036b0f0.c`, 1,512 B): tested 7 honest bitpos comparison forms (`eq0`, `tern_eq0`, `tern_ne0`, `u_bitpos`, `u_gt0`, `ge1`, `le0`) for the 1-insn `xori` vs `slt` diff at `0x9c`; all either fold to 374w or stay `slt`. Confirmed honest blocker without banned dead start-code read (`skipped: requires banned dead store`).
+- `func_001F00E8` (372 B), `func_0026A018` (488 B), `func_001EA1F8` (1,592 B): stopped Round-2 permuters after 2+ hours with no honest improvements (`func_001EA1F8` `output-90-1` and `output-100-1` both rejected for `new_var` / `volatile`).
+- `func_0027D400` (624 B, F08 4-twin family +2,580 B): rejected `27d400_q2.c` (0 diffs, passes both `self` and `&self->swing` to helper — potential pointer alias). Zero-alias `27d400_t7.c` is 5 diffs (`0x234..0x244` `cVec_copy3` y/z order).
+
+#### Active Work (Round 3 Permuters — Stopped & Replaced)
+- Stopped Round-3 permuters cleanly after >16,000 combined iters with 0 honest improvements:
+  - `func_001C7310` (3,976 iters, base 165, 0 improvements).
+  - `func_0027D400` (4,707 iters, base 220, only 2 rejected `new_var` pointer-alias hits).
+  - `func_001329C0` (4,445 iters, base 25, 0 improvements on single `$v0`/`$v1` swap).
+  - `func_00151CC0` (3,300 iters, base 70, 0 improvements).
+
+### Session 2026-12-04 (continued) — 2 More Registered & Hash-Gate Verified (+508 B; cumulative 13 registered = +8,692 B)
+
+Both registered via `scripts/sa/nm_handoff.py --apply`, verified against both retail SHA-256 hashes (`SLUS_215.03.elf` + `r207.rel`), zero `-f=-Wall -f=-Werror` warnings under both `sn-2.95.3-136` and `cygnus-2.96`, honest C under `lucas_rulings.md`:
+
+12. `func_001EBB78` (`src/cod/001ebb78.c`, +220 B, `sn-2.95.3-136`): plain C MATCH (55 insns, 2 relocs; added missing `extern void cOm71_SetMotionRun(void *a0);` and `DogRaceDog_setMotionStep(DogRaceDog *dog, float speed)` inline helper matching `src/cod/001eb030.c` / `src/cod/001e97b0.c` so `stats.speed` binds before `dog->obj`). Full-ELF + r207 hash gate PASS.
+13. `func_001569A0` (`src/cod/001569a0.c`, +288 B, `sn-2.95.3-136`): plain C MATCH (72 insns, 0 relocs; switched from raw `EdgeFrame` to `godhand/cVec.h` `CVEC_TEMPS`/`CVEC_ZERO`/`CVEC_SET_SUB`/`CVEC_SUB` with direct `e2` field copy documented per `lucas_rulings.md` §4). Full-ELF + r207 hash gate PASS.
+14. `func_001DBFB8` (`src/cod/001dbfb8.c`, +496 B, `sn-2.95.3-136`): plain C MATCH (124 insns, 0 relocs; added `static __inline__ int BlackJackCardObj_getRank(BlackJackCardObj *obj)` inline getter matching retail's 5 `lw` rank loads instead of narrowing to `lhu`). Full-ELF + r207 hash gate PASS.
+15. `func_001F3DF0` (`src/cod/001f3df0.c`, +628 B, `sn-2.95.3-136`, `extern_jtbl: ["D_0042BF70"]`): plain C MATCH (157 insns, 18 relocs; added inline signed getters `ColiseumEmSelect_getEmA`/`getEmB` matching retail's 2 `lh` loads instead of narrowing to `lhu`, plus `cScenario_beginRoomJump_2C4548` prototype matching `src/cod/event/cScenario.c:125`). Cumulative: 15 registered = +9,816 B. Full-ELF + r207 hash gate PASS.
+
+#### Proposals & Hand-Edit Near-Misses Logged
+- `func_001A4650` (+420 B, `sn-2.95.3-136`, `as: "sn"`): `waiting: FPU_ABS_S in fpu.h`. Plain C with `__builtin_fabsf` (`progress/nm_work/s1203/1a4650_c5.c`) is exact 105/105 words, 7 scheduling diffs; `FPU_ABS_S` yields 105/105 MATCH and also removes the `do { } while (0);` scheduling fence from `src/cod/0028e580.c` (`cEmBase_setTalkButton`, 145/145 MATCH). Logged two-consumer proposal in `progress/decisions_needed.md`.
+- `func_0026EF60` (+380 B, `sn-2.95.3-136`, `as: "sn"`): tested 12 honest C/C++ `if`/ternary/`absf` variations; all stayed at 1 diff (`neg.s $f2, $f20` vs `neg.s $f2, $f2`) or 94/104 words.
+- `func_001B5B30` (+876 B, `sn-2.95.3-136`): fixed float constant `1.482610f` (`0x3FBDC62A`), matched Case 1/2/epilogue 100%, reached exact 219/219w `-0x90` frame in `1b5b30_v10.c` (`0x118..0x36c` 100% aligned except 1 float-reg swap at `0x1f8..0x214`); remaining blocker is `offL`/`offR` init at `0xc0..0x114` without CSE hoisting `&offR` to `$s2`.
+- Launching Round-4 permuters (4 slots) on clean exact-word near-misses: `func_00151990` (812 B, 2 diffs), `func_001CE6C8` (424 B, 8 diffs), `func_0014E818` (168 B, 4 diffs), `func_00307060` (160 B, 5 diffs).
+
+### Session 2026-12-04 (continued) — Match #16 Registered & Hash-Gate Verified (+896 B; cumulative 16 registered = +10,712 B)
+
+16. `func_003187D8` (`src/cod/003187d8.c`, +896 B, `sn-2.95.3-136`): plain C MATCH (224 insns, 19 relocs, 0 `-f=-Wall -f=-Werror` warnings on both `sn-2.95.3-136` and `cygnus-2.96`; uses `godhand/cObj.h` `self->unk2F0 |= 0x800`, `godhand/globals.h`, `objScroll_copyVec3`, and inline `ScrollSet_hasDrawMode3`/`hasBit4`/`hasBit5`/`hasBit25`/`hasBit26` predicates). Already in `config/symbol_addrs.txt` (0 `naming_sync` issues for `func_003187D8`; note `func_001DBFB8` from #14 still needs a `config/symbol_addrs.txt` entry from the main agent since NM closer does not edit `config/`). Full-ELF + r207 hash gate PASS via `scripts/sa/nm_handoff.py --apply`.
+
+#### Permuter Rejections & Near-Misses Logged
+- `func_00262750` (+560 B, `sn-2.95.3-136`, `extern_jtbl: ["D_004440E0"]`): `perm_r4b_262750` hit score 0 at iter 1115 (`output-0-1`) — **REJECTED** (wrapped `VU0_ZERO_VSUB_XYZ_MEM` + `VU0_LQC2` in a synthetic `do { ... } while (0);` scheduling fence, banned under `lucas_rulings.md` §1). Tested honest C/C++ variants (`VU0_LQC2_SQC2_MEM`, `static __inline__ cVec_sub`, frame struct, `--lang c++`, `cDamageUnit_SetDamageCollOffset` prototype): all stay at 4 diffs (`$v0`/`$v1` swap on `&self->posA` vs `&tmp_`).
+- `func_00151990` (+812 B, `sn-2.95.3-136`, `as: "sn"`): `perm_r4b_151990` hit score 10 (`output-10-1`) — **REJECTED** (`new_var = 5; if (pic->imageType == new_var)`, constant held in variable, banned under `lucas_rulings.md` §1). Permuter continues running.
+- `func_00242B68` (+2,208 B, `sn-2.95.3-136`, `fp_hazard_rules: "fdiv"`, `extern_jtbl: ["D_0043C870", "D_0043C890"]`): updated to Dec 3 headers (`242b68_t11.c`, 552/552 exact words, **10 diffs total**: 8 in `CVEC_SUB`+`CVEC_UNIT` `$s2`/`$s3` swap + `4(s2)`/`8(s2)` on `r_`, 2 in case 5 `FLOAT_MUL` `$v0`/`$v1` swap). Confirmed `CVEC_SET_SUB` fixes all 8 `$s2`/`$s3` diffs but triggers 3-FP-reg hoisting in `cVec_copy3`.
+- `create` (`drafts/cod/002ba300.c`, +236 B, `sn-2.95.3-136`): `2ba300_t3.c` solved all 6 diffs via `Pool_addUsed` (58/59 words, 0 non-pad diffs), `skipped: blocked on missing multi-block R5900 short-loop pad at 0xa4` (`sn-cc-wrap.py:1005` skips `multi_block`).
+- `func_002B4228` (`drafts/cod/002b4228.c`, +200 B, `sn-2.95.3-136`): with `as: "sn"`, 48/50 words, 0 non-nop diffs — `skipped: blocked on mixed 1-nop (0x54) + 2-nop (0xa0..0xa4) div.s padding in one body`.
+- Checked CRI `cygnus-2.96` near-misses: `SFTIM_GetAudioStartSample` (+96 B, 24/24w, 2 diffs `sd $s0`/`li $v0,-1`), `func_00354B40` (+172 B, 21/21w, 2 diffs delay slot), `func_0033E5C0` (+88 B, 22/22w, 1 diff `bne`/`bnel`), `SRD_Destroy` (`func_00331070`, +160 B, 41 vs 40w, 1 delay-slot `nop`), `sfmpv_ReprocessShc` (+248 B, 61 vs 62w, `$s0`/`$s1` swap).
+- Cleaned 4 stale orphaned container permuter workers (`func_00151990`, `func_0014E818`, `func_00307060`, `func_001CE6C8`); active Round-4b permuters: `func_00151990`, `func_003B21D0`, `func_0014E818` (+ 1 free slot).
+
+### Session 2026-12-04 (continued) — Match #17 Registered & Hash-Gate Verified (+948 B; cumulative 17 registered = +11,660 B)
+
+17. `_sceFs_Rcv_Intr` (`src/cod/003b3ab8.c`, +948 B, `ee-2.9-991111`, `extern_jtbl: ["D_004600A0"]`): plain C MATCH (237 insns, 15 relocs, 0 `-Wall -Werror` warnings). Replaced the separate `slot` local + `if` with `D_003FAED8 = (D_003FAEE0 != 0) ? arg->slot : 0; rcv = SCEFS_UNCACHED(D_00780C40[D_003FAED8]);`, which eliminated the redundant `slot` local, aligned `$a1`/`$a2` in the prologue, and resolved all 152 downstream register/block-copy diffs in one shot (`D_003FAE58` remains `volatile` as the interrupt-shared semaphore table of this EE interrupt handler). Already in `config/symbol_addrs.txt`. Full-ELF + r207 hash gate PASS via `scripts/sa/nm_handoff.py --apply`.
+
+### Session 2026-12-04 (continued) — Matches #18–#19 Registered & Hash-Gate Verified (+476 B; cumulative 19 registered = +12,136 B) — CLEAN STOP
+
+Both registered via `scripts/sa/nm_handoff.py --apply`, verified against both retail SHA-256 hashes (`SLUS_215.03.elf` + `r207.rel`), zero `-Wall -Werror` warnings, honest C under `lucas_rulings.md`, already present in `config/symbol_addrs.txt` (`scripts/checks/naming_sync.sh` clean for both; only earlier #14 `func_001DBFB8` still needs its `config/symbol_addrs.txt` line from the main agent):
+
+18. `func_0026EF60` (`src/cod/0026ef60.c`, +380 B, `sn-2.95.3-136`): plain C MATCH (95 insns, 8 relocs, default flags — no `--as sn` needed, 0 `-f=-Wall -f=-Werror` warnings). Replaced the manual `if (angle < 0.0f) off = -angle; else off = angle;` with `angle = absf(angle);` via `godhand/angle.h` (matching `src/cod/00271148.c` / `src/cod/00115310.c`), and replaced local `capVu0Atan2`/`capVu0MagnitudeSqXZ` externs with `#include "godhand/capVu0.h"`. Full-ELF + r207 hash gate PASS via `scripts/sa/nm_handoff.py --apply`.
+19. `SFTIM_GetAudioStartSample` (`src/cod/0035a968.c`, +96 B, `cygnus-2.96`): plain C MATCH (24 insns, 6 relocs, default flags — no `--drop-reorder` needed, 0 `-f=-Wall -f=-Werror` warnings). Replaced the draft's explicit calls to `func_0031DE10` (`__muldi3`) and `func_003B7FE0` (`__divdi3`) with honest 64-bit arithmetic `sample = (pts * sfreq) / 90000;` using a clean local `SftimAudioStart` record (`pts` at `0x158`). Full-ELF + r207 hash gate PASS via `scripts/sa/nm_handoff.py --apply`.
+
+#### Permuter Rejections, Hand-Edit Progress & Exact Stop/Resume State (`2026-12-04T08:08Z`)
+- **All permuter and compile processes stopped cleanly:** verified zero active `permuter.py`, `compile.py`, or `nm_handoff.py` processes inside `godhand-nix`. No pending files left in `progress/nm_solved/`.
+- **Round-5 permuter rejections logged:**
+  - `func_0012DEF0`: `output-0-1` (iter 2,880) — **REJECTED** (`if (strip) {}` empty dead branch, banned).
+  - `_dispRefImageField`: `output-745-1` (stopped at 6,300 iters) — **REJECTED** (identical `if (pic0)` arms, `if (1) {}`, synthetic `do {} while (0)`).
+  - `func_0039C5B8`: stopped at 5,192 iters — no honest hit (only `new_var2 = 1`).
+  - `func_0029F7D8`: stopped at 6,793 iters — 0 outputs.
+- **Round-6 permuters (stopped cleanly on user request; outputs preserved in container `/tmp/godhand-permuter/`):**
+  - `func_0012DEF0` (+1,752 B, `sn-2.95.3-136`, `--extern-jtbl D_0041D3C0 --extern-jtbl D_0041D3F0`): base `progress/nm_work/s1203/12def0_sw_c0_top_c0_top.c` is exact 438/438w with **only 10 stack-slot diffs** (`0x110..0x120($sp)` cyclic shift of 5 spilled corner pointers; permuter scored it 0 immediately because decomp-permuter ignores stack offsets by default). Hand tests confirmed `case 6..9` arm structure shifts `max_allocno` and cycles those exact 5 spill slots (`sep1_3` shifted by +2 vs retail's +1). Resume by finding an honest C/C++ structure (note `D_0041D3C0`/`D_0041D3F0` have 10 entries `0..9`, with `0,6,7,8,9` jumping to `.L0012E354`/`.L0012E3D4`) that lands shift +1 without identical arms.
+  - `func_00242B68` (+2,208 B, `sn-2.95.3-136`, `--fp-hazard-rules fdiv`, `--extern-jtbl D_0043C870 --extern-jtbl D_0043C890`): base `242b68_perm_src.c` (552/552w, 15 diffs, base score 250) produced `/tmp/godhand-permuter/func_00242B68/output-235-{1,2}` before stop — inspect on resume.
+  - `func_00151FA0` (+796 B, `sn-2.95.3-136`, `--as sn`): base `151fa0_u3_ofs_before_i_ofs0_first.c` (199/199w, base score 2115) dropped to `/tmp/godhand-permuter/func_00151FA0/output-1395-1` before stop — inspect on resume.
+  - `ps2rna_sndcbf` (+808 B, `cygnus-2.96`, `--drop-reorder`): base `drafts/cod/00337400.c` (base score 1475) dropped to `/tmp/godhand-permuter/ps2rna_sndcbf/output-1235-1` before stop — inspect on resume.
+- **Hand-edit near-misses ready to resume:**
+  - `func_001CFE88` (+520 B, `sn-2.95.3-136`, `.cc`, `--fp-hazard-rules fdiv`): `progress/nm_work/s1203/1cfe88_vB2.cc` stays at **7 diffs / 130 words** (`0xa8`/`0xac` `daddu a0,s0,zero` vs `sw zero,264(v0)`; `0xc0..0xe4` `lw a0,240(s1)` / `addiu s2,sp,32` / `addiu v0,sp,48`). Tested `0012b618.cc` `VU0_ZERO_VSUB_XYZ_TO` + `cVec *t/*r/*u` block (`1cfe88_v8_no_r.cc` = 12 diffs) and 8 `body->parent`/`body->rot` store orderings.
+  - `func_0014E818` (+168 B, `sn-2.95.3-136`): tested C and `--lang c++` + `VU0_ZERO_VSUB_XYZ_TO`/`MEM`; stays at 4 diffs (`v0`/`v1` swap between `self->pos` and `&f.work`).
+  - `sfmpv_ReprocessShc` (+248 B, `cygnus-2.96`, `--drop-reorder`): stays at 18 diffs (exact 62/62w, pure `$s0`/`$s1` swap between `sfd` and `mpv`).
+  - `func_001DAB00` (`drafts/cod/001dab00.c`): verified already 100.0% matched in `progress/report.json` under its current name `Casino_stepSlotPick` (skipped).
+  - Next close unmatched drafts queued for resume: `sfmpv_IsLate` (`drafts/cod/00353630.c`, 376 B, 3 insns), `func_00331070` (`SRD_Destroy`, 160 B, 3 insns), `func_0035A7A0`/`func_00342E50` (`drafts/cod/00342e50.c`, 3–4 insns), `func_00347E58` (`drafts/cod/00347e58.c`, 5 insns), `func_001C7138` (`drafts/cod/001c7138.c`, 468 B — needs updating to Dec 3 `cOmSub.h`), `func_0026A018` (`drafts/cod/0026a018.c`, 488 B, 2 insns), `func_00161D08` (1,388 B), `func_00192700` (428 B), `func_00274150`, `func_00365D18`, `func_001AA510`.
+
+
+
+
+
 
 
 

@@ -9,6 +9,8 @@
 #include "godhand/gameWork.h"
 
 #ifdef NON_MATCHING
+extern int D_0041ED98[];
+
 /* Load a pack of 4-bit pictures (func_00151630 kind 3): upload the shared
  * image block at *pa, then each picture's CLUT at *pb (16x16 for type 5,
  * else 8x8) and queue its TEX0; advance *pa and *pb past them. */

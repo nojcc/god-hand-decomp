@@ -157,7 +157,7 @@ typedef struct espScaleKey {
     float v;                            /* scale factor at t */
 } espScaleKey;
 
-typedef struct espScaleNode {
+typedef struct espScaleHead {
     char unk000[0x110];
     espScaleRec *rec;                   /* 0x110 */
     char unk114[8];
@@ -165,28 +165,36 @@ typedef struct espScaleNode {
     char unk120[0x140 - 0x120];
     unsigned char scaleMode;            /* 0x140 0 speed, 1 keyframes, 2 wave */
     char unk141[3];
-    union {
-        struct {
-            float vx, maxX, vy, maxY;
-        } speed;
-        struct {
-            float x, y;
-            espScaleKey key[4];
-        } keys;
-        struct {
-            float x, y, vx, vy, dampX, dampY;
-            short ampX, ampY;           /* in hundredths */
-            short speedX, speedY;
-            short phaseX, phaseY;       /* 0x800 is a full turn */
-        } wave;
-    } u;                                /* 0x144 */
-    char unk16C[0x22E - 0x16C];
+} espScaleHead;
+
+typedef struct espScaleNode {
+    espScaleHead head;                  /* 0x000 */
+    char unk144[0x22E - 0x144];
     short frame;                        /* 0x22E */
     short prevFrame;                    /* 0x230 */
     char unk232[2];
     float time;                         /* 0x234 */
     short life;                         /* 0x238 */
 } espScaleNode;
+
+typedef struct espScaleSpeedNode {
+    espScaleHead head;                  /* 0x000 */
+    float vx, maxX, vy, maxY;           /* 0x144 */
+} espScaleSpeedNode;
+
+typedef struct espScaleKeyNode {
+    espScaleHead head;                  /* 0x000 */
+    float x, y;                         /* 0x144 */
+    espScaleKey key[4];                 /* 0x14C */
+} espScaleKeyNode;
+
+typedef struct espScaleWaveNode {
+    espScaleHead head;                  /* 0x000 */
+    float x, y, vx, vy, dampX, dampY;   /* 0x144 */
+    short ampX, ampY;                   /* 0x15C in hundredths */
+    short speedX, speedY;               /* 0x160 */
+    short phaseX, phaseY;               /* 0x164 0x800 is a full turn */
+} espScaleWaveNode;
 
 cVec *func_002F5588(cVec *dst, LinkObj *self);
 void func_002FD078(espScaleNode *self);

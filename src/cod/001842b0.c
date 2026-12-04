@@ -55,7 +55,7 @@ extern void func_00184FE0(cOl40 *self);
 extern void func_001850B0(cOl40 *self);
 extern void func_00185180(cOl40 *self);
 extern void func_001B7EE0(void *self, float dist);
-extern int Dest_ck(cVec *from, float cur, cVec *to, float max);
+extern void Adjust_theta_vec(cVec *v);
 extern void CopyVec3ToField30_147C40(void *mtx, void *src);
 extern int GetField_54_173900(void *a0);
 
@@ -133,15 +133,15 @@ void func_001842B0(cOl40 *self)
         ang1 = Adjust_theta(get_rot(self)->y + 1.5707964f);
         ang2 = Adjust_theta(get_rot(self)->y + -1.5707964f);
 
-        if (Dest_ck(get_pos(self), ang0, get_pos(Getplayer()), 0.7853982f) != 0) {
+        if (Dest_ck(&get_pos(self)->x, ang0, &get_pos(Getplayer())->x, 0.7853982f) != 0) {
             if (self->partDead[0] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
-        } else if (Dest_ck(get_pos(self), ang1, get_pos(Getplayer()), 0.7853982f) != 0) {
+        } else if (Dest_ck(&get_pos(self)->x, ang1, &get_pos(Getplayer())->x, 0.7853982f) != 0) {
             if (self->partDead[3] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
-        } else if (Dest_ck(get_pos(self), ang2, get_pos(Getplayer()), 0.7853982f) != 0) {
+        } else if (Dest_ck(&get_pos(self)->x, ang2, &get_pos(Getplayer())->x, 0.7853982f) != 0) {
             if (self->partDead[2] == 0) {
                 func_001B7EE0(self, 3.5f);
             }

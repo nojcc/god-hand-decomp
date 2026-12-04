@@ -7,6 +7,9 @@
  * D_003D8458 and D_003D845C at each test. Nothing in the ELF writes either
  * flag, so volatile on them would only steer the loads. */
 #ifdef NON_MATCHING
+extern int D_003D8458;
+extern int D_003D845C;
+extern volatile int D_003D8494;
 extern char D_00453EE8[];
 
 extern void Forward33B568_33B6A0(void);

@@ -81,14 +81,16 @@ typedef struct cWorldLightTbl {
     cWorldLightTblEnt ent[1];           /* 0x10 */
 } cWorldLightTbl;
 
-/* A slot table: 16-byte rows. Row 0 word 0 is the row count; the lookup
- * compares row k + 1 word 0 and returns row k word 1. */
-typedef struct cWorldLightRow {
-    int w[4];
-} cWorldLightRow;
+/* A slot table: count of 16-byte entries, then entries whose last word is the
+ * area id compared against cWorldLight.areaId. */
+typedef struct cWorldLightSlotEnt {
+    int data[3];                        /* 0x00 */
+    int id;                             /* 0x0C */
+} cWorldLightSlotEnt;                   /* 0x10 */
 
 typedef struct cWorldLightSlot {
-    cWorldLightRow row[1];
+    unsigned int num;                   /* 0x00 */
+    cWorldLightSlotEnt ent[1];          /* 0x04 */
 } cWorldLightSlot;
 
 typedef struct cWorldLightExtra {
@@ -194,5 +196,8 @@ typedef char cWorldLight_lightDir_check[WORLDLIGHT_OFFSET(lightDir) == 0x161A0 ?
     (*(T *)((char *)(self) + WORLDLIGHT_OFFSET(field)))
 
 void cWorldLight_savePreset(cWorldLight *self, cWorldLightPreset *dst, cWorldLight *src);
+/* Look up the slot entry matching self->areaId across the preset slots (first
+ * pass checks active slots, second falls back to any slot). */
+int *func_002D8EB0(cWorldLight *self);
 
 #endif

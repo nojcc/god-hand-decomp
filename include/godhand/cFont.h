@@ -13,6 +13,8 @@
 #ifndef GODHAND_CFONT_H
 #define GODHAND_CFONT_H
 
+#include "godhand/cFontTex.h"
+
 #define CFONT_STATE_OFFSET  0x2A050     /* start of cFontState inside cFont */
 
 typedef struct cFontState {
@@ -35,10 +37,15 @@ typedef struct cFontState {
 } cFontState;
 
 typedef struct cFont {
-    char unk000[CFONT_STATE_OFFSET];
+    cFontTexSlot slot[5];               /* 0x00000 */
+    char buf[2][0x15000];               /* 0x00050 double-buffered packet space */
     cFontState state;                   /* 0x2A050 */
 } cFont;
 
 typedef char cFont_state_check[(sizeof(cFont) == CFONT_STATE_OFFSET + 0x3C) ? 1 : -1];
+
+/* Build the 0x1C0-byte DMA/GIF texture upload and GS register setup packet for
+ * slot `slotIdx`, then record `slotIdx` in state.mode. */
+void func_002A4FD8(cFont *self, int slotIdx);
 
 #endif

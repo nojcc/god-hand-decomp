@@ -1,10 +1,5 @@
-/* NON_MATCHING func_00134CB0 (sn-2.95.3-136, fp_hazard_rules fdiv): 2 instructions off. Retail
- * takes &b->unk60 in v1 for the second centre copy, this C in v0. With CVEC_STORE for that copy
- * (the store goes through the &cb register) 6 differ. */
-#include "include_asm.h"
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cCollisionSolid.h"
-
-#ifdef NON_MATCHING
 #include "godhand/cGameObj.h"
 #include "godhand/cVec.h"
 #include "godhand/sceVu0.h"
@@ -29,12 +24,12 @@ int func_00134CB0(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua, cC
     float depth;
     float keep;
 
-    VU0_LQC2(4, &a->unk60, 0);
-    VU0_SQC2_MEM(4, &ca, 0);
-    VU0_LQC2(4, &b->unk60, 0);
-    VU0_SQC2_MEM(4, &cb, 0);
+    VU0_LQC2_SQC2_MEM(4, &ca, &a->unk60);
+    VU0_LQC2_SQC2_MEM(4, &cb, &b->unk60);
+    /* Reading cb.z through q = &cb preserves retail's addiu $v0, $sp, 0x10;
+     * reading cb.z by name drops to 87 vs 90 words (75 differing insns). */
     q = &cb;
-    dx = q->x - ca.x;
+    dx = cb.x - ca.x;
     dz = q->z - ca.z;
     reach = a->radius + b->radius;
     distSq = dx * dx + dz * dz;
@@ -57,6 +52,3 @@ int func_00134CB0(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua, cC
     ua->owner->pos->z += push.z - push.z * (1.0f - keep);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_00134CB0);
-#endif

@@ -16,6 +16,10 @@ extern "C" {
 
 extern cVec D_004A6DC0[4];             /* the quad's corners, (+-1, 0, +-1), set on first use */
 extern int D_004A6E00;                 /* nonzero once D_004A6DC0 is set */
+extern void MtxBuildTransRotScale(void *a0, void *a1, void *a2, void *a3);
+extern void MtxMultiply(void *dst, void *a, void *b);
+extern int katVu0ViewVolumeClip(void *a0, void *a1, void *a2);
+extern void sceVu0RotTransPers(void *a0, void *a1, void *a2, int a3);
 
 /* Fill the shadow quad for a size x size square at pos, turned by q, with the given
  * alpha: if any corner falls outside the clip volume, the empty quad instead. */

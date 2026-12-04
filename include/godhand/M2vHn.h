@@ -55,7 +55,8 @@ typedef struct M2vSeq {
     unsigned int constrainedParameters; /* 0x20 */
     unsigned int loadIntraQ;            /* 0x24 */
     unsigned int loadNonIntraQ;         /* 0x28 */
-    char pad2C[0x34 - 0x2C];
+    unsigned int seqEndCode;            /* 0x2C sequence_end_code (func_0036EB58) */
+    char pad30[0x34 - 0x30];
     /* extension headers (parseEsc) */
     unsigned int extStartCode;          /* 0x34 */
     int numFrameCentreOffsets;          /* 0x38 calcNumberOfFrameCentreOffsets */
@@ -170,7 +171,8 @@ typedef struct M2vSeq {
     int lastHeader;                     /* 0x420 1 sequence, 2 GOP, 3 picture */
     char pad424[0x42C - 0x424];
     int shcCount;                       /* 0x42C sequence headers */
-    char pad430[0x438 - 0x430];
+    int secCount;                       /* 0x430 sequence_end_code headers (func_0036EB58) */
+    char pad434[0x438 - 0x434];
     int escCount;                       /* 0x438 extensions */
     int gopCount;                       /* 0x43C GOP headers */
     int pscCount;                       /* 0x440 picture headers */
@@ -200,5 +202,6 @@ extern void calcHvSize(int *s);
 extern void calcNumberOfFrameCentreOffsets(M2vSeq *s);
 extern void calcPictureCodingExt(int *a0);
 extern void func_0036E378(void *a0);
+extern char *func_0036EB58(char *ctx, char *start);
 
 #endif

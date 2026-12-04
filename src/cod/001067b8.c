@@ -1,19 +1,11 @@
-/* sn-2.95.3-136 */
-/* func_001067B8 (camera sphere push-out, fp_hazard_rules fdiv,sqrt): retail takes the first
- * length with the checked sqrtf expansion (sqrt.s, NaN test, sqrtf call) and the second, the
- * distance to the sphere, with a bare sqrt.s; C has no spelling for the bare one (it waits for
- * an fpu.h macro), so this draft uses the checked form twice. The early return also lays out
- * differently. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmBase.h"
+#include "godhand/cVec.h"
+#include "godhand/capVu0.h"
+#include "godhand/fpu.h"
+#include "godhand/libm.h"
 #include "godhand/sceVu0.h"
-#include "godhand/vu0.h"
 
-extern float sqrtf(float x);
-extern float capVu0LengthSq(void *a0);
-extern float capVu0Acos(float x);
 extern void sceVu0OuterProduct(void *a0, void *a1, void *a2);
 extern void func_0015AF30(float out[4][4], float *dir, float *pos, float roll);
 extern float D_003BD880[];
@@ -41,8 +33,7 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
     cVec d;
     cVec e;
     cVec axis;
-    cVec ret;
-    cVec tmp;
+    CVEC_TEMPS;
     CamSphere *s;
     unsigned int i;
     int moved;
@@ -51,14 +42,21 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
     float dist;
     float ang;
 
-    cVec_zero(&d);
-    cVec_zero(&e);
-    cVec_zero(&axis);
-    if (list == 0)
+    CVEC_ZERO(d);
+    CVEC_ZERO(e);
+    CVEC_ZERO(axis);
+    if (list == 0) {
         return 0;
-    VU0_ZERO_VSUB_XYZ_TO(&tmp, 0, pos, center);
-    VU0_LQC2_SQC2_MEM(4, &ret, &tmp);
-    len = __builtin_sqrtf(capVu0LengthSq(&ret));
+    }
+    /* Binding pRet before the VU0 subtraction places addiu $a0, $sp, 0x70 in
+     * bnez's delay slot, keeping retail's bnez+b early return; plain &ret_ is
+     * 269 vs 271 words (245 differing insns). */
+    {
+        cVec *pRet = &ret_;
+        VU0_ZERO_VSUB_XYZ_MEM(&tmp_, 0, pos, center);
+        VU0_LQC2_SQC2_MEM(4, pRet, &tmp_);
+        len = __builtin_sqrtf(capVu0LengthSq(pRet));
+    }
     s = list->sphere;
     moved = 0;
     for (i = 0; i < list->num; i++, s++) {
@@ -70,7 +68,7 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
             d.x = s->pos[0] - center->x;
             d.y = s->pos[1] - center->y;
             d.z = s->pos[2] - center->z;
-            dist = __builtin_sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            FPU_SQRT_S(dist, d.x * d.x + d.y * d.y + d.z * d.z);
             ang = capVu0Acos((r2 - len * len - dist * dist) / (len * -2.0f * dist));
             if (ang > 0.01f && ang < 3.1315928f) {
                 e.x = pos->x - center->x;
@@ -78,18 +76,18 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
                 e.z = pos->z - center->z;
                 sceVu0OuterProduct(&axis, &d, &e);
                 func_0015AF30(mtx, (float *)&axis, D_003BD880, ang);
-                cVec_unitOf(&tmp, &d);
-                VU0_LQC2_SQC2_MEM(4, &ret, &tmp);
-                cVec_copy3(&d, &ret);
+                cVec_unitOf(&tmp_, &d);
+                VU0_LQC2_SQC2_MEM(4, &ret_, &tmp_);
+                cVec_copy3(&d, &ret_);
                 VU0_VSCALE_XYZ_MEM(&d, 0, len);
                 sceVu0ApplyMatrix(&d, mtx, &d);
                 pos->x = center->x + d.x;
                 pos->y = center->y + d.y;
                 pos->z = center->z + d.z;
             } else {
-                cVec_unitOf(&tmp, &d);
-                VU0_LQC2_SQC2_MEM(4, &ret, &tmp);
-                cVec_copy3(&d, &ret);
+                cVec_unitOf(&tmp_, &d);
+                VU0_LQC2_SQC2_MEM(4, &ret_, &tmp_);
+                cVec_copy3(&d, &ret_);
                 VU0_VSCALE_XYZ_MEM(&d, 0, s->radius + 1.0f);
                 pos->x = s->pos[0] + d.x;
                 pos->y = s->pos[1] + d.y;
@@ -100,7 +98,3 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
     }
     return moved;
 }
-
-#else
-INCLUDE_ASM("asm/nonmatching", func_001067B8);
-#endif

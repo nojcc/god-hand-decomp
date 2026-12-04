@@ -4,10 +4,29 @@
  * uninitialised a3 into a2 (from/to in t0/a2); ours uses a1 and t0/a3.
 * CustomIDOwner_setPanelState: 3 insns, case 3 - retail hoists lui a1,0x8000 into a beql
  * delay slot where ours puts daddu a0,s0 in a plain beq slot. */
+#include "godhand/cIDBase.h"
+#include "godhand/CustomIDWork.h"
 #include "godhand/CustomIDPanel.h"
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
+
+typedef struct CustomIDPanelAnim {
+    int state;
+    int timer;
+} CustomIDPanelAnim;
+
+typedef struct CustomIDPanel {
+    int flags;
+    char unk004[0xC];
+    cIDBaseObj id;
+    char unk058[0x60 - 0x58];
+    CustomIDWork work[0x12];
+    CustomIDPanelAnim anim[3];
+    cIDBaseObj id2;
+    char unk978[0x980 - 0x978];
+    CustomIDWork sub[3];
+} CustomIDPanel;
 
 extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, int a1, CustomIDColor col, int frames);
 

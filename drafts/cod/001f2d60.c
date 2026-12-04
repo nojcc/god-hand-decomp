@@ -1,12 +1,35 @@
 /* NON_MATCHING func_001F2D60 (sn-2.95.3-136): same CustomIDColor family as 001f3118.c */
 #include "include_asm.h"
 #include "godhand/cSnd.h"
+#include "godhand/cIDBase.h"
+#include "godhand/CustomIDWork.h"
 #include "godhand/CustomIDPanel.h"
 #include "godhand/cCamManager.h"
 #include "godhand/cCamera.h"
 
 #ifdef NON_MATCHING
+#define CIDPANEL_ANIM0      0x01
+
+typedef struct CustomIDPanelAnim {
+    int state;
+    int timer;
+} CustomIDPanelAnim;
+
+typedef struct CustomIDPanel {
+    int flags;
+    char unk004[0xC];
+    cIDBaseObj id;
+    char unk058[0x60 - 0x58];
+    CustomIDWork work[0x12];
+    CustomIDPanelAnim anim[3];
+    cIDBaseObj id2;
+    char unk978[0x980 - 0x978];
+    CustomIDWork sub[3];
+} CustomIDPanel;
+
 extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, CustomIDColor from, CustomIDColor to, unsigned short frames);
+extern void CustomIDWork_SetScaleAnimNormal(void *work, float from, float to, int frames);
+extern void cSnd_SeCall(void *snd, int a1, int id, void *pos, int a4, int a5);
 
 static inline void setCol(CustomIDColor *c, int r, int g, int b, int a)
 {

@@ -765,3 +765,44 @@ Not a checkpoint: the header merge, the held registrations and the full and cold
 - Symbols/config: added `func_0032F580` to `config/symbol_addrs.txt` and 5 `!src/cod/...` lines to `.gitignore` in address order.
 - Skips/waiting logged: `sfmpv_DecodeOneUnit` (waiting `-fno-strict-aliasing`), `sfmpv_DecodeFrm` (2-insn sw/lw swap), `func_00343E28` / `mpvhdec_DecShcSj` / `func_00326890` (retail multi-block R5900 short-loop pad), `func_0032D430` (43 diffs), `ADX_DecodeInfoExLoop` (35 diffs, exact 152w).
 - Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (674 externalized tables/constants equal retail). `session_check` (Docker): 18 pass including `c_flags_necessary` (993s), `carve_allowlist`, `naming_sync` (9,757 carves / 0 mismatch), and standalone `dual_compiler_regress --only` (5/5 `.c` units); zero `-Wall -Werror` warnings on all 5 new units. Stopped cleanly after Batch 255 on user request.
+
+### Batch 256 (Step 1: 23 broken drafts fixed + Step 2: RB.1 & RB.2 recovered — 67.5518% code!)
+- Fixed all 23 drafts broken by the Dec 3 rebuild on main (`.review/drafts_broke_2026-12-03.txt`) so 23/23 compile cleanly with `-DNON_MATCHING` against main's headers.
+- Matched (2 functions, +1,116 B; `matched_code` 1,915,984 / 2,836,320 = 67.5518%, 9,710 / 10,573 functions = 91.8377%):
+  - RB.1 `func_002A67D0` (1,096 B, `src/cod/002a67d0.c`, `sn-2.95.3-136`, `call_loop_pad: true`, `extern_jtbl: ["D_0044ADB0"]`; retyped `cCoreSaveData.unkB8C` to `int` in `include/godhand/cCoreSave.h` after verifying all 4 retail users; dropped `GAMEWORK_AT(room)` and simplified `while (--i != -1)`; deleted `drafts/cod/002a67d0.c`).
+  - RB.2 `func_00326370` (20 B, `src/cod/003260.c`, `cygnus-2.96`; added `extern int func_00326370(void *rna);` in `include/godhand/adxsjd.h` and matched `PS2RNA_GetNumRoom(int *)`; deleted `drafts/cod/00326370.c`).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (687 externalized tables/constants equal retail). `session_check` (Docker): 20 pass (`c_flags_necessary`, `carve_allowlist`, `compile_units_tracked`, `naming_sync`, `text_coverage`, `tu_complete`, etc.), 0 warn, plus full standalone `dual_compiler_regress.sh` PASS across all 3,900 TUs. Zero `-Wall` warnings on new/touched functions.
+
+### Batch 257 (Step 3: work-only PR cleanup — 67.7386% code!)
+- Cleaned all non-off-limits items from `agent_work_order.md` Step 3 (`matched_code` 1,921,284 / 2,836,320 = 67.7386%, 9,717 / 10,573 functions = 91.9039%; includes concurrent NM-closer handoffs `func_0030D358` and `func_0033D090`, whose `symbol_addrs.txt` entries were added):
+  - `Dest_ck`: fixed parameter order to retail's `Dest_ck__FPCffT0f` `(from, cur, to, max)` in `include/godhand/angle.h`, `src/cod/002da2d0.c`, 5 matched callers (`001842b0.c`, `001bc300.c`, `001b7ee0.c`, `001bf5e0.c`, `0028e580.c`), and `drafts/cod/001842b0.c`.
+  - `Add_nullspeed` (`src/cod/001ee1c0.c`): retyped to `void Add_nullspeed(void *a0)` matching all callers; `func_002873B8` (`src/cod/002873b8.c`): replaced local `absf` with `#include "godhand/angle.h"`.
+  - `espSys.h` + `src/cod/002fd078.c`: removed `union` from `espScaleNode` using `espScaleHead` + per-kind record types.
+  - `cOmBase_calcParabolaVector` (`src/cod/001b7c48.c`): rewritten in Lucas's frame-record form (`ParabolaFrame`) with raw `vu0.h` macros, dropping private `CVEC_MUL_TO`/`CVEC_DIV_TO` macros and unused `cVec.h`.
+  - `func_0039AB20` callers: added `MpegCbError` to `include/godhand/sceMpeg.h` and cleaned `src/cod/003a0e28.c` and `src/cod/0039c390.c`.
+- Logged decision row for `func_0016DF38` (`beql` on `idx == 0` at `0x16E2C0`) in `progress/decisions_needed.md`; skipped off-limits PRs (#125–#132).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (690 externalized tables/constants equal retail). `session_check` (Docker): all checks PASS (`c_flags_necessary`, `naming_sync` 9,762 carves / 0 mismatch, `carve_allowlist`, `compile_units_tracked`, `text_coverage`, `tu_complete`, etc.) + standalone `dual_compiler_regress.sh` PASS across all 3,907 TUs.
+
+### Batch 258 (Step 4 closed + 5 SN units — 67.9447% code, 91.9890% functions!)
+- Matched (5 functions, +2,960 B; `matched_code` 1,927,128 / 2,836,320 = 67.9447%, 9,726 / 10,573 functions = 91.9890%; includes concurrent NM-closer handoffs):
+  - `func_0012B618` (780 B, `src/cod/0012b618.cc`, `sn-2.95.3-136`, `c_flags_add: ["-f=-fno-exceptions"]`, `fp_hazard_rules: "fdiv"`; honest SN C++ block scoping without classes/unions; added prototype in `include/godhand/pl00.h`, updated caller `src/cod/00102a80.c`, deleted `drafts/cod/0012b618.c`).
+  - `func_0013D7B0` (740 B, `src/cod/0013d7b0.c`, `sn-2.95.3-136`, `as: "sn"`; prototype in `include/godhand/IDPanelScreen.h`).
+  - `func_002A4FD8` (784 B, `src/cod/002a4fd8.c`, `sn-2.95.3-136`, `as: "sn"`; updated `include/godhand/cFont.h`).
+  - `func_002D8EB0` (328 B, `src/cod/002d8eb0.c`, `sn-2.95.3-136`; updated `include/godhand/cWorldLight.h`, added `func_002D8EB0` to `config/symbol_addrs.txt`).
+  - `func_00317FF0` (328 B, `src/cod/00317ff0.c`, `sn-2.95.3-136`; `vector<void *>::insert_aux`, prototype in `include/godhand/cObjPtrArrayWrapper.h`).
+- Step 4 closed: confirmed the 4 `=m` units (`func_002F6740`, `func_002F7918`, `func_001430E8`, `func_001661D8`) do not match with frame-record form without classes (updated `progress/decisions_needed.md`); other 4 banned-form drafts (`adxt_stat_decinfo`, `func_003315D8`, `mpvhdec_DecPscSj`, `parseShc`) have no honest match and stay as drafts. Logged `func_00154A90`/`func_00155358` in `progress/decisions_needed.md`, `func_001CFE88` as NM closer candidate (4 diffs / 130 insns), and skips (`classCFILTER_TAG_Filter_main`, `LightData_Load`, `func_002000F8`).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail via `scripts/container_run.sh` (`QEMU_CPU=pentium3`). `session_check` (Docker): 20 pass (`c_flags_necessary` 490s, `naming_sync` 9,771 carves / 0 mismatch, `carve_allowlist`, `compile_units_tracked`, `text_coverage`, `tu_complete`, etc.), 0 warn + standalone `dual_compiler_regress.sh --only` PASS on all 5 `.c` touched units. Zero `-Wall` warnings on all 6 touched files.
+
+### Batch 259 (Step 5 256 B – 1 KB sweep — crossed 68.24% code & 92.14% functions!)
+- Matched (8 functions, +4,528 B; `matched_code` 1,935,608 / 2,836,320 = 68.2436%, 9,742 / 10,573 functions = 92.1404%; includes concurrent NM-closer handoffs):
+  - `func_00208858` (904 B, `src/cod/00208858.c`, `sn-2.95.3-136`; uses `player.h`).
+  - `Turn_dest_Y` (832 B, `src/cod/002da468.c`, `sn-2.95.3-136`, `as: "sn"`, `fp_hazard_rules: "fdivdep,div1"`; added prototype to `include/godhand/angle.h`).
+  - `func_002E9808` (740 B, `src/cod/002e9808.c`, `sn-2.95.3-136`, `as: "sn"`; uses `globals.h`, `drawQueue.h`, `gsPacket.h`).
+  - `func_00306D18` (288 B, `src/cod/00306d18.c`, `sn-2.95.3-136`; uses `cVec.h`).
+  - `mwsfcre_MallocTab` (356 B, `src/cod/003431d8.c`, `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`; uses `globals.h`).
+  - `mwsftag_GetAinfFromSj` (332 B, `src/cod/00347498.c`, `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`; uses `criSj.h`, `criStm.h`).
+  - `func_0036EB58` (288 B, `src/cod/0036eb58.c`, `cygnus-2.96`, `c_flags_drop: ["-f=-freorder-blocks"]`; added `seqEndCode`/`secCount` and prototype to `include/godhand/M2vHn.h`, updated `src/cod/0036dff0.c`, deleted `drafts/cod/0036eb58.c`).
+  - `_initSeq` (788 B, `src/cod/003a0018.c`, `ee-2.9-991111`; uses `sceMpeg.h`).
+- Symbols/config: added `func_0036EB58` (and NM-closer's `func_001DBFB8`) to `config/symbol_addrs.txt`, registered all 8 units in `compile_config.json` and `.gitignore`.
+- Drafts/proposals: saved literal-only `drafts/cod/0017dcb8.c` (`cOl21_createShapes`, 716 B) and logged non-const float local question in `progress/decisions_needed.md`.
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (692 externalized tables/constants equal retail). `session_check` (Docker): 20 pass (`c_flags_necessary` 467s, `naming_sync` 9,787 carves / 0 mismatch, `carve_allowlist`, `compile_units_tracked`, `text_coverage`, `tu_complete`, etc.), 0 warn + standalone `dual_compiler_regress.sh --only` PASS on all 9 touched `.c` units. Zero `-Wall` warnings on all 9 touched `src/cod/` units and `drafts/cod/0017dcb8.c`. Stopped cleanly after Batch 259 on user request.

@@ -35,6 +35,12 @@ typedef struct MpegCbData {
     char unk04[0x20 - 0x04];
 } MpegCbData;
 
+/* Error callback data passed by _sceMpegError to func_0039AB20. */
+typedef struct MpegCbError {
+    int type;                   /* 0x00 */
+    const char *msg;            /* 0x04 */
+} MpegCbError;
+
 /* _sceMpegError: report msg through the decoder's callback, or print it when m has none. */
 void _sceMpegError(void *m, const char *msg);
 /* _sceMpegError1: format fmt with a into a 0x100-byte buffer and report it through _sceMpegError. */

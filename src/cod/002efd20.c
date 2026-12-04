@@ -1,9 +1,4 @@
-/* sn-2.95.3-136. Differs from retail in 7 instructions: in the block that
- * copies effArg and effFlags into the param, retail loads effArg into v0 and
- * effFlags into v1, then fixedSize into v0; ours swaps v0 and v1. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cObjBase.h"
 #include "godhand/cObjSimple.h"
 #include "godhand/cCamera.h"
@@ -14,6 +9,13 @@
 #include "godhand/vu0.h"
 #include "godhand/cNode.h"
 #include "godhand/espSys.h"
+
+extern void func_00147C88(void *a0, void *a1, int a2);
+extern cVec CopyVec16From20_B62E0(void *self);
+extern void *StoreVecFromFieldB0_2B6160(void *dst, void *self);
+extern void *CallThenReturnPlusB0_002B6420_2B61B0(void *self);
+extern void UpdateObjByIndexedOp_2FBE50(EspAnim *self);
+extern void func_002FBED0(EspAnim *self);
 
 static __inline__ void cVec_copy(cVec *d, cVec *s)
 {
@@ -104,9 +106,9 @@ void func_002EFD20(cEffEmitter *self)
                 param.unk10.z = pos.z;
             }
         }
-        param.unk70 = self->effArg;
         param.flags = self->effFlags;
-        CopyVec16From20_B62E0(&pos, (char *)self);
+        param.unk70 = self->effArg;
+        pos = CopyVec16From20_B62E0(self);
         if (self->fixedSize == 0) {
             param.size = self->size * pos.x;
         }
@@ -124,6 +126,3 @@ void func_002EFD20(cEffEmitter *self)
     }
     func_002FBED0((EspAnim *)self);
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_002EFD20);
-#endif

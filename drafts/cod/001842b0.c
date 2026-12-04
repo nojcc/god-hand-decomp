@@ -9,11 +9,28 @@
 #include "godhand/player.h"
 #include "godhand/objField.h"
 #include "godhand/mtx.h"
+#include "godhand/angle.h"
 #include "godhand/cVec.h"
+
+typedef struct cOl40Piece {
+    cVec pos;                           /* 0x00 */
+    cVec rot;                           /* 0x10 */
+    cVec vel;                           /* 0x20 */
+    cVec rotVel;                        /* 0x30 */
+    cVec scale;                         /* 0x40 */
+    float *mtx;                         /* 0x50 */
+    unsigned char active;               /* 0x54 */
+    char unk55[3];
+    float gravity;                      /* 0x58 */
+    char unk5C[4];
+} cOl40Piece;
+
+extern void MtxInitRotVec(void *mtx, cVec *rot, unsigned char order);
+extern void MtxMulScaleVec(void *dst, void *src, cVec *scale);
+extern void MtxCopy(void *dst, void *src);
 
 extern unsigned char cOl40_isDead(unsigned char *a0);
 extern void func_001846D8(void *self);
-extern int Dest_ck(float *from, float *to, float cur, float max);
 extern void func_001B7EE0(void *a0, float fp12);
 extern void func_00184A40(void *a0);
 extern void func_00184B60(void *a0);
@@ -58,32 +75,32 @@ void func_001842B0(cOl40 *self)
         left = Adjust_theta(OL40_GETROT(&self->base)->y + -1.5707964f);
         from = &OL40_GETPOS(&self->base)->x;
         pl = Getplayer();
-        if (Dest_ck(from, &((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta)->x, front, 0.7853982f) != 0) {
-            if (self->broken[0] == 0) {
+        if (Dest_ck(from, front, &((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta)->x, 0.7853982f) != 0) {
+            if (self->unk65B[1] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
         } else {
             from = &OL40_GETPOS(&self->base)->x;
             pl = Getplayer();
-            if (Dest_ck(from, &((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta)->x, right, 0.7853982f) != 0) {
-                if (self->broken[3] == 0) {
+            if (Dest_ck(from, right, &((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta)->x, 0.7853982f) != 0) {
+                if (self->unk65B[4] == 0) {
                     func_001B7EE0(self, 3.5f);
                 }
             } else {
                 from = &OL40_GETPOS(&self->base)->x;
                 pl = Getplayer();
-                    if (Dest_ck(from, &((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta)->x, left, 0.7853982f) != 0) {
-                    if (self->broken[2] == 0) {
+                if (Dest_ck(from, left, &((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta)->x, 0.7853982f) != 0) {
+                    if (self->unk65B[3] == 0) {
                         func_001B7EE0(self, 3.5f);
                     }
-                } else if (self->broken[1] == 0) {
+                } else if (self->unk65B[2] == 0) {
                     func_001B7EE0(self, 3.5f);
                 }
             }
         }
     }
-    if (self->broken[0] == 0 || self->broken[1] == 0 || self->broken[2] == 0 ||
-        self->broken[3] == 0 || self->broken[4] == 0 || self->broken[5] == 0) {
+    if (self->unk65B[1] == 0 || self->unk65B[2] == 0 || self->unk65B[3] == 0 ||
+        self->unk65B[4] == 0 || self->unk65B[5] == 0 || self->unk65B[6] == 0) {
         func_00184A40(self);
         func_00184B60(self);
         func_00184CE0(self);
@@ -94,7 +111,7 @@ void func_001842B0(cOl40 *self)
         func_00185180((unsigned char *)self);
     }
     for (i = 0; i < 20; i++) {
-        cOl40Piece *p = &self->piece[i];
+        cOl40Piece *p = &((cOl40Piece *)(self->unk662 + (0x670 - 0x662)))[i];
 
         if (GetField_54_173900(p) == 1) {
             float rate = cEmManage_GetSpeedRate(&D_005864F0);

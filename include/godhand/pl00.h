@@ -139,4 +139,8 @@ int func_00124540(void *a0, int a1);
  * 0x2A5, 1 at the first slot in a busy motion, else 0. */
 int func_0010B2E8(void *a0, int a1);
 
+/* Throw sub6A0 toward the locked-on target, or forward along the player's
+ * matrix when nothing is locked on, then clear sub6A0. */
+void func_0012B618(pl00 *self);
+
 #endif

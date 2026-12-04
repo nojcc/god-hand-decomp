@@ -13,12 +13,16 @@
 
 #ifdef NON_MATCHING
 
+extern int func_001F4530(ColiseumEmSelect *self, short ringNo, unsigned short unk04);
+extern void func_001F5650(void *idBase, int mode, short vitalMax, short vital, short heatMax, short heat, short num, unsigned char godItemNum);
+
 /* Shows the ring's rules on the status panel: life and heat gauge sizes and
  * starting amounts (the player's own where the ring leaves them alone), reel
  * items and god items. A locked ring shows only the frame. */
 __attribute__((section(".text.func_001F4248")))
 void func_001F4248(ColiseumEmSelect *self)
 {
+    ColiseumRing *ring = (ColiseumRing *)((char *)self + 0x37A8);
     short vitalMax;
     short vital;
     short heatMax;
@@ -26,35 +30,35 @@ void func_001F4248(ColiseumEmSelect *self)
     float pct;
     int num;
 
-    if (func_001F4530(self, self->ring.ringNo, self->ring.unk04) != 0) {
-        if (self->ring.vitalLv != -1) {
-            vitalMax = self->ring.vitalLv * 20 + 100;
-            vital = self->ring.vitalPct;
+    if (func_001F4530(self, ring->ringNo, *(unsigned short *)(ring->unk02 + 2)) != 0) {
+        if (ring->vitalLv != -1) {
+            vitalMax = ring->vitalLv * 20 + 100;
+            vital = ring->vitalPct;
         } else {
             vitalMax = cCoreSave_getVitalMax(&D_00569B70);
-            pct = self->ring.vitalPct;
+            pct = ring->vitalPct;
             if (pct > 100.0f) {
                 pct = 100.0f;
             }
             vital = (int)(pct / 100.0f * vitalMax);
         }
-        if (self->ring.heatLv != -1) {
-            heatMax = self->ring.heatLv * 30 + 120;
-            heat = (int)self->ring.heatPct;
+        if (ring->heatLv != -1) {
+            heatMax = ring->heatLv * 30 + 120;
+            heat = (int)ring->heatPct;
         } else {
             heatMax = (int)D_005CB000.max;
-            pct = self->ring.heatPct;
+            pct = ring->heatPct;
             if (pct > 100.0f) {
                 pct = 100.0f;
             }
             heat = (int)(pct / 100.0f * heatMax);
         }
-        num = self->ring.statLv;
+        num = ring->statLv;
         if (num == -1) {
             num = cCoreSave_getReelItem(&D_00569B70);
         }
         func_001F5650(&self->idBase, 2, vitalMax, vital, heatMax, heat, num,
-                      self->ring.godItemNum);
+                      ring->godItemNum);
     } else {
         func_001F5650(&self->idBase, 1, 0, 0, 0, 0, 0, 0);
     }

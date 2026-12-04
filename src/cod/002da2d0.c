@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 */
+#include "godhand/angle.h"
 
 #define PI_F 3.1415927f
 #define ABS_F(x) (0.0f < (x) ? (x) : -(x))
@@ -7,7 +8,7 @@ extern float func_003A1648(float x);
 
 /* Returns 0 when the XZ direction from -> to is at least max away from yaw cur, 1 when it is within max. */
 __attribute__((section(".text.Dest_ck")))
-int Dest_ck(float *from, float *to, float cur, float max)
+int Dest_ck(const float *from, float cur, const float *to, float max)
 {
     float dx;
     float dz;

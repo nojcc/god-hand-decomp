@@ -1,10 +1,5 @@
-/* NON_MATCHING func_002A67D0 (sn-2.95.3-136): matched on work, 1 word off on main
- * cd287e4b6's headers: cCoreSave.h types unkB8C unsigned int (work had int), so
- * `unkB8C &= ~1` builds 0xFFFFFFFE with lui/ori where retail has li -2 at 0x2A6BB8.
- * Back in src once unkB8C's type is settled from its other users.
- */
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/gameWork.h"
-
 #include "godhand/cCoreSave.h"
 #include "godhand/cDataManager.h"
 #include "godhand/cDvd.h"
@@ -15,7 +10,6 @@
 #include "godhand/cIDManager.h"
 #include "godhand/heapArena.h"
 #include "godhand/espSys.h"
-#include "godhand/cSceAtManager.h"
 #include "godhand/cMovie.h"
 #include "godhand/cWorldLight.h"
 #include "godhand/cGameLoop.h"
@@ -25,49 +19,47 @@
 #include "godhand/cDamageUnit.h"
 #include "godhand/cDamageManage.h"
 
-/* Declared in work's headers, not in main's. */
-extern void cSnd_quietAll(cSnd *self);
-extern void cCamManager_setPlCamera(cCamManager *self, unsigned char blend);
-
-/* The high byte of a room id. */
+/* The high byte of a room id (plain >> 8 shifts retail's lbu at 0x2A6B5C). */
 #define ROOM_HI(r) (((unsigned char *)&(r))[1])
 
 extern cDvd D_00583F20;                 /* the disc read queue */
 extern void cDvd_cancelAll(cDvd *self);
 extern void *D_003C2558;
 extern char D_005FEA60[];
-extern cIDManager *D_003C2388;
 extern void *D_003C264C;
 extern char D_00586AF0[];
 extern char D_005CAE50[];
 extern cMovie D_005E79D0;
 extern cWorldLight D_00604700;
 
-void cNowLoading_executeTask(void *task);
-void Set_bg_mode(int mode, unsigned char r, unsigned char g, unsigned char b);
-void cMovie_stopAllTracks(cMovie *self);
-void func_00305B90(void *sys);
-void func_002C0038(void *p);
-void func_002BF948(void *mgr);
-void func_00296350(void *p);
-void func_0030F8B0(void);
-void InitZeroAndSetup_12E800(int *a0);
-void NoOp_141620(void *p);
-void cPlayer_resetWorkRecords(char *work);
-void Tramp_func_0015FF10_001612A8_1612A8(cSubScr *self);
-void SlotOwner_freeSlots(void *self);
-int func_002AD108(cIDManager *self);
-int cSnd_isNoLoopVoice(void *self);
-void func_001FE748(cDataManager *self);
-void cSnd_shutdown(cSnd *self);
-void cDataManager_clear(cDataManager *self);
-void cDataHolder_systemInit(cDataSlot *slot);
-void func_0030F5F0(void);
-int func_00150078(void);
-int Forward149378_1492C8(void);
-void RecPool_dispatchUsed(void *self);
-int arrayFree(void *a0);
-void func_002D73E0(cWorldLight *self);
+extern void cSnd_quietAll(cSnd *self);
+extern void cCamManager_setPlCamera(cCamManager *self, unsigned char blend);
+
+extern void cNowLoading_executeTask(void *task);
+extern void Set_bg_mode(int mode, unsigned char r, unsigned char g, unsigned char b);
+extern void cMovie_stopAllTracks(cMovie *self);
+extern void func_00305B90(void *sys);
+extern void func_002C0038(void *p);
+extern void func_002BF948(void *mgr);
+extern void func_00296350(void *p);
+extern void func_0030F8B0(void);
+extern void InitZeroAndSetup_12E800(int *a0);
+extern void NoOp_141620(void *p);
+extern void cPlayer_resetWorkRecords(char *work);
+extern void Tramp_func_0015FF10_001612A8_1612A8(cSubScr *self);
+extern void SlotOwner_freeSlots(void *self);
+extern int func_002AD108(cIDManager *self);
+extern int cSnd_isNoLoopVoice(void *self);
+extern void func_001FE748(cDataManager *self);
+extern void cSnd_shutdown(cSnd *self);
+extern void cDataManager_clear(cDataManager *self);
+extern void cDataHolder_systemInit(cDataSlot *slot);
+extern void func_0030F5F0(void);
+extern int func_00150078(void);
+extern int Forward149378_1492C8(void);
+extern void RecPool_dispatchUsed(void *self);
+extern int arrayFree(void *a0);
+extern void func_002D73E0(cWorldLight *self);
 
 /* The game's scene exit state: step 0 shows the now-loading screen, step 1 tears
  * the scene down (background, fade, movies, effects, scenario, save checkpoint,
@@ -86,6 +78,7 @@ void func_002A67D0(cGameLoop *self)
         D_005CAC90.step++;
         break;
     case 1:
+        /* GAMEWORK_AT keeps retail's direct symbol offset instead of a hoisted base. */
         GAMEWORK_AT(flags5E4) &= ~0x2000000;
         Set_bg_mode(1, 0, 0, 0);
         classFADE_kill(&D_00747470);
@@ -93,7 +86,7 @@ void func_002A67D0(cGameLoop *self)
         func_00305B90(D_007419A0);
         cScenario_release(D_003C2F84);
         if ((D_00569B70.data->flags & 0x4000000) != 0
-            && ((GAMEWORK_AT(room) >= 0x40 && GAMEWORK_AT(room) < 0x43) || GAMEWORK_AT(room) == 0x4E || GAMEWORK_AT(room) == 0x4F)) {
+            && ((D_007474A0.room >= 0x40 && D_007474A0.room < 0x43) || D_007474A0.room == 0x4E || D_007474A0.room == 0x4F)) {
             func_002C0038(D_003C264C);
         } else if ((D_00747A24 & 0x4000000) != 0) {
             func_002BF948(D_003C264C);
@@ -133,10 +126,9 @@ void func_002A67D0(cGameLoop *self)
         slot = D_005864E0.slot;
         i = D_005864E0.slotNum;
         if (slot != 0) {
-            i--;
-            while (i != -1) {
+            /* while (--i != -1) gives retail's countdown layout (0x2A6A98). */
+            while (--i != -1) {
                 cDataHolder_systemInit(&slot[i]);
-                i--;
             }
         }
         func_0030F5F0();
@@ -148,6 +140,7 @@ void func_002A67D0(cGameLoop *self)
         arrayFree(&D_005E8040);
         func_002D73E0(&D_00604700);
         {
+            /* Staging room and unk5B9 matches retail's store order (0x2A6AF0). */
             unsigned short room = D_007474A0.room;
             unsigned char b9 = D_007474A0.unk5B9;
 
@@ -164,6 +157,7 @@ void func_002A67D0(cGameLoop *self)
         } else if (D_007474A0.room == 0x20) {
             D_007474A0.flags |= 0x8000;
         } else {
+            /* unsigned long gives retail's lw + dsrl (0x2A6B4C). */
             unsigned long f = D_007474A0.flags598;
             unsigned long bit = (f >> 6) & 1;
 
@@ -174,6 +168,7 @@ void func_002A67D0(cGameLoop *self)
                 self->unk002 = 0;
                 self->unk003 = 0;
             } else {
+                /* long (unsigned int) gives retail's lwu + andi (0x2A6BA4). */
                 long v = (unsigned int)D_00569B70.data->unkB8C;
                 long newGame = v & 1;
 

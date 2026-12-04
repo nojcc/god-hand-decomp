@@ -1,10 +1,4 @@
-/* sn-2.95.3-136 */
-/* NON_MATCHING func_001C8930 (sn-2.95.3-136, fp_hazard_rules fdiv): 2 instructions off. Retail forms
- * &tmp_ for the vel * rate copy in a0, this C in v1. The vel * rate block is operator* by a scalar
- * into the return slot, which cVec.h has no macro for yet. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmBase.h"
 #include "godhand/cEmManage.h"
 #include "godhand/vu0.h"
@@ -50,15 +44,15 @@ void func_001C8930(cOmFlyPiece *self)
         if (child != 0) {
             child->rot.x += rate * FLY_SPIN_STEP;
         }
+        /* Binding t_ before the copy keeps &tmp_ in a0 across the VU0 scale;
+         * plain &tmp_ differs in 10 insns. */
         {
-            cVec *a_ = &self->vel;
             cVec *t_ = &tmp_;
 
-            VU0_LQC2(4, a_, 0);
+            VU0_LQC2(4, &self->vel, 0);
             VU0_SQC2_MEM(4, &tmp_, 0);
             VU0_VSCALE_XYZ_MEM(&tmp_, 0, rate);
-            VU0_LQC2(4, t_, 0);
-            VU0_SQC2_MEM(4, &ret_, 0);
+            VU0_LQC2_SQC2_MEM(4, &ret_, t_);
         }
         CVEC_ADD_TO(*self->base.pos, &ret_);
         self->timer -= rate;
@@ -70,6 +64,3 @@ void func_001C8930(cOmFlyPiece *self)
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_001C8930);
-#endif

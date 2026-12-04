@@ -18,12 +18,13 @@ int sceSifSyncIop(void) {
 
 __attribute__((section(".text._sceMpegError")))
 void _sceMpegError(void *m, const char *msg) {
-    int local[2];
-    void *cb = *(void **)((char *)m + 0x868);
+    MpegCbError local;
+    MpegCscDec *dec = (MpegCscDec *)m;
+    void *cb = dec->cbList;
     if (cb != 0 && m != 0 && *(int *)((char *)m + 0xC) != 0) {
-        local[1] = (int)msg;
-        local[0] = 0;
-        func_0039AB20(cb, local);
+        local.msg = msg;
+        local.type = 0;
+        func_0039AB20(cb, &local.type);
         return;
     }
     func_0039C218(msg);

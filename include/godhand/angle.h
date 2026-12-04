@@ -17,4 +17,11 @@ static inline float absf(float x)
     return r;
 }
 
+/* 0 when the XZ angle from -> to differs from cur by at least max, 1 when within max. */
+extern int Dest_ck(const float *from, float cur, const float *to, float max);
+
+/* Clamped yaw and pitch steps from `from` toward `to` relative to (curYaw, curPitch). */
+extern void Turn_dest_Y(const float *from, const float *to, float *outYaw, float *outPitch,
+                        float curYaw, float curPitch, float maxYaw, float maxPitch);
+
 #endif

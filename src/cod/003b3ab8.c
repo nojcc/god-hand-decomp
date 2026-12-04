@@ -1,12 +1,7 @@
-/* ee-2.9-991111 */
-/* NON_MATCHING: 235 of 237 words. The slot lands in a2 (retail a1) because the 0x20000000 constant
- * overlaps it, and from the dread copy on every block copy and reload temporary is one register
- * later than retail's (dread source a0 and destination a2 in retail). */
-#include "include_asm.h"
+/* ee-2.9-991111 matched TU. */
 #include "godhand/criStm.h"
 #include "godhand/eeKernel.h"
 
-/* A read request's unaligned head and tail, which the IOP returns separately. */
 typedef struct {
     int ssize;
     int esize;
@@ -16,10 +11,9 @@ typedef struct {
     char ebuffer[64];
 } sceFsReadData;
 
-/* The RPC end-function argument. */
 typedef struct {
     char unk0[0xC];
-    int slot;           /* the reply slot, when D_003FAEE0 is set */
+    int slot;
 } sceFsRcvArg;
 
 #define SCEFS_CMD_READ     2
@@ -31,10 +25,9 @@ typedef struct {
 extern int D_003FAEE0;
 extern int D_003FAED8;
 extern char D_00780C40[][0x440];
-extern volatile int D_003FAE58[32];   /* semaphores of requests nobody waits on; this handler frees them */
+extern volatile int D_003FAE58[32];
 
-#ifdef NON_MATCHING
-/* File-I/O RPC reply interrupt: copies the reply's data out to the caller, then wakes it or frees its slot. */
+/* File-I/O RPC reply interrupt: copies the reply data to the caller and wakes or frees the request semaphore. */
 __attribute__((section(".text._sceFs_Rcv_Intr")))
 void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
 {
@@ -48,15 +41,10 @@ void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
     sceFsReadData *rd;
     char *buf;
     char *ubuf;
-    int slot;
     int i;
 
-    slot = 0;
-    if (D_003FAEE0 != 0) {
-        slot = arg->slot;
-    }
-    D_003FAED8 = slot;
-    rcv = SCEFS_UNCACHED(D_00780C40[slot]);
+    D_003FAED8 = (D_003FAEE0 != 0) ? arg->slot : 0;
+    rcv = SCEFS_UNCACHED(D_00780C40[D_003FAED8]);
     __builtin_memcpy(&sema, rcv, sizeof(sema));
     __builtin_memcpy(&cmd, rcv + 4, sizeof(cmd));
     __builtin_memcpy(&result, rcv + 8, sizeof(result));
@@ -115,6 +103,3 @@ void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
         iSignalSema(sema);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", _sceFs_Rcv_Intr);
-#endif

@@ -7,6 +7,23 @@
 #include "godhand/cEmLinked.h"
 
 #ifdef NON_MATCHING
+typedef struct cEmLinkStep {
+    unsigned int num;                   /* 0x00 tracked points */
+    unsigned char *part;                /* 0x04 part index of each point */
+    char unk08[0x4C];
+    cOmBase **parts;                    /* 0x54 part list, or 0 for the object's children */
+    cGameObj *parent;                   /* 0x58 */
+} cEmLinkStep;
+
+typedef struct cPtRec {
+    cVec local;                         /* 0x00 point in the part's space */
+    char unk10[0x20];
+    cVec vel;                           /* 0x30 */
+    cVec pos;                           /* 0x40 world point */
+    cVec prev;                          /* 0x50 world point last frame */
+    char unk60[0x40];
+} cPtRec;
+
 /* Snap every tracked point to its part: the world position is the part's
  * matrix times the point's offset, the previous position is set to it and the
  * velocity cleared.

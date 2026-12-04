@@ -1,12 +1,10 @@
-/* NON_MATCHING func_0026EF60 (sn-2.95.3-136, as=sn): 1 differing word. Retail negates
- * the angle itself (neg.s f2,f20); here it negates the copy (neg.s f2,f2). */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cGameObj.h"
 #include "godhand/cCamera.h"
 #include "godhand/cCamManager.h"
+#include "godhand/capVu0.h"
 #include "godhand/vu0.h"
+#include "godhand/angle.h"
 
 #define VIEW_NEAR_SQ     100.0f
 #define VIEW_HALF_ANGLE  1.5707964f
@@ -23,9 +21,6 @@ typedef struct ViewFrame {
 
 #define VIEWFRAME_OFFSET(field) ((int)&((ViewFrame *)0)->field)
 
-extern float capVu0Atan2(float y, float x);
-extern float capVu0MagnitudeSqXZ(void *a0, void *a1);
-
 /* Nonzero while the object should stay active: busy, near the camera target, in front
  * of the camera, or moving. */
 __attribute__((section(".text.func_0026EF60")))
@@ -33,7 +28,6 @@ int func_0026EF60(cGameObj *self)
 {
     ViewFrame f;
     float angle;
-    float off;
 
     VU0_SQC2_VF0_MEM(&f.eye, 0);
     VU0_SQC2_VF0_MEM(&f.dir, 0);
@@ -55,12 +49,8 @@ int func_0026EF60(cGameObj *self)
         return 1;
     }
     angle = Turn_dest(&f.eye.x, angle, &self->pos->x, VIEW_TURN_LIMIT);
-    if (angle < 0.0f) {
-        off = -angle;
-    } else {
-        off = angle;
-    }
-    if (off < VIEW_HALF_ANGLE) {
+    angle = absf(angle);
+    if (angle < VIEW_HALF_ANGLE) {
         return 1;
     }
     if (VIEW_MOVED_SQ < capVu0MagnitudeSqXZ(self->pos, &self->posA)) {
@@ -68,6 +58,3 @@ int func_0026EF60(cGameObj *self)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_0026EF60);
-#endif

@@ -1,12 +1,15 @@
 /* SN ProDG ee-gcc 2.95.3 matched TU. */
 #include "godhand/cIDManager.h"
+#include "godhand/sceVu0.h"
 
 extern void CustomIDWork_SetDisp(char *p, int v);
 
 __attribute__((section(".text.Add_nullspeed")))
-int Add_nullspeed(char *a0)
+void Add_nullspeed(void *a0)
 {
-	return sceVu0ApplyMatrix(*(int *)(a0 + 0xF0), (int)(a0 + 0x80), (int)(a0 + 0x330));
+	char *p = (char *)a0;
+
+	sceVu0ApplyMatrix(*(void **)(p + 0xF0), p + 0x80, p + 0x330);
 }
 
 __attribute__((section(".text.cIDBase_release")))

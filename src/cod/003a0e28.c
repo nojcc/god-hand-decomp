@@ -1,4 +1,5 @@
 /* ee-2.9-991111 matched TU. */
+#include "godhand/sceMpeg.h"
 
 extern void flushByteBoundary(void *v);
 
@@ -11,7 +12,6 @@ extern int func_003A0E20(void *v, int n);	/* _flushBuf */
 extern void func_003A0330(void *v);		/* _sequenceHeader */
 extern void func_003A05E0(void *v);		/* _groupOfPicturesHeader */
 extern void func_003A0680(void *v);		/* _pictureHeader */
-extern void func_0039AB20(int h, void *req);	/* _sceMpegDispatchMpegCallback */
 
 typedef struct {
 	int cmd;			/* 0x0 */
@@ -26,7 +26,7 @@ typedef struct {
 	long pts;			/* 0x838 */
 	long dts;			/* 0x840 */
 	char _pad2[0x20];
-	int cb;				/* 0x868 */
+	void *cb;			/* 0x868 */
 	char _pad3[0xC];
 	int stop;			/* 0x878 */
 } Mpeg;
@@ -56,9 +56,9 @@ int func_003A0E28(Mpeg *v)
 			req.cmd = 5;
 			req.pts = -1;
 			req.dts = -1;
-			func_0039AB20(v->cb, &req);
-			v->dts = req.dts;
+			func_0039AB20(v->cb, &req.cmd);
 			v->pts = req.pts;
+			v->dts = req.dts;
 			return v->picture_coding_type;
 		case 0x1B7:
 			return 0;
