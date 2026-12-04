@@ -15,7 +15,6 @@
 #include "godhand/rand.h"
 #include "godhand/cVec.h"
 
-/* Declared in work's headers, not in main's. */
 extern int irand(void);
 extern int cEma2_startHitCooldown(cEma2 *self);
 extern void func_00129718(void *player, void *other, int kind);

@@ -7,15 +7,11 @@
 #include "godhand/player.h"
 #include "godhand/cIDBase.h"
 
-/* Declared in work's headers, not in main's. */
 extern void cIDBase_restartAnim(cIDBaseObj *self);
-extern void Obj0000_Set_Fields_68_6C_From_D_007474A0_1615D0(cIDObj *self);
 extern int cIDBase_initialize(cIDBaseObj *self, int resNo, int id);
-extern int func_00161500(cIDObj *self, char *name);
 extern int cIDBase_setPackedMessData(cIDBaseObj *self, int resNo, int arg);
 
 extern unsigned int D_00747A80[];
-extern cIDManager **D_003C2384;
 extern char D_0041F6A0[];               /* "idsubscrmenu" */
 extern int func_002C8EF8(void *self);
 

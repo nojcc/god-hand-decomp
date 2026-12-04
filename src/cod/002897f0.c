@@ -2,29 +2,17 @@
 
 #include "godhand/cCollisionSolid.h"
 #include "godhand/vu0.h"
-#include "godhand/cEma2.h"
+#include "godhand/cEma5.h"
 #include "godhand/motion.h"
 #include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
 
-extern int func_0028AC58(cEma2 *self);
+extern int func_0028AC58(cEma5 *self);
 extern cModelNode *cModel_getMeshPtr_14B730(void *model, char *name);
 
 /* The int stored at byte ofs of the motion block, plus the block address. */
 static __inline__ int motionBlock_at(char *block, int ofs) {
     return *(int *)(block + ofs) + (int)block;
-}
-
-/* Hides a mesh node, if the model has it. */
-static __inline__ void cModelNode_hide(cModelNode *node) {
-    if (node != 0)
-        node->dispFlags |= 1;
-}
-
-/* Shows a mesh node again, if the model has it. */
-static __inline__ void cModelNode_show(cModelNode *node) {
-    if (node != 0)
-        node->dispFlags &= ~1;
 }
 
 extern void cModel_calcParts(void *a0);
@@ -41,25 +29,17 @@ struct sph { int a; float b; int c; float d; };
  * collision, looks up the eight meshes and rolls the item it drops.
  * Returns 0 if the model can't be loaded. */
 __attribute__((section(".text.func_002897F0")))
-int func_002897F0(cEma2 *self, SET_EM_DATA *data, void *arg)
+int func_002897F0(cEma5 *self, SET_EM_DATA *data, void *arg)
 {
     cVec centre;
     cVec first;
     cVec *offset;
-    SET_EM_DATA *set = &self->setData;
     char *motion;
     cOmBase *child;
     int n;
     unsigned int roll;
 
-    set->objId = data->objId;
-    cVec_copy3(&set->pos, &data->pos);
-    set->rot = data->rot;
-    set->flags = data->flags;
-    set->seBank = data->seBank;
-    set->seNo = data->seNo;
-    set->appPattern = data->appPattern;
-    set->entryNo = data->entryNo;
+    SET_EM_DATA_copy(&self->setData, data);
     /* The room entry's number is also the enemy number. */
     self->base.emNo = data->seBank;
     if (func_0028AC58(self) == 0) {
@@ -170,10 +150,9 @@ int func_002897F0(cEma2 *self, SET_EM_DATA *data, void *arg)
     centre.z = 0;
     cCollisionSolidManage_CreateSphere(&D_00462FC0, &self->base, (const struct cMatrix *)self->base.mtx, &centre, 0.5f);
 
-    /* The goal's first word holds flags, its w the random wait. */
-    *(int *)&self->goal.z = 0;
-    self->goal.y = 0.02f;
-    self->goal.w = fRand0_1() * 90.0f + 90.0f;
+    self->unk15A8 = 0.0f;
+    self->unk15A4 = 0.02f;
+    self->unk15AC = fRand0_1() * 90.0f + 90.0f;
     self->mesh[0] = cModel_getMeshPtr_14B730(self, D_00448DB8);
     self->mesh[1] = cModel_getMeshPtr_14B730(self, D_00448DC0);
     self->mesh[2] = cModel_getMeshPtr_14B730(self, D_00448DC8);
@@ -192,7 +171,7 @@ int func_002897F0(cEma2 *self, SET_EM_DATA *data, void *arg)
     cModelNode_hide(self->mesh[7]);
     cModelNode_show(self->mesh[0]);
     cModelNode_show(self->mesh[4]);
-    *(unsigned char *)&self->aim.y = 1;
+    self->unk15F4 = 1;
     roll = Rnd() & 0xF;
     self->base.dropItem = 0x3C1;
     if (roll >= 7) self->base.dropItem = 0x3C8;
@@ -200,6 +179,6 @@ int func_002897F0(cEma2 *self, SET_EM_DATA *data, void *arg)
     if (roll >= 15) self->base.dropItem = 0x3D0;
     if ((Rnd() & 7) == 0) self->base.dropItem = 0x3D8;
     if (self->setData.flags & 0x10000000)
-        *(int *)&self->goal.x |= 0x40;
+        self->flags |= 0x40;   /* unnamed bit, see cEma5.flags */
     return 1;
 }

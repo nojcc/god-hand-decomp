@@ -8,7 +8,6 @@
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
-/* Declared in work's headers, not in main's. */
 extern void MtxInitRotVec(void *mtx, cVec *rot, unsigned char order);
 extern void MtxMulScaleVec(void *dst, void *src, cVec *scale);
 extern void MtxCopy(void *dst, void *src);

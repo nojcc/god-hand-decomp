@@ -502,6 +502,7 @@
 !src/cod/00282080.c
 !src/cod/002831a0.c
 !src/cod/00284a90.c
+!src/cod/00284af8.c
 !src/cod/00285c58.c
 !src/cod/002880c8.c
 !src/cod/002884e0.c
@@ -1557,6 +1558,7 @@
 !src/cod/001ed660.c
 !src/cod/001faa18.c
 !src/cod/0028b148.c
+!src/cod/0028b190.c
 !src/cod/002e3458.c
 !src/cod/002ffbd0.c
 !src/cod/00318418.c
@@ -3138,6 +3140,9 @@
 !include/godhand/Slot2.h
 !include/godhand/cModel.h
 !include/godhand/cEmSetParam.h
+!include/godhand/cObj30E0.h
+!include/godhand/cMotCamera.h
+!include/godhand/SndSeParam.h
 !include/godhand/cPlObj14C0.h
 !include/godhand/cObj20E0.h
 !include/godhand/ActorMove.h
@@ -3301,6 +3306,8 @@
 !include/godhand/cObjBase.h
 !include/godhand/cGameObj.h
 !include/godhand/cEma2.h
+!include/godhand/cEma5.h
+!include/godhand/cEma6.h
 !include/godhand/cEm00.h cEma2.h cGameObj.h cObjBase.h cObj.h
 !include/godhand/Sfd.h
 !include/godhand/SmoData.h
@@ -4665,6 +4672,21 @@
 !src/cod/00299de0.c
 !src/cod/0029ac10.c
 !src/cod/00262aa8.c
+!src/cod/001deb08.c
+!src/cod/0027d400.c
+!src/cod/00330fe8.c
+!src/cod/0013df70.c
+!src/cod/0016dc18.c
+!src/cod/002b3190.c
+!src/cod/001f3df0.c
+!src/cod/001390b8.cc
+!src/cod/00383f50.c
+!src/cod/002b4028.c
+!src/cod/00171de8.cc
+!src/cod/00349ce0.c
+!src/cod/00356f48.c
+!src/cod/002c0da8.c
+!src/cod/00317d50.c
 
 # NON_MATCHING drafts, work-only tooling and progress notes (fork only)
 !progress/nm_solved/
@@ -4677,7 +4699,6 @@
 !src/cod/00168560.c
 !src/cod/001b7c48.c
 !src/cod/002873b8.c
-!src/cod/0028b190.c
 !src/cod/002af728.c
 !src/cod/002bd828.c
 !src/cod/002f5588.c
@@ -4758,7 +4779,6 @@
 !scripts/sa_reseed.sh
 !scripts/sa_try.py
 !src/cod/0016df38.c
-!src/cod/00284af8.c
 !src/cod/002a5ec0.c
 !src/cod/002a67d0.c
 !include/godhand/cCockLoading.h
@@ -4776,7 +4796,6 @@
 !src/cod/001569a0.c
 !src/cod/001ebb78.c
 !src/cod/001dbfb8.c
-!src/cod/001f3df0.c
 !src/cod/003187d8.c
 !src/cod/003b3ab8.c
 !src/cod/0026ef60.c

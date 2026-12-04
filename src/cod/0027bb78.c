@@ -10,21 +10,20 @@
 #include "godhand/vecInline.h"
 #include "godhand/cCamera.h"
 
-#define SYS_FLAG_FREEZE   0x40000000    /* D_00747A78: enemies skip their update */
 #define TURN_SPEED        0.049087387f  /* pi/64 a frame, scaled by speedRate */
 
-extern unsigned int D_00747A78;         /* system flags */
 extern void SetMotionStep(void *a0, float f12);
 extern float capVu0MagnitudeSqXZ(void *a0, void *a1);
 extern void func_0027BDD8(char *self);
 extern void cObjBase_SetSeqEffect(cObjBase *a0);
 extern void func_0027D300(char *self);
-extern void func_0027D400(char *self);
+extern void cEm00_swingTipPart(char *self);
 extern void cModel_calcParts(cModel *a0);
 extern void IK_InverseKinematics(void *a0, void *a1);
 extern void cModel_calcWorldParts(cModel *a0);
 
 #include "godhand/emPhaseTable.h"
+#include "godhand/gameWork.h"
 
 static inline cOmBase *getPart0(cEm00 *self)
 {
@@ -41,7 +40,7 @@ void func_0027BB78(cEm00 *self)
     float t;
     float ang;
 
-    if (D_00747A78 & SYS_FLAG_FREEZE)
+    if (D_00747A78 & GAMEFLAG_FREEZE)
         return;
     if (parent != 0)
         self->speedRate = parent->speedRate;
@@ -74,7 +73,7 @@ void func_0027BB78(cEm00 *self)
     cModel_calcParts(self);
     IK_InverseKinematics(self->ik, self);
     cModel_calcWorldParts(self);
-    func_0027D400((char *)self);
+    cEm00_swingTipPart((char *)self);
     cCollisionSolidManage_SetActive(&D_00462FC0, (cGameObj *)self, 0);
     vec3_copy(&self->posA.x, &self->pos->x);
 }
