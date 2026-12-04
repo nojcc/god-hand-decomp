@@ -11,18 +11,20 @@
 #define VIEW_TURN_LIMIT  3.1415927f
 #define VIEW_MOVED_SQ    0.0009f
 
-/* The frame: the camera eye, the view direction, and the eye-target difference. */
+/* The frame: the camera eye, the view direction, the target - eye difference,
+ * and the work vector it is built in. */
 typedef struct ViewFrame {
     cVec eye;
-    cVec dir;
+    cVec dir;                   /* a copy of diff that nothing reads; retail
+                                 * writes it (the dead copy is kept) */
     cVec diff;
     cVec work;
 } ViewFrame;
 
 #define VIEWFRAME_OFFSET(field) ((int)&((ViewFrame *)0)->field)
 
-/* Nonzero while the object should stay active: busy, near the camera target, in front
- * of the camera, or moving. */
+/* Nonzero while the object should stay active: mode 1 or 2, within 10 units
+ * of the camera eye in the ground plane, in front of the camera, or moving. */
 __attribute__((section(".text.func_0026EF60")))
 int func_0026EF60(cGameObj *self)
 {

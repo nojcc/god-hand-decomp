@@ -1,3 +1,8 @@
+/* NON_MATCHING func_002A4FD8 (sn-2.95.3-136): matches only through the u64 bitfield record Tex0Bits (bitfields are banned).
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002a4fd8.c", "compiler": "sn-2.95.3-136", "as": "sn"}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cFont.h"
 #include "godhand/gsPacket.h"
@@ -153,3 +158,6 @@ void func_002A4FD8(cFont *self, int slotIdx)
 
     self->state.mode = slotIdx;
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_002A4FD8);
+#endif

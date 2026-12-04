@@ -1,3 +1,8 @@
+/* NON_MATCHING cMessDrawFont_draw (sn-2.95.3-136): matches only through a local cFont_setDrawState prototype with unsigned colour/t0 (definition 0013e908.c has int) to get lui/ori.
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002af728.c", "compiler": "sn-2.95.3-136"}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cMessDrawFont.h"
 #include "godhand/cFont.h"
@@ -139,3 +144,6 @@ void cMessDrawFont_draw(cMessDrawFont *self, float *outW, float *outH)
         *outH = self->sizeH;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatching", cMessDrawFont_draw);
+#endif

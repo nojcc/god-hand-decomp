@@ -1,3 +1,8 @@
+/* NON_MATCHING func_002A5EC0 (sn-2.95.3-136): matches only through a comma expression in the costume-reload test; the two plain spellings are 1 instruction off (same size, 500).
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002a5ec0.c", "compiler": "sn-2.95.3-136", "extern_jtbl": ["D_0044AD90"]}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cSnd.h"
 #include "godhand/criStm.h"
@@ -287,3 +292,6 @@ void func_002A5EC0(cGameLoop *self)
     GAMEWORK_AT(flags) &= ~0x1000000;
     GAMEWORK_AT(flags5E0) &= ~0x2000000;
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_002A5EC0);
+#endif

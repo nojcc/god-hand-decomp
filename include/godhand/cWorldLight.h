@@ -81,17 +81,24 @@ typedef struct cWorldLightTbl {
     cWorldLightTblEnt ent[1];           /* 0x10 */
 } cWorldLightTbl;
 
-/* A slot table: count of 16-byte entries, then entries whose last word is the
- * area id compared against cWorldLight.areaId. */
+/* A slot table: the count of entries, then one 0x10-byte entry per area: the
+ * fog colour and range for that area, and the area id compared against
+ * cWorldLight.areaId. The caller at 0x2D76DC reads color into fogColor and the
+ * two floats into fogNear and fogFar. */
 typedef struct cWorldLightSlotEnt {
-    int data[3];                        /* 0x00 */
+    unsigned char color[3];             /* 0x00 r, g, b */
+    char pad03;
+    float fogNear;                      /* 0x04 */
+    float fogFar;                       /* 0x08 */
     int id;                             /* 0x0C */
 } cWorldLightSlotEnt;                   /* 0x10 */
+typedef char cWorldLightSlotEnt_size_check[sizeof(cWorldLightSlotEnt) == 0x10 ? 1 : -1];
 
 typedef struct cWorldLightSlot {
     unsigned int num;                   /* 0x00 */
     cWorldLightSlotEnt ent[1];          /* 0x04 */
 } cWorldLightSlot;
+typedef char cWorldLightSlot_ent_check[(int)&((cWorldLightSlot *)0)->ent == 0x04 ? 1 : -1];
 
 typedef struct cWorldLightExtra {
     int w[4];
@@ -196,8 +203,8 @@ typedef char cWorldLight_lightDir_check[WORLDLIGHT_OFFSET(lightDir) == 0x161A0 ?
     (*(T *)((char *)(self) + WORLDLIGHT_OFFSET(field)))
 
 void cWorldLight_savePreset(cWorldLight *self, cWorldLightPreset *dst, cWorldLight *src);
-/* Look up the slot entry matching self->areaId across the preset slots (first
- * pass checks active slots, second falls back to any slot). */
-int *func_002D8EB0(cWorldLight *self);
+/* The current slot's fog entry for self->areaId (see 002d8eb0.c); 0 when
+ * there is none. */
+cWorldLightSlotEnt *cWorldLight_getAreaFog(cWorldLight *self);
 
 #endif

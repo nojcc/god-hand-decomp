@@ -1,3 +1,8 @@
+/* NON_MATCHING func_0033D090 (cygnus-2.96): matches only through reading the unsigned short ch[3] field as int and as signed short to get lw 0xA0 + lh 0xA4.
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/0033d090.c", "compiler": "cygnus-2.96", "c_flags_drop": ["-f=-freorder-blocks"]}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* cygnus-2.96 matched TU. */
 #include "godhand/adxbMix.h"
 
@@ -33,3 +38,6 @@ int func_0033D090(AdxbMix *mix, unsigned char kind, unsigned char sub, int name,
     }
     return 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_0033D090);
+#endif

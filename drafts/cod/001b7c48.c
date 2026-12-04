@@ -1,3 +1,8 @@
+/* NON_MATCHING cOmBase_calcParabolaVector (sn-2.95.3-136): matches only through float s = 1.0f, a constant held in a local; 5 words off without it.
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/001b7c48.c", "compiler": "sn-2.95.3-136", "fp_hazard_rules": "fdivdep,sqrt"}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmBase.h"
 #include "godhand/cVecType.h"
@@ -84,3 +89,6 @@ void cOmBase_calcParabolaVector(cOmBase *self, cVec *out, cVec *start, cVec *end
     FPU_SQRT_S(vy, gravity * -2.0f * (peak - start->y));
     out->y = vy;
 }
+#else
+INCLUDE_ASM("asm/nonmatching", cOmBase_calcParabolaVector);
+#endif

@@ -1,3 +1,8 @@
+/* NON_MATCHING func_002E9808 (sn-2.95.3-136): matches only through a (void)self; read; without it the body is 1 instruction long (186 for 185).
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002e9808.c", "compiler": "sn-2.95.3-136", "as": "sn"}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/globals.h"
 #include "godhand/drawQueue.h"
@@ -90,3 +95,6 @@ void func_002E9808(void *self, int list, int pos, int mode)
     *(unsigned short *)p = (unsigned short)((end - p - 0x10) >> 4);
     func_0031A650(D_00754C80, list, pos, p, 0);
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_002E9808);
+#endif

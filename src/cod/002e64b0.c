@@ -20,7 +20,8 @@ extern char D_0044E518[];
 
 /* Set up the ground effect object from its parameter block: check the
  * ground and wall effect numbers against the EST data, create the model and
- * place it at the object. Returns 0 when a setting is invalid. */
+ * place it at the object. Returns 0 when a setting is invalid, when
+ * func_002E63C0 fails, or when the object has no motion. */
 __attribute__((section(".text.func_002E64B0")))
 int func_002E64B0(cObjGround *self, char *set)
 {

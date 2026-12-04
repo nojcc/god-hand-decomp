@@ -1,6 +1,7 @@
 /* ee-2.9-991111 matched TU. */
 #include "godhand/criStm.h"
 #include "godhand/eeKernel.h"
+#include "godhand/sif.h"
 
 typedef struct {
     int ssize;
@@ -11,26 +12,24 @@ typedef struct {
     char ebuffer[64];
 } sceFsReadData;
 
-typedef struct {
-    char unk0[0xC];
-    int slot;
-} sceFsRcvArg;
-
 #define SCEFS_CMD_READ     2
 #define SCEFS_CMD_DREAD    11
 #define SCEFS_CMD_GETSTAT  12
 
-#define SCEFS_UNCACHED(p)  ((char *)((unsigned int)(p) | 0x20000000))
-
 extern int D_003FAEE0;
 extern int D_003FAED8;
 extern char D_00780C40[][0x440];
-extern volatile int D_003FAE58[32];
+extern volatile int D_003FAE58[32];   /* semaphore slots, shared with the threads that
+                                       * wait on them; without volatile the body is 3
+                                       * instructions short (234 for 237) */
 
-/* File-I/O RPC reply interrupt: copies the reply data to the caller and wakes or frees the request semaphore. */
+/* The handler of SIF command 0x80000011 (sceFsInit registers it): copies the
+ * file-I/O reply to the caller and signals or frees the request semaphore.
+ * data is not read. */
 __attribute__((section(".text._sceFs_Rcv_Intr")))
-void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
+void _sceFs_Rcv_Intr(void *pkt, void *data)
 {
+    sceSifCmdHdr *hdr = pkt;
     int sema;
     int cmd;
     int *result;
@@ -43,8 +42,13 @@ void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
     char *ubuf;
     int i;
 
-    D_003FAED8 = (D_003FAEE0 != 0) ? arg->slot : 0;
-    rcv = SCEFS_UNCACHED(D_00780C40[D_003FAED8]);
+    D_003FAED8 = (D_003FAEE0 != 0) ? hdr->opt : 0;
+    rcv = UNCACHED(D_00780C40[D_003FAED8]);
+    /* The reply words are copied with memcpy: retail reads each with an
+     * lwl/lwr pair (0x3B3AFC-0x3B3B30), and the block copies below with
+     * ldl/ldr (0x3B3C60, 0x3B3D18). Plain word reads are 15 instructions
+     * short (222 for 237); one 16-byte header record copied at once is 7
+     * short (230 for 237). */
     __builtin_memcpy(&sema, rcv, sizeof(sema));
     __builtin_memcpy(&cmd, rcv + 4, sizeof(cmd));
     __builtin_memcpy(&result, rcv + 8, sizeof(result));
@@ -57,14 +61,14 @@ void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
         rd = (sceFsReadData *)(rcv + 0x14);
         if (rd->ssize > 0) {
             buf = rd->sbuf;
-            ubuf = SCEFS_UNCACHED(buf);
+            ubuf = UNCACHED(buf);
             for (i = 0; i < rd->ssize; i++) {
                 buf[i] = ubuf[i] = rd->sbuffer[i];
             }
         }
         if (rd->esize > 0) {
             buf = rd->ebuf;
-            ubuf = SCEFS_UNCACHED(buf);
+            ubuf = UNCACHED(buf);
             for (i = 0; i < rd->esize; i++) {
                 buf[i] = ubuf[i] = rd->ebuffer[i];
             }
@@ -80,7 +84,7 @@ void _sceFs_Rcv_Intr(sceFsRcvArg *arg)
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
         __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
-    case 23:
+    case 23:    /* the three commands with a length-prefixed reply */
     case 25:
     case 26:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));

@@ -3,7 +3,6 @@
 #include "godhand/cVec.h"
 #include "godhand/capVu0.h"
 #include "godhand/fpu.h"
-#include "godhand/libm.h"
 #include "godhand/sceVu0.h"
 
 extern void sceVu0OuterProduct(void *a0, void *a1, void *a2);

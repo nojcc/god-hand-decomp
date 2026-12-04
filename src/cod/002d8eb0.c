@@ -1,11 +1,15 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cWorldLight.h"
 
-/* Look up the active preset slot entry for self->areaId, using the cached
- * areaIdx when areaId matches areaIdPrev, or scanning areaTbl and the slot's
- * entries otherwise. */
-__attribute__((section(".text.func_002D8EB0")))
-int *func_002D8EB0(cWorldLight *self)
+/* The current slot's fog entry for self->areaId. The slot is
+ * fadeSlot while a fade runs, else unk16288. Returns 0 when that slot is
+ * empty or has no entries, when there is no area table, or when areaId is 0
+ * (which also clears areaIdPrev). When areaId equals areaIdPrev it returns
+ * the cached entry areaIdx; otherwise it records areaId in areaIdPrev, finds
+ * areaId in areaTbl and then in the slot, caches the entry's index in
+ * areaIdx and returns it, or returns 0 if either search fails. */
+__attribute__((section(".text.cWorldLight_getAreaFog")))
+cWorldLightSlotEnt *cWorldLight_getAreaFog(cWorldLight *self)
 {
     int idx;
     unsigned int i;
@@ -29,7 +33,7 @@ int *func_002D8EB0(cWorldLight *self)
         return 0;
     }
     if (self->areaIdPrev == self->areaId) {
-        return self->slot[idx]->ent[self->areaIdx].data;
+        return &self->slot[idx]->ent[self->areaIdx];
     }
     self->areaIdPrev = self->areaId;
     for (i = 0; i < self->areaTbl->num; i++) {
@@ -37,7 +41,7 @@ int *func_002D8EB0(cWorldLight *self)
             for (j = 0; j < self->slot[idx]->num; j++) {
                 if (self->areaTbl->ent[i].id == self->slot[idx]->ent[j].id) {
                     self->areaIdx = j;
-                    return self->slot[idx]->ent[j].data;
+                    return &self->slot[idx]->ent[j];
                 }
             }
         }

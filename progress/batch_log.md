@@ -3808,3 +3808,13 @@ BATCH 180: 2 held matches (func_0037A818 waits on the MenuRowEnt decision; __svf
 ## MERGE e3d0ab710 (2026-12-04)
 - Merged main e3d0ab710 into work. Conflicts: 001f3df0.c, 00284af8.c, 0028b190.c taken whole from main (main's func_001F3DF0 is ColiseumEmSelect_startRoomJump with fp_hazard_rules mtc1; work's duplicate carve dropped); gameWork.h is main's with work's fields reapplied, main's GAMEWORK_AT and int flags5D8 kept; config files unioned.
 - Drafts removed, every function in them now matched: 001390b8 0013df70 001deb08 001f75d0 0027d400 002b3190 002b4028 002c4150 00356f48 00383f50 (main), 001842b0 001b7c48 00208858 002da468 00306d18 003431d8 00347498 003a0018 (work).
+
+## REVIEW 2026-12-04: back to drafts (matched only through a banned form)
+- func_002A5EC0 (2000 B, drafts/cod/002a5ec0.c): comma expression `(f = ..., f = (f >> 6) & 1, f != 0)`; plain forms 1 instruction off, a restructured if 8 long.
+- func_002E9808 (740 B, drafts/cod/002e9808.c): `(void)self;`; without it 1 instruction long (186 for 185).
+- cMessDrawFont_draw (1248 B, drafts/cod/002af728.c): local cFont_setDrawState prototype typed unsigned against the int definition, to get lui/ori.
+- func_002A4FD8 (784 B, drafts/cod/002a4fd8.c): u64 bitfield record Tex0Bits.
+- func_002EFD20 (820 B, drafts/cod/002efd20.c): local CopyVec16From20_B62E0 returning cVec against the void * definition; the definition form is 11 instructions off.
+- cOmBase_calcParabolaVector (412 B, drafts/cod/001b7c48.c): `float s = 1.0f` constant in a local.
+- func_0033D090 (256 B, drafts/cod/0033d090.c): unsigned short ch[3] read as int and as signed short.
+- Total 6260 B.

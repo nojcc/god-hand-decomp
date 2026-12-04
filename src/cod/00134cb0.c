@@ -6,16 +6,21 @@
 #include "godhand/fpu.h"
 
 /* Sphere a of unit ua against sphere b of unit ub, in the ground plane: 0 when they don't touch.
- * Else push ua's owner out by its share of the depth, unless its priority is 0, and return 1.
+ * Else return 1 and, unless ua's priority is 0, push ua's owner out by the depth times its
+ * share: ub's share when the priorities are equal, all of it when ub's priority is lower, none
+ * when it is higher. The direction is normalised in 3-D and only its x and z are applied.
  * self is not read. */
-__attribute__((section(".text.func_00134CB0")))
-int func_00134CB0(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua, cCollisionSolidObj *a,
-                  cCollisionSolidManageUnit *ub, cCollisionSolidObj *b)
+__attribute__((section(".text.cCollisionSolidManage_pushSphereSphere")))
+int cCollisionSolidManage_pushSphereSphere(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua,
+                                           cCollisionSolidObj *a, cCollisionSolidManageUnit *ub,
+                                           cCollisionSolidObj *b)
 {
     cVec ca;
     cVec cb;
     cVec push;
-    cVec *q;
+    cVec *q;                    /* cb.z is read through q: retail forms &cb with
+                                 * addiu $v0, $sp, 0x10. Reading cb.z by name is
+                                 * 3 instructions short (87 for 90). */
     float dx;
     float dz;
     float reach;
@@ -26,8 +31,6 @@ int func_00134CB0(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua, cC
 
     VU0_LQC2_SQC2_MEM(4, &ca, &a->unk60);
     VU0_LQC2_SQC2_MEM(4, &cb, &b->unk60);
-    /* Reading cb.z through q = &cb preserves retail's addiu $v0, $sp, 0x10;
-     * reading cb.z by name drops to 87 vs 90 words (75 differing insns). */
     q = &cb;
     dx = cb.x - ca.x;
     dz = q->z - ca.z;
@@ -35,7 +38,8 @@ int func_00134CB0(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua, cC
     distSq = dx * dx + dz * dz;
     if (reach * reach < distSq)
         return 0;
-    FPU_SQRT_S(dist, distSq);
+    FPU_SQRT_S(dist, distSq);   /* retail's bare sqrt.s; __builtin_sqrtf adds the
+                                 * errno check: 9 instructions long (99 for 90) */
     depth = reach - dist;
     if (ua->priority == 0)
         return 1;

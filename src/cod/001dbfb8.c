@@ -1,6 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
 
+/* Read through a helper: retail loads each rank with lw. A direct
+ * obj->rank read narrows to lhu (same size, 5 instructions differ). */
 static __inline__ int BlackJackCardObj_getRank(BlackJackCardObj *obj)
 {
     return obj->rank;
@@ -8,8 +10,7 @@ static __inline__ int BlackJackCardObj_getRank(BlackJackCardObj *obj)
 
 /* Counts duplicate ranks in the five-card poker hand, marks duplicates with
  * sentinel 14 (count 0), sorts the (rank, count) pairs by ascending rank, and
- * writes them to the five output pairs. The inline rank getter keeps retail's
- * lw loads (direct field reads narrow to lhu: 5 differing insns). */
+ * writes them to the five output pairs. */
 __attribute__((section(".text.func_001DBFB8")))
 void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
                    unsigned short *rank1, unsigned short *num1,
@@ -19,7 +20,10 @@ void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
 {
     unsigned short rank[5];
     unsigned short num[5];
-    unsigned short tmp[2];
+    unsigned short tmp[2];      /* the swap temporaries: retail keeps them in
+                                 * memory (sh/lhu at sp+0x20 and sp+0x22,
+                                 * 0x1DC0FC, 0x1DC114); two scalars are 4
+                                 * instructions short (120 for 124) */
     int i;
     int j;
     int k;

@@ -13,7 +13,6 @@ void cModel_calcParts(struct cModel *self);
 void cModel_calcWorldParts(struct cModel *self);
 void cParts_setRotationOrder(char *arg0, int arg1);
 void IK_InverseKinematics(void *ik, void *self);
-void cModel_calcWorldParts(struct cModel *self);
 void cModel_calcNullPart(struct cModel *self);
 cModelNode *cModel_getMeshPtr_14B730(struct cModel *self, char *name);
 
