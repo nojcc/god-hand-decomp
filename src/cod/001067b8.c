@@ -1,39 +1,31 @@
 /* sn-2.95.3-136 matched TU. */
+#include "godhand/cEmLinked.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cVec.h"
 #include "godhand/capVu0.h"
 #include "godhand/fpu.h"
 #include "godhand/sceVu0.h"
 
-extern void sceVu0OuterProduct(void *a0, void *a1, void *a2);
-extern void func_0015AF30(float out[4][4], float *dir, float *pos, float roll);
+/* No header declares D_003BD880; ten units declare it locally in six types. */
 extern float D_003BD880[];
 
-/* One sphere the camera is kept out of. */
-typedef struct CamSphere {
-    char unk00[0x90];
-    float pos[3];                       /* 0x90 */
-    char unk9C[0xB0 - 0x9C];
-    float radius;                       /* 0xB0 */
-    char unkB4[0xC0 - 0xB4];
-} CamSphere;
-
-typedef struct CamSphereList {
-    unsigned int num;
-    CamSphere *sphere;
-} CamSphereList;
-
-/* Pushes pos out of every sphere it is inside, swinging it around center at the same distance
- * when it can, else straight out from the sphere. Returns 1 if it moved. */
-__attribute__((section(".text.func_001067B8")))
-int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
+/* Pushes pos out of every sphere in list that it is inside. When the turn
+ * angle (law of cosines: pos stays len from center and lands on the sphere's
+ * surface) is between 0.01 and pi - 0.01, puts pos at distance len from
+ * center, turned by that angle from the line to the sphere's centre about
+ * axis (the normal of the plane through center, pos and the sphere's centre);
+ * else puts it on the line from center through the sphere's centre, radius + 1
+ * past the sphere's centre. Returns 1 if pos moved, 0 if not or when there is
+ * no list. */
+__attribute__((section(".text.PushStep_keepOutOfSpheres")))
+int PushStep_keepOutOfSpheres(cVec *pos, cVec *center, PushSphereList *list)
 {
     float mtx[4][4];
-    cVec d;
-    cVec e;
-    cVec axis;
+    cVec d __attribute__((aligned(16)));    /* sqc2 writes d, e and axis; no byte effect */
+    cVec e __attribute__((aligned(16)));
+    cVec axis __attribute__((aligned(16)));
     CVEC_TEMPS;
-    CamSphere *s;
+    PushSphere *s;
     unsigned int i;
     int moved;
     float len;
@@ -47,26 +39,30 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
     if (list == 0) {
         return 0;
     }
-    /* Binding pRet before the VU0 subtraction places addiu $a0, $sp, 0x70 in
-     * bnez's delay slot, keeping retail's bnez+b early return; plain &ret_ is
-     * 269 vs 271 words (245 differing insns). */
+    /* pRet bound before the subtraction puts addiu $a0, $sp, 0x70 in bnez's
+     * delay slot (retail's bnez + b early return); plain &ret_ is 2
+     * instructions short (269 for 271). */
     {
         cVec *pRet = &ret_;
         VU0_ZERO_VSUB_XYZ_MEM(&tmp_, 0, pos, center);
         VU0_LQC2_SQC2_MEM(4, pRet, &tmp_);
+        /* retail keeps sqrtf's c.eq.s check here (0x106854); FPU_SQRT_S is
+         * 9 instructions short (262 for 271) */
         len = __builtin_sqrtf(capVu0LengthSq(pRet));
     }
     s = list->sphere;
     moved = 0;
     for (i = 0; i < list->num; i++, s++) {
-        d.x = pos->x - s->pos[0];
-        d.y = pos->y - s->pos[1];
-        d.z = pos->z - s->pos[2];
+        d.x = pos->x - s->center[0];
+        d.y = pos->y - s->center[1];
+        d.z = pos->z - s->center[2];
         r2 = s->radius * s->radius;
         if (d.x * d.x + d.y * d.y + d.z * d.z < r2) {
-            d.x = s->pos[0] - center->x;
-            d.y = s->pos[1] - center->y;
-            d.z = s->pos[2] - center->z;
+            d.x = s->center[0] - center->x;
+            d.y = s->center[1] - center->y;
+            d.z = s->center[2] - center->z;
+            /* a bare sqrt.s here (0x106948); __builtin_sqrtf is 6 instructions
+             * long (277 for 271) */
             FPU_SQRT_S(dist, d.x * d.x + d.y * d.y + d.z * d.z);
             ang = capVu0Acos((r2 - len * len - dist * dist) / (len * -2.0f * dist));
             if (ang > 0.01f && ang < 3.1315928f) {
@@ -74,9 +70,11 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
                 e.y = pos->y - center->y;
                 e.z = pos->z - center->z;
                 sceVu0OuterProduct(&axis, &d, &e);
-                func_0015AF30(mtx, (float *)&axis, D_003BD880, ang);
+                func_0015AF30(mtx, &axis.x, D_003BD880, ang);
                 cVec_unitOf(&tmp_, &d);
                 VU0_LQC2_SQC2_MEM(4, &ret_, &tmp_);
+                /* retail copies the slot without operator='s self-check;
+                 * CVEC_FROM_RET(d) is 4 instructions long (275 for 271) */
                 cVec_copy3(&d, &ret_);
                 VU0_VSCALE_XYZ_MEM(&d, 0, len);
                 sceVu0ApplyMatrix(&d, mtx, &d);
@@ -88,9 +86,9 @@ int func_001067B8(cVec *pos, cVec *center, CamSphereList *list)
                 VU0_LQC2_SQC2_MEM(4, &ret_, &tmp_);
                 cVec_copy3(&d, &ret_);
                 VU0_VSCALE_XYZ_MEM(&d, 0, s->radius + 1.0f);
-                pos->x = s->pos[0] + d.x;
-                pos->y = s->pos[1] + d.y;
-                pos->z = s->pos[2] + d.z;
+                pos->x = s->center[0] + d.x;
+                pos->y = s->center[1] + d.y;
+                pos->z = s->center[2] + d.z;
             }
             moved = 1;
         }

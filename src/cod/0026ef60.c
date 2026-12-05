@@ -1,5 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cGameObj.h"
+#include "godhand/cEm00.h"
 #include "godhand/cCamera.h"
 #include "godhand/cCamManager.h"
 #include "godhand/capVu0.h"
@@ -21,12 +21,15 @@ typedef struct ViewFrame {
     cVec work;
 } ViewFrame;
 
+/* retail addresses the diff store from the frame's base (sqc2 0x20($sp));
+ * VU0_SQC2 on &f.diff is 1 instruction long (96 for 95) */
 #define VIEWFRAME_OFFSET(field) ((int)&((ViewFrame *)0)->field)
 
-/* Nonzero while the object should stay active: mode 1 or 2, within 10 units
- * of the camera eye in the ground plane, in front of the camera, or moving. */
-__attribute__((section(".text.func_0026EF60")))
-int func_0026EF60(cGameObj *self)
+/* 1 when mode is 1 or 2, when the object is within 10 units of the camera
+ * eye in the ground plane, in front of the camera, or moving; else 0 (at
+ * 0x20987C func_00208BE0 then sets bit 31 of unk258). */
+__attribute__((section(".text.cEm00_ckInView")))
+int cEm00_ckInView(cGameObj *self)
 {
     ViewFrame f;
     float angle;
@@ -41,7 +44,8 @@ int func_0026EF60(cGameObj *self)
     f.dir.y = f.diff.y;
     f.dir.z = f.diff.z;
     angle = capVu0Atan2(f.diff.x, f.diff.z);
-    if (self->mode == 2) {
+    if (self->mode == 2) {      /* two tests, as retail; mode == 2 || mode == 1
+                                 * is 2 instructions short (93 for 95) */
         return 1;
     }
     if (self->mode == 1) {

@@ -56,6 +56,7 @@
 !/.gitattributes
 !.github/workflows/pr.yml
 !.github/workflows/progress.yml
+!.github/workflows/assign-owner.yml
 !/.gitignore
 !/CONTRIBUTING.md
 !/LICENSE
@@ -1293,6 +1294,7 @@
 !src/cod/002c23f8.c
 !src/cod/0012c348.c
 !src/cod/0026ee40.c
+!src/cod/0026ef60.c
 !src/cod/00293760.c
 !src/cod/002937c0.c
 !src/cod/00293c40.c
@@ -1516,6 +1518,7 @@
 !src/cod/001e7118.c
 !src/cod/001e9e40.c
 !src/cod/001eb030.c
+!src/cod/001ebb78.c
 !src/cod/001fe428.c
 !src/cod/002908c0.c
 !src/cod/002c9c88.c
@@ -3463,6 +3466,7 @@
 !src/cod/001269e0.c
 !src/cod/001946e0.c
 !src/cod/00103760.c
+!src/cod/001067b8.c
 !src/cod/0026b9e8.c
 !src/cod/0026bbd0.c
 !src/cod/001fcae8.c
@@ -4780,17 +4784,14 @@
 !include/godhand/cCockLoading.h
 !src/cod/00124540.c
 !src/cod/0030d358.c
-!src/cod/001067b8.c
 !src/cod/001c8930.c
 !src/cod/0013db50.c
 !src/cod/0012ac98.c
 !src/cod/00327a50.c
 !src/cod/002e64b0.c
 !src/cod/001569a0.c
-!src/cod/001ebb78.c
 !src/cod/001dbfb8.c
 !src/cod/003187d8.c
-!src/cod/0026ef60.c
 !src/cod/00208858.c
 !src/cod/002da468.c
 !src/cod/00306d18.c

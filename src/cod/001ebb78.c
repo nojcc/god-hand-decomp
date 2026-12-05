@@ -2,12 +2,14 @@
 #include "godhand/DogRace.h"
 #include "godhand/cOm71.h"
 
-#define DOGRACE_DOG_F_RUNNING 0x2       /* DogRaceDog.unk30: the dog has started running */
+/* No header declares it yet: 48 units declare it locally, 26 returning void
+ * and 22 float (retail SetMotionStep__FP8cObjBasef); this is the definition's
+ * form (00147c40.c). */
+extern void SetMotionStep(void *obj, float speed);
 
-extern void cOm71_SetMotionRun(void *a0);
-extern void SetMotionStep(void *a0, float f12);
-
-/* Count the start delay down; nonzero once it has run out. */
+/* Count the start delay down; nonzero once it has run out. unsigned char, as
+ * retail masks the result (andi 0xFF at 0x1EBBC0); int is 1 instruction short
+ * (54 for 55). */
 static __inline__ unsigned char DogRaceDog_startWait(DogRaceDog *dog)
 {
     if (dog->stats.grade != 0) {
@@ -17,32 +19,35 @@ static __inline__ unsigned char DogRaceDog_startWait(DogRaceDog *dog)
     return 1;
 }
 
-static __inline__ void DogRaceDog_setMotionStep(DogRaceDog *dog, float speed)
-{
-    SetMotionStep(dog->obj, speed);
-}
-
 /* Start the dogs: each one not yet running counts its start delay down
  * (stats.grade), and when it runs out the dog is marked running and its
- * object runs at the dog's speed.
- * Steering: DogRaceDog_setMotionStep binds stats.speed before loading
- * dog->obj so SetMotionStep gets lwc1 $f12 before lw $a0 in the delay slot
- * (calling SetMotionStep directly swaps those two instructions: 2 off). */
-__attribute__((section(".text.func_001EBB78")))
-void func_001EBB78(DogRace *self)
+ * object runs at the dog's speed. */
+__attribute__((section(".text.DogRace_startDogs")))
+void DogRace_startDogs(DogRace *self)
 {
     int i;
 
     for (i = 0; i < DOGRACE_DOG_NUM; i++) {
         DogRaceDog *dog = &self->dog[i];
-        long flags = (unsigned int)dog->unk30;
+        long flags = (unsigned int)dog->flags;  /* retail reads the word as unsigned
+                                                 * and shifts (lwu, dsra, andi at 0x1EBB90);
+                                                 * flags & DOGRACE_DOG_F_RUNNING is 1
+                                                 * instruction short (54 for 55) */
 
         if ((flags >> 1 & 1) == 0 && DogRaceDog_startWait(dog)) {
-            DogRaceStats stats = dog->stats;
+            DogRaceStats stats = dog->stats;    /* retail copies the record with ldl/ldr
+                                                 * (0x1EBBCC-0x1EBC10) and reads speed from
+                                                 * the copy; dog->stats.speed is 18
+                                                 * instructions short (37 for 55) */
+            float speed;
 
-            dog->unk30 |= DOGRACE_DOG_F_RUNNING;
+            dog->flags |= DOGRACE_DOG_F_RUNNING;
             cOm71_SetMotionRun(dog->obj);
-            DogRaceDog_setMotionStep(dog, stats.speed);
+            speed = stats.speed;                /* loaded before dog->obj, as retail (lwc1 $f12,
+                                                 * then lw $a0 in the delay slot);
+                                                 * SetMotionStep(dog->obj, stats.speed) is the
+                                                 * same size (55), 2 words differ */
+            SetMotionStep(dog->obj, speed);
         }
     }
 }
