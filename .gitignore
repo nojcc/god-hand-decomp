@@ -4705,7 +4705,6 @@
 !include/godhand/esLib.h
 !include/godhand/drawQueue.h
 !include/godhand/sysFlags.h
-!src/cod/003781f8.c
 !include/godhand/cRelSys.h
 !progress/PROGRESS.md
 !progress/batch_log.md
@@ -4775,7 +4774,6 @@
 !scripts/sa_register.py
 !scripts/sa_reseed.sh
 !scripts/sa_try.py
-!src/cod/0016df38.c
 !src/cod/002a67d0.c
 !include/godhand/cCockLoading.h
 !src/cod/00124540.c

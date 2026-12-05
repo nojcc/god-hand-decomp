@@ -1,3 +1,8 @@
+/* NON_MATCHING func_003781F8, func_00378398 (sn-2.95.3-136): both match only through backward gotos (`goto exact;` and `goto done;` jumping back to shared exits), which are banned. The structured returns tried so far are 50+ words off; issue #15 asks for a re-test with plain `(int)f`.
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/003781f8.c", "compiler": "sn-2.95.3-136", "fp_hazard_rules": "mtc1"}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/SndCurve.h"
 #include "godhand/sndBank.h"
@@ -106,3 +111,7 @@ exact: /* shared exit with loop exact-hit and x >= last point; structured return
 done: /* shared return 0 with interpolated hit; structured return differs by 50+ words */
     return 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_003781F8);
+INCLUDE_ASM("asm/nonmatching", func_00378398);
+#endif

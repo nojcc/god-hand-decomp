@@ -3817,4 +3817,7 @@ BATCH 180: 2 held matches (func_0037A818 waits on the MenuRowEnt decision; __svf
 - func_002EFD20 (820 B, drafts/cod/002efd20.c): local CopyVec16From20_B62E0 returning cVec against the void * definition; the definition form is 11 instructions off.
 - cOmBase_calcParabolaVector (412 B, drafts/cod/001b7c48.c): `float s = 1.0f` constant in a local.
 - func_0033D090 (256 B, drafts/cod/0033d090.c): unsigned short ch[3] read as int and as signed short.
-- Total 6260 B.
+- func_0016DF38 (3752 B, drafts/cod/0016df38.c): if/else whose arms store the same value (`if (idx != 0) row = idx; else row = 0;`); plain `row = idx` 2 words off (936 of 938), a ternary uses movn (942).
+- func_003781F8 (416 B, drafts/cod/003781f8.c): backward gotos `goto exact;` and `goto done;`; structured returns 50+ words off.
+- func_00378398 (416 B, drafts/cod/003781f8.c): backward gotos, same shape as func_003781F8.
+- Total 10844 B.

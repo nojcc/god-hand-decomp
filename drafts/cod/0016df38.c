@@ -1,3 +1,8 @@
+/* NON_MATCHING func_0016DF38 (sn-2.95.3-136): matches only through `if (idx != 0) self->row = idx; else self->row = 0;`, an if/else whose arms store the same value, which is banned. Honest forms: plain `self->row = idx;` is 2 words off (936 of 938 agree), a ternary uses movn (942 words).
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/0016df38.c", "compiler": "sn-2.95.3-136", "as": "sn", "extern_jtbl": ["D_0041FF00"]}. */
+#include "include_asm.h"
+
+#ifdef NON_MATCHING
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/gameWork.h"
 #include "godhand/cSnd.h"
@@ -374,3 +379,6 @@ void func_0016DF38(cComboEdit *self)
         self->head.state = 2;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_0016DF38);
+#endif
