@@ -20,7 +20,7 @@ void func_0031BDC8(char *a0) {
     int i;
     char *d;
     long t;
-    t = D_00747A78;
+    t = D_00747A78.flags5D8;
     if (!(((unsigned long)t >> 5) & 1)) {
         return;
     }
@@ -32,7 +32,7 @@ void func_0031BDC8(char *a0) {
     if (D_00755800 < D_00755804) {
         return;
     }
-    D_00747A78 = D_00747A78 & ~0x20;
+    D_00747A78.flags5D8 = D_00747A78.flags5D8 & ~0x20;
 }
 
 /* compiler: sn-2.95.3-136 ; extra keys: none */

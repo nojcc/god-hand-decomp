@@ -20,9 +20,9 @@ void MoveObj(void)
     void **end;
 
     D_00752CF8 = *(volatile int *)CGAME_TIMER_COUNT;
-    if (!(D_00747A78 & GAMEFLAG_HOLD))
+    if (!(D_00747A78.flags5D8 & GAMEFLAG_HOLD))
         D_00754C38.unk10 = 1.0f;
-    if (!(D_00747A78 & SYSFLAG_NO_OBJ_MOVE)) {
+    if (!(D_00747A78.flags5D8 & SYSFLAG_NO_OBJ_MOVE)) {
         v = D_00754C30.v;
         end = v->end;
         it = v->begin;
@@ -39,7 +39,7 @@ void MoveObj(void)
             ((cGameObj *)*cur)->unk2F0 &= ~3;
         }
     }
-    if (!(D_00747A78 & GAMEFLAG_HOLD))
+    if (!(D_00747A78.flags5D8 & GAMEFLAG_HOLD))
         cScrArray_move(&D_00754C38);
     D_00752CF8 -= *(volatile int *)CGAME_TIMER_COUNT;
     printf_2E0DA8(100, 0x7C, 0, 4, D_00450AF8, D_00754C30.v ? D_00754C30.v->end - D_00754C30.v->begin : 0);

@@ -9,7 +9,12 @@
 extern int D_005CAFF0;
 extern int D_007476B0;
 extern char *D_00566E10;
-extern int D_00747A78;
+typedef struct GameFlagWords {   /* gameWork.h's view; this unit can't include gameWork.h */
+    int flags5D8;
+    char pad5DC[4];
+    unsigned int flags5E0;
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 
 __attribute__((section(".text.UpdateField78_FromField90_146F70")))
 void UpdateField78_FromField90_146F70(char *a0) {
@@ -209,7 +214,7 @@ int SetActorLink_1B7118(int a0, int a1) {
 __attribute__((section(".text.ClearField5B4IfFlagUnset_1B76B0")))
 int ClearField5B4IfFlagUnset_1B76B0(cOmBase *self) {
     int ran = 1;
-    if (D_00747A78 & 0x20000000) {
+    if (D_00747A78.flags5D8 & 0x20000000) {
         ran = 0;
         return ran;
     }

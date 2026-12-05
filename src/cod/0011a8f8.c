@@ -95,7 +95,7 @@ void cSndSeVoice_Update(cSndSeVoice *voice)
     case 1:
         break;
     case 2:
-        tl = D_00747A78;
+        tl = D_00747A78.flags5D8;
         tu = tl >> 6;
         bit = tu & 1;
         if (bit != 0) {

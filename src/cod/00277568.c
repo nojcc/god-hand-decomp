@@ -39,7 +39,7 @@ void func_00277568(cEm00 *self)
     cVtEnt8 e;
     float floorY;
 
-    if (D_00747A78 & 0x40000000) {
+    if (D_00747A78.flags5D8 & 0x40000000) {
         return;
     }
     self->playerDist = capVu0MagnitudeSqXZ(Getplayer()->pos, self->pos);

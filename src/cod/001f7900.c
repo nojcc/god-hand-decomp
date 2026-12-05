@@ -16,7 +16,12 @@ extern void *D_003C2F84;
 extern void cWorldTime_getGlobalHMS(void *clock, int a, unsigned int *out, int b);
 extern void cScenario_debugPrint(void *printer, char *fmt, int value);
 extern void cE3_setEnding(cE3 *self, int kind);
-extern unsigned int D_00747A78;
+typedef struct GameFlagWords {   /* gameWork.h's view; this unit can't include gameWork.h */
+    int flags5D8;
+    char pad5DC[4];
+    unsigned int flags5E0;
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 extern void Set_bg_mode(int a, int b, int c, int d);
 extern void Obj0000_Swap_Field_4_In_Scaled_A1_Entry_1F7800(cActionButton *self, int priority, cActionButtonEnt *ent);
 extern cE3Sys D_00747A2C;
@@ -101,13 +106,13 @@ void cE3_runDemo(cE3 *self) {
     case 1:
         if (((D_00747470.state >> FADE_STATE_DONE_BIT) & 1) != 0) {
             /* one |= per bit: retail keeps one constant register per bit */
-            D_00747A78 |= 0x80000000;
-            D_00747A78 |= 0x40000000;
-            D_00747A78 |= 0x20000000;
-            D_00747A78 |= 0x10000000;
-            D_00747A78 |= 0x8000000;
-            D_00747A78 |= 0x4000000;
-            D_00747A78 |= 0x804000;
+            D_00747A78.flags5D8 |= 0x80000000;
+            D_00747A78.flags5D8 |= 0x40000000;
+            D_00747A78.flags5D8 |= 0x20000000;
+            D_00747A78.flags5D8 |= 0x10000000;
+            D_00747A78.flags5D8 |= 0x8000000;
+            D_00747A78.flags5D8 |= 0x4000000;
+            D_00747A78.flags5D8 |= 0x804000;
             Set_bg_mode(1, 0, 0, 0);
             classFADE_kill(&D_00747470);
             self->phase++;

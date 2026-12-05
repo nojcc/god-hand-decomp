@@ -49,7 +49,7 @@ void EmPhase_updateNearPlayer(PhaseEm *self)
     int f0;
     float rate;
     int type; int arg; int (*fp)(int); long entry;
-    if ((D_00747A78 & GAMEFLAG_FREEZE) != 0) {
+    if ((D_00747A78.flags5D8 & GAMEFLAG_FREEZE) != 0) {
         return;
     }
     rate = cEmManage_GetSpeedRate(D_005864F0);

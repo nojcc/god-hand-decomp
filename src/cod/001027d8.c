@@ -137,7 +137,7 @@ void func_001027D8(void *a0)
         func_002A8578(s0, *(int *)(v0 + 0xC) + (int)v0, *(int *)(v0 + 0x10) + (int)v0, 10, 0.0f, 0, 0);
         s0->step = s0->step + 1;
     case 1:
-        if (!(D_00747A78 & 0x2000000) && *(unsigned char *)(s1 + 0x61F) != 0) {
+        if (!(D_00747A78.flags5D8 & 0x2000000) && *(unsigned char *)(s1 + 0x61F) != 0) {
             f = *(float *)(s1 + 0x608) - 0.5235988f;
             if (f < 0.0f) {
                 f = 0.0f;

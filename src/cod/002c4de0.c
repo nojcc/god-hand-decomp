@@ -25,7 +25,7 @@ int cScenario_isOmBreak_2C51E8(cScenario *self, long name) {
 __attribute__((section(".text.ForwardListEntries_2C5470")))
 void ForwardListEntries_2C5470(int **a0) {
     int *s0;
-    if (D_00747A78 & 0x08000000) return;
+    if (D_00747A78.flags5D8 & 0x08000000) return;
     for (s0 = (int *)(*a0)[1]; s0 < (int *)(*a0)[2]; s0++) {
         func_00319520(*s0);
     }

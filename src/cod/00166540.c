@@ -48,7 +48,7 @@ void cGameObjCam_startSubCamera(cGameObjCam *self)
 
     if (self->camOn != 0) {
         cScenario_startSoftEvent(D_003C2F84, 0);
-        D_00747A78 = D_00747A78 | SYSFLAG_CAMHOLD;
+        D_00747A78.flags5D8 = D_00747A78.flags5D8 | SYSFLAG_CAMHOLD;
         {
             /* int-typed reads: a pointer-typed vt load would cross the D_00747A78 store */
             int vt = *(int *)((char *)self + 0x214);

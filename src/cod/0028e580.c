@@ -36,8 +36,8 @@ extern int D_005E8140;             /* classPAD_WORK */
 __attribute__((section(".text.KeyStop")))
 void KeyStop(void)
 {
-    D_00747A78 |= KEY_F_STOP;
-    func_0031B410(&D_005E8140, (char *)&D_00747A78 - KEY_WORK_FLAGS_OFFSET);
+    D_00747A78.flags5D8 |= KEY_F_STOP;
+    func_0031B410(&D_005E8140, (char *)&D_00747A78.flags5D8 - KEY_WORK_FLAGS_OFFSET);
 }
 
 /* sn-2.95.3-136: the object pointer lists (ptrVec.h): create a list's vector. */

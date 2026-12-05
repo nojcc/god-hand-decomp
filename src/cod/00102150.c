@@ -29,7 +29,12 @@ extern void cObjBase_SetSeqEffect(void *a0);
 extern void cModel_calcParts(void *a0);
 extern void IK_InverseKinematics(void *a0, void *a1);
 extern void cModel_calcWorldParts(void *a0);
-extern int D_00747A78;
+typedef struct GameFlagWords {   /* gameWork.h's view; this unit can't include gameWork.h */
+    int flags5D8;
+    char pad5DC[4];
+    unsigned int flags5E0;
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 extern void cSnd_BattleBgmAllPause(void *a0, float f12);
 extern void cSnd_BgmEventFade(void *a0, int a1, float f12, float f13, float f14);
 extern void SlotList_selectPrev(void *a0);
@@ -253,7 +258,7 @@ void func_00102150(void *a0)
     cGameObj *s3;
 
     s3 = Getplayer();
-    if (D_00747A78 < 0)
+    if (D_00747A78.flags5D8 < 0)
         return;
     if (*(int *)((char *)s1 + 0x14B4) != 0)
         *(int *)((char *)s1 + 0x14B4) = *(int *)((char *)s1 + 0x14B4) - 1;
@@ -440,7 +445,7 @@ void cEmManage_Main(cEmManage *self)
     unsigned int i;
 
     func_00294AD8(self);
-    if (D_00747A78 & 0x40000000)
+    if (D_00747A78.flags5D8 & 0x40000000)
         return;
     EM_COUNT_DOWN(unk510);
     EM_COUNT_DOWN(slotWait);

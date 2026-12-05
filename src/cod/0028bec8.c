@@ -18,7 +18,7 @@ extern void func_0028D7E8(void *a0);
  * cModel_calcNullPart, Add_nullspeed, cObjBase_SetSeqEffect, cModel_calcParts and 5 more. */
 __attribute__((section(".text.func_0028BEC8"))) void func_0028BEC8(cEm00 *self)
 {
-    if ((D_00747A78 & 0x40000000) != 0)
+    if ((D_00747A78.flags5D8 & 0x40000000) != 0)
         return;
     switch (self->step) {
         case 0: {

@@ -34,7 +34,7 @@ void func_0027F1B0(cEm00 *self)
     float rate;
     float scroll;
 
-    if (D_00747A78 & GAMEFLAG_FREEZE)
+    if (D_00747A78.flags5D8 & GAMEFLAG_FREEZE)
         return;
     rate = cEmManage_GetSpeedRate(&D_005864F0);
     self->speedRate = rate;

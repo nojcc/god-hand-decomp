@@ -140,14 +140,14 @@ typedef struct FlagSaveObj {
 __attribute__((section(".text.SysFlags_saveAndFreeze")))
 void SysFlags_saveAndFreeze(FlagSaveObj *self)
 {
-    self->saved = *(SysFlags8 *)&D_00747A78;
-    D_00747A78 &= 0xFDFFFFFF;
-    D_00747A78 |= 0x80000000;
-    D_00747A78 |= 0x40000000;
-    D_00747A78 |= 0x80000000;
-    D_00747A78 |= 0x20000;
-    D_00747A78 |= 0x10002000;
-    D_00747A78 |= 0x40000;
-    D_00747A78 |= 0x8000000;
-    D_00747A78 |= 0x800000;
+    self->saved = *(SysFlags8 *)&D_00747A78.flags5D8;
+    D_00747A78.flags5D8 &= 0xFDFFFFFF;
+    D_00747A78.flags5D8 |= 0x80000000;
+    D_00747A78.flags5D8 |= 0x40000000;
+    D_00747A78.flags5D8 |= 0x80000000;
+    D_00747A78.flags5D8 |= 0x20000;
+    D_00747A78.flags5D8 |= 0x10002000;
+    D_00747A78.flags5D8 |= 0x40000;
+    D_00747A78.flags5D8 |= 0x8000000;
+    D_00747A78.flags5D8 |= 0x800000;
 }

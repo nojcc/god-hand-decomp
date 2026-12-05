@@ -93,7 +93,7 @@ void PadRec_update(void *ctx, char *out, char *in)
     *(unsigned long *)(out + PADREC_OFFSET(pressed)) = edge & cur;
     *(unsigned long *)(out + PADREC_OFFSET(released)) = edge & old;
     *(unsigned int *)(out + PADREC_OFFSET(dirNew)) = (wcur ^ wold) & wcur;
-    sa = D_00747A78;
+    sa = D_00747A78.flags5D8;
     if (sa & PAD_SYS_REPLAY) {
         sb = sa >> PAD_SYS_SKIP_BIT;
         if (!(sb & 1)) {
@@ -101,7 +101,7 @@ void PadRec_update(void *ctx, char *out, char *in)
             return;
         }
     }
-    sa = D_00747A78;
+    sa = D_00747A78.flags5D8;
     sb = sa >> PAD_SYS_HOLD_BIT;
     tl = sb & 1;
     if (tl != 0) {

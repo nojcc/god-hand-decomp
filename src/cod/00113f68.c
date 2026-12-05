@@ -209,7 +209,7 @@ __attribute__((section(".text.func_001E9F68")))
 void func_001E9F68(char *p)
 {
     cScenario_startSoftEvent(D_003C2F84, 0);
-    D_00747A78 = D_00747A78 & 0xFDFFFFFF;
+    D_00747A78.flags5D8 = D_00747A78.flags5D8 & 0xFDFFFFFF;
     classFADE_start(D_00747470, 0, 0xA, 0, 0, 0xFF000000, 0xF);
     while (!FadeIsEnd(D_00747470)) {
         cTaskWork_sleep(*(void **)(D_003C2F84 + 0x20), 1);

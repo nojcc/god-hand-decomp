@@ -134,7 +134,7 @@ void func_0028E420(void *a0)
     float *p;
     float *q;
 
-    if ((D_00747A78 & 0x40000000) != 0)
+    if ((D_00747A78.flags5D8 & 0x40000000) != 0)
         return;
     cEmBase_setTalkButton();
     switch (s0->step) {

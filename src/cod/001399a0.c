@@ -56,7 +56,7 @@ void func_001399A0(cFollowCamera *self)
     cVec *tmp;
     float (*m)[4];
 
-    if (D_00747A78 & SYS_FLAG_CAM_LOCK) {
+    if (D_00747A78.flags5D8 & SYS_FLAG_CAM_LOCK) {
         return;
     }
     a = self->eyeSrc;

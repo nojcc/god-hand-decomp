@@ -40,7 +40,7 @@ void func_0027BB78(cEm00 *self)
     float t;
     float ang;
 
-    if (D_00747A78 & GAMEFLAG_FREEZE)
+    if (D_00747A78.flags5D8 & GAMEFLAG_FREEZE)
         return;
     if (parent != 0)
         self->speedRate = parent->speedRate;

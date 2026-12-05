@@ -44,10 +44,10 @@ void cScenario_startSoftEvent(cScenario *self, int type)
         case 1:
         case 3:
             {
-                char *g2 = (char *)&D_00747A78;
+                char *g2 = (char *)&D_00747A78.flags5D8;
                 char *p;
                 char *vt;
-                D_00747A78 = D_00747A78 | 0x00040000;
+                D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x00040000;
                 *(int *)(g2 + 0xC) = *(int *)(g2 + 0xC) | 0x00010000;
                 *(int *)(g2 + 0xC) = *(int *)(g2 + 0xC) | 0x04000000;
                 HideModelMgr_ResetHiddenModels(D_00747B20);
@@ -62,14 +62,14 @@ void cScenario_startSoftEvent(cScenario *self, int type)
             }
             break;
         case 2:
-            D_00747A78 = D_00747A78 | 0x00040000;
-            D_00747A78 = D_00747A78 | 0x80000000;
-            D_00747A78 = D_00747A78 | 0x40000000;
-            D_00747A78 = D_00747A78 | 0x20000000;
-            D_00747A78 = D_00747A78 | 0x10000000;
-            D_00747A78 = D_00747A78 | 0x08000000;
-            D_00747A78 = D_00747A78 | 0x04000000;
-            D_00747A78 = D_00747A78 | 0x00800000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x00040000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x80000000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x40000000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x20000000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x10000000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x08000000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x04000000;
+            D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x00800000;
             break;
         case 4:
             {

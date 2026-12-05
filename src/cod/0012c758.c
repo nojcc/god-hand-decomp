@@ -30,7 +30,7 @@ int IsSpecialConditionMet_12C758(char *a0) {
 __attribute__((section(".text.func_00139060")))
 void func_00139060(int a0)
 {
-    if ((D_00747A78 & 0x800000) == 0) {
+    if ((D_00747A78.flags5D8 & 0x800000) == 0) {
         func_00139180(a0);
     }
 }

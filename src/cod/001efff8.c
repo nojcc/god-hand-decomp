@@ -11,7 +11,12 @@ extern unsigned int D_00747A84;
 extern void func_0028E858(void);
 extern char D_007474A0[];
 extern void *SearchData(void *name, void *table, int which);
-extern unsigned int D_00747A78;
+typedef struct GameFlagWords {   /* gameWork.h's view; this unit can't include gameWork.h */
+    int flags5D8;
+    char pad5DC[4];
+    unsigned int flags5E0;
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 extern char *D_005CAFF0;
 extern void func_001582A0(void *self, void *link, float f12, float f13, int a2, int a3, int t0);
 extern void cParts_setRotationOrder(void *self, int order);
@@ -113,7 +118,7 @@ typedef struct PartObj {
 
 __attribute__((section(".text.PartObj_refresh")))
 void PartObj_refresh(PartObj *self) {
-    if ((D_00747A78 & SYS_FLAG_HOLD) == 0) {
+    if ((D_00747A78.flags5D8 & SYS_FLAG_HOLD) == 0) {
         if (self->link != 0 && self->busy == 0)
             func_001582A0(self, self->link, 1.0f, 0.0f, 0, 0, 0);
         if ((self->flags & PART_FLAG_FOLLOW) != 0) {

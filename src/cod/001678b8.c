@@ -85,7 +85,7 @@ extern void func_002C1618(cSceAtManagerCursor *self);
 
 __attribute__((section(".text.cSceAtManager_clearCursor")))
 void cSceAtManager_clearCursor(cSceAtManagerCursor *self) {
-    if ((D_00747A78 & SCEAT_LOCK_CURSOR) == 0) {
+    if ((D_00747A78.flags5D8 & SCEAT_LOCK_CURSOR) == 0) {
         self->unk60 = 0;
         self->posA = 0;
         self->posB = 0;

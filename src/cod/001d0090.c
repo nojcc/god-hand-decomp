@@ -159,23 +159,23 @@ int func_002E9BA0(char *a0) {
 __attribute__((section(".text.func_001F6C40")))
 void func_001F6C40(int unused, int on) {
     if (on != 0) {
-        unsigned int v = D_00747A78;
+        unsigned int v = D_00747A78.flags5D8;
         v = v | 0x80000000;
         v = v | 0x40000000;
         v = v | 0x20000000;
         v = v | 0x10000000;
         v = v | 0x00080000;
         v = v | 0x00040000;
-        D_00747A78 = v;
+        D_00747A78.flags5D8 = v;
     } else {
-        unsigned int w = D_00747A78;
+        unsigned int w = D_00747A78.flags5D8;
         w = w & 0x7FFFFFFF;
         w = w & 0xBFFFFFFF;
         w = w & 0xDFFFFFFF;
         w = w & 0xEFFFFFFF;
         w = w & 0xFFF7FFFF;
         w = w & 0xFFFBFFFF;
-        D_00747A78 = w;
+        D_00747A78.flags5D8 = w;
     }
 }
 

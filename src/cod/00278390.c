@@ -30,7 +30,7 @@ extern void cModel_calcWorldParts(cModel *a0);
 __attribute__((section(".text.func_00278390")))
 void func_00278390(cEm00 *self)
 {
-    if (D_00747A78 & GAMEFLAG_FREEZE)
+    if (D_00747A78.flags5D8 & GAMEFLAG_FREEZE)
         return;
     self->playerDist = capVu0MagnitudeSqXZ(Getplayer()->pos, self->pos);
     func_00278570((char *)self);

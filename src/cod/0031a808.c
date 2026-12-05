@@ -6,7 +6,12 @@ extern void func_0031B560(void *a, void *b, int c);
 extern void PadRec_update(void *a, void *b, void *c);
 extern void func_0031BB80(void *a);
 extern unsigned char D_007474A0[];
-extern unsigned int D_00747A78;
+typedef struct GameFlagWords {   /* gameWork.h's view; this unit can't include gameWork.h */
+    int flags5D8;
+    char pad5DC[4];
+    unsigned int flags5E0;
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 
 __attribute__((section(".text.func_0031A808")))
 void func_0031A808(char *p) {
@@ -270,7 +275,7 @@ tail1:
         *(unsigned short *)(p + 0x482) = ~v;
         *(unsigned int *)(p + 0x484) = ~w;
     }
-    if (D_00747A78 & 0x1000000) {
+    if (D_00747A78.flags5D8 & 0x1000000) {
         func_0031B560(p, ctx + 0x7C, 0);
     } else {
         func_0031B560(p, ctx + 0x7C, 0);

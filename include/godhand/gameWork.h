@@ -127,7 +127,14 @@ typedef struct GameSys {
 
 extern GameSys D_00747A2C;
 extern int D_00747A24;          /* D_007474A0.flags under its own symbol */
-extern int D_00747A78;          /* GameWork.flags5D8 under its own symbol */
+/* GameWork 0x5D8..0x5E3 under their own symbol: code that reaches flags5E0
+ * at +8 from D_00747A78 reads it through this view. */
+typedef struct GameFlagWords {
+    int flags5D8;               /* 0x5D8 */
+    char pad5DC[4];
+    unsigned int flags5E0;      /* 0x5E0 */
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 
 /* Bits of flags5D8 (D_00747A78). */
 #define GAMEFLAG_HOLD           0x08000000  /* set with the lock bits by SysFlags_saveAndFreeze, the sub screen, cutscenes and events */

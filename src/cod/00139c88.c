@@ -13,7 +13,12 @@ extern void cMc_DllRelease(cMc *self);
 extern void cTaskWork_exit(void *task);
 extern void func_002D5958(void *task, void *fn);
 extern void func_0030DA08(void);
-extern int D_00747A78;
+typedef struct GameFlagWords {   /* gameWork.h's view; this unit can't include gameWork.h */
+    int flags5D8;
+    char pad5DC[4];
+    unsigned int flags5E0;
+} GameFlagWords;
+extern GameFlagWords D_00747A78;
 extern void cCamera__calcRotation(cVec *out, void *self, void *a, void *b);
 extern void ScrollObj_advanceScroll(void *self);
 extern void StoreVecFromFieldB0_2B6160(cVec *dst, void *self);
@@ -81,7 +86,7 @@ void cCamera_stepState(char *s1)
     int arg;
     int (*fp)(int);
     long entry;
-    int sys = D_00747A78;
+    int sys = D_00747A78.flags5D8;
     if (sys < 0) return;
     if ((sys & SYS_NO_CAMERA) != 0) return;
     tbl = D_0041D970;

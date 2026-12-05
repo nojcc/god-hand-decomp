@@ -500,7 +500,7 @@ void func_001BF2F0(cObj *p)
         }
         break;
     case 1:
-        D_00747A78 = D_00747A78 & 0xFDFFFFFF;
+        D_00747A78.flags5D8 = D_00747A78.flags5D8 & 0xFDFFFFFF;
         *(char *)((char *)p + 0x2F4) = 0;
         *(char *)((char *)p + 0x2F5) = 0;
         *(int *)((char *)p + 0x600) = *(int *)((char *)p + 0x600) & -2;

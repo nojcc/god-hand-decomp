@@ -108,7 +108,7 @@ void ColiseumBattle_PlCtrlOff(ColiseumBattle *self, int off)
         KeyStop();
         flags = self->flags | COLISEUM_FLAG_CTRL_OFF;
     } else {
-        D_00747A78 = D_00747A78 & 0xFDFFFFFF;
+        D_00747A78.flags5D8 = D_00747A78.flags5D8 & 0xFDFFFFFF;
         flags = *(int *)&self->flags & ~COLISEUM_FLAG_CTRL_OFF; /* int pointee keeps this load after the D_00747A78 store */
     }
     self->flags = flags;

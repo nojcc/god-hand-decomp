@@ -31,7 +31,7 @@ int cScenario_startCamMotion(cScenario *self, int camData) {
     if (camData == 0) {
         return 0;
     }
-    D_00747A78 = D_00747A78 | 0x200000;
+    D_00747A78.flags5D8 = D_00747A78.flags5D8 | 0x200000;
     cCamManager_setMotCamera(&D_00463050, 0);
     s0 = D_00463050.motionCam;
     cMotCamera_setMotion(s0, camData, 0, 0, 0.0f, 0, 0);
@@ -45,7 +45,7 @@ __attribute__((section(".text.cScenario_resetCam")))
 /* Give the camera back to the player. */
 void cScenario_resetCam(cScenario *self) {
     cCamManager *s0;
-    D_00747A78 = D_00747A78 & 0xFFDFFFFF;
+    D_00747A78.flags5D8 = D_00747A78.flags5D8 & 0xFFDFFFFF;
     s0 = &D_00463050;
     if (s0) {
         cPlCamera_setCamUpdate(s0, 0);

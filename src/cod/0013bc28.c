@@ -29,7 +29,7 @@ extern void cModel_calcParts(cEmNear *self);
 /* Per-frame update unless the game is frozen: measure the distance to the player, update the AI, rebuild the parts, copy the position. */
 __attribute__((section(".text.cEmNear_updateNearPlayer")))
 void cEmNear_updateNearPlayer(cEmNear *self) {
-    if ((D_00747A78 & GAMEFLAG_FREEZE) == 0) {
+    if ((D_00747A78.flags5D8 & GAMEFLAG_FREEZE) == 0) {
         self->playerDistSq = capVu0MagnitudeSqXZ(Getplayer()->pos, self->base.pos);
         func_00279FF0(self);
         cModel_calcParts(self);

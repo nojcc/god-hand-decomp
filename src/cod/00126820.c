@@ -34,7 +34,7 @@ typedef struct cMessageWinKind {
 __attribute__((section(".text.cMessage_updateAll")))
 void cMessage_updateAll(cMessage *self) {
     cMessageWinKind *win;
-    if (D_00747A78 & MESS_LOCK) return;
+    if (D_00747A78.flags5D8 & MESS_LOCK) return;
     win = (cMessageWinKind *)self->head;
     while (win) {
         func_002B2438(&win->base);

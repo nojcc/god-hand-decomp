@@ -53,7 +53,7 @@ void func_001A4CF8(char *a0) {
     if (*(unsigned char *)(a0 + 0x763)) {
         cCamManager_setPlCamera(&D_00463050, 0);
         cScenario__endSoftEvent(D_003C2F84);
-        D_00747A78 &= 0xFFFEFFFF;
+        D_00747A78.flags5D8 &= 0xFFFEFFFF;
     }
 }
 

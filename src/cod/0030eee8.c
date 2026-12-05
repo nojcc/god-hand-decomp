@@ -65,7 +65,7 @@ void Move(void)
     func_001FFE10(D_00583EC0);
     cScenario_move(D_003C2F84);
     cCamManager_update(&D_00463050);
-    if (!(D_00747A78 & 0x20000))
+    if (!(D_00747A78.flags5D8 & 0x20000))
         ForwardListEntries_2C5470(D_00754C50);
     func_00307B28(D_00747B20);
     cMessage_updateAll(D_003C23A4);
