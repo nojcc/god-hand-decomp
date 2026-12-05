@@ -1,7 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cGameObj.h"
-#include "godhand/cVec.h"
 #include "godhand/sceVu0.h"
 #include "godhand/fpu.h"
 
@@ -15,9 +14,9 @@ int cCollisionSolidManage_pushSphereSphere(cCollisionSolidManage *self, cCollisi
                                            cCollisionSolidObj *a, cCollisionSolidManageUnit *ub,
                                            cCollisionSolidObj *b)
 {
-    cVec ca;
-    cVec cb;
-    cVec push;
+    cVec ca __attribute__((aligned(16)));   /* sqc2 writes ca; no byte effect */
+    cVec cb __attribute__((aligned(16)));   /* sqc2 writes cb; no byte effect */
+    cVec push __attribute__((aligned(16))); /* sceVu0 writes push with sqc2; no byte effect */
     cVec *q;                    /* cb.z is read through q: retail forms &cb with
                                  * addiu $v0, $sp, 0x10. Reading cb.z by name is
                                  * 3 instructions short (87 for 90). */

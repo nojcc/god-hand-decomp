@@ -228,8 +228,8 @@ int func_002BC0F8(void *a0, void *a1, float r0, float len0, void *b0, void *b1, 
  * along their local y axes, highA and highB long, with radii rA and rB. */
 int func_002BCF28(void *mtxA, float rA, float highA, void *mtxB, float rB, float highB);
 /* Nonzero when sphere a of unit ua touches sphere b of unit ub in the ground
- * plane, pushing ua's owner out by its share of the depth unless its
- * priority is 0. */
+ * plane, pushing ua's owner out by a share of the depth (ub's share at equal
+ * priority, all of it below ub's, none above) unless ua's priority is 0. */
 int cCollisionSolidManage_pushSphereSphere(cCollisionSolidManage *self, cCollisionSolidManageUnit *ua,
                                            cCollisionSolidObj *a, cCollisionSolidManageUnit *ub,
                                            cCollisionSolidObj *b);

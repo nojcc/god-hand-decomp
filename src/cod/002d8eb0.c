@@ -7,7 +7,9 @@
  * (which also clears areaIdPrev). When areaId equals areaIdPrev it returns
  * the cached entry areaIdx; otherwise it records areaId in areaIdPrev, finds
  * areaId in areaTbl and then in the slot, caches the entry's index in
- * areaIdx and returns it, or returns 0 if either search fails. */
+ * areaIdx and returns it, or returns 0 if either search fails. areaIdPrev
+ * is set before the search, so after a failed search the next call with the
+ * same areaId returns ent[areaIdx] from the last search that succeeded. */
 __attribute__((section(".text.cWorldLight_getAreaFog")))
 cWorldLightSlotEnt *cWorldLight_getAreaFog(cWorldLight *self)
 {

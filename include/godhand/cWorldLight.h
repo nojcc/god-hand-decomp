@@ -66,7 +66,7 @@ typedef struct cWorldLightOwner {
     unsigned char listNum;              /* 0x2B4 */
 } cWorldLightOwner;
 
-/* Table behind cWorldLight.unk16130: a count, then 0x50-byte entries. */
+/* Table behind cWorldLight.areaTbl and tbl: a count, then 0x50-byte entries. */
 typedef struct cWorldLightTblEnt {
     char unk00[2];
     unsigned char id;                   /* 0x02 */
@@ -82,12 +82,12 @@ typedef struct cWorldLightTbl {
 } cWorldLightTbl;
 
 /* A slot table: the count of entries, then one 0x10-byte entry per area: the
- * fog colour and range for that area, and the area id compared against
- * cWorldLight.areaId. The caller at 0x2D76DC reads color into fogColor and the
- * two floats into fogNear and fogFar. */
+ * fog colour and range for that area, and the area id, compared against the
+ * matching areaTbl entry's id. The caller (the jal at 0x2D76B8) moves fogNear, fogFar
+ * and fogColor 4% of the way toward the entry on each call. */
 typedef struct cWorldLightSlotEnt {
     unsigned char color[3];             /* 0x00 r, g, b */
-    char pad03;
+    char unk03;
     float fogNear;                      /* 0x04 */
     float fogFar;                       /* 0x08 */
     int id;                             /* 0x0C */
