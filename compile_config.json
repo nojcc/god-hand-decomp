@@ -3505,6 +3505,10 @@
       "compiler": "sn-2.95.3-136"
     },
     {
+      "path": "src/cod/cMovie.c",
+      "compiler": "sn-2.95.3-136"
+    },
+    {
       "path": "src/cod/cmovie_stop.c",
       "compiler": "sn-2.95.3-136"
     },
