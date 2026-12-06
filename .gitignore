@@ -192,7 +192,6 @@
 !scripts/verify_rel_splat_roundtrip.py
 !scripts/verify_splat_roundtrip.py
 !src/.gitkeep
-!src/cod/0013d7b0.c
 !src/cod/000000.c
 !src/cod/000293.c
 !src/cod/00100280.c
@@ -3404,6 +3403,7 @@
 !src/cod/00153808.c
 !src/cod/001a6098.c
 !src/cod/0013d698.c
+!src/cod/0013d7b0.c
 !src/cod/001810a0.c
 !src/cod/0019b4d0.c
 !src/cod/0028fe58.c
@@ -4725,7 +4725,6 @@
 !include/godhand/libm.h
 !include/godhand/IDPanelScreen.h
 !include/godhand/texWork.h
-!include/godhand/cSubScrShopMain.h
 !include/godhand/cObjGround.h
 !include/godhand/cShopPanel.h
 !include/godhand/cIDBaseFn.h

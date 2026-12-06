@@ -15810,6 +15810,11 @@
       "compiler": "sn-2.95.3-136"
     },
     {
+      "path": "src/cod/0013d7b0.c",
+      "compiler": "sn-2.95.3-136",
+      "as": "sn"
+    },
+    {
       "path": "src/cod/001810a0.c",
       "compiler": "sn-2.95.3-136"
     },
@@ -20961,11 +20966,6 @@
       "c_flags_add": [
         "-f=-fno-exceptions"
       ]
-    },
-    {
-      "path": "src/cod/0013d7b0.c",
-      "compiler": "sn-2.95.3-136",
-      "as": "sn"
     },
     {
       "path": "src/cod/00317ff0.c",
@@ -77488,6 +77488,13 @@
       "tu": "src/cod/0013d698.c"
     },
     {
+      "name": "func_0013D7B0",
+      "unit": "asm/cod/000000",
+      "vaddr": "0x0013D7B0",
+      "size": 740,
+      "tu": "src/cod/0013d7b0.c"
+    },
+    {
       "name": "cOmBase_tickModeTable",
       "unit": "asm/cod/000000",
       "vaddr": "0x00187FE8",
@@ -90023,13 +90030,6 @@
       "vaddr": "0x0012B618",
       "size": 780,
       "tu": "src/cod/0012b618.cc"
-    },
-    {
-      "name": "func_0013D7B0",
-      "unit": "asm/cod/000000",
-      "vaddr": "0x0013D7B0",
-      "size": 740,
-      "tu": "src/cod/0013d7b0.c"
     },
     {
       "name": "func_002BD828",
