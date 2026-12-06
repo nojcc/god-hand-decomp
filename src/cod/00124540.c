@@ -5,7 +5,6 @@
 #include "godhand/vu0.h"
 
 void func_00124C30(char *s1, int flag);
-struct cGameObj *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float range, float angle, void *skip, int arg4);
 
 /* Picks the enemy the player catches (held): kind selects the list of
  * ranges and angles tried in order; returns 1 and sets unk648 when one is
@@ -77,7 +76,9 @@ int func_00124540(void *arg0, int kind)
         nearest = cEmManage_GetTargetNear(&D_005864F0, &at, self->base.rot.y, 4.0f, 0.5235988f, 0, 0);
         self->held = nearest;
         VU0_LQC2_SQC2_MEM(4, &at, self->base.pos);
-        other = cEmManage_GetTargetNear(&D_005864F0, &at, self->base.rot.y, 5.5f, 3.1415927f, nearest, 0);
+        /* upcast: cGameObj derives from cObj; skip takes the base. */
+        other = cEmManage_GetTargetNear(&D_005864F0, &at, self->base.rot.y, 5.5f, 3.1415927f,
+                                        (struct cObj *)nearest, 0);
         if (other != 0)
             self->held = other;
         break;
