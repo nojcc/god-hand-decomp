@@ -32,7 +32,8 @@ void func_00145810(cIDBaseScreen *self)
             self->cur = 0;
     }
     if (self->unk2A4 > 1.0f) {
-        self->tbl[0][0]->posX = (self->rowX[4] - self->rowX[0]) * (1.0f - self->scale) + self->rowX[0];
+        self->tbl[0][0]->posX =
+            (self->rowX[4] - self->rowX[0]) * (1.0f - self->scale) + self->rowX[0];
         self->tbl[0][0]->sclX = D_0041E880[0] * self->scale;
         self->tbl[0][0]->sclY = D_0041E880[0] * self->scale;
         n = self->cur - 1;
@@ -49,10 +50,13 @@ void func_00145810(cIDBaseScreen *self)
     self->tbl[4][0]->sclY = D_0041E880[3] * (1.0f - self->scale);
     for (i = 0; i < SCR_ROW_NUM; i++) {
         if (i != 0 && i != 4 && self->unk2A4 > 1.0f) {
-            self->tbl[i][0]->posX = (self->rowX[i - 1] - self->rowX[i]) * (1.0f - self->scale) + self->rowX[i];
+            self->tbl[i][0]->posX =
+                (self->rowX[i - 1] - self->rowX[i]) * (1.0f - self->scale) + self->rowX[i];
             self->tbl[i][0]->posY = self->rowY[i - 1] + self->unk2A4;
-            self->tbl[i][0]->sclX = (D_0041E880[i - 1] - D_0041E880[i]) * (1.0f - self->scale) + D_0041E880[i];
-            self->tbl[i][0]->sclY = (D_0041E880[i - 1] - D_0041E880[i]) * (1.0f - self->scale) + D_0041E880[i];
+            self->tbl[i][0]->sclX =
+                (D_0041E880[i - 1] - D_0041E880[i]) * (1.0f - self->scale) + D_0041E880[i];
+            self->tbl[i][0]->sclY =
+                (D_0041E880[i - 1] - D_0041E880[i]) * (1.0f - self->scale) + D_0041E880[i];
         } else if (i != 0 && i != 4) {
             self->tbl[i][0]->posX = self->rowX[i];
             self->tbl[i][0]->posY = self->rowY[i];
@@ -61,17 +65,21 @@ void func_00145810(cIDBaseScreen *self)
         }
         self->tbl[i][1]->tex = self->tex[n];
         if (self->attr[n] & SCR_ATTR_DIM)
-            self->tbl[i][1]->colorBase.word = (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x303030;
+            self->tbl[i][1]->colorBase.word =
+                (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x303030;
         else
-            self->tbl[i][1]->colorBase.word = (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x808080;
+            self->tbl[i][1]->colorBase.word =
+                (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x808080;
         self->tbl[i][4]->seed = self->item2[n];
         scrolling = 0;
         if (self->unk2A4 > 1.0f)
             scrolling = 1;
         if (i == scrolling + 1)
-            self->tbl[i][0]->colorBase.word = (self->tbl[i][0]->colorBase.word & 0xFFFFFF) | 0x80000000;
+            self->tbl[i][0]->colorBase.word =
+                (self->tbl[i][0]->colorBase.word & 0xFFFFFF) | 0x80000000;
         else
-            self->tbl[i][0]->colorBase.word = (self->tbl[i][0]->colorBase.word & 0xFFFFFF) | 0x50000000;
+            self->tbl[i][0]->colorBase.word =
+                (self->tbl[i][0]->colorBase.word & 0xFFFFFF) | 0x50000000;
         self->tbl[i][1]->f70[0] = D_0041E840[0][0];
         self->tbl[i][1]->f70[1] = D_0041E840[0][1];
         self->tbl[i][1]->f70[2] = D_0041E840[0][2];
@@ -113,9 +121,11 @@ void func_00145810(cIDBaseScreen *self)
                     self->tbl[i][0]->sclY = D_0041E880[i];
                     self->tbl[i][1]->tex = self->tex[n];
                     if (self->attr[n] & SCR_ATTR_DIM)
-                        self->tbl[i][1]->colorBase.word = (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x303030;
+                        self->tbl[i][1]->colorBase.word =
+                            (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x303030;
                     else
-                        self->tbl[i][1]->colorBase.word = (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x808080;
+                        self->tbl[i][1]->colorBase.word =
+                            (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x808080;
                     self->tbl[i][4]->seed = self->item2[n];
                     self->tbl[i][1]->f70[0] = D_0041E840[0][0];
                     self->tbl[i][1]->f70[1] = D_0041E840[0][1];

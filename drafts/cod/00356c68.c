@@ -1,8 +1,7 @@
 /* NON_MATCHING SFMPVP_SearchPsc (cygnus-2.96): the last end-code-skip test comes out as bnel
- * where retail has bnez with the s0 restore in the delay slot; no condition shape or approved flag changes the reorg
- * choice.
-* Scans a video chunk for MPEG start codes (carried-over tail, then MPV_SearchDelim) and signals end of stream
- * on a sequence end code. */
+ * where retail has bnez with the s0 restore in the delay slot; no condition shape or approved flag
+ * changes the reorg choice. Scans a video chunk for MPEG start codes (carried-over tail, then
+ * MPV_SearchDelim) and signals end of stream on a sequence end code. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

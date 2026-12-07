@@ -1,4 +1,6 @@
-/* sn-2.95.3-136. Differs from retail: retail takes the address of the subtraction temporary (sp+0x30) before the VU0 block and loads it back through that register; CVEC_SET_SUB addresses it from sp, so nine instructions in the vector block differ. */
+/* sn-2.95.3-136. Differs from retail: retail takes the address of the subtraction temporary
+ * (sp+0x30) before the VU0 block and loads it back through that register; CVEC_SET_SUB addresses it
+ * from sp, so nine instructions in the vector block differ. */
 #ifdef NON_MATCHING
 #include "godhand/cOmBase.h"
 #include "godhand/cOmSub.h"
@@ -17,7 +19,8 @@ typedef struct cOmSlider {
     unsigned char moving;               /* 0x765 1 while it slides */
 } cOmSlider;
 
-extern void cOmSub_initMove1_pos(cOmSub *mv, void *obj, int ent, int frames, cVec *pos, float f12, float f13);
+extern void cOmSub_initMove1_pos(cOmSub *mv, void *obj, int ent, int frames, cVec *pos, float f12,
+                                 float f13);
 extern int cOmSub_move(cOmSub *mv);
 
 /* Slides the object 0.7 along its local -x axis once, with a sound, then marks it done. */

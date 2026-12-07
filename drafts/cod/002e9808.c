@@ -1,5 +1,6 @@
-/* NON_MATCHING func_002E9808 (sn-2.95.3-136): matches only through a (void)self; read; without it the body is 1 instruction long (186 for 185).
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002e9808.c", "compiler": "sn-2.95.3-136", "as": "sn"}. */
+/* NON_MATCHING func_002E9808 (sn-2.95.3-136): matches only through a (void)self; read; without it
+ * the body is 1 instruction long (186 for 185). Moved back from src/cod on 2026-12-04 (review of
+ * work); config was {"path": "src/cod/002e9808.c", "compiler": "sn-2.95.3-136", "as": "sn"}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -72,7 +73,8 @@ void func_002E9808(void *self, int list, int pos, int mode)
     q[0] = 0x4400000000000001UL;
     q[1] = 0x5510UL;
     q[2] = 6UL;
-    q[3] = (unsigned long)r | ((unsigned long)g << 8) | ((unsigned long)b << 16) | 0x3F80000000000000UL;
+    q[3] = (unsigned long)r | ((unsigned long)g << 8) | ((unsigned long)b << 16) |
+           0x3F80000000000000UL;
     q[4] = ((unsigned long)((0x800 - D_003C118C / 2) << 4) << 16) |
            (unsigned long)((0x800 - D_003C1180 / 2) << 4) | 0xFFFF00000000UL;
     q[5] = ((unsigned long)((0x880 - D_003C118C / 2) << 4) << 16) |

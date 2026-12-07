@@ -15,8 +15,8 @@ extern float sqrtf(float x);
 extern float capVu0LengthSq(void *a0);
 extern int ChkLine(void *a0, void *a1, void *a2, int a3, int a4, int a5, void *a6,
                    int a7, int a8, int a9, int a10, int a11, int a12);
-extern int func_0012ED60(void *db, void *from, void *to, void *hit, int a4, int a5, int a6, void *out,
-                         int max, void *count, int a10, int a11, int a12, int a13);
+extern int func_0012ED60(void *db, void *from, void *to, void *hit, int a4, int a5, int a6,
+                         void *out, int max, void *count, int a10, int a11, int a12, int a13);
 extern char D_005CAE50[];
 
 /* Length of v. */

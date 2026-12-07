@@ -1,4 +1,7 @@
-/* NON_MATCHING func_00271518 (sn-2.95.3-136): stack layout and the first enemy number switch differ. Retail keeps the matrix and both child count stores at sp+0 in a 0xC0 frame with three saved registers; ours gives them separate slots (0xE0, four saved). Retail tests 0x264 first and then 0x260 or 0x265 as single values; ours groups 0x264..0x265 as a range. */
+/* NON_MATCHING func_00271518 (sn-2.95.3-136): stack layout and the first enemy number switch
+ * differ. Retail keeps the matrix and both child count stores at sp+0 in a 0xC0 frame with three
+ * saved registers; ours gives them separate slots (0xE0, four saved). Retail tests 0x264 first and
+ * then 0x260 or 0x265 as single values; ours groups 0x264..0x265 as a range. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 #include "godhand/vu0.h"
@@ -16,9 +19,10 @@ extern float capVu0Atan2(float x, float z);
 /* cOmBase.h does not name 0x20 of the hit record yet: where the hit landed. */
 #define TAKE_HITPOS(take) ((cVec *)((char *)(take) + 0x20))
 
-/* Pick the point the enemy aims its grab at: where the last hit landed, moved out in front of the enemy with
- * some jitter (a smaller jitter in place for enemies 0x260, 0x264, 0x265 and 0x26A), or its child 4 when
- * nothing hit it. Throws (hit kinds 0x21 and 0x2B) aim at the player's child 20 instead. */
+/* Pick the point the enemy aims its grab at: where the last hit landed, moved out in front of the
+ * enemy with some jitter (a smaller jitter in place for enemies 0x260, 0x264, 0x265 and 0x26A), or
+ * its child 4 when nothing hit it. Throws (hit kinds 0x21 and 0x2B) aim at the player's child 20
+ * instead. */
 __attribute__((section(".text.func_00271518")))
 void func_00271518(cEm00 *self, cVec *out)
 {
@@ -74,7 +78,8 @@ void func_00271518(cEm00 *self, cVec *out)
         }
         }
     }
-    if (((cDamageTake *)self->unk698)->kind == 0x21 || ((cDamageTake *)self->unk698)->kind == 0x2B) {
+    if (((cDamageTake *)self->unk698)->kind == 0x21 ||
+        ((cDamageTake *)self->unk698)->kind == 0x2B) {
         char frame[16]; /* cOmBase_childAt stores the child count here, a dead store retail keeps */
 
         cVec_copy3(out, cOmBase_childAt((cOmBase *)player, (int *)frame, 20)->pos);

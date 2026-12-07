@@ -1,4 +1,9 @@
-/* sn-2.95.3-136 (C++ unit, -fno-exceptions, fp_hazard_rules fdiv). NON_MATCHING func_001501D0: same length as retail, 49 instructions off. self and parent swap registers (retail s2/s1), and the else arm calls through mtx where retail keeps self->mtx in s0 and copies it to s3. Calling through self->mtx gives retail's s0/s3 split but 123 words: fdiv pads the second div.s with two nops where retail has one (its operand load sits in the first slot). parent read through self in each arm: 100 off; parent declared in the else block: 109 off. */
+/* sn-2.95.3-136 (C++ unit, -fno-exceptions, fp_hazard_rules fdiv). NON_MATCHING func_001501D0: same
+ * length as retail, 49 instructions off. self and parent swap registers (retail s2/s1), and the
+ * else arm calls through mtx where retail keeps self->mtx in s0 and copies it to s3. Calling
+ * through self->mtx gives retail's s0/s3 split but 123 words: fdiv pads the second div.s with two
+ * nops where retail has one (its operand load sits in the first slot). parent read through self in
+ * each arm: 100 off; parent declared in the else block: 109 off. */
 extern "C" {
 
 #include "include_asm.h"

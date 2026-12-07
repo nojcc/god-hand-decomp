@@ -1,4 +1,5 @@
-/* NON_MATCHING pl2enc_Create: cygnus-2.96: prologue param-copy order plus 3 beql (retail) vs beq with the same delay insn */
+/* NON_MATCHING pl2enc_Create: cygnus-2.96: prologue param-copy order plus 3 beql (retail) vs beq
+ * with the same delay insn */
 #include "include_asm.h"
 #include "godhand/criStm.h"
 

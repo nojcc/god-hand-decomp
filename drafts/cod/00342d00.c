@@ -1,4 +1,5 @@
-/* NON_MATCHING mwsfcre_CalcWorkFrmBuf: cygnus-2.96: all register numbering in the size arithmetic; retail keeps an extra mb copy before the <<10 */
+/* NON_MATCHING mwsfcre_CalcWorkFrmBuf: cygnus-2.96: all register numbering in the size arithmetic;
+ * retail keeps an extra mb copy before the <<10 */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

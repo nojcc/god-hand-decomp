@@ -46,9 +46,8 @@ typedef struct GpSpritePkt {
 /* Queue a sprite from the corners v[0] and v[1] in the packed colour color,
  * with cfg's texel rectangle and alpha settings when given; returns the
  * packet, or 0 when the packet buffer is full. tex is not read. */
-__attribute__((section(".text.func_0015DB30")))
-GpSpritePkt *func_0015DB30(cScrVtx *v, unsigned int color, void *tex, cScrTexCfg *cfg, int kind, int prio)
-{
+__attribute__((section(".text.func_0015DB30"))) GpSpritePkt *
+func_0015DB30(cScrVtx *v, unsigned int color, void *tex, cScrTexCfg *cfg, int kind, int prio) {
     GpSpritePkt *pkt;
     sceVu0IVECTOR xy[2];
     union { float f; unsigned int i; } q;
@@ -74,14 +73,16 @@ GpSpritePkt *func_0015DB30(cScrVtx *v, unsigned int color, void *tex, cScrTexCfg
     pkt->primTag[0] = 0x100B400000008005;
     pkt->primTag[1] = 0xE;
     q.f = 1.0f;
-    pkt->rgbaq.data = (unsigned long)(color & 0xFF) | (unsigned long)((color >> 8) & 0xFF) << 8
-                    | (unsigned long)((color >> 16) & 0xFF) << 16 | (unsigned long)((color >> 24) & 0xFF) << 24
-                    | (unsigned long)q.i << 32;
+    pkt->rgbaq.data = (unsigned long)(color & 0xFF) | (unsigned long)((color >> 8) & 0xFF) << 8 |
+                      (unsigned long)((color >> 16) & 0xFF) << 16 |
+                      (unsigned long)((color >> 24) & 0xFF) << 24 | (unsigned long)q.i << 32;
     pkt->xyz0.addr = 0xD;
-    pkt->xyz0.data = xy[0][0] | (unsigned long)xy[0][1] << 16 | (unsigned long)(xy[0][2] >> 4) << 32;
+    pkt->xyz0.data =
+        xy[0][0] | (unsigned long)xy[0][1] << 16 | (unsigned long)(xy[0][2] >> 4) << 32;
     pkt->xyz1.addr = 5;
     pkt->st1.t = 1.0f;
-    pkt->xyz1.data = xy[1][0] | (unsigned long)xy[1][1] << 16 | (unsigned long)(xy[1][2] >> 4) << 32;
+    pkt->xyz1.data =
+        xy[1][0] | (unsigned long)xy[1][1] << 16 | (unsigned long)(xy[1][2] >> 4) << 32;
     pkt->st1.addr = 2;
     pkt->endTag = 0x70000000;
     pkt->endVifFlush = 0x11000000;

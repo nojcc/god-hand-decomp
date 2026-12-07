@@ -20,9 +20,9 @@ extern void func_001490B0(cModelNode *node, cMeshData **data, void *box);
 /* Set the node up like func_001485A0, but give it a packet buffer of its own
  * from `heap` (the default arena when 0), freeing the old one. Returns 0 when
  * the buffer can't be allocated. */
-__attribute__((section(".text.func_00148420")))
-int func_00148420(cModelNode *node, cMeshData *data, int b, int flags, int n, void *box, HeapArena *heap)
-{
+__attribute__((section(".text.func_00148420"))) int func_00148420(cModelNode *node, cMeshData *data,
+                                                                  int b, int flags, int n,
+                                                                  void *box, HeapArena *heap) {
     int big;
     unsigned short num;
 

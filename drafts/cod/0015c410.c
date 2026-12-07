@@ -130,9 +130,9 @@ GpStripPkt *func_0015C410(cVec *verts, float *s, float *t, unsigned int n, unsig
     pkt->primTag[0] = (size / 16 | 0x8001) | 0x102AC00000000000;
     pkt->primTag[1] = 0xE;
     q.f = 1.0f;
-    pkt->rgbaq.data = (unsigned long)(color & 0xFF) | (unsigned long)((color >> 8) & 0xFF) << 8
-                    | (unsigned long)((color >> 16) & 0xFF) << 16 | (unsigned long)((color >> 24) & 0xFF) << 24
-                    | (unsigned long)q.i << 32;
+    pkt->rgbaq.data = (unsigned long)(color & 0xFF) | (unsigned long)((color >> 8) & 0xFF) << 8 |
+                      (unsigned long)((color >> 16) & 0xFF) << 16 |
+                      (unsigned long)((color >> 24) & 0xFF) << 24 | (unsigned long)q.i << 32;
     pkt->rgbaq.addr = 1;
     /* retail takes the depth from xy before any vertex is projected into it */
     depth = ((0x400 - (xy[2] >> 8)) & 0xFFF) + 0x32;
@@ -149,10 +149,12 @@ GpStripPkt *func_0015C410(cVec *verts, float *s, float *t, unsigned int n, unsig
             xy[1] += D_00586B80 * 16;
         }
         if (i != 0) {
-            vtx[i].xyz.data = xy[0] | (unsigned long)xy[1] << 16 | (unsigned long)(xy[2] >> 4) << 32;
+            vtx[i].xyz.data =
+                xy[0] | (unsigned long)xy[1] << 16 | (unsigned long)(xy[2] >> 4) << 32;
             vtx[i].xyz.addr = 5;
         } else {
-            vtx[i].xyz.data = xy[0] | (unsigned long)xy[1] << 16 | (unsigned long)(xy[2] >> 4) << 32;
+            vtx[i].xyz.data =
+                xy[0] | (unsigned long)xy[1] << 16 | (unsigned long)(xy[2] >> 4) << 32;
             vtx[i].xyz.addr = 0xD;
         }
         vtx[i].st.s = s[i];

@@ -1,4 +1,5 @@
-/* Register allocation and loop match; the scheduler pulls the loop-invariant ori's and an a0 reload ahead of the first call where retail leaves them after it. */
+/* Register allocation and loop match; the scheduler pulls the loop-invariant ori's and an a0 reload
+ * ahead of the first call where retail leaves them after it. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

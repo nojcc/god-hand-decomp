@@ -1,6 +1,9 @@
-/* NON_MATCHING func_002BF420 (sn-2.95.3-136): 2 differing: retail loads the 4 for keep into the beqz delay slot before the 1 for the byte at 0xC. The permuter only closes it by holding 4 in a variable, which the rules forbid. */
-/* sn-2.95.3-136: func_002BF420, reset a scenario cursor unless the system word after D_00747A84 is negative:
- * keep 4 with the byte at 0xC set when bit 6 of the game flags is on, otherwise keep 5. */
+/* NON_MATCHING func_002BF420 (sn-2.95.3-136): 2 differing: retail loads the 4 for keep into the
+ * beqz delay slot before the 1 for the byte at 0xC. The permuter only closes it by holding 4 in a
+ * variable, which the rules forbid. */
+/* sn-2.95.3-136: func_002BF420, reset a scenario cursor unless the system word after D_00747A84 is
+ * negative: keep 4 with the byte at 0xC set when bit 6 of the game flags is on, otherwise keep 5.
+ */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

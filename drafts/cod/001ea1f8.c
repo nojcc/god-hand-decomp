@@ -1,4 +1,6 @@
-/* NON_MATCHING: 392 of 398 words. In case 0 the dog pointer is set before the two vector addresses instead of after them, and two null checks jump past the next check on the same object, where retail reloads it and tests again. */
+/* NON_MATCHING: 392 of 398 words. In case 0 the dog pointer is set before the two vector addresses
+ * instead of after them, and two null checks jump past the next check on the same object, where
+ * retail reloads it and tests again. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 #include "godhand/DogRace.h"
@@ -20,7 +22,8 @@ static __inline__ GameWork *GameSys_work(GameSys *sys)
 }
 
 #ifdef NON_MATCHING
-/* The bet step: fade in on the five dogs, pick one, stake gold in DOGRACE_BET_STEP, then fade out to the race (or back). */
+/* The bet step: fade in on the five dogs, pick one, stake gold in DOGRACE_BET_STEP, then fade out
+ * to the race (or back). */
 __attribute__((section(".text.func_001EA1F8")))
 void func_001EA1F8(DogRace *self)
 {

@@ -1,4 +1,5 @@
-/* NON_MATCHING func_003B7400 (ee-2.9-991111): retail stores $gp into the alarm record (sw $gp,0x2C). */
+/* NON_MATCHING func_003B7400 (ee-2.9-991111): retail stores $gp into the alarm record (sw
+ * $gp,0x2C). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

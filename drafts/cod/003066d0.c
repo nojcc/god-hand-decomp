@@ -1,5 +1,8 @@
-/* NON_MATCHING func_003066D0: for each of n entities (stride 0x2F0) owned by o (or unowned when o is null), resolve the target object, build a handler with func_00300458, initialise it with func_00303A30 and run its virtual check; destroy it and return 0 on failure.
-* Retail compares the counter against a lui/ori 0xFFFFFFFF sentinel and advances e in the continue delay slots; unsigned n instead eliminates the counter (83). */
+/* NON_MATCHING func_003066D0: for each of n entities (stride 0x2F0) owned by o (or unowned when o
+ * is null), resolve the target object, build a handler with func_00300458, initialise it with
+ * func_00303A30 and run its virtual check; destroy it and return 0 on failure. Retail compares the
+ * counter against a lui/ori 0xFFFFFFFF sentinel and advances e in the continue delay slots;
+ * unsigned n instead eliminates the counter (83). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -40,11 +43,12 @@ typedef struct {
 
 extern void *cEvent_getObjPtrByPackedId(int id);
 extern Handler *func_00300458(int kind);
-extern int func_00303A30(Handler *h, HandlerEnt *e, void *obj, int a3, HandlerOwner *o, int t1, int t2, unsigned short t3);
+extern int func_00303A30(Handler *h, HandlerEnt *e, void *obj, int a3, HandlerOwner *o, int t1,
+                         int t2, unsigned short t3);
 extern void func_003005D8(Handler *h);
 
-int func_003066D0(int n, HandlerEnt *e, void *def, int a3, HandlerOwner *o, int t1, int t2, unsigned short t3)
-{
+int func_003066D0(int n, HandlerEnt *e, void *def, int a3, HandlerOwner *o, int t1, int t2,
+                  unsigned short t3) {
     void *obj;
     Handler *h;
 

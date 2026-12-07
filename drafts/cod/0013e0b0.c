@@ -4,8 +4,8 @@
 
 #ifdef NON_MATCHING
 /* func_0013E0B0, steps the eight sub-objects that have a running timer: collects their eleven ID
- * works, finds the timer's segment in the D_0041E010 key table and adds that segment's slope of the D_0041DFF8
- * curve to work 0's value at 0x3C, then moves the sub-object and advances its timer. */
+ * works, finds the timer's segment in the D_0041E010 key table and adds that segment's slope of the
+ * D_0041DFF8 curve to work 0's value at 0x3C, then moves the sub-object and advances its timer. */
 typedef struct IdSub {
     char pad[0x50];
 } IdSub;
@@ -42,7 +42,8 @@ void func_0013E0B0(IdOwner *o)
             if (o->timer[i] < D_0041E010[j])
                 break;
         }
-        w->value += (D_0041DFF8[j + 1] - D_0041DFF8[j]) / (float)(D_0041E010[j + 1] - D_0041E010[j]);
+        w->value +=
+            (D_0041DFF8[j + 1] - D_0041DFF8[j]) / (float)(D_0041E010[j + 1] - D_0041E010[j]);
         cIDBase_move((cIDBaseObj *)&o->sub[i]);
         o->timer[i]++;
     }

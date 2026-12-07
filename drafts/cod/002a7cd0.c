@@ -17,7 +17,8 @@
 
 /* The sort helpers, as their definitions declare them (001212d0.c types the
  * entries with a private copy of cGameObjSortEnt). */
-void func_002A8EF0(cGameObjSortEnt *first, cGameObjSortEnt *last, cGameObjSortEnt *dummy, int depth, void *comp);
+void func_002A8EF0(cGameObjSortEnt *first, cGameObjSortEnt *last, cGameObjSortEnt *dummy, int depth,
+                   void *comp);
 void cGameObjSortEnt_finalInsertionSort(cGameObjSortEnt *first, cGameObjSortEnt *last, void *tag);
 
 /* std::sort over [first, last): the introsort loop, then the final insertion sort. */
@@ -77,7 +78,8 @@ PathLinePt *func_002A7CD0(cVec *pos, int check)
     nearSort(near, near + 8);
     if (check != 0) {
         for (i = 0; i < 4; i++) {
-            if (near[i].id != 0 && ChkLine(pos, (void *)near[i].id, 0, 0, 7, 0x60, 0, 0, 0, 0, 0, 0, 1) != 0) {
+            if (near[i].id != 0 &&
+                ChkLine(pos, (void *)near[i].id, 0, 0, 7, 0x60, 0, 0, 0, 0, 0, 0, 1) != 0) {
                 near[i].id = 0;
             }
         }
@@ -90,7 +92,8 @@ PathLinePt *func_002A7CD0(cVec *pos, int check)
     }
     if (found == 0) {
         for (i = 4; i < 8; i++) {
-            if (near[i].id != 0 && ChkLine(pos, (void *)near[i].id, 0, 0, 7, 0x60, 0, 0, 0, 0, 0, 0, 1) != 0) {
+            if (near[i].id != 0 &&
+                ChkLine(pos, (void *)near[i].id, 0, 0, 7, 0x60, 0, 0, 0, 0, 0, 0, 1) != 0) {
                 near[i].id = 0;
             }
         }

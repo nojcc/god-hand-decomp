@@ -1,5 +1,8 @@
-/* NON_MATCHING func_003781F8, func_00378398 (sn-2.95.3-136): both match only through backward gotos (`goto exact;` and `goto done;` jumping back to shared exits), which are banned. The structured returns tried so far are 50+ words off; issue #15 asks for a re-test with plain `(int)f`.
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/003781f8.c", "compiler": "sn-2.95.3-136", "fp_hazard_rules": "mtc1"}. */
+/* NON_MATCHING func_003781F8, func_00378398 (sn-2.95.3-136): both match only through backward gotos
+ * (`goto exact;` and `goto done;` jumping back to shared exits), which are banned. The structured
+ * returns tried so far are 50+ words off; issue #15 asks for a re-test with plain `(int)f`. Moved
+ * back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/003781f8.c",
+ * "compiler": "sn-2.95.3-136", "fp_hazard_rules": "mtc1"}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -23,7 +26,8 @@ int func_003781F8(short x, SndCurveRef *ref, unsigned short *out)
         *out = 0;
         return -1;
     }
-    /* Pointer form (D_0076DF10 + ref->bank)->tbl matches retail $v0/$v1; D_0076DF10[ref->bank].tbl swaps them (4 insns). */
+    /* Pointer form (D_0076DF10 + ref->bank)->tbl matches retail $v0/$v1; D_0076DF10[ref->bank].tbl
+     * swaps them (4 insns). */
     hdr = (SndCurveHdr *)(D_0076DF10 + ref->bank)->tbl;
     rec = (SndCurveRec *)((char *)hdr + hdr->recOfs) + ref->rec;
     if (SdeSystemOutModeGet() == SNDCURVE_MODE_STEREO) {
@@ -54,7 +58,8 @@ int func_003781F8(short x, SndCurveRef *ref, unsigned short *out)
         *out = 0;
         return -1;
     }
-exact: /* shared exit with loop exact-hit and x >= last point; structured return differs by 50+ words */
+exact: /* shared exit with loop exact-hit and x >= last point; structured return differs by 50+
+          words */
     *out = pt->y;
 done: /* shared return 0 with interpolated hit; structured return differs by 50+ words */
     return 0;
@@ -75,7 +80,8 @@ int func_00378398(short x, SndCurveRef *ref, unsigned short *out)
         *out = 0;
         return -1;
     }
-    /* Pointer form (D_0076DF10 + ref->bank)->tbl matches retail $v0/$v1; D_0076DF10[ref->bank].tbl swaps them (4 insns). */
+    /* Pointer form (D_0076DF10 + ref->bank)->tbl matches retail $v0/$v1; D_0076DF10[ref->bank].tbl
+     * swaps them (4 insns). */
     hdr = (SndCurveHdr *)(D_0076DF10 + ref->bank)->tbl;
     rec = (SndCurveRec *)((char *)hdr + hdr->recOfs) + ref->rec;
     if (SdeSystemOutModeGet() == SNDCURVE_MODE_STEREO) {
@@ -106,7 +112,8 @@ int func_00378398(short x, SndCurveRef *ref, unsigned short *out)
         *out = 0;
         return -1;
     }
-exact: /* shared exit with loop exact-hit and x >= last point; structured return differs by 50+ words */
+exact: /* shared exit with loop exact-hit and x >= last point; structured return differs by 50+
+          words */
     *out = pt->y;
 done: /* shared return 0 with interpolated hit; structured return differs by 50+ words */
     return 0;

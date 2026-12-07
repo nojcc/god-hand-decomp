@@ -1,7 +1,9 @@
-/* NON_MATCHING func_001F7680 (sn-2.95.3-136, extern_jtbl D_0042C260): 57 vs 70 words. Retail keeps the view record address at 0x1380 in a register instead of folding it into the field offsets, and reloads the game object pointer in every case. */
-/* sn-2.95.3-136: func_001F7680, set the game object's view for a request: flag the view record at 0x1380,
- * set the mode byte at 0x1415 and the view's pair at 0x13A0/0x13A4 from the request kind (200/330, or
- * 230/290 for kinds 16-18), and store the request id + 0x3011 at 0x1464. */
+/* NON_MATCHING func_001F7680 (sn-2.95.3-136, extern_jtbl D_0042C260): 57 vs 70 words. Retail keeps
+ * the view record address at 0x1380 in a register instead of folding it into the field offsets, and
+ * reloads the game object pointer in every case. */
+/* sn-2.95.3-136: func_001F7680, set the game object's view for a request: flag the view record at
+ * 0x1380, set the mode byte at 0x1415 and the view's pair at 0x13A0/0x13A4 from the request kind
+ * (200/330, or 230/290 for kinds 16-18), and store the request id + 0x3011 at 0x1464. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

@@ -11,9 +11,9 @@ extern unsigned int D_007476B0;
 extern char D_00754C80[];
 extern void func_0031A650(void *queue, int kind, int id, void *start, void *end);
 
-__attribute__((section(".text.func_00150F68")))
-int func_00150F68(char *buf, int src, int psm, int dbp, int dbw, int width, int height, int mode, int kind)
-{
+__attribute__((section(".text.func_00150F68"))) int func_00150F68(char *buf, int src, int psm,
+                                                                  int dbp, int dbw, int width,
+                                                                  int height, int mode, int kind) {
     int n;
     char *p;
     int bpr;

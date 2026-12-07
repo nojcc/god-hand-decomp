@@ -1,6 +1,6 @@
 /* NON_MATCHING func_001EB7B8 (sn-2.95.3-136):
- * 10 instructions differ, all in the prologue: retail computes &pos (sp + 0x10) into s0 among the register
- * saves, before the zero-and-subtract block; this build computes it after that block. */
+ * 10 instructions differ, all in the prologue: retail computes &pos (sp + 0x10) into s0 among the
+ * register saves, before the zero-and-subtract block; this build computes it after that block. */
 #include "include_asm.h"
 #include "godhand/cOmBase.h"
 #include "godhand/vu0.h"
@@ -47,7 +47,8 @@ static inline void CasinoSlot_getPos(CasinoSlot *slot, cVec *pos)
     }
 }
 
-/* Ease the scene camera's depth toward the object in the first slot, keeping the trailing depth behind it. */
+/* Ease the scene camera's depth toward the object in the first slot, keeping the trailing depth
+ * behind it. */
 __attribute__((section(".text.func_001EB7B8")))
 void func_001EB7B8(CasinoScene *self)
 {

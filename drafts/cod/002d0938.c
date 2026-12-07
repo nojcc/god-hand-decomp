@@ -1,5 +1,7 @@
 /* NON_MATCHING cSnd_BgmControl: per-frame BGM node update.
-* Everything matches except one nop: retail's assembler short-loop-padded the call-free found-loop (beqz / addiu / lw / nop / bnel) even though its body holds the exit beqz; ee-as only pads single-block loops, and no C form changes that instruction sequence. */
+ * Everything matches except one nop: retail's assembler short-loop-padded the call-free found-loop
+ * (beqz / addiu / lw / nop / bnel) even though its body holds the exit beqz; ee-as only pads
+ * single-block loops, and no C form changes that instruction sequence. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

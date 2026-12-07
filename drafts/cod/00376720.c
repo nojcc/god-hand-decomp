@@ -1,6 +1,8 @@
-/* NON_MATCHING ssqCtlTrkControl (sn-2.95.3-136): same size, 19 insns: this for-loop hoists i-- to the top and schedules ori/args ahead of the timer test.
+/* NON_MATCHING ssqCtlTrkControl (sn-2.95.3-136): same size, 19 insns: this for-loop hoists i-- to
+the top and schedules ori/args ahead of the timer test.
 * The m2c goto form (f preloaded, 'if (--i >= 0) { f = e[0]
-goto loop; }') reproduces the whole body exactly but inverts the loop exit (bltzl + fallthrough instead of bgezl back-edge), drops the pre-label nop and reorders the prologue saves. */
+goto loop; }') reproduces the whole body exactly but inverts the loop exit (bltzl + fallthrough
+instead of bgezl back-edge), drops the pre-label nop and reorders the prologue saves. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

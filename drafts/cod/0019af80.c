@@ -1,8 +1,8 @@
 /* NON_MATCHING func_0019AF80 (sn-2.95.3-136): setup and part flagging match; retail keeps
- * the outer range loop un-strength-reduced (j*2 recomputed, t1 = table, t3 = table + 1) and enters the inner loop at a
- * bottom test, while this source gets a pointer-walked outer loop and a rotated inner one.
-* Damage-take volume, mesh
- * layers, then flags parts in the D_004258D8 (start, count) ranges 2 and 3 with 0x8 and 0x10. */
+ * the outer range loop un-strength-reduced (j*2 recomputed, t1 = table, t3 = table + 1) and enters
+ * the inner loop at a bottom test, while this source gets a pointer-walked outer loop and a rotated
+ * inner one. Damage-take volume, mesh layers, then flags parts in the D_004258D8 (start, count)
+ * ranges 2 and 3 with 0x8 and 0x10. */
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageUnit.h"
 #include "include_asm.h"
@@ -47,7 +47,8 @@ int func_0019AF80(char *p)
         f[13] = 0.0f;
         f[14] = 0.0f;
         nv[3] = 1.0f;
-        func_001FD9D8((cDamageUnit *)slot, (const struct cMatrix *)(p + 0x80), (const cVec *)m, (const cVec *)nv, (const cVec *)t);
+        func_001FD9D8((cDamageUnit *)slot, (const struct cMatrix *)(p + 0x80), (const cVec *)m,
+                      (const cVec *)nv, (const cVec *)t);
     }
     *(short *)(p + 0x548) = 1;
     *(short *)(p + 0x54A) = 1;
@@ -56,7 +57,9 @@ int func_0019AF80(char *p)
     cOmBase_setMeshDispFromLayer(p, 0x40, 0);
     cOmBase_setMeshDispFromLayer(p, 0x41, 0);
     for (j = 2; j < 4; j++) {
-        for (i = D_004258D8[j * 2]; i < D_004258D8[j * 2] + D_004258D8[j * 2 + 1] && i < (*(int *)&f[4] = b1 = *(unsigned char *)(p + 0x2B4)); i++) {
+        for (i = D_004258D8[j * 2]; i < D_004258D8[j * 2] + D_004258D8[j * 2 + 1] &&
+                                    i < (*(int *)&f[4] = b1 = *(unsigned char *)(p + 0x2B4));
+             i++) {
             ok1 = i >= 0 && i < b1;
             if (ok1) obj1 = *(int *)(*(int *)(p + 0x278) + i * 4); else obj1 = 0;
             *(int *)(obj1 + 0x154) |= 8;

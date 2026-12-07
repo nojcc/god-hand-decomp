@@ -1,4 +1,5 @@
-/* NON_MATCHING sjuni_GetNumData: identical except retail's used!=0 branch is bnel (annulled sltiu in the slot) where ours is bne. */
+/* NON_MATCHING sjuni_GetNumData: identical except retail's used!=0 branch is bnel (annulled sltiu
+ * in the slot) where ours is bne. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

@@ -1,8 +1,8 @@
 /* NON_MATCHING func_00161D08 (sn-2.95.3-136): 344 words vs 347 (346 with a byte slot parameter).
  * Retail indexes D_003BD938[i] in the reel scan as i*4 off the table base, reloaded after each
  * cCoreSave_getReelSlot call, and computes i + 1 at the top of the loop; this build walks a pointer
- * instead, and everything after the scan is shifted. Retail also masks the slot argument to a byte at
- * every call, so cCoreSave_getReelSlot's slot parameter is unsigned char. */
+ * instead, and everything after the scan is shifted. Retail also masks the slot argument to a byte
+ * at every call, so cCoreSave_getReelSlot's slot parameter is unsigned char. */
 #include "include_asm.h"
 #include "godhand/cIDBase.h"
 #include "godhand/cCoreSave.h"
@@ -128,9 +128,10 @@ void func_00161D08(cGodReelMenu *self)
 
     if (self->num >= 7) {
         self->ent[GODREEL_ENT_SCROLL_BAR]->sclY = 6.0f / self->num;
-        self->ent[GODREEL_ENT_SCROLL_BAR]->posY = self->ent[GODREEL_ENT_SCROLL_BAR]->src->posY
-            + self->ent[GODREEL_ENT_SCROLL_BAR]->src->f18 * (1.0f - self->ent[GODREEL_ENT_SCROLL_BAR]->sclY)
-              * (self->top / (self->num - 6.0f));
+        self->ent[GODREEL_ENT_SCROLL_BAR]->posY =
+            self->ent[GODREEL_ENT_SCROLL_BAR]->src->posY +
+            self->ent[GODREEL_ENT_SCROLL_BAR]->src->f18 *
+                (1.0f - self->ent[GODREEL_ENT_SCROLL_BAR]->sclY) * (self->top / (self->num - 6.0f));
     } else {
         self->ent[GODREEL_ENT_SCROLL_BAR]->sclY = 1.0f;
         self->ent[GODREEL_ENT_SCROLL_BAR]->posY = self->ent[GODREEL_ENT_SCROLL_BAR]->src->posY;
@@ -144,8 +145,10 @@ void func_00161D08(cGodReelMenu *self)
             self->ent[GODREEL_ENT_NAME_B]->msg = msg;
         } else if (self->mode == 1) {
             if (slot != 0 && self->row + self->top < slot) {
-                self->ent[GODREEL_ENT_NAME_A]->msg = D_003BD938[self->list[self->row + self->top]] + 0x2085;
-                self->ent[GODREEL_ENT_NAME_B]->msg = D_003BD938[self->list[self->row + self->top]] + 0x2085;
+                self->ent[GODREEL_ENT_NAME_A]->msg =
+                    D_003BD938[self->list[self->row + self->top]] + 0x2085;
+                self->ent[GODREEL_ENT_NAME_B]->msg =
+                    D_003BD938[self->list[self->row + self->top]] + 0x2085;
             } else {
                 self->ent[GODREEL_ENT_NAME_A]->msg = 0x2000;
                 self->ent[GODREEL_ENT_NAME_B]->msg = 0x2000;

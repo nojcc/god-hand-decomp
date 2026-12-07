@@ -1,5 +1,6 @@
 /* NON_MATCHING func_00154DA0 (sn-2.95.3-136, sn as): model record packet. Ours moves self out of a0
- * into t2 and adds the packet table index to self before the buffer offset; retail keeps self in a0. */
+ * into t2 and adds the packet table index to self before the buffer offset; retail keeps self in
+ * a0. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

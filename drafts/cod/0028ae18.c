@@ -1,7 +1,7 @@
-/* NON_MATCHING func_0028AE18 (sn-2.95.3-136, fp_hazard_rules fdiv): same length, 45 instructions off,
- * all register choices: retail gives &tmp_ s1, the matrix s0, &dir s4 and &hitPos s5 (this C swaps each
- * pair) and keeps the pitch in $f2. The m * hitPos block is CVEC_SET_APPLY without the operator= (the
- * copy into dir has no self-check); cVec.h would need that as its own macro. */
+/* NON_MATCHING func_0028AE18 (sn-2.95.3-136, fp_hazard_rules fdiv): same length, 45 instructions
+ * off, all register choices: retail gives &tmp_ s1, the matrix s0, &dir s4 and &hitPos s5 (this C
+ * swaps each pair) and keeps the pitch in $f2. The m * hitPos block is CVEC_SET_APPLY without the
+ * operator= (the copy into dir has no self-check); cVec.h would need that as its own macro. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -19,11 +19,11 @@
 extern float D_003C0488;
 
 /* cEm00 0x15F0 (unk15F0 in cEm00.h): the head's tilt speed for these two enemies. */
-#define EM_TILT_VEL(self) (*(float *)(self)->unk15F0)                /* length of the head's aim vector */
+#define EM_TILT_VEL(self) (*(float *)(self)->unk15F0) /* length of the head's aim vector */
 
 /* Enemies 0x2A7 and 0x2AB: carry the head's aim point (hitPos) along with the body's move, tilt the
- * head part toward it within 30 degrees with a spring on tiltVel, then put the aim point back on the
- * head's forward axis. */
+ * head part toward it within 30 degrees with a spring on tiltVel, then put the aim point back on
+ * the head's forward axis. */
 __attribute__((section(".text.func_0028AE18")))
 void func_0028AE18(cEm00 *self)
 {

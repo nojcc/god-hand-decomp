@@ -1,4 +1,7 @@
-/* NON_MATCHING func_003099D8 (sn-2.95.3-136, as sn, extern_jtbl D_004501F0): the packet stores differ. Retail writes the scratchpad packet in source order, loading each quadword's address into a register on its own, and spills bitbltbuf to the stack in a 0xB0 frame; ours keeps one base register and lets the scheduler group the stores (0xA0 frame, 134 of 149 words). */
+/* NON_MATCHING func_003099D8 (sn-2.95.3-136, as sn, extern_jtbl D_004501F0): the packet stores
+ * differ. Retail writes the scratchpad packet in source order, loading each quadword's address into
+ * a register on its own, and spills bitbltbuf to the stack in a 0xB0 frame; ours keeps one base
+ * register and lets the scheduler group the stores (0xA0 frame, 134 of 149 words). */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -9,9 +12,8 @@ extern int sceDmaSync(sceDmaChan *chan, int mode, int timeout);
 typedef unsigned int  u_int;
 typedef unsigned long u_long;
 
-
-/* The GS image upload packet, built in scratchpad: a DMA cnt tag over the A+D GIFtag and the four transfer
- * registers, then the IMAGE GIFtag and a refe tag pointing at the pixels. */
+/* The GS image upload packet, built in scratchpad: a DMA cnt tag over the A+D GIFtag and the four
+ * transfer registers, then the IMAGE GIFtag and a refe tag pointing at the pixels. */
 typedef struct GsLoadImagePacket {
     u_long dmatag[2];
     u_long giftag[2];
@@ -30,8 +32,8 @@ typedef struct GsLoadImagePacket {
 
 #define SPR_PACKET ((GsLoadImagePacket *)0x70000000)
 
-/* Upload a w x h image in pixel format psm from data to GS buffer tbp (width tbw), in chunks of up to 512 KB
- * sent through scratchpad. */
+/* Upload a w x h image in pixel format psm from data to GS buffer tbp (width tbw), in chunks of up
+ * to 512 KB sent through scratchpad. */
 __attribute__((section(".text.func_003099D8")))
 void func_003099D8(int psm, int tbp, int tbw, int w, int h, char *data)
 {

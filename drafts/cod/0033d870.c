@@ -1,4 +1,6 @@
-/* NON_MATCHING ADXB_ExecHndl: the first test (mode == 0) is bne in ours and bnel in retail (slot loads 10 for the next compare); prototype, mode type, !mode, nesting and flag variants keep bne */
+/* NON_MATCHING ADXB_ExecHndl: the first test (mode == 0) is bne in ours and bnel in retail (slot
+ * loads 10 for the next compare); prototype, mode type, !mode, nesting and flag variants keep bne
+ */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

@@ -1,4 +1,7 @@
-/* NON_MATCHING func_002A6DA8 (sn-2.95.3-136): retail schedules the sd of attr+0x30 after the poly4 arg setup and loads %hi(D_003C1190) before %hi(D_003C1184); the vertex store order is solved (the scheduler emits each float's last store first, then the rest in source order); pause-screen wait loop */
+/* NON_MATCHING func_002A6DA8 (sn-2.95.3-136): retail schedules the sd of attr+0x30 after the poly4
+ * arg setup and loads %hi(D_003C1190) before %hi(D_003C1184); the vertex store order is solved (the
+ * scheduler emits each float's last store first, then the rest in source order); pause-screen wait
+ * loop */
 #include "include_asm.h"
 #include "godhand/criStm.h"
 
@@ -67,7 +70,8 @@ void func_002A6DA8(void)
     cCockMess_SetMessNo(Cockpit + 0x1520, 0x3007, 0, 256.0f, 220.0f);
     *(int *)(g + 0x5E0) |= 0x2000000;
     *(int *)(g + 0x5E0) |= 0x20000;
-    while (*(int *)(game() + 0x56C) == 0 ? !(*(int *)(game() + 8) & 0x20) : !(*(int *)(game() + 8) & 0x40)) {
+    while (*(int *)(game() + 0x56C) == 0 ? !(*(int *)(game() + 8) & 0x20)
+                                         : !(*(int *)(game() + 8) & 0x40)) {
         func_00140E58(Cockpit);
         func_001410A8(Cockpit);
         *(int *)attr = 0;

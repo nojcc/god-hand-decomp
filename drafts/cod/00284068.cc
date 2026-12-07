@@ -1,4 +1,7 @@
-/* sn-2.95.3-136 (C++ unit, -fno-exceptions). NON_MATCHING func_00284068: same length as retail, 4 instructions off: in the part-drag subtraction retail loads the second operand into v1 and the temporary address into v0; this swaps them. Binding orders, local orders and an inline operator were tried. */
+/* sn-2.95.3-136 (C++ unit, -fno-exceptions). NON_MATCHING func_00284068: same length as retail, 4
+ * instructions off: in the part-drag subtraction retail loads the second operand into v1 and the
+ * temporary address into v0; this swaps them. Binding orders, local orders and an inline operator
+ * were tried. */
 extern "C" {
 
 #include "include_asm.h"

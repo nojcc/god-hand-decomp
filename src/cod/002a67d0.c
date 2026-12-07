@@ -85,8 +85,9 @@ void func_002A67D0(cGameLoop *self)
         cMovie_stopAllTracks(&D_005E79D0);
         func_00305B90(D_007419A0);
         cScenario_release(D_003C2F84);
-        if ((D_00569B70.data->flags & 0x4000000) != 0
-            && ((D_007474A0.room >= 0x40 && D_007474A0.room < 0x43) || D_007474A0.room == 0x4E || D_007474A0.room == 0x4F)) {
+        if ((D_00569B70.data->flags & 0x4000000) != 0 &&
+            ((D_007474A0.room >= 0x40 && D_007474A0.room < 0x43) || D_007474A0.room == 0x4E ||
+             D_007474A0.room == 0x4F)) {
             func_002C0038(D_003C264C);
         } else if ((D_00747A24 & 0x4000000) != 0) {
             func_002BF948(D_003C264C);

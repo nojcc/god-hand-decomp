@@ -1,4 +1,6 @@
-/* NON_MATCHING MPV_SearchDelim (cygnus-2.96): one delay slot differs - retail fills the case-3 beq from the target (beql, q = p - 4), ours from the fall-through; the rest is the same code shifted */
+/* NON_MATCHING MPV_SearchDelim (cygnus-2.96): one delay slot differs - retail fills the case-3 beq
+ * from the target (beql, q = p - 4), ours from the fall-through; the rest is the same code shifted
+ */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

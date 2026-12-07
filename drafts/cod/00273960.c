@@ -1,5 +1,6 @@
-/* NON_MATCHING func_00273960 (sn-2.95.3-136): same instructions as retail apart from register choice;
- * retail keeps self in s0 and &from in s2, here they are swapped (20 instructions differ). */
+/* NON_MATCHING func_00273960 (sn-2.95.3-136): same instructions as retail apart from register
+ * choice; retail keeps self in s0 and &from in s2, here they are swapped (20 instructions differ).
+ */
 #include "include_asm.h"
 #include "godhand/cEm00.h"
 #include "godhand/mtx.h"
@@ -18,8 +19,9 @@ extern int ChkLine(void *a0, void *a1, void *a2, int a3, int a4, int a5, int a6,
                    int a7, int a8, int a9, int a10, int a11, int a12);
 extern void cEm00_setGoto(cEm00 *self, cVec *pos, int a2, int a3, float f);
 
-/* Cast three rays from the player at half height in its heading frame (ahead, ahead-right, ahead-left,
- * reach + 0.5 long); if any is blocked, flag it and send the enemy towards the end of that ray. */
+/* Cast three rays from the player at half height in its heading frame (ahead, ahead-right,
+ * ahead-left, reach + 0.5 long); if any is blocked, flag it and send the enemy towards the end of
+ * that ray. */
 __attribute__((section(".text.func_00273960")))
 int func_00273960(cEm00 *self, float reach)
 {

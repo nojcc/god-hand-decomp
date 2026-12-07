@@ -1,4 +1,6 @@
-/* NON_MATCHING func_00331DB8: mode==1 branch: ours const-props 1 into a3 and keeps per-branch arg setup; retail loads mode straight into a3, hoists a0/(int)b/a2 above the branch and overrides a1 in the jal slot. if/else, local mode, switch all score 31. */
+/* NON_MATCHING func_00331DB8: mode==1 branch: ours const-props 1 into a3 and keeps per-branch arg
+ * setup; retail loads mode straight into a3, hoists a0/(int)b/a2 above the branch and overrides a1
+ * in the jal slot. if/else, local mode, switch all score 31. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

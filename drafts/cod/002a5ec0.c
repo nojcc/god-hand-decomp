@@ -1,5 +1,7 @@
-/* NON_MATCHING func_002A5EC0 (sn-2.95.3-136): matches only through a comma expression in the costume-reload test; the two plain spellings are 1 instruction off (same size, 500).
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002a5ec0.c", "compiler": "sn-2.95.3-136", "extern_jtbl": ["D_0044AD90"]}. */
+/* NON_MATCHING func_002A5EC0 (sn-2.95.3-136): matches only through a comma expression in the
+ * costume-reload test; the two plain spellings are 1 instruction off (same size, 500). Moved back
+ * from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002a5ec0.c",
+ * "compiler": "sn-2.95.3-136", "extern_jtbl": ["D_0044AD90"]}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -115,7 +117,9 @@ extern char D_0044AD70[];
 extern char D_0044AD78[];
 extern char D_0044AD80[];
 
-static __inline__ int cam_set_area(cCamManager *cam, void *data) { return cAreaCamManager_SetData((int)&cam->areaCam, (int)data); }
+static __inline__ int cam_set_area(cCamManager *cam, void *data) {
+    return cAreaCamManager_SetData((int)&cam->areaCam, (int)data);
+}
 
 /* Initialise a stage room: pin shared data once, load the player costume if
  * needed, reset scene subsystems, spawn room items/enemies/objects/area

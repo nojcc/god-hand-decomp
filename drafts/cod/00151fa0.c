@@ -33,7 +33,8 @@ void func_00151FA0(TexWork *w, Pack *pack, unsigned int *pa, unsigned int *pb, i
     image = (char *)pack + pack->ofs[0] + pack->count * 0x40;
     tbp = *pa;
     cbp = *pb;
-    func_00151168(&w->images, (int)image, 0x14, tbp, 2, 0x80, (unsigned int)pack->unk08[1] / 0x2000 * 0x80, 0, type);
+    func_00151168(&w->images, (int)image, 0x14, tbp, 2, 0x80,
+                  (unsigned int)pack->unk08[1] / 0x2000 * 0x80, 0, type);
     i = 0;
     w->nImage++;
     image += pack->unk08[1];

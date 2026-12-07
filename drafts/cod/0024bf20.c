@@ -55,7 +55,8 @@ int func_0024BF20(cEm00 *self)
     to.z = -0.8f;
     cVec_applyMatrix(&from, self->mtx);
     cVec_applyMatrix(&to, self->mtx);
-    if (ChkLine(&from, &to, &hit, (int)&nrm, 1, 0, &face, 1, 0, 0, 0, 0, 1) == 0 || (face->flags & 0x120) == 0) {
+    if (ChkLine(&from, &to, &hit, (int)&nrm, 1, 0, &face, 1, 0, 0, 0, 0, 1) == 0 ||
+        (face->flags & 0x120) == 0) {
         return 0;
     }
     cVec_zero(&pos);

@@ -1,7 +1,7 @@
 /* sn-2.95.3-136 */
-/* NON_MATCHING func_002AC6E0 (sn-2.95.3-136, fp_hazard_rules fdiv): 2 instructions off. Retail never
- * writes dist[0] and reads it as left on the stack on the first pass; writing it (dist[0] = 0) puts
- * the store in the delay slot at +0x5C, where retail has the n < 4 test. */
+/* NON_MATCHING func_002AC6E0 (sn-2.95.3-136, fp_hazard_rules fdiv): 2 instructions off. Retail
+ * never writes dist[0] and reads it as left on the stack on the first pass; writing it (dist[0] =
+ * 0) puts the store in the delay slot at +0x5C, where retail has the n < 4 test. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

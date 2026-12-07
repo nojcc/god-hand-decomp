@@ -1,4 +1,7 @@
-/* sn-2.95.3-136. Differs from retail: retail keeps the child count of the second block at sp+0x00 (sharing the offset vector's slot, 0x60-byte frame) and tests the holder child index as a byte-masked bool (andi 0xFF); ours gives each block its own frame (0xA0 bytes) and branches on the plain compare, so most of the body is offset. */
+/* sn-2.95.3-136. Differs from retail: retail keeps the child count of the second block at sp+0x00
+ * (sharing the offset vector's slot, 0x60-byte frame) and tests the holder child index as a
+ * byte-masked bool (andi 0xFF); ours gives each block its own frame (0xA0 bytes) and branches on
+ * the plain compare, so most of the body is offset. */
 #ifdef NON_MATCHING
 #include "godhand/cOmBase.h"
 #include "godhand/cModel.h"
@@ -36,7 +39,8 @@ extern void cModel_calcParts(void *self);
 extern void func_00107C68(cOmBase *self, void *work, void *rec);
 extern void func_00276DC8(cHeldModel *self);
 
-/* Moves the model with its holder: optional child offset, then position, rotation, alpha and the visibility flags. */
+/* Moves the model with its holder: optional child offset, then position, rotation, alpha and the
+ * visibility flags. */
 __attribute__((section(".text.func_002769A8")))
 void func_002769A8(cHeldModel *self)
 {

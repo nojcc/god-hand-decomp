@@ -1,5 +1,6 @@
-/* func_003BAFD0 (ee-2.9-991111): the C matches word for word, but carving it out drops the relocations of the
- * pointer table D_003BAFE4 that follows it in .text (reseed 44 linked zeros there), so it stays in asm. */
+/* func_003BAFD0 (ee-2.9-991111): the C matches word for word, but carving it out drops the
+ * relocations of the pointer table D_003BAFE4 that follows it in .text (reseed 44 linked zeros
+ * there), so it stays in asm. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

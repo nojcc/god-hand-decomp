@@ -1,4 +1,5 @@
-/* NON_MATCHING sftim_GetTimeExtClock: cygnus-2.96: retail reloads t->last after the -5 test and hoists the cnt load; prologue order differs */
+/* NON_MATCHING sftim_GetTimeExtClock: cygnus-2.96: retail reloads t->last after the -5 test and
+ * hoists the cnt load; prologue order differs */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

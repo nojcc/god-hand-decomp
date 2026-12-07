@@ -1,7 +1,8 @@
 /* NON_MATCHING func_00277348 (sn-2.95.3-136): enemy init, same shape as func_0027DE60.
-* Retail keeps the
- * constant 1 for the 0x2F5 and 0x548/0x54A stores in $s0 across the calls (0x70 frame, extra $s3) but still loads a fresh 1
- * for the 1 < n compare; a shared local gets CSE'd into the compare and literals are not hoisted. */
+ * Retail keeps the
+ * constant 1 for the 0x2F5 and 0x548/0x54A stores in $s0 across the calls (0x70 frame, extra $s3)
+ * but still loads a fresh 1 for the 1 < n compare; a shared local gets CSE'd into the compare and
+ * literals are not hoisted. */
 #include "include_asm.h"
 #include "godhand/cModel.h"
 #include "godhand/cDamageUnit.h"

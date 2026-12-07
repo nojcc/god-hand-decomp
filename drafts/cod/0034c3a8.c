@@ -1,6 +1,8 @@
-/* NON_MATCHING func_0034C3A8: push n bytes through the 0x74-byte slot at 0x1310 and fold the count into the running total.
-* Separate early returns give retail's prologue exactly (v0 = 0 hoisted).
-* Only the three exit tests differ: retail loads on into v0, re-zeroes v0 in the beqz delay, then bnez obj jumps forward to the body with b epilogue as the fallthrough; everything after 0x88 is the same code four words later. */
+/* NON_MATCHING func_0034C3A8: push n bytes through the 0x74-byte slot at 0x1310 and fold the count
+ * into the running total. Separate early returns give retail's prologue exactly (v0 = 0 hoisted).
+ * Only the three exit tests differ: retail loads on into v0, re-zeroes v0 in the beqz delay, then
+ * bnez obj jumps forward to the body with b epilogue as the fallthrough; everything after 0x88 is
+ * the same code four words later. */
 #include "include_asm.h"
 #include "godhand/sftim.h"
 

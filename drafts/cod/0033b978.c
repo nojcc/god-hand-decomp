@@ -1,5 +1,6 @@
-/* NON_MATCHING func_0033B978 (cygnus-2.96): 36 words vs 37: retail copies a0 into a2 at entry (so the error paths can load the message into a0) and builds the entry address three ways (a0 = off + base, a1 = base + off, v0 = a1 copy)
-this keeps a0 as the index and shares one address.
+/* NON_MATCHING func_0033B978 (cygnus-2.96): 36 words vs 37: retail copies a0 into a2 at entry (so
+the error paths can load the message into a0) and builds the entry address three ways (a0 = off +
+base, a1 = base + off, v0 = a1 copy) this keeps a0 as the index and shares one address.
 * Byte-offset form gets the separate lui/addiu base. */
 #include "include_asm.h"
 

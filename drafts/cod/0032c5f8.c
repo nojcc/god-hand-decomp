@@ -75,7 +75,8 @@ extern int func_00327968(void *sjd);
 extern void Obj3260_CallReturn0_003388F8_D498(void *rna, int val);
 extern void Obj3260_Tramp_003382A0_D320(void *rna, int val);
 
-/* Advances ADXT from header-decode state once SJD parses stream info, configuring loop/EOS traps, RNA output parameters, volume/pan, and state transition. */
+/* Advances ADXT from header-decode state once SJD parses stream info, configuring loop/EOS traps,
+ * RNA output parameters, volume/pan, and state transition. */
 __attribute__((section(".text.adxt_stat_decinfo")))
 void adxt_stat_decinfo(AdxtObj *adxt)
 {

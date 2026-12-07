@@ -11,7 +11,8 @@ typedef struct IDPanelScreen {
     char unk48[0x90 - 0x48];
     unsigned char on;           /* 0x090 */
     char unk91;
-    unsigned short step;        /* 0x092 func_0013D540's step: 0 grow, 1 func_0013D7B0, 2 wait for the child screens */
+    unsigned short step; /* 0x092 func_0013D540's step: 0 grow, 1 func_0013D7B0, 2 wait for the
+                            child screens */
     cIDBaseEnt *ent[11];        /* 0x094 */
     char unkC0[0x10];
     cIDBaseObj base2;           /* 0x0D0 */
@@ -28,7 +29,8 @@ typedef char IDPanelScreen_cw_check[((int)&((IDPanelScreen *)0)->cw == 0x120) ? 
 
 void SetupFields10And14_13D3C0(IDPanelScreen *self);
 void func_0013D400(IDPanelScreen *obj);
-/* Per-frame step of the panel: fill ent, run the step, hide three entries while the save flag is set, run the five CustomIDWorks and move both displays. */
+/* Per-frame step of the panel: fill ent, run the step, hide three entries while the save flag is
+ * set, run the five CustomIDWorks and move both displays. */
 void func_0013D540(IDPanelScreen *self);
 void func_0013D7B0(IDPanelScreen *self);
 

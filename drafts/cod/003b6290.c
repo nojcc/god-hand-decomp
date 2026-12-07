@@ -1,4 +1,5 @@
-/* NON_MATCHING sceSifRebootIop (ee-2.9-991111): retail strlen loop carries R5900 short-loop 3-nop pad that our ee-as path omits; also name-11 hoist folded */
+/* NON_MATCHING sceSifRebootIop (ee-2.9-991111): retail strlen loop carries R5900 short-loop 3-nop
+ * pad that our ee-as path omits; also name-11 hoist folded */
 #include "godhand/eeKernel.h"
 #include "include_asm.h"
 

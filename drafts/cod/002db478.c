@@ -1,4 +1,7 @@
-/* sn-2.95.3-136. Differs from retail: retail keeps the actor-id range test as a byte bool (slt/xori against 0x300 held in a register, then andi 0xFF) and reloads D_00754C58 every iteration; ours folds the range into one sltiu and keeps the list pointer. 0x2FD is the object's layer byte (no cOmBase field yet). */
+/* sn-2.95.3-136. Differs from retail: retail keeps the actor-id range test as a byte bool (slt/xori
+ * against 0x300 held in a register, then andi 0xFF) and reloads D_00754C58 every iteration; ours
+ * folds the range into one sltiu and keeps the list pointer. 0x2FD is the object's layer byte (no
+ * cOmBase field yet). */
 #ifdef NON_MATCHING
 #include "godhand/cMc.h"
 #include "godhand/cOmBase.h"

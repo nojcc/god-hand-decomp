@@ -41,10 +41,13 @@ extern void func_00306FC0(char *self, espMemNode *node);
 #define ESP_DATA_PAUSE   0x2000         /* EspData.flags: advance through the clock function */
 #define ESP_DATA_HIDE_WHEN_CLEAR 0x800  /* EspData.flags: hidden while D_00741DB8 is 0 */
 #define ESP_DATA_HIDE_WHEN_SET   0x400  /* EspData.flags: hidden while D_00741DB8 is set */
-#define ESP_ANIM_CLOCK   0x100          /* EspAnim word at 0x11C (lockFlags bit 0): advance by the clock function */
+/* EspAnim word at 0x11C (lockFlags bit 0): advance by the clock function */
+#define ESP_ANIM_CLOCK 0x100
 #define ESP_ANIM_HIDE    0x800000       /* EspAnim word at 0x11C: not drawn */
-#define ESP_ANIM_SKIP_METHOD2 0x10000   /* EspAnim word at 0x11C: func_002FBE88 does not call virtual method 2 */
-#define ESP_ANIM_KEEP_HOOK_BIT 7    /* EspAnim word at 0x11C, bit 7: the hook still runs when the owner has CMODEL_F_SHOWN */
+/* EspAnim word at 0x11C: func_002FBE88 does not call virtual method 2 */
+#define ESP_ANIM_SKIP_METHOD2 0x10000
+/* EspAnim word at 0x11C, bit 7: the hook still runs when the owner has CMODEL_F_SHOWN */
+#define ESP_ANIM_KEEP_HOOK_BIT 7
 #define SYSFLAG_SLOWMO   0x20000        /* bit of GameWork.flags5E4 */
 
 typedef struct EspData {

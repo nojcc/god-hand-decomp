@@ -1,8 +1,8 @@
 /* sn-2.95.3-136 */
-/* func_002A2ED0 (palette gradient): 458 of 454 words. Retail rounds the float-to-int conversions with cvt.w.s where this C
- * gets trunc.w.s, keeps fill in fp and 255.0f in f22, and builds the 0xFF0000
- * and 0xFFFFFF masks inside the loops; its fill loop also carries the
- * short-loop nops neither assembler adds to this C. */
+/* func_002A2ED0 (palette gradient): 458 of 454 words. Retail rounds the float-to-int conversions
+ * with cvt.w.s where this C gets trunc.w.s, keeps fill in fp and 255.0f in f22, and builds the
+ * 0xFF0000 and 0xFFFFFF masks inside the loops; its fill loop also carries the short-loop nops
+ * neither assembler adds to this C. */
 #include "include_asm.h"
 #include "godhand/libm.h"
 

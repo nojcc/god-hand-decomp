@@ -1,5 +1,6 @@
 /* NON_MATCHING func_001EFED0 (sn-2.95.3-136): arm the next damage unit. Retail keeps pos in s2 and
- * the unit array in s3; ours swaps them, and the reloads of the unit pointer use v0 where ours uses v1. */
+ * the unit array in s3; ours swaps them, and the reloads of the unit pointer use v0 where ours uses
+ * v1. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -23,9 +24,8 @@ typedef struct cHitSet {
     unsigned int next;                  /* 0xBC8 the unit armed next */
 } cHitSet;
 
-
-
-/* Arm the next damage unit at pos with hit direction dir: flash, two sounds and the unit's offset and push. */
+/* Arm the next damage unit at pos with hit direction dir: flash, two sounds and the unit's offset
+ * and push. */
 void func_001EFED0(cHitSet *self, cVec *pos, cVec *dir)
 {
     cVec at;

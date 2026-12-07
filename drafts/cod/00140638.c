@@ -1,4 +1,5 @@
-/* NON_MATCHING func_00140638: retail loads 0x80000000 into v1 in the preceding block and tests with and/beqz (ours folds to bgez); child base addiu lands in beqz delay without copy */
+/* NON_MATCHING func_00140638: retail loads 0x80000000 into v1 in the preceding block and tests with
+ * and/beqz (ours folds to bgez); child base addiu lands in beqz delay without copy */
 #include "godhand/cIDBase.h"
 #include "include_asm.h"
 

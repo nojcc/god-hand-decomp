@@ -38,7 +38,7 @@ typedef struct cGameLoop {
     unsigned char step;                 /* 0x001 the step within the state */
     unsigned char unk002;               /* 0x002 cleared with step on a state change */
     unsigned char unk003;               /* 0x003 cleared with step on a state change */
-    int unk004;                         /* 0x004 cleared at a room start unless GameWork flags bit 0x4000000 is set */
+    int unk004; /* 0x004 cleared at a room start unless GameWork flags bit 0x4000000 is set */
     char unk008[0x18C - 0x8];
     PathLineSet lines;                  /* 0x18C */
     char unk1A0[0x1AC - 0x1A0];
@@ -52,7 +52,8 @@ extern cGameLoop D_005CAC90;
  * scene subsystems, spawn the room's items, enemies, objects, area cameras and
  * path lines, then end the loading task and clear the transition flags. */
 void func_002A5EC0(cGameLoop *self);
-/* The scene exit state: tear the scene down over six steps (0 to 5), move to the next room and pick the next state. */
+/* The scene exit state: tear the scene down over six steps (0 to 5), move to the next room and pick
+ * the next state. */
 void func_002A67D0(cGameLoop *self);
 
 /* Point i of the set, or 0 when i is out of range. */

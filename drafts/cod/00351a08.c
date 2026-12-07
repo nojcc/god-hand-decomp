@@ -1,4 +1,5 @@
-/* Reading total into a local fixes the load order (24) but not the saved-register swap; all-through-hn and positive-test forms worse. */
+/* Reading total into a local fixes the load order (24) but not the saved-register swap;
+ * all-through-hn and positive-test forms worse. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

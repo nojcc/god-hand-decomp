@@ -1,7 +1,8 @@
 /* sn-2.95.3-136: Slot2_StopReels (extern_jtbl D_0042B960 D_0042B980 D_0042B9A0 D_0042B9C0).
- * Differs from retail: the jackpotLine = 9 store is scheduled before the weight copy instead of after it, and the
- * reels' done-flag loads go through the reel pointer instead of self (retail's 001e5268.c shape, a reel pointer plus a
- * read through self, fixes the loads but swaps s0 and s1). */
+ * Differs from retail: the jackpotLine = 9 store is scheduled before the weight copy instead of
+ * after it, and the reels' done-flag loads go through the reel pointer instead of self (retail's
+ * 001e5268.c shape, a reel pointer plus a read through self, fixes the loads but swaps s0 and s1).
+ */
 #include "include_asm.h"
 #include "godhand/cSnd.h"
 
@@ -13,7 +14,8 @@ extern int irand(void);
 
 #define SLOT2_LINE_NONE    9         /* no prize line drawn: the reels stop freely */
 
-/* The prize line each draw stands for: draws 0..2 give lines 0, 8 and 1, the last draw one of lines 2..5. */
+/* The prize line each draw stands for: draws 0..2 give lines 0, 8 and 1, the last draw one of
+ * lines 2..5. */
 typedef struct Slot2LineTbl {
     int line[7];
 } Slot2LineTbl;
@@ -58,8 +60,9 @@ static inline unsigned char Slot2_lineDrawn(Slot2 *self)
     return self->jackpotLine != SLOT2_LINE_NONE;
 }
 
-/* Slot2 reel stop: draw the prize line from the line weights and a reel pattern, then stop the three reels one
- * after another, each told which line to land on, and stop the reel sound once all three have settled. */
+/* Slot2 reel stop: draw the prize line from the line weights and a reel pattern, then stop the
+ * three reels one after another, each told which line to land on, and stop the reel sound once all
+ * three have settled. */
 __attribute__((section(".text.Slot2_StopReels")))
 void Slot2_StopReels(Slot2 *self)
 {
@@ -67,7 +70,8 @@ void Slot2_StopReels(Slot2 *self)
 
     switch (self->step) {
     case 0: {
-        int weight[4] = { self->lineWeight[0], self->lineWeight[1], self->lineWeight[2], self->lineWeight[3] };
+        int weight[4] = {self->lineWeight[0], self->lineWeight[1], self->lineWeight[2],
+                         self->lineWeight[3]};
         Slot2LineTbl lines;
         int i;
 

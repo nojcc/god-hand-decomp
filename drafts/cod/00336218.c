@@ -1,4 +1,5 @@
-/* NON_MATCHING lsc_ExecHndl: the only differences are two branches; retail uses bne (non-likely) with the speculative sll v0,a1,5 in the slot before each call, ours uses bnel. */
+/* NON_MATCHING lsc_ExecHndl: the only differences are two branches; retail uses bne (non-likely)
+ * with the speculative sll v0,a1,5 in the slot before each call, ours uses bnel. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

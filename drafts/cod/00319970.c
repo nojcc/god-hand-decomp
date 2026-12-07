@@ -1,4 +1,6 @@
-/* NON_MATCHING func_00319970 (sn-2.95.3-136): retail hoists &D_007474A0 into s0 for both 0x574 and the frame counter, applies andi 0xFF on both paths of the scroll test, and reuses the loaded speed for the wrap compare and stored sum */
+/* NON_MATCHING func_00319970 (sn-2.95.3-136): retail hoists &D_007474A0 into s0 for both 0x574 and
+ * the frame counter, applies andi 0xFF on both paths of the scroll test, and reuses the loaded
+ * speed for the wrap compare and stored sum */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -43,7 +45,9 @@ void func_00319970(char *self)
                         *(float *)(m + 0x38C) -= 1.0f;
                 }
             } else {
-                *(float *)(m + 0x38C) = capVu0Cos(Adjust_theta((float)(FRAME % 3600) * 0.017453292f * (SPDU(self) * sp))) * 0.5f;
+                *(float *)(m + 0x38C) = capVu0Cos(Adjust_theta((float)(FRAME % 3600) *
+                                                               0.017453292f * (SPDU(self) * sp))) *
+                                        0.5f;
             }
             if (!(*(unsigned int *)(HDR(self) + 0x34) & 0x400)) {
                 *(float *)(m + 0x390) += SPDV(self) * sp;
@@ -55,7 +59,9 @@ void func_00319970(char *self)
                         *(float *)(m + 0x390) -= 1.0f;
                 }
             } else {
-                *(float *)(m + 0x390) = capVu0Cos(Adjust_theta((float)((FRAME + 180) % 3600) * 0.017453292f * (SPDV(self) * sp))) * 0.5f;
+                *(float *)(m + 0x390) = capVu0Cos(Adjust_theta((float)((FRAME + 180) % 3600) *
+                                                               0.017453292f * (SPDV(self) * sp))) *
+                                        0.5f;
             }
         }
     } else {

@@ -1,4 +1,6 @@
-/* sn-2.95.3-136 (as sn). Differs from retail: retail converts and scales x, y and z first and stores all four components of the stack vector at the end; ours stores each component as soon as it is computed. */
+/* sn-2.95.3-136 (as sn). Differs from retail: retail converts and scales x, y and z first and
+ * stores all four components of the stack vector at the end; ours stores each component as soon as
+ * it is computed. */
 #ifdef NON_MATCHING
 #include "godhand/cEmSetParam.h"
 #include "godhand/cOmBase.h"

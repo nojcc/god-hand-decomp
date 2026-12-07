@@ -1,4 +1,5 @@
-/* NON_MATCHING func_0033AA48 (cygnus-2.96: ): dbr fills init-test bnez slot with sltiu as likely (bnel) vs retail non-likely */
+/* NON_MATCHING func_0033AA48 (cygnus-2.96: ): dbr fills init-test bnez slot with sltiu as likely
+ * (bnel) vs retail non-likely */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

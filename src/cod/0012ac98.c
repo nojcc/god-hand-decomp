@@ -39,7 +39,8 @@ void func_0012AC98(pl00 *self)
     VU0_SQC2_VF0_MEM(&from, 0);
     CVEC_ASSIGN(from, part->pos);
     if (self->held != 0) {
-        cVec *t; /* bound before subtraction so &tmp sits in $s0 across cVec_unitOf; without t, 6 insns differ */
+        cVec *t; /* bound before subtraction so &tmp sits in $s0 across cVec_unitOf; without t, 6
+                    insns differ */
 
         VU0_SQC2_VF0_MEM(&aim, 0);
         if (!(cGameObj_idInRange(self->held, 0x200, 0x300) & 0xFF)) {

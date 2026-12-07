@@ -1,4 +1,6 @@
-/* NON_MATCHING func_00180CD8 (sn-2.95.3-136): HP-ratio mesh layer disp/color; retail cross-jumps only the final jal of the three disp branches (sn also merges branch 1 into branch 2), FP tail regalloc differs */
+/* NON_MATCHING func_00180CD8 (sn-2.95.3-136): HP-ratio mesh layer disp/color; retail cross-jumps
+ * only the final jal of the three disp branches (sn also merges branch 1 into branch 2), FP tail
+ * regalloc differs */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

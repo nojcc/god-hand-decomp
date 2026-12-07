@@ -1,4 +1,6 @@
-/* NON_MATCHING sceIoctl (ee-2.9-991111): sceIoctl-style request; retail holds the case-1 compare constant in s5 from the prologue (beql s1,s5), which shifts the s-reg assignment and the switch delay slots; if-chain and explicit locals are worse */
+/* NON_MATCHING sceIoctl (ee-2.9-991111): sceIoctl-style request; retail holds the case-1 compare
+ * constant in s5 from the prologue (beql s1,s5), which shifts the s-reg assignment and the switch
+ * delay slots; if-chain and explicit locals are worse */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -37,7 +39,8 @@ extern int DeleteSema(int id);
 extern int WaitSema(int id);
 extern int SignalSema(int id);
 extern void func_003B2850(void *p, int n);
-extern int sceFsSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize, int a, int b, int c);
+extern int sceFsSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv,
+                           int rsize, int a, int b, int c);
 extern void *memcpy(void *d, const void *s, unsigned int n);
 
 extern int D_003FAEDC;

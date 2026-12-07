@@ -1,6 +1,6 @@
-/* NON_MATCHING func_003407A0 (cygnus-2.96): 90 words vs 92. Retail keeps &bufL[pos] in two registers
- * (two extra register copies) and loads bufL before pos and bufR, so the schedule from the rear products
- * to the clamps differs. */
+/* NON_MATCHING func_003407A0 (cygnus-2.96): 90 words vs 92. Retail keeps &bufL[pos] in two
+ * registers (two extra register copies) and loads bufL before pos and bufR, so the schedule from
+ * the rear products to the clamps differs. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

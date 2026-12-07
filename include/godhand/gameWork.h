@@ -35,7 +35,7 @@ typedef struct GameWork {
     char pad000[0x08];
     int padBtn;                 /* 0x08 face-button bits, 0x10-0x80 */
     char pad00C[4];
-    int unk10;                  /* 0x10 1 while the jukebox screen runs (JukeBox_Load, JukeBox_Release) */
+    int unk10; /* 0x10 1 while the jukebox screen runs (JukeBox_Load, JukeBox_Release) */
     char pad014[0x1A0 - 0x14];
     long trg;                   /* 0x1A0 pad trigger bits */
     long unk1A8;                /* 0x1A8 */
@@ -65,8 +65,10 @@ typedef struct GameWork {
     int unk57C;                 /* 0x57C */
     int unk580;                 /* 0x580 */
     int flags;                  /* 0x584 GAMEWORK_* */
-    int unk588;                 /* 0x588 system flags (D_00747A28); bit 0x800000 makes the next room start reload the costume */
-    char sysHead[0x590 - 0x58C]; /* 0x58C where the GameSys block (D_00747A2C) starts; it overlaps the fields after it */
+    int unk588; /* 0x588 system flags (D_00747A28); bit 0x800000 makes the next room start reload
+                   the costume */
+    char sysHead[0x590 - 0x58C]; /* 0x58C where the GameSys block (D_00747A2C) starts; it overlaps
+                                    the fields after it */
     /* 0x590, also read as D_00747A30: 0x2 mutes cSnd_SeCallGlobal, 0x800 turns off
      * the big hit effects (cEmManage_setBigHitEff, func_00271810), and 0x400 is
      * tested in 00296458.c, 00297450.c, 002ae4a8.c and 002be708.c. */

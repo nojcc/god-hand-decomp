@@ -1,4 +1,6 @@
-/* NON_MATCHING func_00363528 (cygnus-2.96): dst/mbw get s6/s5 instead of retail s5/s6, and retail loads dst->data in the preheader/latch (bnel slot) with dst->h at the loop top; for/while/do/goto shapes, ee-2.9 all no better */
+/* NON_MATCHING func_00363528 (cygnus-2.96): dst/mbw get s6/s5 instead of retail s5/s6, and retail
+ * loads dst->data in the preheader/latch (bnel slot) with dst->h at the loop top; for/while/do/goto
+ * shapes, ee-2.9 all no better */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

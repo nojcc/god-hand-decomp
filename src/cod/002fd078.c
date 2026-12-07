@@ -57,7 +57,8 @@ void func_002FD078(espScaleNode *self)
     } else if (self->head.scaleMode == 0) {
         espScaleSpeedNode *speed = (espScaleSpeedNode *)self;
 
-        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) || (D_00747A84 & 0x20000)) {
+        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) ||
+            (D_00747A84 & 0x20000)) {
             float k = D_00741DC0 * D_00747A14;
 
             sc.x += speed->vx * k;
@@ -89,7 +90,8 @@ void func_002FD078(espScaleNode *self)
     } else if (self->head.scaleMode == 2) {
         espScaleWaveNode *wave = (espScaleWaveNode *)self;
 
-        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) || (D_00747A84 & 0x20000)) {
+        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) ||
+            (D_00747A84 & 0x20000)) {
             if (self->frame == self->prevFrame)
                 return;
         }

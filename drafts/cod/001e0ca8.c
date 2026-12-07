@@ -143,7 +143,8 @@ void func_001E0CA8(Slot1 *self)
                         self->reel[0].lineSym[6] = self->reel[1].sym[2];
                     if (Slot1_isLinePair(&self->reel[1].sym[1], &self->reel[2].sym[0]))
                         self->reel[0].lineSym[7] = self->reel[1].sym[1];
-                } else if (self->reel[1].sym[0] == self->payMode && self->reel[2].sym[0] == self->payMode) {
+                } else if (self->reel[1].sym[0] == self->payMode &&
+                           self->reel[2].sym[0] == self->payMode) {
                     self->reel[0].unkC4[0] = self->payMode;
                 } else if (self->reel[1].sym[1] == self->payMode) {
                     if (self->reel[2].sym[0] == self->payMode) {
@@ -158,7 +159,8 @@ void func_001E0CA8(Slot1 *self)
                         if (Slot1_isLineSym(&self->reel[1].sym[2]))
                             self->reel[0].lineSym[6] = self->reel[1].sym[2];
                     }
-                } else if (self->reel[1].sym[2] == self->payMode && self->reel[2].sym[2] == self->payMode) {
+                } else if (self->reel[1].sym[2] == self->payMode &&
+                           self->reel[2].sym[2] == self->payMode) {
                     self->reel[0].unkC4[2] = self->payMode;
                 } else {
                     if (Slot1_isLineSym(&self->reel[1].sym[0]))
@@ -231,7 +233,8 @@ void func_001E0CA8(Slot1 *self)
                         self->reel[1].unkC4[0] = self->payMode;
                     else if (self->reel[2].sym[2] == self->payMode)
                         self->reel[1].unkC4[1] = self->payMode;
-                } else if (self->reel[0].sym[1] == self->payMode && self->reel[2].sym[1] == self->payMode) {
+                } else if (self->reel[0].sym[1] == self->payMode &&
+                           self->reel[2].sym[1] == self->payMode) {
                     self->reel[1].unkC4[1] = self->payMode;
                 } else if (self->reel[0].sym[2] == self->payMode) {
                     if (self->reel[2].sym[0] == self->payMode)
@@ -306,7 +309,8 @@ void func_001E0CA8(Slot1 *self)
                         self->reel[2].lineSym[6] = self->reel[1].sym[2];
                     if (Slot1_isLinePair(&self->reel[1].sym[1], &self->reel[0].sym[0]))
                         self->reel[2].lineSym[7] = self->reel[1].sym[1];
-                } else if (self->reel[1].sym[0] == self->payMode && self->reel[0].sym[0] == self->payMode) {
+                } else if (self->reel[1].sym[0] == self->payMode &&
+                           self->reel[0].sym[0] == self->payMode) {
                     self->reel[2].unkC4[0] = self->payMode;
                 } else if (self->reel[1].sym[1] == self->payMode) {
                     if (self->reel[0].sym[0] == self->payMode) {
@@ -321,7 +325,8 @@ void func_001E0CA8(Slot1 *self)
                         if (Slot1_isLineSym(&self->reel[1].sym[2]))
                             self->reel[2].lineSym[6] = self->reel[1].sym[2];
                     }
-                } else if (self->reel[1].sym[2] == self->payMode && self->reel[0].sym[2] == self->payMode) {
+                } else if (self->reel[1].sym[2] == self->payMode &&
+                           self->reel[0].sym[2] == self->payMode) {
                     self->reel[2].unkC4[2] = self->payMode;
                 } else {
                     if (Slot1_isLineSym(&self->reel[1].sym[0]))

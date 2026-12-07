@@ -1,5 +1,7 @@
-/* NON_MATCHING adxf_CreateAdxFs (cygnus-2.96): same size, 10 insns: control flow and error sharing match; with volatile stores the store order matches too, but the return copy v0 = p is scheduled early so 0x200 lands in v1 (retail: li v0, 0x200 hoisted to the top of the block and the return copy last).
-* Without volatile the scheduler hoists the 0x2C and second byte stores. */
+/* NON_MATCHING adxf_CreateAdxFs (cygnus-2.96): same size, 10 insns: control flow and error sharing
+ * match; with volatile stores the store order matches too, but the return copy v0 = p is scheduled
+ * early so 0x200 lands in v1 (retail: li v0, 0x200 hoisted to the top of the block and the return
+ * copy last). Without volatile the scheduler hoists the 0x2C and second byte stores. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

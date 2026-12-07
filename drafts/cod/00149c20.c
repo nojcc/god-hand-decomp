@@ -1,5 +1,7 @@
 /* sn-2.95.3-136 */
-/* NON_MATCHING: retail keeps hdr in a stack slot at sp+0 and reloads it for every part-table access (frame 0xE0, pos at sp+0x10); this C keeps it in a callee-saved register, so 139 instructions differ. */
+/* NON_MATCHING: retail keeps hdr in a stack slot at sp+0 and reloads it for every part-table access
+ * (frame 0xE0, pos at sp+0x10); this C keeps it in a callee-saved register, so 139 instructions
+ * differ. */
 #include "godhand/cModel.h"
 #include "godhand/mtx.h"
 #include "godhand/vu0.h"

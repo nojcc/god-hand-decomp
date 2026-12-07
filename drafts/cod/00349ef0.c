@@ -1,5 +1,5 @@
-/* NON_MATCHING sfadxt_SupplyData (cygnus-2.96): same size, after the first call retail sets a3 = &used before the bnez and copies self into a0 in the delay slot
-this does the reverse. */
+/* NON_MATCHING sfadxt_SupplyData (cygnus-2.96): same size, after the first call retail sets a3 =
+&used before the bnez and copies self into a0 in the delay slot this does the reverse. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

@@ -1,8 +1,9 @@
 /* NON_MATCHING Slot2_Execute (sn-2.95.3-136):
  * 254 words against retail's 246. Retail reads endFlag with lwu, keeps the second fade wait as a
- * jump to its bottom test (this build copies the test to the top), and allocates the saved registers
- * differently (self in s1, the hi halves of D_003C2F84, D_005FEE00, D_007474A0 and D_00569B70 in s4, s6, s7 and fp).
- * Callers' prototypes: 001e4920.c declares Slot2_Execute(void); func_001E6910 is defined (void) but is passed self. */
+ * jump to its bottom test (this build copies the test to the top), and allocates the saved
+ * registers differently (self in s1, the hi halves of D_003C2F84, D_005FEE00, D_007474A0 and
+ * D_00569B70 in s4, s6, s7 and fp). Callers' prototypes: 001e4920.c declares Slot2_Execute(void);
+ * func_001E6910 is defined (void) but is passed self. */
 #include "include_asm.h"
 #include "godhand/cOmBase.h"
 #include "godhand/Slot2.h"
@@ -45,7 +46,8 @@ extern void cSnd_BgmFlaggedNodeKick(void *snd, float fade);
 
 #define FADE_DONE()  ((D_00747470.state >> FADE_STATE_DONE_BIT) & 1)
 
-/* The slot machine task: fade in to the machine's camera, run the game until it ends, then fade back to the room. */
+/* The slot machine task: fade in to the machine's camera, run the game until it ends, then fade
+ * back to the room. */
 __attribute__((section(".text.Slot2_Execute")))
 void Slot2_Execute(Slot2 *self)
 {

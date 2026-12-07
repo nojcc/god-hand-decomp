@@ -1,6 +1,7 @@
 /* sn-2.95.3-136 (as=sn): func_001E33B0, the Slot1 debug menu.
- * Differs from retail: the block after the switch schedules the name-table copy before the dsra of the forced-result
- * bit and loads the D_0042B860 address after it; retail computes both ahead of the copy. */
+ * Differs from retail: the block after the switch schedules the name-table copy before the dsra of
+ * the forced-result bit and loads the D_0042B860 address after it; retail computes both ahead of
+ * the copy. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -21,8 +22,8 @@ extern char D_0042B870[];
 extern char D_0042B878[];
 extern char D_0042B888[];
 
-/* Slot1 debug menu: up and down pick a row, left and right toggle the forced result (row 0) or step through the
- * results (row 1); then print both rows and the cursor. */
+/* Slot1 debug menu: up and down pick a row, left and right toggle the forced result (row 0) or step
+ * through the results (row 1); then print both rows and the cursor. */
 __attribute__((section(".text.func_001E33B0")))
 void func_001E33B0(Slot1 *self)
 {

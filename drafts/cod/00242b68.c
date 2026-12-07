@@ -71,7 +71,8 @@ void func_00242B68(cEm00 *self)
     case 0:
         best = 1e12f;
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
-        func_002A8578((int)self, EM_RES_REC(self->resource, 0x2464), EM_RES_REC(self->resource, 0x2468), 3, 0.0f, sel, 0);
+        func_002A8578((int)self, EM_RES_REC(self->resource, 0x2464),
+                      EM_RES_REC(self->resource, 0x2468), 3, 0.0f, sel, 0);
         self->followTimer = 0;
         for (i = 0; i < EM_SPOT_NUM; i++) {
             dist = capVu0MagnitudeSqXZ(&D_00585040[i], self->pos);

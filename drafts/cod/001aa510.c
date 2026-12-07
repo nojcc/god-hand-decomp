@@ -1,11 +1,14 @@
-/* NON_MATCHING func_001AA510 (sn-2.95.3-136, 13 insns differ in the hit-sound call: retail stores the stack arg first and tests the kind with li 5 / slt on the unsigned byte, this source reloads it signed; retail also passes the kind as a ninth, stack argument that cSnd_SeCall_2CBA48 never reads) */
+/* NON_MATCHING func_001AA510 (sn-2.95.3-136, 13 insns differ in the hit-sound call: retail stores
+ * the stack arg first and tests the kind with li 5 / slt on the unsigned byte, this source reloads
+ * it signed; retail also passes the kind as a ninth, stack argument that cSnd_SeCall_2CBA48 never
+ * reads) */
 #include "include_asm.h"
 #include "godhand/cSnd.h"
 
 #ifdef NON_MATCHING
-/* func_001AA510, enemy damage-phase update: on a confirmed hit either kill (guard at zero) or flag the
- * hit and play the hit sound (with the attacker's sound id for hit kinds above 5); then run the current phase
- * handler from a local copy of the phase table and sync the motion. */
+/* func_001AA510, enemy damage-phase update: on a confirmed hit either kill (guard at zero) or flag
+ * the hit and play the hit sound (with the attacker's sound id for hit kinds above 5); then run the
+ * current phase handler from a local copy of the phase table and sync the motion. */
 typedef struct HitPhaseEnt {
     short adjust;                       /* 0x00 */
     short index;                        /* 0x02 */
@@ -43,7 +46,9 @@ void func_001AA510(char *s0)
         }
         SetField_9E0_1AA500(s0);
         kind = *(unsigned char *)(s0 + 0x2B4);
-        cSnd_SeCall_2CBA48(&D_005FEE00, 2, 0x8C, s0, 0, (signed char)kind > 5 ? *(void **)(*(char **)(s0 + 0x278) + 0x14) : 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 2, 0x8C, s0, 0,
+                           (signed char)kind > 5 ? *(void **)(*(char **)(s0 + 0x278) + 0x14) : 0, 0,
+                           0);
     }
 
     tbl = D_00427C68;

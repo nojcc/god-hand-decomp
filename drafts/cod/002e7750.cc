@@ -1,4 +1,10 @@
-/* sn-2.95.3-136 (C++ unit, -f=-fno-exceptions, as: "sn"). Matches retail byte for byte (432/432 insns, 24 relocs, frame 0xE0) under SN C++ + ps2eeas; held as a draft because scripts/checks/c_flags_necessary.py exits VOID (rc=2) on a .cc unit carrying both c_flags_add -f=-fno-exceptions and as: "sn" (dropping -fno-exceptions makes cc1plus emit .eh_frame, which ps2eeas rejects with ".symtab is not sorted locals-first"). Plain C (--as sn) is 430/432 words in frame 0x100 vs retail 0xE0; C++ with ee-as differs by 6 insns (dli 0x0000FF0000FF0000 expansion). See progress/decisions_needed.md. */
+/* sn-2.95.3-136 (C++ unit, -f=-fno-exceptions, as: "sn"). Matches retail byte for byte (432/432
+ * insns, 24 relocs, frame 0xE0) under SN C++ + ps2eeas; held as a draft because
+ * scripts/checks/c_flags_necessary.py exits VOID (rc=2) on a .cc unit carrying both c_flags_add
+ * -f=-fno-exceptions and as: "sn" (dropping -fno-exceptions makes cc1plus emit .eh_frame, which
+ * ps2eeas rejects with ".symtab is not sorted locals-first"). Plain C (--as sn) is 430/432 words in
+ * frame 0x100 vs retail 0xE0; C++ with ee-as differs by 6 insns (dli 0x0000FF0000FF0000 expansion).
+ * See progress/decisions_needed.md. */
 extern "C" {
 
 #include "include_asm.h"

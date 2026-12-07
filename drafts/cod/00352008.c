@@ -12,7 +12,8 @@ typedef struct {
     SfdSeek seek; /* 0x1FB8 */
 } SfdHn;
 extern int SFPTS_ReadPtsQue(char *p0, int index, unsigned int p2, long long *p3);
-extern long long sfmpv_ComplementPts(void *tim, void *tbl, int a, long long *pos, int b, long long *out2);
+extern long long sfmpv_ComplementPts(void *tim, void *tbl, int a, long long *pos, int b,
+                                     long long *out2);
 
 void sfmpv_ReadPtsQue(SfdHn *hn, int a, unsigned int ofs, long long *out1, long long *out2, int b)
 {

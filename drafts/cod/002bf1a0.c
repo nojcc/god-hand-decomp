@@ -1,4 +1,7 @@
-/* NON_MATCHING cSaveLoad_openSave (sn-2.95.3-136, belongs in src/cod/system/cSaveLoad.c): 10 instructions differ, all in the tail after the slot store. Retail sets the return value 1 and the phase 1 before the busy-flag store and holds the flag word in a0 and the mask in v1; ours uses v1/v0 and stores arg2 before arg3. No statement order closes it. */
+/* NON_MATCHING cSaveLoad_openSave (sn-2.95.3-136, belongs in src/cod/system/cSaveLoad.c): 10
+ * instructions differ, all in the tail after the slot store. Retail sets the return value 1 and the
+ * phase 1 before the busy-flag store and holds the flag word in a0 and the mask in v1; ours uses
+ * v1/v0 and stores arg2 before arg3. No statement order closes it. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 #include "godhand/cSaveLoad.h"

@@ -26,13 +26,15 @@ extern int D_003BC7D0[][5];             /* combo table, 0x14 bytes per combo */
 /* Distance in the XZ plane from pos to the object the player is locked on to. */
 static __inline__ float pl00_targetDistXZ(cVec *pos, cGameObj *target)
 {
-    return capVu0MagnitudeXZ(pos, cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta));
+    return capVu0MagnitudeXZ(
+        pos, cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta));
 }
 
 /* The same distance, squared. */
 static __inline__ float pl00_targetDistSqXZ(cVec *pos, cGameObj *target)
 {
-    return capVu0MagnitudeSqXZ(pos, cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta));
+    return capVu0MagnitudeSqXZ(
+        pos, cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta));
 }
 
 /* A combo attack: start the next combo of the set, close in on the target,
@@ -263,8 +265,10 @@ void func_0010D3A8(pl00 *self)
     case 0x2E:
     case 0x63:
         if (2.5f <= self->stepScale) {
-            Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, self->moveA, self->unk1660, 0xD, 0, 0x123);
-            Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, self->unk1664, 0xD, 0, 0x123);
+            Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, self->moveA, self->unk1660,
+                                                               0xD, 0, 0x123);
+            Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB,
+                                                                     self->unk1664, 0xD, 0, 0x123);
         }
         break;
     case 0x55:
@@ -273,14 +277,17 @@ void func_0010D3A8(pl00 *self)
     case 0x70:
     case 0x71:
         Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, self->moveA, 10, 10, 0, 0x123);
-        Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 10, 10, 0, 0x123);
+        Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 10, 10, 0,
+                                                                 0x123);
         if (self->unk1610 < 1.5f) {
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, self->moveA, 10, 8, 0, 10);
-            Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 10, 8, 0, 10);
+            Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 10, 8, 0,
+                                                                     10);
         }
         if (2.5f < self->unk1610) {
             Obj0000_Set_Fields_1668_1660_1670_1678_1680_10A408(self, self->moveA, 10, 9, 0, 0x123);
-            Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 10, 9, 0, 0x123);
+            Obj0000_Set_Fields_166C_1664_1674_167C_Short_1682_10A420(self, self->moveB, 10, 9, 0,
+                                                                     0x123);
         }
         break;
     }

@@ -1,6 +1,7 @@
-/* sn-2.95.3-136: func_0031A6B0, distance level of a world point: its camera-space depth times ten, shifted down by
- * the owner's level shift at 0xB58; points behind the camera give 0.
- * Differs from retail: retail converts the depth in place (cvt.w.s $f0, $f0); ours converts into a second register. */
+/* sn-2.95.3-136: func_0031A6B0, distance level of a world point: its camera-space depth times ten,
+ * shifted down by the owner's level shift at 0xB58; points behind the camera give 0. Differs from
+ * retail: retail converts the depth in place (cvt.w.s $f0, $f0); ours converts into a second
+ * register. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

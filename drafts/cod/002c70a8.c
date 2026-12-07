@@ -9,11 +9,10 @@
 /* Draw value as up to digits decimal digits of the digit sheet, w wide and
  * gap apart, placed at (x, y) by anchor. Leading zeros are drawn only with
  * fill; a negative value gets a minus sign in front. */
-__attribute__((section(".text.func_002C70A8")))
-void func_002C70A8(cScrSpriteDraw *self, unsigned int digits, int value,
-                   float x, float y, float w, float h, float gap,
-                   unsigned int color, int fill, unsigned int anchor, short texNo, unsigned short slot)
-{
+__attribute__((section(".text.func_002C70A8"))) void
+func_002C70A8(cScrSpriteDraw *self, unsigned int digits, int value, float x, float y, float w,
+              float h, float gap, unsigned int color, int fill, unsigned int anchor, short texNo,
+              unsigned short slot) {
     int max, neg;
     char d100m, d10m, d1m, d100k, d10k, d1k, d100, d10, d1;
     unsigned int n, i, count;

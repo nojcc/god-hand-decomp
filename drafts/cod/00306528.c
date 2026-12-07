@@ -10,14 +10,14 @@
 extern unsigned int D_00747A78;         /* system flags */
 extern int D_00747A84;                  /* system state word */
 extern void getEffTypeString(char *dst, int type);
-extern int func_003066D0(int count, int *ents, cObj *owner, cObj *follow, cEffectParam *param, int kind,
-                         int handle, unsigned short id);
+extern int func_003066D0(int count, int *ents, cObj *owner, cObj *follow, cEffectParam *param,
+                         int kind, int handle, unsigned short id);
 
-/* Start effect id of the given kind on owner: look up its EST file, fill in the default parameters when
- * param is 0, and start each entry. Returns 1 when effects are off or id is 0 (for any kind but 3), 0 when
- * the file is missing or is not an EST file.
- * Still differs from retail: the -1 and 0xFF defaults take each other's registers and their byte
- * stores come after the unk44/flags stores. */
+/* Start effect id of the given kind on owner: look up its EST file, fill in the default parameters
+ * when param is 0, and start each entry. Returns 1 when effects are off or id is 0 (for any kind
+ * but 3), 0 when the file is missing or is not an EST file. Still differs from retail: the -1 and
+ * 0xFF defaults take each other's registers and their byte stores come after the unk44/flags
+ * stores. */
 #ifdef NON_MATCHING
 __attribute__((section(".text.SetEffect")))
 int SetEffect(int kind, int id, cObj *owner, cEffectParam *param, int handle, cObj *follow)

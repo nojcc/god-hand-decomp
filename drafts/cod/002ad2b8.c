@@ -1,7 +1,7 @@
 /* NON_MATCHING func_002AD2B8 (sn-2.95.3-136, fp_hazard_rules fdiv,mtc1,fpfence): 179 words vs 181.
- * Retail counts the point loop down with bnez rather than bgtz, keeps &tmp in a saved register across
- * the spring loop and loads the two spring constants just before their stores; register numbering
- * differs from there on. */
+ * Retail counts the point loop down with bnez rather than bgtz, keeps &tmp in a saved register
+ * across the spring loop and loads the two spring constants just before their stores; register
+ * numbering differs from there on. */
 #include "include_asm.h"
 #include "godhand/cOmBase.h"
 #include "godhand/sceVu0.h"
@@ -68,8 +68,9 @@ static __inline__ void cVec_clear3(cVec *v)
 extern float D_003C2390;
 extern float D_003C2394;
 
-/* Set up a spring mesh: weight the listed points (mass scaled by total / count), reset every point's motion,
- * and join the listed springs with default stiffness and damping at their current length. */
+/* Set up a spring mesh: weight the listed points (mass scaled by total / count), reset every
+ * point's motion, and join the listed springs with default stiffness and damping at their current
+ * length. */
 __attribute__((section(".text.func_002AD2B8")))
 void func_002AD2B8(SpringMesh *self, unsigned int count, SpringNodeDef *nodeDefs, int nodeCount,
                    SpringLinkDef *linkDefs, int linkCount, float total)

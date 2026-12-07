@@ -54,7 +54,8 @@ void func_00165638(cSubScrMenu *self)
     self->ent[16]->msg = self->obj.state + STATUS_MSG_OPTION;
     self->ent[17]->msg = self->obj.state + STATUS_MSG_OPTION;
     cWorldTime_getGlobalHMS(&D_0061A990, (unsigned int *)&self->ent[13]->seed,
-                            (unsigned int *)&self->ent[14]->seed, (unsigned int *)&self->ent[15]->seed);
+                            (unsigned int *)&self->ent[14]->seed,
+                            (unsigned int *)&self->ent[15]->seed);
     if (self->ent[13]->seed > 100) {
         self->ent[13]->seed = 99;
         self->ent[14]->seed = 59;
@@ -93,7 +94,8 @@ void func_00165638(cSubScrMenu *self)
         if (cCoreSave_ckClearStage(&D_00569B70, (unsigned short)(stage - 1)) == 0 && stage != 1) {
             continue;
         }
-        if (cCoreSave_ckClearStage(&D_00569B70, D_0041F718[stageIdx].stage) == 0 && m < D_0041F718[stageIdx].limit && h == 0) {
+        if (cCoreSave_ckClearStage(&D_00569B70, D_0041F718[stageIdx].stage) == 0 &&
+            m < D_0041F718[stageIdx].limit && h == 0) {
             continue;
         }
         self->stageNum++;

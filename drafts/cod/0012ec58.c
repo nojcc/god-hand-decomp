@@ -23,7 +23,8 @@ typedef struct ListOwner {
 /* Still differs from retail: retail pads the search loop with a nop after the
  * branch-likely delay slot (the R5900 short-loop pad); neither assembler adds it here. */
 #ifdef NON_MATCHING
-/* func_0012EC58: unlink node from the owner's list, delete it and count it out; nothing when it is not listed. */
+/* func_0012EC58: unlink node from the owner's list, delete it and count it out; nothing when it is
+ * not listed. */
 __attribute__((section(".text.func_0012EC58")))
 void func_0012EC58(ListOwner *self, ListNode *node)
 {

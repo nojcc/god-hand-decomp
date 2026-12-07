@@ -14,7 +14,8 @@
 #ifdef NON_MATCHING
 
 extern int func_001F4530(ColiseumEmSelect *self, short ringNo, unsigned short unk04);
-extern void func_001F5650(void *idBase, int mode, short vitalMax, short vital, short heatMax, short heat, short num, unsigned char godItemNum);
+extern void func_001F5650(void *idBase, int mode, short vitalMax, short vital, short heatMax,
+                          short heat, short num, unsigned char godItemNum);
 
 /* Shows the ring's rules on the status panel: life and heat gauge sizes and
  * starting amounts (the player's own where the ring leaves them alone), reel

@@ -1,6 +1,7 @@
 /* NON_MATCHING func_0033A730: take a chunk of at least len bytes from free list id
 an exact fit is unlinked and its node goes to the spare list, a larger one is split in mode 1.
-* One insn: the used test is bnel here, retail bnez with the sltiu id<4 in the slot (the reverse of sjuni_IsGetChunk). */
+* One insn: the used test is bnel here, retail bnez with the sltiu id<4 in the slot (the reverse of
+sjuni_IsGetChunk). */
 #include "godhand/criSj.h"
 #include "include_asm.h"
 

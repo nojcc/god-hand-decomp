@@ -1,5 +1,8 @@
-/* NON_MATCHING func_002EFD20 (sn-2.95.3-136): matches only through a local CopyVec16From20_B62E0 declared to return cVec (definition 002b62e0.c is void *(void *, char *)); the definition form is 11 instructions off (same size, 205). Fix path: retype the definition.
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002efd20.c", "compiler": "sn-2.95.3-136"}. */
+/* NON_MATCHING func_002EFD20 (sn-2.95.3-136): matches only through a local CopyVec16From20_B62E0
+ * declared to return cVec (definition 002b62e0.c is void *(void *, char *)); the definition form is
+ * 11 instructions off (same size, 205). Fix path: retype the definition. Moved back from src/cod on
+ * 2026-12-04 (review of work); config was {"path": "src/cod/002efd20.c", "compiler":
+ * "sn-2.95.3-136"}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

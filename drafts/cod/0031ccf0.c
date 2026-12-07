@@ -1,4 +1,7 @@
-/* NON_MATCHING SearchData (sn-2.95.3-136): 6 instructions differ. Retail adds the entry offset to the pack as (offset + pack) where ours emits (pack + offset); only an int sum ((int)pack) reproduces that. The name pointer is set up before the count == 0 test in retail, after it in ours, and the two compare arguments load in the other order. */
+/* NON_MATCHING SearchData (sn-2.95.3-136): 6 instructions differ. Retail adds the entry offset to
+ * the pack as (offset + pack) where ours emits (pack + offset); only an int sum ((int)pack)
+ * reproduces that. The name pointer is set up before the count == 0 test in retail, after it in
+ * ours, and the two compare arguments load in the other order. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 

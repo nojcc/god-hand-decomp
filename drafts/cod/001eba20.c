@@ -1,6 +1,7 @@
 /* NON_MATCHING func_001EBA20 (sn-2.95.3-136): start motions below a height. Retail stores $vf0 at
  * 0x30($sp) and builds &pos later, in the delay slot of the obj test; ours builds &pos at the loop
- * top, so the skip branch is not a likely branch and the zero-vector store moves into a delay slot. */
+ * top, so the skip branch is not a likely branch and the zero-vector store moves into a delay slot.
+ */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

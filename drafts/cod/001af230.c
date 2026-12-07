@@ -50,7 +50,8 @@ void func_001AF230(cOmRiseTrap *self)
 
     VU0_LQC2_SQC2_MEM(4, &d, ((cVec *(*)(void *))vt->pfn)((char *)self + vt->delta));
     pl = Getplayer();
-    target = ((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta);
+    target =
+        ((cVec * (*)(void *)) cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta);
     VU0_LQC2(4, &d, 0);
     VU0_LQC2(5, target, 0);
     VU0_VSUB_XYZ(4, 4, 5);
@@ -109,7 +110,8 @@ void func_001AF230(cOmRiseTrap *self)
             {
                 cVec *from = self->base.pos;
 
-                self->base.rot.y += Turn_dest(&from->x, self->base.rot.y, &Getplayer()->pos->x, 3.1415927f);
+                self->base.rot.y +=
+                    Turn_dest(&from->x, self->base.rot.y, &Getplayer()->pos->x, 3.1415927f);
             }
             self->base.rot.y = Adjust_theta(self->base.rot.y);
             self->se = cSnd_SeCall_2CBA48(&D_005FEE00, 0, 0x106, self, 0, 0, 0, 0);

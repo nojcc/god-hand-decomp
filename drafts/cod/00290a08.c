@@ -18,9 +18,9 @@
  * skip: listed enemies first (a few big ones get 4 or 8 more range), then the
  * objects in the other-object list; modes 0 and 2 also need a clear line of
  * sight. Returns the one with the smallest turn from dir, or 0. */
-__attribute__((section(".text.cEmManage_GetTargetNear")))
-cEmActor *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float range, float angle, cEmActor *skip, int mode)
-{
+__attribute__((section(".text.cEmManage_GetTargetNear"))) cEmActor *
+cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float range, float angle,
+                        cEmActor *skip, int mode) {
     cVec eye;
     cVec at;
     cVec opos;
@@ -52,8 +52,10 @@ cEmActor *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float r
         tooHigh = id >= 0x280;
         if (tooHigh)
             continue;
-        if (mode != 2 && cGameObj_vt(em)->ckTarget((char *)em + cGameObj_vt(em)->ckTargetDelta) == 0) {
-            dy = absf(pos->y - cGameObj_vt(em)->getPos((char *)em + cGameObj_vt(em)->getPosDelta)->y);
+        if (mode != 2 &&
+            cGameObj_vt(em)->ckTarget((char *)em + cGameObj_vt(em)->ckTargetDelta) == 0) {
+            dy = absf(pos->y -
+                      cGameObj_vt(em)->getPos((char *)em + cGameObj_vt(em)->getPosDelta)->y);
             if (dy > 1.5f)
                 continue;
         }
@@ -68,10 +70,13 @@ cEmActor *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float r
             extra = 8.0f;
             break;
         }
-        dist = capVu0MagnitudeSqXZ(pos, cGameObj_vt(em)->getPos((char *)em + cGameObj_vt(em)->getPosDelta));
+        dist = capVu0MagnitudeSqXZ(
+            pos, cGameObj_vt(em)->getPos((char *)em + cGameObj_vt(em)->getPosDelta));
         if ((range + extra) * (range + extra) < dist)
             continue;
-        turn = Turn_dest(&pos->x, dir, &cGameObj_vt(em)->getPos((char *)em + cGameObj_vt(em)->getPosDelta)->x, 3.1415927f);
+        turn = Turn_dest(&pos->x, dir,
+                         &cGameObj_vt(em)->getPos((char *)em + cGameObj_vt(em)->getPosDelta)->x,
+                         3.1415927f);
         turn = absf(turn);
         if (angle < turn)
             continue;
@@ -114,7 +119,8 @@ cEmActor *cEmManage_GetTargetNear(cEmManage *self, cVec *pos, float dir, float r
             if (off != 0)
                 continue;
         }
-        CVEC_COPY(opos, cGameObj_vt((cGameObj *)o)->getPos((char *)o + cGameObj_vt((cGameObj *)o)->getPosDelta));
+        CVEC_COPY(opos, cGameObj_vt((cGameObj *)o)
+                            ->getPos((char *)o + cGameObj_vt((cGameObj *)o)->getPosDelta));
         dist = capVu0MagnitudeSqXZ(pos, &opos);
         {
             long f2 = (unsigned int)o->flags2;

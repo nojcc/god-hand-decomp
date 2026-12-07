@@ -1,4 +1,5 @@
-/* NON_MATCHING LightData_Load (sn-2.95.3-136): retail keeps i*0x80 in s3 from a temp and does not strength-reduce the inner j*0x70 (mult per iteration); base/s register pair swapped */
+/* NON_MATCHING LightData_Load (sn-2.95.3-136): retail keeps i*0x80 in s3 from a temp and does not
+ * strength-reduce the inner j*0x70 (mult per iteration); base/s register pair swapped */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -53,8 +54,10 @@ body:
         d->p[i] = s + 0x70;
         *(Tag4 *)&(*(LightEnt *)((char *)d->e + off)).n = *(Tag4 *)(s + 0x174);
         s += 0x178;
-        if ((*(LightEnt *)((char *)d->e + off)).arr == 0 && (*(LightEnt *)((char *)d->e + off)).n > 0) {
-            (*(LightEnt *)((char *)d->e + off)).arr = _MemoryAlloc((*(LightEnt *)((char *)d->e + off)).n * 0x70, 0x10, &D_00754220);
+        if ((*(LightEnt *)((char *)d->e + off)).arr == 0 &&
+            (*(LightEnt *)((char *)d->e + off)).n > 0) {
+            (*(LightEnt *)((char *)d->e + off)).arr =
+                _MemoryAlloc((*(LightEnt *)((char *)d->e + off)).n * 0x70, 0x10, &D_00754220);
             if ((*(LightEnt *)((char *)d->e + off)).arr == 0)
                 goto done;
         }

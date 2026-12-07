@@ -27,7 +27,8 @@ extern int D_00747A84;
 extern int cSnd_SeCheckParam(void *self, short a, short b, int c);
 extern unsigned int irand(void);
 extern int func_002CBD10(cSnd *self, short id, short code, int key, short lo, short hi, int n);
-extern cSndSeVoice *func_002CBF78(cSnd *self, cSndSeVoice *skip, short a, short b, int mode, int maxPri);
+extern cSndSeVoice *func_002CBF78(cSnd *self, cSndSeVoice *skip, short a, short b, int mode,
+                                  int maxPri);
 extern float capVu0LengthAB(void *a0, void *a1);
 extern int SdeSystemOutModeGet(void);
 extern int SdeSndIdNew(void);

@@ -41,7 +41,8 @@ typedef struct Tim2Pic {
     GsTex0 tex0;                /* 0x18 */
 } Tim2Pic;
 
-extern int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x, short y, short w, short h);
+extern int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x,
+                                short y, short w, short h);
 extern int sceGsExecLoadImage(void *lp, void *srcaddr);
 extern int func_0030A298(int a0);
 
@@ -117,7 +118,8 @@ int func_00309568(Tim2Pic *ph, int cbp)
     case 0x8205:
     case 0x8305:
         for (i = 0; i < ph->clutColors / 16; i++) {
-            sceGsSetDefLoadImage(&li, func_0030A298(cbp + i / 16), 1, cpsm, (i & 1) * 8, ((i & 0xF) >> 1) * 2, 8, 2);
+            sceGsSetDefLoadImage(&li, func_0030A298(cbp + i / 16), 1, cpsm, (i & 1) * 8,
+                                 ((i & 0xF) >> 1) * 2, 8, 2);
             FlushCache(0);
             sceGsExecLoadImage(&li, clut);
             sceGsSyncPath(0, 0);

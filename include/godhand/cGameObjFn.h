@@ -33,6 +33,7 @@ unsigned char func_002A7CA0(struct cGameObj *self, cVec *out);
 void Add_nullspeed(void *a0);
 
 /* Start effect id for self with the default parameters and kill it with self. */
-void InitRenderStruct_2A8608(struct cGameObj *self, int kind, int id, int handle, int killMode, void *owner);
+void InitRenderStruct_2A8608(struct cGameObj *self, int kind, int id, int handle, int killMode,
+                             void *owner);
 
 #endif /* GODHAND_CGAMEOBJFN_H */

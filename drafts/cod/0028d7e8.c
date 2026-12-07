@@ -15,7 +15,7 @@
 typedef struct EmMeshEnemy {
     cGameObj obj;                       /* 0x000 */
     char unk5B0[0x1534 - sizeof(cGameObj)];
-    int meshFlags;                      /* 0x1534 bits 0..3 add motion flags 0x40, 0x4000, 0x80, 0x8000 */
+    int meshFlags; /* 0x1534 bits 0..3 add motion flags 0x40, 0x4000, 0x80, 0x8000 */
     char unk1538[0x1550 - 0x1538];
     cModelNode *mesh[2][4];             /* 0x1550 two sets of four alternative meshes */
 } __attribute__((aligned(16))) EmMeshEnemy;

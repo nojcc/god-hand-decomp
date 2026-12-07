@@ -1,5 +1,7 @@
-/* NON_MATCHING cOmBase_calcParabolaVector (sn-2.95.3-136): matches only through float s = 1.0f, a constant held in a local; 5 words off without it.
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/001b7c48.c", "compiler": "sn-2.95.3-136", "fp_hazard_rules": "fdivdep,sqrt"}. */
+/* NON_MATCHING cOmBase_calcParabolaVector (sn-2.95.3-136): matches only through float s = 1.0f, a
+ * constant held in a local; 5 words off without it. Moved back from src/cod on 2026-12-04 (review
+ * of work); config was {"path": "src/cod/001b7c48.c", "compiler": "sn-2.95.3-136",
+ * "fp_hazard_rules": "fdivdep,sqrt"}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -20,9 +22,9 @@ typedef struct ParabolaFrame {
 /* Compute the launch velocity to carry an object from start to end along a
  * parabola peaking height above max(start->y, end->y) under gravity; when
  * height <= 0, store end - start directly and return. */
-__attribute__((section(".text.cOmBase_calcParabolaVector")))
-void cOmBase_calcParabolaVector(cOmBase *self, cVec *out, cVec *start, cVec *end, float height, float gravity)
-{
+__attribute__((section(".text.cOmBase_calcParabolaVector"))) void
+cOmBase_calcParabolaVector(cOmBase *self, cVec *out, cVec *start, cVec *end, float height,
+                           float gravity) {
     ParabolaFrame f;
     float peak;
     float totalT;

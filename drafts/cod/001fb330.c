@@ -1,10 +1,11 @@
-/* NON_MATCHING cCoreSave_spawnItems (sn-2.95.3-136) in s4 and redoes the %lo add each iteration, adds (i << 4) + data with the shift first, and loads obj->pos after the multiply) */
+/* NON_MATCHING cCoreSave_spawnItems (sn-2.95.3-136) in s4 and redoes the %lo add each iteration,
+ * adds (i << 4) + data with the shift first, and loads obj->pos after the multiply) */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
 /* cCoreSave_spawnItems, spawns the saved items placed on the current stage: each of the
- * 128 item records (16 bytes at 0x28A of the save data) whose stage matches gets an object with its id, flags,
- * position (decimetres), heading (half degrees) and kind. */
+ * 128 item records (16 bytes at 0x28A of the save data) whose stage matches gets an object with its
+ * id, flags, position (decimetres), heading (half degrees) and kind. */
 typedef struct ItemVtEnt {
     short delta;
     short index;

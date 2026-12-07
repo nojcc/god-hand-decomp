@@ -98,10 +98,9 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
     if (gp->sceGsOutMode == SCE_GS_NTSC) {
         if (gp->sceGsInterMode == SCE_GS_INTERLACE) {
             magh = (w + 2559) / w;
-            disp->display = SCE_GS_SET_DISPLAY((magh * dx + dxOfs + 636) & 0xFFF,
-                                               (dy + dyOfs + 50) & 0xFFF,
-                                               magh - 1, 0, magh * w - 1,
-                                               (gp->sceGsFFMode != SCE_GS_FIELD) ? h * 2 - 1 : h - 1);
+            disp->display = SCE_GS_SET_DISPLAY(
+                (magh * dx + dxOfs + 636) & 0xFFF, (dy + dyOfs + 50) & 0xFFF, magh - 1, 0,
+                magh * w - 1, (gp->sceGsFFMode != SCE_GS_FIELD) ? h * 2 - 1 : h - 1);
         } else {
             magh = (w + 2559) / w;
             disp->display = SCE_GS_SET_DISPLAY((magh * dx + dxOfs + 636) & 0xFFF,
@@ -111,10 +110,9 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
     } else if (gp->sceGsOutMode == SCE_GS_PAL) {
         if (gp->sceGsInterMode == SCE_GS_INTERLACE) {
             magh = (w + 2559) / w;
-            disp->display = SCE_GS_SET_DISPLAY((magh * dx + dxOfs + 656) & 0xFFF,
-                                               (dy + dyOfs + 72) & 0xFFF,
-                                               magh - 1, 0, magh * w - 1,
-                                               (gp->sceGsFFMode != SCE_GS_FIELD) ? h * 2 - 1 : h - 1);
+            disp->display = SCE_GS_SET_DISPLAY(
+                (magh * dx + dxOfs + 656) & 0xFFF, (dy + dyOfs + 72) & 0xFFF, magh - 1, 0,
+                magh * w - 1, (gp->sceGsFFMode != SCE_GS_FIELD) ? h * 2 - 1 : h - 1);
         } else {
             magh = (w + 2559) / w;
             disp->display = SCE_GS_SET_DISPLAY((magh * dx + dxOfs + 656) & 0xFFF,

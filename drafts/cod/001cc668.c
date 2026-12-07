@@ -12,7 +12,7 @@
  * the add instead of before the scaled copy. */
 #ifdef NON_MATCHING
 
-#define WEAPON_SPIN         0.87266463f /* 50 degrees: spin of a child body per unit of speed rate */
+#define WEAPON_SPIN 0.87266463f /* 50 degrees: spin of a child body per unit of speed rate */
 #define WEAPON_SWAY_Z       0.05f
 #define WEAPON_SWAY_X       0.02f
 #define WEAPON_GRAVITY      0.013f   /* taken off the fall speed every frame */

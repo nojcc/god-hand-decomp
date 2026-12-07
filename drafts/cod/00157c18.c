@@ -135,7 +135,8 @@ int moveMotion(cObjBase *self)
         }
     } else {
         n = mtb->frameNum;
-        if (!(flags & MOTION_F_HOLD) ? self->motionFrame <= (float)(n - 1) : !((float)(n - 1) < self->motionFrame))
+        if (!(flags & MOTION_F_HOLD) ? self->motionFrame <= (float)(n - 1)
+                                     : !((float)(n - 1) < self->motionFrame))
             return 0;
         if ((mtb->flags & MTB_LOOP) && !(flags & MOTION_F_ONCE)) {
             t = self->motionFrame - (float)(n - 1);

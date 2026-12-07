@@ -1,10 +1,12 @@
-/* NON_MATCHING TransEsp (sn-2.95.3-136, retail rematerializes %hi(D_00747A84) in the loop instead of hoisting the game work address, builds the parent-alive flag with li 1 / movn, and keeps a copy of the object pointer in a1 for the virtual call) */
+/* NON_MATCHING TransEsp (sn-2.95.3-136, retail rematerializes %hi(D_00747A84) in the loop instead
+ * of hoisting the game work address, builds the parent-alive flag with li 1 / movn, and keeps a
+ * copy of the object pointer in a1 for the virtual call) */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
-/* TransEsp, runs the transform virtual of every live object that is neither hidden nor stopped, skipping
- * objects whose parent is dead; while paused only objects flagged to run through the pause (always, or with the
- * slow-mode bit when it is on, or through an active parent) are run. */
+/* TransEsp, runs the transform virtual of every live object that is neither hidden nor stopped,
+ * skipping objects whose parent is dead; while paused only objects flagged to run through the pause
+ * (always, or with the slow-mode bit when it is on, or through an active parent) are run. */
 typedef struct EspVtEnt {
     short delta;
     short index;

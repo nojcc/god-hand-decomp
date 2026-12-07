@@ -1,6 +1,6 @@
 /* NON_MATCHING func_0032D430 (cygnus-2.96): control flow, frame, search-loop pad and s-regs match;
-* retail schedules the handle init stores and the size math with less pre-RA reordering (constants reloaded into v0
- * right before each store), ours hoists them. */
+ * retail schedules the handle init stores and the size math with less pre-RA reordering (constants
+ * reloaded into v0 right before each store), ours hoists them. */
 #include "include_asm.h"
 #include "godhand/criStm.h"
 

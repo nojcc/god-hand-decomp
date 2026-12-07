@@ -131,7 +131,8 @@ void func_00164F30(cSubScrMenu *self)
     self->statusEnt[0]->posY -= 60.0f;
     self->itemEnt[6]->posY -= 60.0f;
     self->levelEnt[0]->posY -= 60.0f;
-    self->statusEnt[5]->sclX = ((float)cCoreSave_getVitalMax(&D_00569B70) - 100.0f) / 260.0f * 2.6f + 1.0f;
+    self->statusEnt[5]->sclX =
+        ((float)cCoreSave_getVitalMax(&D_00569B70) - 100.0f) / 260.0f * 2.6f + 1.0f;
     self->statusEnt[9]->sclX = (D_005CB000.max - 120.0f) / 150.0f * 1.25f + 1.0f;
     self->data = 0;
     FileHolder_reload(self, D_0041F718[0].file);

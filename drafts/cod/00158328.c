@@ -174,13 +174,15 @@ void func_00158328(cObjBase *self)
                 dst->anchor->x = dst->trans.x;
             }
             if (prm->kind == i && prm->sub == MOTION_CH_POS_Y) {
-                dst->anchor->y = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
+                dst->anchor->y =
+                    ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
                 dst->partFlags |= CPARTS_MOTION_SET;
             } else if (self->blend > 0.0f && !(dst->partFlags & CPARTS_NO_BLEND)) {
                 dst->anchor->y = dst->trans.y;
             }
             if (prm->kind == i && prm->sub == MOTION_CH_POS_Z) {
-                dst->anchor->z = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
+                dst->anchor->z =
+                    ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
                 dst->partFlags |= CPARTS_MOTION_SET;
             } else if (self->blend > 0.0f && !(dst->partFlags & CPARTS_NO_BLEND)) {
                 dst->anchor->z = dst->trans.z;
@@ -236,15 +238,18 @@ void func_00158328(cObjBase *self)
 
         if (!(dst->partFlags & CPARTS_NO_MOTION_SCALE)) {
             if (prm->kind == i && prm->sub == MOTION_CH_SCALE_X) {
-                dst->scale.x = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
+                dst->scale.x =
+                    ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
                 dst->partFlags |= CPARTS_MOTION_SET;
             }
             if (prm->kind == i && prm->sub == MOTION_CH_SCALE_Y) {
-                dst->scale.y = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
+                dst->scale.y =
+                    ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
                 dst->partFlags |= CPARTS_MOTION_SET;
             }
             if (prm->kind == i && prm->sub == MOTION_CH_SCALE_Z) {
-                dst->scale.z = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
+                dst->scale.z =
+                    ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
                 dst->partFlags |= CPARTS_MOTION_SET;
             }
         } else {

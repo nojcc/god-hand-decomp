@@ -70,7 +70,8 @@ void func_00259548(cEm00 *self)
         case 0x250:
         case 0x251:
             EM_PICK_MOTION(self, 0xB1C, 0xB24);
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)self) + 0x23), self, 0, 0, 0, 0);
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)self) + 0x23), self, 0,
+                               0, 0, 0);
             break;
         case 0x260:
             EM_PICK_MOTION(self, 0xB1C, 0xB24);

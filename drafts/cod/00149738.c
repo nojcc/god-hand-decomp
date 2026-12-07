@@ -1,4 +1,6 @@
-/* NON_MATCHING cModel_setupModel (sn-2.95.3-136): retail keeps a dead stack copy of the first mesh data pointer at sp+0x20 (pushing the arg spill to 0x24) and tests num >= 2 via sltiu/xori; the error tails cross-jump differently */
+/* NON_MATCHING cModel_setupModel (sn-2.95.3-136): retail keeps a dead stack copy of the first mesh
+ * data pointer at sp+0x20 (pushing the arg spill to 0x24) and tests num >= 2 via sltiu/xori; the
+ * error tails cross-jump differently */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -10,7 +12,8 @@ extern void func_00149E60(cModel *self);
 extern int func_00149C20(cModel *self, void *data);
 extern cModelNode *GetActiveState_149310(void);
 extern void cBoundingBox(cBox *box);
-extern int func_00148420(cModelNode *node, void *data, char *tex, int flags, int arg, cBox *box, void *arena);
+extern int func_00148420(cModelNode *node, void *data, char *tex, int flags, int arg, cBox *box,
+                         void *arena);
 extern void cModel_addMesh(cModel *self, cModelNode *node, cBox *box);
 extern void func_001F8A60(cBox *box, int mode);
 extern cModelNode *cModel_getMeshPtr(cModel *self, int idx);

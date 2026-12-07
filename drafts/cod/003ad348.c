@@ -1,6 +1,6 @@
 /* NON_MATCHING sn_fmod (sn-2.95.3-136): 3 instructions differ from retail.
- * Retail's assembler expands `dli $r,0xffffffff` as addiu -1; dsrl32 (ee-as uses lui 0xffff), and it
- * pads the call-free short ilogb loops, which ps2eeas (as: sn) does not. The fixed-point loop
+ * Retail's assembler expands `dli $r,0xffffffff` as addiu -1; dsrl32 (ee-as uses lui 0xffff), and
+ * it pads the call-free short ilogb loops, which ps2eeas (as: sn) does not. The fixed-point loop
  * keeps retail's bottom test only as `n-- > 0`, giving bgtz where retail has bnez. */
 #include "include_asm.h"
 

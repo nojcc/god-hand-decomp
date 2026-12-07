@@ -3,7 +3,8 @@
 #include "godhand/cIDBaseAnim.h"
 
 #ifdef NON_MATCHING
-/* 5 words short: retail keeps cells-1 and step+1 separate in the reverse modes and allocates self/step differently. */
+/* 5 words short: retail keeps cells-1 and step+1 separate in the reverse modes and allocates
+ * self/step differently. */
 #define IDSRC_F_UVANIM   0x2000000      /* source flag: the texture steps through a grid of cells */
 #define IDSRC_F_UVLOOP   0x100000       /* source flag: the cell animation loops */
 #define ENT_F_UV_DONE    0x4000         /* entry flag: the cell animation reached its end */

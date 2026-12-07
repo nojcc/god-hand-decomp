@@ -1,4 +1,6 @@
-/* NON_MATCHING: 1 word differs (with fp_hazard_rules fdiv, extern_jtbl D_0042B380): retail masks the first Casino_randRange result to 16 bits (andi 0xFFFF) before the multiply; only an (unsigned short) cast on that call gives it. */
+/* NON_MATCHING: 1 word differs (with fp_hazard_rules fdiv, extern_jtbl D_0042B380): retail masks
+ * the first Casino_randRange result to 16 bits (andi 0xFFFF) before the multiply; only an (unsigned
+ * short) cast on that call gives it. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 #include "godhand/Poker.h"
@@ -25,7 +27,8 @@ void func_001DAB00(Poker *self)
     case 1:
         if (DecCount(&self->timer)) {
             long f = (unsigned int)self->flags;
-            long rigged = f >> 4 & 1;   /* Poker.flags bit 4: the double-up card is chosen, not drawn */
+            long rigged =
+                f >> 4 & 1; /* Poker.flags bit 4: the double-up card is chosen, not drawn */
 
             if (rigged) {
                 unsigned short rank = self->hand[0]->obj->rank;
@@ -47,7 +50,8 @@ void func_001DAB00(Poker *self)
             }
             func_001D6EC8(self->hand[1], 0);
             self->hand[1]->obj->flags |= BLACKJACK_CARD_FACE_DOWN;
-            self->hand[1]->obj->vtbl[14].pfn((char *)self->hand[1]->obj + self->hand[1]->obj->vtbl[14].delta, &D_00568160.x);
+            self->hand[1]->obj->vtbl[14].pfn(
+                (char *)self->hand[1]->obj + self->hand[1]->obj->vtbl[14].delta, &D_00568160.x);
             self->phase++;
         }
         break;

@@ -1,8 +1,8 @@
 /* NON_MATCHING SFTIM_InitHn (cygnus-2.96): matches through both table-clear loops (the
- * second table is addressed from sub = t + 0xC set before the first loop); the final block of constant stores is
- * scheduled differently and retail reloads 0x2A8 for the 0x2D0 copy.
-* Sofdec timer init: six time callbacks,
- * sub-timer resets, two 32-entry tables cleared, default timing parameters. */
+ * second table is addressed from sub = t + 0xC set before the first loop); the final block of
+ * constant stores is scheduled differently and retail reloads 0x2A8 for the 0x2D0 copy. Sofdec
+ * timer init: six time callbacks, sub-timer resets, two 32-entry tables cleared, default timing
+ * parameters. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

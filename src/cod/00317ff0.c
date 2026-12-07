@@ -3,7 +3,8 @@
 #include "godhand/heapArena.h"
 
 #define PTRVEC_ALIGN 0x10
-#define HEAP_BLOCK_OWNER_OFFSET 0x20 /* each heap block keeps its heap pointer 0x20 B before the data */
+/* each heap block keeps its heap pointer 0x20 B before the data */
+#define HEAP_BLOCK_OWNER_OFFSET 0x20
 
 extern void *_MemoryAlloc(unsigned int size, int align, HeapArena *heap);
 extern void cHeap_free(HeapArena *heap, void *p);

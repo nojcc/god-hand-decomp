@@ -46,7 +46,8 @@ void func_001B7EE0(void *a0, float fp12) {
             void *r2 = (*(vfn *)(vtb + 0x8C))((char *)o2 + *(short *)(vtb + 0x88));
             char *vtc = *(char **)(s2 + 0x214);
             void *r3 = (*(vfn *)(vtc + 0x6C))(s2 + *(short *)(vtc + 0x68));
-            if (Dest_ck((const float *)r1, *(float *)((char *)r2 + 0x4), (const float *)r3, 1.3089969f) != 0) {
+            if (Dest_ck((const float *)r1, *(float *)((char *)r2 + 0x4), (const float *)r3,
+                        1.3089969f) != 0) {
                 cActionButton_set(&D_00568288, 3, 0x1B, 0x12, 0, 0, 0);
             }
         }

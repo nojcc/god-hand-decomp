@@ -1,7 +1,7 @@
-/* NON_MATCHING cCamera_update (sn-2.95.3-136): 234 words vs 268 with no fp_hazard_rules (284 with fdiv).
- * Identical to retail through the screen matrix, view matrix and shake. Retail pads its div.s sites with
- * 0, 1 or 2 nops by context, which no fp_hazard_rules set reproduces, and holds the five depth-matrix
- * constants in f22..f26 where this build picks other registers. */
+/* NON_MATCHING cCamera_update (sn-2.95.3-136): 234 words vs 268 with no fp_hazard_rules (284 with
+ * fdiv). Identical to retail through the screen matrix, view matrix and shake. Retail pads its
+ * div.s sites with 0, 1 or 2 nops by context, which no fp_hazard_rules set reproduces, and holds
+ * the five depth-matrix constants in f22..f26 where this build picks other registers. */
 #include "include_asm.h"
 #include "godhand/cCamera.h"
 #include "godhand/mtx.h"
@@ -12,8 +12,8 @@
 #define CAM_PI  3.14159274f
 
 extern float func_003A1AE8(float x);                                   /* tanf */
-extern void func_0030AA40(float *m, float scrz, float ax, float ay, float cx, float cy,
-                          float zmin, float zmax, float nearz, float farz);   /* sceVu0ViewScreenMatrix */
+extern void func_0030AA40(float *m, float scrz, float ax, float ay, float cx, float cy, float zmin,
+                          float zmax, float nearz, float farz);         /* sceVu0ViewScreenMatrix */
 extern void func_0030A2E0(float *dst, float *a, float *b);              /* sceVu0MulMatrix */
 extern float capVu0Sin(float x);
 extern void cCamera_calcViewMatrix(struct cCamera *self);

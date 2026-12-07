@@ -47,12 +47,12 @@ typedef struct ShopPanel {
     short cursor;                       /* 0x1D2 */
     signed char gaugeLevel;             /* 0x1D4 */
     char unk1D5[3];
-    cGameObj *player;                   /* 0x1D8 the player model the technique shop demonstrates on */
+    cGameObj *player; /* 0x1D8 the player model the technique shop demonstrates on */
     char unk1DC[0x200 - 0x1DC];
     short combo;                        /* 0x200 technique being demonstrated */
     short itemCount;                    /* 0x202 */
     char unk204[0x210 - 0x204];
-    cIDBaseObj inputBase;               /* 0x210 the combo input display, entry 0 drawn once per shown input */
+    cIDBaseObj inputBase; /* 0x210 the combo input display, entry 0 drawn once per shown input */
     char unk258[0x260 - 0x258];
     short inputTimer[SHOP_INPUTS];      /* 0x260 frames each shown input stays up */
     char unk26A[2];

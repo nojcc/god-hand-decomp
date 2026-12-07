@@ -1,6 +1,7 @@
 /* NON_MATCHING sfmps_DecodeOneUnit (cygnus-2.96): Sofdec MPS demux step.
-* Control flow matches;
-* retail ranks nskip/nread/len/buf differently in s2-s7 and keeps the hl<=0 clamp as blezl (ours folds to movz). */
+ * Control flow matches;
+ * retail ranks nskip/nread/len/buf differently in s2-s7 and keeps the hl<=0 clamp as blezl (ours
+ * folds to movz). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

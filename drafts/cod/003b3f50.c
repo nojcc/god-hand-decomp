@@ -1,6 +1,7 @@
 /* NON_MATCHING sceFsInit (ee-2.9-991111): code shape matches; retail computes the
- * D_00781740 address into s0/s1 before sceSifInitRpc (this swaps s0/s1), and the split asm pairs the delay loop's
- * lui 0x10 / addiu -1 as %hi/%lo of the auto symbol D_FFFFF, which no C source reproduces. */
+ * D_00781740 address into s0/s1 before sceSifInitRpc (this swaps s0/s1), and the split asm pairs
+ * the delay loop's lui 0x10 / addiu -1 as %hi/%lo of the auto symbol D_FFFFF, which no C source
+ * reproduces. */
 #include "godhand/eeKernel.h"
 #include "include_asm.h"
 
@@ -47,8 +48,8 @@ extern int sceSifBindRpc(FsCdRpc *cd, unsigned int num, int mode);
 extern void func_003B3858(void);
 extern int WaitSema(int sema);
 extern int SignalSema(int sema);
-extern int sceFsSifCallRpc(FsCdRpc *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize,
-                         void *end, void *param, int pad);
+extern int sceFsSifCallRpc(FsCdRpc *cd, int fno, int mode, void *send, int ssize, void *recv,
+                           int rsize, void *end, void *param, int pad);
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 
 __attribute__((section(".text.sceFsInit")))

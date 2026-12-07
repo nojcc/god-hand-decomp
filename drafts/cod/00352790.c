@@ -52,7 +52,8 @@ INCLUDE_ASM("asm/nonmatching", Sftim_setTimecode);
 #endif
 
 #ifdef NON_MATCHING
-/* Retail computes the field parity before the shift, and allocates the non-drop h/m/s chain differently (12 insns). */
+/* Retail computes the field parity before the shift, and allocates the non-drop h/m/s chain
+ * differently (12 insns). */
 #else
 #endif
 

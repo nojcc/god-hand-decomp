@@ -38,7 +38,8 @@ extern unsigned char cOm4f_isOpen(cOm4f *self);
 extern void cOm4f_syncDoor(cOm4f *self);
 extern float capVu0LengthSq(void *a0);
 extern int Dest_ck(void *a0, void *a1, float f12, float f13);
-extern void cActionButton_set(cActionButton *self, int priority, int life, int a3, int a4, int a5, int kind);
+extern void cActionButton_set(cActionButton *self, int priority, int life, int a3, int a4, int a5,
+                              int kind);
 extern void Tramp_cOm4f_setOpen_1A4B90(void);
 extern void Tramp_cOm4f_setClose_1A4BB0(void);
 
@@ -51,11 +52,17 @@ void func_001A4650(cOm4f *self)
     float dy;
 
     if (cOm4f_isActive(self) == 0 && self->lock == 0) {
-        VU0_LQC2(4, ((cVec *(*)(void *))cGameObj_vt(obj)->lockOn)((char *)obj + cGameObj_vt(obj)->lockOnDelta), 0);
+        VU0_LQC2(4,
+                 ((cVec * (*)(void *)) cGameObj_vt(obj)->lockOn)((char *)obj +
+                                                                 cGameObj_vt(obj)->lockOnDelta),
+                 0);
         VU0_SQC2(4, &f, DOORFRAME_OFFSET(me));
         {
             cGameObj *player = Getplayer();
-            VU0_LQC2(4, ((cVec *(*)(void *))cGameObj_vt(player)->lockOn)((char *)player + cGameObj_vt(player)->lockOnDelta), 0);
+            VU0_LQC2(4,
+                     ((cVec * (*)(void *)) cGameObj_vt(player)->lockOn)(
+                         (char *)player + cGameObj_vt(player)->lockOnDelta),
+                     0);
         }
         VU0_SQC2(4, &f, DOORFRAME_OFFSET(pl));
         dy = __builtin_fabsf(f.me.y - f.pl.y);

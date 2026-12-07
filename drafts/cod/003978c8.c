@@ -1,4 +1,6 @@
-/* ee-2.9-991111. Differs from retail: retail has a 0x150 frame (0x100 bytes of locals before the saved registers, only the 16-byte DMA record used) and recomputes the [port][slot] address after SifDmaStat; ours has a 0x60 frame and keeps the address in a saved register. */
+/* ee-2.9-991111. Differs from retail: retail has a 0x150 frame (0x100 bytes of locals before the
+ * saved registers, only the 16-byte DMA record used) and recomputes the [port][slot] address after
+ * SifDmaStat; ours has a 0x60 frame and keeps the address in a saved register. */
 #include "godhand/eeKernel.h"
 #ifdef NON_MATCHING
 #include "godhand/libpad.h"
@@ -16,7 +18,8 @@ extern int SifDmaStat(unsigned int id);
 extern void SyncDCache(void *start, void *end);
 extern unsigned int func_003B2148(PadDma *dma, int n);
 
-/* Sends the slot's 0x20-byte command block to the IOP, alternating between its two buffers. Returns 1 once the DMA is queued. */
+/* Sends the slot's 0x20-byte command block to the IOP, alternating between its two buffers. Returns
+ * 1 once the DMA is queued. */
 __attribute__((section(".text.func_003978C8")))
 int func_003978C8(int port, int slot)
 {

@@ -1,8 +1,9 @@
 /* NON_MATCHING func_002000F8 (sn-2.95.3-136):
- * Retail keeps &D_007474A0.flags5D8 (the address D_00747A78) in s4 and reaches every other world field
- * from it (s4 - 0x5D8, s4 + 0xC); this build keeps &D_007474A0 in s4. Retail also masks flags5E4 as a
- * signed int (addiu -0x21). The callees func_00200638 and InitSlotParams_200658 are defined (void) but
- * are passed the door; func_002006B8 is defined on SavePointWork, a view of cDoor. */
+ * Retail keeps &D_007474A0.flags5D8 (the address D_00747A78) in s4 and reaches every other world
+ * field from it (s4 - 0x5D8, s4 + 0xC); this build keeps &D_007474A0 in s4. Retail also masks
+ * flags5E4 as a signed int (addiu -0x21). The callees func_00200638 and InitSlotParams_200658 are
+ * defined (void) but are passed the door; func_002006B8 is defined on SavePointWork, a view of
+ * cDoor. */
 #include "include_asm.h"
 #include "godhand/cDoor.h"
 #include "godhand/mtx.h"
@@ -35,7 +36,8 @@ extern int Obj0000_Get_Low16_2006B0(int id);
 extern void pl00_reset(void *pl);
 extern void func_002D9D48(int *a0, int a1);
 
-/* Start the fade the jump point asks for: bit 0 a white flash, bit 1 a fade from black, a negative value none. */
+/* Start the fade the jump point asks for: bit 0 a white flash, bit 1 a fade from black, a negative
+ * value none. */
 static inline void cDoor_startFade(cDoor *self)
 {
     int fade;
@@ -54,7 +56,8 @@ static inline void cDoor_startFade(cDoor *self)
     }
 }
 
-/* Run a door jump once any fade has finished: inside the room, move the player to the point; otherwise set up the jump to the next room. */
+/* Run a door jump once any fade has finished: inside the room, move the player to the point;
+ * otherwise set up the jump to the next room. */
 __attribute__((section(".text.func_002000F8")))
 void func_002000F8(cDoor *self)
 {
@@ -73,8 +76,9 @@ void func_002000F8(cDoor *self)
         pl = Getplayer();
         switch (self->step) {
         case 0:
-            cScenario_moveObjPos(D_003C2F84, (char *)pl, self->point[0].pos[0], self->point[0].pos[1],
-                                 self->point[0].pos[2], self->point[0].angle);
+            cScenario_moveObjPos(D_003C2F84, (char *)pl, self->point[0].pos[0],
+                                 self->point[0].pos[1], self->point[0].pos[2],
+                                 self->point[0].angle);
             MtxInitTransVec(pl->mtx, pl->pos);
             MtxMulRotVec(pl->mtx, pl->mtx, &pl->rot, GAMEOBJ_ROT_ORDER(pl));
             pl00_reset(Getplayer());

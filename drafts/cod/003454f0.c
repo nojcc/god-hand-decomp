@@ -1,4 +1,5 @@
-/* NON_MATCHING mwsflib_InitLibWork: then-path matches via explicit locals; else-path store order (retail C,0,8,4) cannot be steered, so cross-jumping merges sw v0,8(a1) tails; */
+/* NON_MATCHING mwsflib_InitLibWork: then-path matches via explicit locals; else-path store order
+ * (retail C,0,8,4) cannot be steered, so cross-jumping merges sw v0,8(a1) tails; */
 #include "include_asm.h"
 #include "godhand/criStm.h"
 

@@ -6,7 +6,10 @@
 #include "godhand/mtx.h"
 #include "godhand/vu0.h"
 
-/* Set up a trail that follows one of its owner's parts: take the part (as the index of its linked part when node flag 0x80 is set) and the offset from the parameters, then build the segments as cFxTrail_setup does, with a second point per segment at the offset. Returns 0 when the owner or the part is missing. */
+/* Set up a trail that follows one of its owner's parts: take the part (as the index of its linked
+ * part when node flag 0x80 is set) and the offset from the parameters, then build the segments as
+ * cFxTrail_setup does, with a second point per segment at the offset. Returns 0 when the owner or
+ * the part is missing. */
 __attribute__((section(".text.func_002F62F8")))
 int func_002F62F8(cFxTrail *self, int arg)
 {

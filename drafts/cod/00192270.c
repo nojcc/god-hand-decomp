@@ -1,5 +1,6 @@
 /* NON_MATCHING func_00192270 (sn-2.95.3-136): 53 words. cc1 folds f[9] = cb * half
- * to the constant 1.18; retail multiplies at run time (mov.s/mul.s), which shifts the whole volume setup. */
+ * to the constant 1.18; retail multiplies at run time (mov.s/mul.s), which shifts the whole volume
+ * setup. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

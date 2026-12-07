@@ -1,4 +1,6 @@
-/* NON_MATCHING func_002FD530: retail keeps the dest vector pointer in a pseudo (v0, copied to s1) and folds the source loads to s0 offsets; ours is the mirror image (source pointer pseudo, dest folded) with inline vset */
+/* NON_MATCHING func_002FD530: retail keeps the dest vector pointer in a pseudo (v0, copied to s1)
+ * and folds the source loads to s0 offsets; ours is the mirror image (source pointer pseudo, dest
+ * folded) with inline vset */
 #include "godhand/cNode.h"
 #include "include_asm.h"
 

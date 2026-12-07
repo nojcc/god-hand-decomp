@@ -1,4 +1,5 @@
-/* Remaining: retail's stat==1 test is bne (not bnel) and the mode==1 sibcall block sits after the retry block with a b to the epilogue. */
+/* Remaining: retail's stat==1 test is bne (not bnel) and the mode==1 sibcall block sits after the
+ * retry block with a b to the epilogue. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

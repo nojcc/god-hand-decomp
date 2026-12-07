@@ -1,4 +1,5 @@
-/* NON_MATCHING func_002C31D0 (sn-2.95.3-136): 24 insns, 40 words vs 44; retail loops have three nops between c.le.s/c.lt.s and bc1tl, which no C spelling here produces. */
+/* NON_MATCHING func_002C31D0 (sn-2.95.3-136): 24 insns, 40 words vs 44; retail loops have three
+ * nops between c.le.s/c.lt.s and bc1tl, which no C spelling here produces. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

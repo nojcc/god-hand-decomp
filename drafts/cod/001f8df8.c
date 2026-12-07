@@ -1,7 +1,7 @@
-/* NON_MATCHING func_001F8DF8 (sn-2.95.3-136): 148 words vs 157. Retail writes each corner through its
- * own address register (only x at an sp offset), zeroes the matrix translation with mtc1/swc1 rather than
- * sw zero, and counts the corner loop up from 0; here every store folds to an sp offset and the loop
- * counts down. */
+/* NON_MATCHING func_001F8DF8 (sn-2.95.3-136): 148 words vs 157. Retail writes each corner through
+ * its own address register (only x at an sp offset), zeroes the matrix translation with mtc1/swc1
+ * rather than sw zero, and counts the corner loop up from 0; here every store folds to an sp offset
+ * and the loop counts down. */
 #include "include_asm.h"
 #include "godhand/cOmBase.h"
 #include "godhand/mtx.h"
@@ -17,7 +17,8 @@ typedef struct cBoundBox {
     float half[3];                      /* 0x0C */
 } cBoundBox;
 
-/* Whether any corner of box, placed by mtx and seen through the current camera, has depth within limit. */
+/* Whether any corner of box, placed by mtx and seen through the current camera, has depth within
+ * limit. */
 __attribute__((section(".text.func_001F8DF8")))
 int func_001F8DF8(cBoundBox *box, float *mtx, float limit)
 {

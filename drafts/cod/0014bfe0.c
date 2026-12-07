@@ -114,7 +114,8 @@ int func_0014BFE0(cModel *self)
         head->flush = 0x11000000;
         head->pad2C = 0;
         head->reg = 0x3D;
-        head->rgb = D_00604700[4] | (unsigned long)D_00604700[5] << 8 | (unsigned long)D_00604700[6] << 16;
+        head->rgb =
+            D_00604700[4] | (unsigned long)D_00604700[5] << 8 | (unsigned long)D_00604700[6] << 16;
         if (self->partPacket[frame] == 0)
             return 0;
         ((unsigned int *)self->partPacket[frame])[0] = 0;

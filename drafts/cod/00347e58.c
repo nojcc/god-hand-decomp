@@ -1,6 +1,7 @@
 /* func_00347E58: 5 insns; retail reloads concat with lb after the concatSave store and hoists the
  * sfd load into the delay slot; ours keeps an lbu copy.
-* RestartSingleLoop: 1 insn; case 1 reuses the busy=1 constant in a2 and reloads a0 (ours the reverse). */
+ * RestartSingleLoop: 1 insn; case 1 reuses the busy=1 constant in a2 and reloads a0 (ours the
+ * reverse). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

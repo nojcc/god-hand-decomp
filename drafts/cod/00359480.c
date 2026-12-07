@@ -1,5 +1,6 @@
-/* NON_MATCHING func_00359480 (cygnus-2.96): same size, 34 insns but nearly all register renames: layout, reloads and stores match
-retail also copies full (a2) into t1 at entry and keeps t + 1 in a0 with a separate n copy in a2, which shifts every register.
+/* NON_MATCHING func_00359480 (cygnus-2.96): same size, 34 insns but nearly all register renames:
+layout, reloads and stores match retail also copies full (a2) into t1 at entry and keeps t + 1 in a0
+with a separate n copy in a2, which shifts every register.
 * Item must alias the int fields (int[4] aligned(8)) to get the cap/count reloads after the copy. */
 #include "include_asm.h"
 

@@ -56,7 +56,8 @@ static inline cVec *playerRot(void)
 
 extern void *D_003C264C;
 extern void cSaveManager_setCheckPoint(void *self, int a1, int a2, int a3);
-extern void cScenario_beginRoomJump_2C4548(cScenario *self, int room, float angle, void *pos, int a3, unsigned int t0, int t1);
+extern void cScenario_beginRoomJump_2C4548(cScenario *self, int room, float angle, void *pos,
+                                           int a3, unsigned int t0, int t1);
 
 #define GAMEWORK_ROOM_JUMP 0x8000000
 

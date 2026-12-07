@@ -1,5 +1,7 @@
-/* NON_MATCHING sfmpv_BsearchDelim: backward twin of sfmpv_SearchDelim (003511f8.c, same unsolved shape): search the second ring half from its end, then a delimiter straddling the wrap (3+3 bytes copied to a stack buffer), then the first half.
-* Logic matches; retail allocates r=s2/p=s1 and places the straddle-hit block right after `b hit` (a barrier before the straddle code). */
+/* NON_MATCHING sfmpv_BsearchDelim: backward twin of sfmpv_SearchDelim (003511f8.c, same unsolved
+ * shape): search the second ring half from its end, then a delimiter straddling the wrap (3+3 bytes
+ * copied to a stack buffer), then the first half. Logic matches; retail allocates r=s2/p=s1 and
+ * places the straddle-hit block right after `b hit` (a barrier before the straddle code). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

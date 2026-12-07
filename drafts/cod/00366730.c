@@ -1,4 +1,6 @@
-/* NON_MATCHING CFT_Ycc420mbToA256UserTable: structure ~matched (goto outer loop disables SR; dst offset as j giv); left: p/d in t8/t7 swapped vs retail, p->data load placed after mult (retail: before, bnel reload) */
+/* NON_MATCHING CFT_Ycc420mbToA256UserTable: structure ~matched (goto outer loop disables SR; dst
+ * offset as j giv); left: p/d in t8/t7 swapped vs retail, p->data load placed after mult (retail:
+ * before, bnel reload) */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

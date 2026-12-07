@@ -1,5 +1,6 @@
-/* NON_MATCHING func_002BE028: the C matches except the R5900 short-loop pad: retail has jal/delay/nop/nop/beqz/nop for each of the 4 wait loops.
-* The pass works on BlackJackId_Move, so the difference is the noreorder jal+slot loop body. */
+/* NON_MATCHING func_002BE028: the C matches except the R5900 short-loop pad: retail has
+ * jal/delay/nop/nop/beqz/nop for each of the 4 wait loops. The pass works on BlackJackId_Move, so
+ * the difference is the noreorder jal+slot loop body. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

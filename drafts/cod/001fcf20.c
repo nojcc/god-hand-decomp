@@ -17,7 +17,8 @@
  * The register numbering and the order of the 0x40/0x44 copies follow. */
 
 #define DAMAGE_HIT_MAX    20
-#define DAMAGE_NO_LINE    1     /* flags bit 0 of the give and the take: hit without the line-of-sight check */
+/* flags bit 0 of the give and the take: hit without the line-of-sight check */
+#define DAMAGE_NO_LINE 1
 #define DAMAGE_TAKE_HIT   3     /* cDamageTake.flags: a hit arrived */
 #define DAMAGE_LINE_KIND  7
 #define DAMAGE_LINE_MASK  0x34

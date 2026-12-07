@@ -51,7 +51,8 @@ static __inline__ void cVec_scaledOf(cVec *out, cVec *v, float f)
 
 #define COM49_GETPOS(self) ((self)->vt->getPos((char *)(self) + (self)->vt->getPosDelta))
 
-/* Start the effect a fifth of the way from the object (at the link's height) toward the link, with a sound. */
+/* Start the effect a fifth of the way from the object (at the link's height) toward the link, with
+ * a sound. */
 __attribute__((section(".text.func_001A4010")))
 void func_001A4010(cOm49 *self)
 {

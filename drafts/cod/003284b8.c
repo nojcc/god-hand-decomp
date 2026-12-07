@@ -44,8 +44,8 @@ void adxstmf_stat_exec(ADXStm *stm)
             nsct = stm->nsct;
             if (stm->nsct2 == stm->cursct && stm->eosfn != 0)
                 stm->eosfn(stm->eosobj, stm->nsct2);
-            if (stm->cursct >= nsct
-                || (stm->rdbytes >> ADXSTM_SECTOR_SHIFT >= stm->limit && stm->limit <= ADXSTM_NO_LIMIT - 1))
+            if (stm->cursct >= nsct || (stm->rdbytes >> ADXSTM_SECTOR_SHIFT >= stm->limit &&
+                                        stm->limit <= ADXSTM_NO_LIMIT - 1))
                 stm->stat = ADXSTM_STAT_EOF;
             stm->retry = 0;
         } else if (fsstat == 3) {

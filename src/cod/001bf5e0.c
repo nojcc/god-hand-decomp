@@ -79,7 +79,8 @@ void cObj_spinAndOfferCut(void *a0)
             void *plScale = (*(vfn *)(vtb + VT_GET_SCALE + 4))((char *)plB + *(short *)(vtb + VT_GET_SCALE));
             char *vtc = *(char **)(s2 + OBJ_VT);
             void *selfAt = (*(vfn *)(vtc + VT_LOCK_ON + 4))(s2 + *(short *)(vtc + VT_LOCK_ON));
-            if (Dest_ck((const float *)plAt, *(float *)((char *)plScale + 0x4), (const float *)selfAt, PROMPT_MAX_ANGLE) != 0) {
+            if (Dest_ck((const float *)plAt, *(float *)((char *)plScale + 0x4),
+                        (const float *)selfAt, PROMPT_MAX_ANGLE) != 0) {
                 cActionButton_set(&D_00568288, 4, 0x28, 0, (int)cOmBase_startCutTask, (int)s2, 0);
             }
         }

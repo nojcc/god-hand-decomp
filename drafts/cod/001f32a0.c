@@ -28,7 +28,8 @@ typedef struct CustomIDPanel {
     CustomIDWork sub[3];
 } CustomIDPanel;
 
-extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, int a1, CustomIDColor col, int frames);
+extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, int a1, CustomIDColor col,
+                                                   int frames);
 
 void func_001F32A0(CustomIDPanel *self)
 {
@@ -51,7 +52,8 @@ void func_001F32A0(CustomIDPanel *self)
         if (self->anim[2].timer == 0) {
         from.r = 0x80; from.g = 0x80; from.b = 0x80; from.a = 0x80;
         to.r = 0x80; to.g = 0x80; to.b = 0x80; to.a = 0x4D;
-        CustomIDWork_SetColorAnimSin(&self->work[4], *(unsigned int *)&from, *(unsigned int *)&to, 5);
+        CustomIDWork_SetColorAnimSin(&self->work[4], *(unsigned int *)&from, *(unsigned int *)&to,
+                                     5);
         self->anim[2].state++;
         } else {
             self->anim[2].timer--;

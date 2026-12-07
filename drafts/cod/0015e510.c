@@ -1,13 +1,15 @@
 /* sn-2.95.3-136 (as=sn, extern_jtbl): func_0015E510.
- * Differs from retail: retail has a zero-division trap in both arms of the size clamp, the leftover of a row count
- * it computes and never uses, and keeps the A+D address 0x3F of TEXFLUSH in an earlier register; the argument copies differ. */
+ * Differs from retail: retail has a zero-division trap in both arms of the size clamp, the leftover
+ * of a row count it computes and never uses, and keeps the A+D address 0x3F of TEXFLUSH in an
+ * earlier register; the argument copies differ. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
 #include "godhand/gsLoadImage.h"
 
 /* Build the DMA chain that uploads a w x h image of pixel format psm to tbp/tbw in GS memory,
- * capped at the largest whole number of rows that fits under 512 KB. Unknown formats build nothing. */
+ * capped at the largest whole number of rows that fits under 512 KB. Unknown formats build nothing.
+ */
 __attribute__((section(".text.func_0015E510")))
 void func_0015E510(GsLoadImagePacket *pkt, int psm, int tbp, int tbw, int w, int h, char *data)
 {

@@ -1,7 +1,7 @@
 /* NON_MATCHING func_00129EB0 (sn-2.95.3-136): 151 words vs 150, register allocation differs
- * throughout. Retail keeps the list element and its cOm60 view in two registers (s1, s0), recomputes
- * self->mtx and &D_005FEE00 inside the loop and spills &ret to the stack; here loop optimisation hoists
- * both invariants into saved registers and the element lives in one. */
+ * throughout. Retail keeps the list element and its cOm60 view in two registers (s1, s0),
+ * recomputes self->mtx and &D_005FEE00 inside the loop and spills &ret to the stack; here loop
+ * optimisation hoists both invariants into saved registers and the element lives in one. */
 #include "include_asm.h"
 #include "godhand/cGameObj.h"
 #include "godhand/mtx.h"
@@ -19,7 +19,8 @@ extern void capVu0ApplyMatrixXYZ(cVec *dst, float *mtx, cVec *v);
 #define KNOCK_ACTOR_ID  0x364
 #define KNOCK_SE        0x119
 
-/* Knock away every free object of kind 0x364 that stands in the box in front of self, with a sound. */
+/* Knock away every free object of kind 0x364 that stands in the box in front of self, with a sound.
+ */
 __attribute__((section(".text.func_00129EB0")))
 void func_00129EB0(cGameObj *self)
 {

@@ -119,7 +119,8 @@ int mpvhdec_DecPscSj(MpvHandle *hn, SjObj *sj)
         *(int *)(atr->unk5C + 0xC) = *(int *)(hn->unk3F8 + 4) << 16;
     } else {
         (*(int *)(hn->unk3F8 + 8))++;
-        *(int *)(atr->unk5C + 0xC) = ((*(int *)(hn->unk3F8 + 4) - 1) << 16) | *(int *)(hn->unk3F8 + 8);
+        *(int *)(atr->unk5C + 0xC) =
+            ((*(int *)(hn->unk3F8 + 4) - 1) << 16) | *(int *)(hn->unk3F8 + 8);
     }
 
     if (picType == 2 || picType == 3) {

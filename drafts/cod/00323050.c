@@ -1,7 +1,7 @@
 /* NON_MATCHING func_00323050 (cygnus-2.96, drop-reorder): 248 words vs 265. Retail re-reads the AFS
  * header bytes through buf+4/buf+5 address registers where this reuses the loaded bytes, keeps i in
- * s1, and branches differently around the error exits. D_003EB838 (ADXF handle) and D_003C5298 (read
- * buffer) are int in 00322c68.c and 00322f80.c; they need one pointer type in adxf.h. */
+ * s1, and branches differently around the error exits. D_003EB838 (ADXF handle) and D_003C5298
+ * (read buffer) are int in 00322c68.c and 00322f80.c; they need one pointer type in adxf.h. */
 #include "include_asm.h"
 #include "godhand/adxf.h"
 #include "godhand/criSj.h"

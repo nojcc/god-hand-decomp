@@ -1,4 +1,5 @@
-/* NON_MATCHING func_001FCBA0: unlink loop: retail reloads p->next in bnel slot with a nop-led loop head; rest of layout matches */
+/* NON_MATCHING func_001FCBA0: unlink loop: retail reloads p->next in bnel slot with a nop-led loop
+ * head; rest of layout matches */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

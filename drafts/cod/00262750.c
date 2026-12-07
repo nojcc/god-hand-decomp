@@ -1,4 +1,6 @@
-/* NON_MATCHING func_00262750 (sn-2.95.3-136, extern_jtbl D_004440E0): 4 of 140 insns differ, a v0/v1 swap in the motion vector block. Retail puts &posA in v1 and the vsub result address in v0; ours has them the other way round. */
+/* NON_MATCHING func_00262750 (sn-2.95.3-136, extern_jtbl D_004440E0): 4 of 140 insns differ, a
+ * v0/v1 swap in the motion vector block. Retail puts &posA in v1 and the vsub result address in v0;
+ * ours has them the other way round. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -15,8 +17,8 @@ extern void ForwardEventToList_1FD820(void *a0, void *a1);
 #define GIVE_KIND(g)  (*(short *)((g) + 0x46))
 #define GIVE_POWER(g) (*(int *)((g) + 0x4C))
 
-/* Arm the enemy's attack volume for attack `kind`: set the hit kind and power, size and place the volume, and
- * push along the enemy's motion this frame. */
+/* Arm the enemy's attack volume for attack `kind`: set the hit kind and power, size and place the
+ * volume, and push along the enemy's motion this frame. */
 __attribute__((section(".text.func_00262750")))
 void func_00262750(cEm00 *self, unsigned int kind)
 {

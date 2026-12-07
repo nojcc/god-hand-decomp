@@ -1,4 +1,7 @@
-/* NON_MATCHING func_00129718 (sn-2.95.3-136, extern_jtbl D_0041CE10): 159 vs 181 words. Every case body matches; retail shares the two state stores only among the mode 1 cases (each loads 1 and the phase and branches to one sb/sb pair), while the twelve mode 0 cases (28..39) keep their own sb $zero / sb phase. Ours also merges the mode 0 stores into one tail. */
+/* NON_MATCHING func_00129718 (sn-2.95.3-136, extern_jtbl D_0041CE10): 159 vs 181 words. Every case
+ * body matches; retail shares the two state stores only among the mode 1 cases (each loads 1 and
+ * the phase and branches to one sb/sb pair), while the twelve mode 0 cases (28..39) keep their own
+ * sb $zero / sb phase. Ours also merges the mode 0 stores into one tail. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -13,8 +16,8 @@ extern void func_00126770(char *a0);
 #define PL00_CATCHER(p) (*(void **)((char *)(p) + 0x694))
 #define PL00_SE(p)      (*(int *)((char *)(p) + 0x1620))
 
-/* The player is caught by an enemy: pick the caught state for the hold kind, flash, stop the held sound effect and
- * tell the enemy manager the player is caught. */
+/* The player is caught by an enemy: pick the caught state for the hold kind, flash, stop the held
+ * sound effect and tell the enemy manager the player is caught. */
 __attribute__((section(".text.func_00129718")))
 void func_00129718(pl00 *self, void *catcher, unsigned int kind)
 {

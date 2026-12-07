@@ -1,5 +1,7 @@
-/* NON_MATCHING cMessDrawFont_draw (sn-2.95.3-136): matches only through a local cFont_setDrawState prototype with unsigned colour/t0 (definition 0013e908.c has int) to get lui/ori.
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002af728.c", "compiler": "sn-2.95.3-136"}. */
+/* NON_MATCHING cMessDrawFont_draw (sn-2.95.3-136): matches only through a local cFont_setDrawState
+ * prototype with unsigned colour/t0 (definition 0013e908.c has int) to get lui/ori. Moved back from
+ * src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/002af728.c", "compiler":
+ * "sn-2.95.3-136"}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -11,11 +13,15 @@
 
 /* Declared as in work's cFont.h: unsigned colour and t0 load 0x80808080 and -1
  * with lui/ori, as retail does at 0x2AF834; main's int definition gives li. */
-extern void cFont_setDrawState(cFont *self, unsigned int colour, int layer, int a3, unsigned int t0, float scaleX, float f13, float f14);
+extern void cFont_setDrawState(cFont *self, unsigned int colour, int layer, int a3, unsigned int t0,
+                               float scaleX, float f13, float f14);
 
-extern void cMessDrawFont_measurePage(cMessDrawFont *self, unsigned short *text, float *maxW, float *sumH);
-extern unsigned short *cMessDrawFont_measureLineHeight(cMessDrawFont *self, unsigned short *text, float *arg, float *out);
-extern unsigned short *cMessDrawFont_measureText(cMessDrawFont *self, unsigned short *text, void *arg, float *width, float *height);
+extern void cMessDrawFont_measurePage(cMessDrawFont *self, unsigned short *text, float *maxW,
+                                      float *sumH);
+extern unsigned short *cMessDrawFont_measureLineHeight(cMessDrawFont *self, unsigned short *text,
+                                                       float *arg, float *out);
+extern unsigned short *cMessDrawFont_measureText(cMessDrawFont *self, unsigned short *text,
+                                                 void *arg, float *width, float *height);
 extern void cMessDrawFont_execCommand(cMessDrawFont *self, void *cmd);
 extern float cMessDrawFont_measureCode(cMessDrawFont *self, unsigned short *text, float *arg);
 extern int cMessDrawFont_isListedCode(void *unused, unsigned short *code);

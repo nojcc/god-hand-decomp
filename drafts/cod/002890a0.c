@@ -1,9 +1,9 @@
 /* sn-2.95.3-136 */
-/* NON_MATCHING func_002890A0 (sn-2.95.3-136, fp_hazard_rules fdiv): same length, 56 instructions off,
- * all register choices, the same pairs as its siblings func_0027D400 and func_0028AE18: retail gives
- * &tmp_ s1, inv s0, &bustVel s5 and &v s4 (this C swaps each pair) and keeps the clamped tilt in $f2.
- * Retail's vadd addresses bustVel from s2 although s5 already holds it; binding &bustVel before the
- * add (as here) gets its early addiu, CVEC_ADD_TO by name gets 63 off. */
+/* NON_MATCHING func_002890A0 (sn-2.95.3-136, fp_hazard_rules fdiv): same length, 56 instructions
+ * off, all register choices, the same pairs as its siblings func_0027D400 and func_0028AE18: retail
+ * gives &tmp_ s1, inv s0, &bustVel s5 and &v s4 (this C swaps each pair) and keeps the clamped tilt
+ * in $f2. Retail's vadd addresses bustVel from s2 although s5 already holds it; binding &bustVel
+ * before the add (as here) gets its early addiu, CVEC_ADD_TO by name gets 63 off. */
 #include "include_asm.h"
 #include "godhand/cOmBase.h"
 #include "godhand/mtx.h"

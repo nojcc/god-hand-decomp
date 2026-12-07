@@ -1,4 +1,5 @@
-/* NON_MATCHING func_00366840: MPV LUT copy; retail rotates the outer loop with in->buf load in bnel slot and keeps mult cols*j per row; ours differs in schedule/regalloc */
+/* NON_MATCHING func_00366840: MPV LUT copy; retail rotates the outer loop with in->buf load in bnel
+ * slot and keeps mult cols*j per row; ours differs in schedule/regalloc */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

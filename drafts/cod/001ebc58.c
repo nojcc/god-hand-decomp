@@ -12,7 +12,7 @@ typedef struct MotionArgs {
     int delay;                          /* 0x04 */
     float step;                         /* 0x08 */
     int unk0C[2];
-    float limitZ;                       /* 0x14 the object trips once its z falls below this; 0 for none */
+    float limitZ; /* 0x14 the object trips once its z falls below this; 0 for none */
     int unk18[3];
 } MotionArgs;                           /* 0x24 */
 

@@ -196,8 +196,8 @@ void func_00231300(cEm00 *self)
         break;
     case 6:
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
-        func_002A8578((int)self, EM_RES_REC(self->resource, 0x754), EM_RES_REC(self->resource, 0x758), 3, 0.0f,
-                      sel, 0);
+        func_002A8578((int)self, EM_RES_REC(self->resource, 0x754),
+                      EM_RES_REC(self->resource, 0x758), 3, 0.0f, sel, 0);
         self->step++;
         /* fallthrough */
     case 7:

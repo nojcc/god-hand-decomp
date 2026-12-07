@@ -1,4 +1,6 @@
-/* NON_MATCHING func_0026B240 (sn-2.95.3-136): register use differs. Retail keeps &tmp in s3 across the calls, saving five registers in a 0xC0 frame; ours saves four in 0xB0, so every stack offset after the prologue differs. */
+/* NON_MATCHING func_0026B240 (sn-2.95.3-136): register use differs. Retail keeps &tmp in s3 across
+ * the calls, saving five registers in a 0xC0 frame; ours saves four in 0xB0, so every stack offset
+ * after the prologue differs. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 #include "godhand/vu0.h"
@@ -14,8 +16,8 @@
 extern float fRand1_1(void);
 extern void cOmWeapon_setThrow(cOmWeapon *self, cVec *v, int n);
 
-/* Throw weapon at the player from the enemy's child idx: aim at a jittered point 1.5 above the player, with a
- * faster throw on game level 5. type is the weapon's model id and is not read. */
+/* Throw weapon at the player from the enemy's child idx: aim at a jittered point 1.5 above the
+ * player, with a faster throw on game level 5. type is the weapon's model id and is not read. */
 __attribute__((section(".text.func_0026B240")))
 void func_0026B240(cEm00 *self, cOmWeapon *weapon, int type, int idx)
 {

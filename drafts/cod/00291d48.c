@@ -44,7 +44,8 @@ void func_00291D48(char *self)
         if (o == 0)
             continue;
         id = *(int *)(o + 0x564);
-        if ((unsigned int)(id - 0x220) < 4 || id == 0x209 || id == 0x260 || id == 0x263 || id == 0x266) {
+        if ((unsigned int)(id - 0x220) < 4 || id == 0x209 || id == 0x260 || id == 0x263 ||
+            id == 0x266) {
             found = 1;
             break;
         }

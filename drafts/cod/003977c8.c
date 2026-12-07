@@ -1,4 +1,6 @@
-/* NON_MATCHING func_003977C8 (ee-2.9-991111): rpc buffer word 4 = 0 store is scheduled after the arg store (retail: before cmd); insensitive to statement order, int[] buffer, volatile, call prototype */
+/* NON_MATCHING func_003977C8 (ee-2.9-991111): rpc buffer word 4 = 0 store is scheduled after the
+ * arg store (retail: before cmd); insensitive to statement order, int[] buffer, volatile, call
+ * prototype */
 #include "godhand/eeKernel.h"
 #include "include_asm.h"
 

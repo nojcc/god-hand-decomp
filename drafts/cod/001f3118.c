@@ -1,4 +1,7 @@
-/* NON_MATCHING func_001F3118: sn; switch tree fixed by an empty case 2; remaining: lw vs lwu on the 64-bit flag test, case-0 b/a masks not folded to andi 0x7373, and case-1 uninitialized CustomIDColor locals land in a3 instead of t0 (retail register = phantom by-value param pattern under checkpoint-90 review) */
+/* NON_MATCHING func_001F3118: sn; switch tree fixed by an empty case 2; remaining: lw vs lwu on the
+ * 64-bit flag test, case-0 b/a masks not folded to andi 0x7373, and case-1 uninitialized
+ * CustomIDColor locals land in a3 instead of t0 (retail register = phantom by-value param pattern
+ * under checkpoint-90 review) */
 #include "godhand/cIDBase.h"
 #include "godhand/CustomIDWork.h"
 #include "godhand/CustomIDPanel.h"
@@ -22,7 +25,8 @@ typedef struct CustomIDPanel {
     CustomIDWork sub[3];
 } CustomIDPanel;
 
-extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, int a1, CustomIDColor col, int frames);
+extern void CustomIDWork_SetColorAnimNormal_2D68D8(CustomIDWork *work, int a1, CustomIDColor col,
+                                                   int frames);
 
 void func_001F3118(CustomIDPanel *self)
 {
@@ -58,7 +62,8 @@ void func_001F3118(CustomIDPanel *self)
         to.g = 0xA8;
         to.b = 0xA8;
         to.a = 0x80;
-        CustomIDWork_SetColorAnimSin(&self->work[2], *(unsigned int *)&from, *(unsigned int *)&to, 3);
+        CustomIDWork_SetColorAnimSin(&self->work[2], *(unsigned int *)&from, *(unsigned int *)&to,
+                                     3);
         self->anim[1].state++;
         break;
     case 2:

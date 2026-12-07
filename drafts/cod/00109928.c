@@ -152,7 +152,8 @@ void func_00109928(pl00 *self)
     case 0x4A:
         SetEffect(0x58, 0x2A, 0, 0, -1, 0xFFFFFFFF);
         if (attacker != 0) {
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)attacker) + 0x1F), self, owner, 0, 0, 0);
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)attacker) + 0x1F), self,
+                               owner, 0, 0, 0);
         }
         break;
     case 0x4B:
@@ -164,13 +165,15 @@ void func_00109928(pl00 *self)
     case 0x4C:
         SetEffect(0x63, 0xE, 0, 0, -1, 0xFFFFFFFF);
         if (attacker != 0) {
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)attacker) + 0x1F), self, owner, 0, 0, 0);
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)attacker) + 0x1F), self,
+                               owner, 0, 0, 0);
         }
         break;
     case 0x4D:
         SetEffect(0xBD, 4, 0, 0, -1, 0xFFFFFFFF);
         if (attacker != 0) {
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)attacker) + 0x25), self, owner, 0, 0, 0);
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, (short)(GetSeqSEBase((int *)attacker) + 0x25), self,
+                               owner, 0, 0, 0);
         }
         break;
     }

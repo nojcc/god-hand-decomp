@@ -1,12 +1,13 @@
 /* NON_MATCHING func_002C1AE0 (sn-2.95.3-136): the first 0x134 bytes match.
-* In the facing-arc check, retail loads the pi constant after the sub.s/abs.s pair (so ps2eeas adds an mtc1 hazard nop); ours hoists it above them, which shifts the rest of the tail by one word. */
+ * In the facing-arc check, retail loads the pi constant after the sub.s/abs.s pair (so ps2eeas adds
+ * an mtc1 hazard nop); ours hoists it above them, which shifts the rest of the tail by one word. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
 /* func_002C1AE0: area hit check with a facing limit: build the check volume, turn its angle by
  * the attached part's yaw (and an extra offset), test it, then reject hits where the player's yaw
  * is outside the allowed arc.
-* Angles in the parameter block are in 2-degree steps. */
+ * Angles in the parameter block are in 2-degree steps. */
 typedef struct {
     char pad00[0x30];
     int count;                          /* 0x30 */
@@ -50,7 +51,8 @@ int func_002C1AE0(char *self, char *prm, void *areaA, void *areaB)
         if (!(*(unsigned char *)(prm + 0x34) & 0x10))
             ang = func_002C31D0(self, ang + yaw);
         if (*(unsigned char *)(prm + 0x34) & 0x20)
-            ang = func_002C31D0(self, ang + (float)(*(signed char *)(prm + 0x47) * 2) * 0.017453292f);
+            ang =
+                func_002C31D0(self, ang + (float)(*(signed char *)(prm + 0x47) * 2) * 0.017453292f);
     }
     if (*(unsigned char *)(prm + 0x38))
         hit = cArea_HitCheck_1F83E8(&vol, areaA);

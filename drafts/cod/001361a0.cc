@@ -1,4 +1,9 @@
-/* sn-2.95.3-136 (C++ unit, -fno-exceptions). NON_MATCHING func_001361A0: 176 words vs retail 173, frame and slots exact. Two differences: n (0x20) and the 0x30 address swap s7/fp, and the first three corner tests branch with bc1tl (abs.s pulled into the slot) where retail has bc1t with the next block's load in the slot. Only a loop around the tests gives retail's non-likely bc1t (reorg predicts a jump out of a loop as not taken), and that is not a form to ship. Nested ifs and early returns: 177 words. */
+/* sn-2.95.3-136 (C++ unit, -fno-exceptions). NON_MATCHING func_001361A0: 176 words vs retail 173,
+ * frame and slots exact. Two differences: n (0x20) and the 0x30 address swap s7/fp, and the first
+ * three corner tests branch with bc1tl (abs.s pulled into the slot) where retail has bc1t with the
+ * next block's load in the slot. Only a loop around the tests gives retail's non-likely bc1t (reorg
+ * predicts a jump out of a loop as not taken), and that is not a form to ship. Nested ifs and early
+ * returns: 177 words. */
 extern "C" {
 
 #include "include_asm.h"

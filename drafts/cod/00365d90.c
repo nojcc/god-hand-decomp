@@ -1,4 +1,5 @@
-/* NON_MATCHING CFT_Ycc420mbToArgb8888UserTable (cygnus-2.96: ): retail spills arg/ny to stack and keeps dst in fp; ours uses s8 + caller-saved t0; outer-loop entry layout differs */
+/* NON_MATCHING CFT_Ycc420mbToArgb8888UserTable (cygnus-2.96: ): retail spills arg/ny to stack and
+ * keeps dst in fp; ours uses s8 + caller-saved t0; outer-loop entry layout differs */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

@@ -21,8 +21,8 @@
 /* The popup countdowns at 0x180 (still padding in cCockPrintData). */
 #define COCKPRINT_TIMER(self, i) (((short *)(self)->unk180)[i])
 
-#define SCENARIO_RUNNING(sc)  (*(unsigned char *)((char *)(sc) + 0x14))   /* cScenario does not name 0x14 yet */
-
+/* cScenario does not name 0x14 yet */
+#define SCENARIO_RUNNING(sc) (*(unsigned char *)((char *)(sc) + 0x14))
 
 /* Per-frame update of the gold counter: steps the shown amount toward the
  * saved gold, starts a popup for each new pickup, and fades the popups. */
@@ -75,7 +75,8 @@ void func_00143670(cCockPrintData *self)
         }
     }
     cCoreSave_initAddGold(&D_00569B70);
-    if ((self->mode & COCKPRINT_MODE_MASK) == COCKPRINT_MODE_LABEL && SCENARIO_RUNNING(D_003C2F84) == 0) {
+    if ((self->mode & COCKPRINT_MODE_MASK) == COCKPRINT_MODE_LABEL &&
+        SCENARIO_RUNNING(D_003C2F84) == 0) {
         self->work[COCKPRINT_LABEL]->flags &= ~IDENT_FLAG_NO_DRAW;
         self->work[COCKPRINT_LABEL]->msg = 0x3010;
         self->work[COCKPRINT_LABEL2]->msg = 0x3010;

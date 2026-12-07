@@ -1,4 +1,7 @@
-/* NON_MATCHING func_001947C8 (sn-2.95.3-136, fp_hazard_rules mtc1): part follows the player inside a box. Remaining differences are scheduling and registers only: the early-exit branch takes its delay slot from the epilogue, the step byte and the constant 1 of the switch swap $v0/$v1, and retail sets up capVu0LengthSq's argument before the two vector copies. */
+/* NON_MATCHING func_001947C8 (sn-2.95.3-136, fp_hazard_rules mtc1): part follows the player inside
+ * a box. Remaining differences are scheduling and registers only: the early-exit branch takes its
+ * delay slot from the epilogue, the step byte and the constant 1 of the switch swap $v0/$v1, and
+ * retail sets up capVu0LengthSq's argument before the two vector copies. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -80,7 +83,9 @@ void func_001947C8(EmBoxFollow *self)
     part = cOmBase_childAt((cOmBase *)self, frame, 1);
     VU0_LQC2_SQC2_MEM(4, &pos, part->pos);
     pl = Getplayer();
-    VU0_LQC2_SQC2_MEM(4, &target, ((cVec *(*)(void *))cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta));
+    VU0_LQC2_SQC2_MEM(
+        4, &target,
+        ((cVec * (*)(void *)) cGameObj_vt(pl)->lockOn)((char *)pl + cGameObj_vt(pl)->lockOnDelta));
     if (target.x < self->xMin - 1.0f || self->xMax + 1.0f < target.x
         || target.z < self->zMin - 1.0f || self->zMax + 1.0f < target.z) {
         cVec_copy3(&target, &self->home);

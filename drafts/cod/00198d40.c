@@ -1,5 +1,7 @@
 /* sn-2.95.3-136 */
-/* NON_MATCHING: needs --fp-hazard-rules fdiv; retail tests the variant as ==1, <2, ==2 (this switch gives ==1, ==2), keeps self in $s0 rather than $s1, and loads the half-extents y, z, x; 104 instructions differ. The record pointer at 0x5E0 needs a cOmHitVolume field. */
+/* NON_MATCHING: needs --fp-hazard-rules fdiv; retail tests the variant as ==1, <2, ==2 (this switch
+ * gives ==1, ==2), keeps self in $s0 rather than $s1, and loads the half-extents y, z, x; 104
+ * instructions differ. The record pointer at 0x5E0 needs a cOmHitVolume field. */
 #include "godhand/cOmHitVolumeSetup.h"
 #include "godhand/vu0.h"
 

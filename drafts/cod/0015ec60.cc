@@ -1,4 +1,9 @@
-/* sn-2.95.3-136 (C++ unit, -fno-exceptions). NON_MATCHING func_0015EC60: 163 words vs retail 159, slots exact (the clip matrix and its output share 0x50/0x90 with the screen coordinates and the corner copy). The build keeps &out (0x90) in a seventh saved register for the projection loop and counts the loop down; retail rebuilds sp+0x90 each pass and counts up with slti, and takes Q's 1.0 from $f20 where the build reloads it. A struct copy for the corner: 169 words; a walking corner pointer: 163. */
+/* sn-2.95.3-136 (C++ unit, -fno-exceptions). NON_MATCHING func_0015EC60: 163 words vs retail 159,
+ * slots exact (the clip matrix and its output share 0x50/0x90 with the screen coordinates and the
+ * corner copy). The build keeps &out (0x90) in a seventh saved register for the projection loop and
+ * counts the loop down; retail rebuilds sp+0x90 each pass and counts up with slti, and takes
+ * Q's 1.0 from $f20 where the build reloads it. A struct copy for the corner: 169 words; a walking
+ * corner pointer: 163. */
 extern "C" {
 
 #include "include_asm.h"

@@ -1,6 +1,7 @@
 /* NON_MATCHING func_003356B0: CRI LSC request push.
-* The second error message must pass name (keeps the two error tails from cross-jumping) and the previous-slot index needs its own local.
-* Remaining: retail stores the entry fields in 0x10, 0x14, 0x1C, 0x18, 0x0C order with arg2 in s6 */
+ * The second error message must pass name (keeps the two error tails from cross-jumping) and the
+ * previous-slot index needs its own local. Remaining: retail stores the entry fields in 0x10, 0x14,
+ * 0x1C, 0x18, 0x0C order with arg2 in s6 */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

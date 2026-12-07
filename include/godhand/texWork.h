@@ -1,5 +1,5 @@
-/* include/godhand/texWork.h - the texture bank work: queued image uploads and the TEX0 packets of the loaded textures.
- * Offsets are exact; unnamed fields stay as padding. */
+/* include/godhand/texWork.h - the texture bank work: queued image uploads and the TEX0 packets of
+ * the loaded textures. Offsets are exact; unnamed fields stay as padding. */
 #ifndef GODHAND_TEXWORK_H
 #define GODHAND_TEXWORK_H
 
@@ -8,7 +8,8 @@
 #define IMAGEUP_MAX  0x280
 #define TEXWORK_PKT_MAX  450
 
-/* The image upload list: a count, then one slot per upload holding a packet for each frame buffer. */
+/* The image upload list: a count, then one slot per upload holding a packet for each frame buffer.
+ */
 typedef struct ImageUpList {
     char unk00[0x3C];
     int num;                            /* 0x3C uploads queued */
@@ -24,7 +25,9 @@ typedef struct TexWork {
     unsigned char nClut;                /* 0x3F8AB */
 } TexWork;
 
-int func_00150F68(ImageUpList *list, int src, int psm, int dbp, int dbw, int width, int height, int mode, int kind);
-int func_00151168(ImageUpList *list, int src, int psm, int dbp, int unused, int width, int height, int mode, int kind);
+int func_00150F68(ImageUpList *list, int src, int psm, int dbp, int dbw, int width, int height,
+                  int mode, int kind);
+int func_00151168(ImageUpList *list, int src, int psm, int dbp, int unused, int width, int height,
+                  int mode, int kind);
 
 #endif

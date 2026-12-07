@@ -1,4 +1,6 @@
-/* NON_MATCHING classCFILTER_TAG_Filter_main (sn-2.95.3-136): retail keeps the 0xE00 width constant in s2 across all calls (4 s-regs, 0x50 frame); ours rematerializes it at the use, so the frame is 0x40 and every slot shifts */
+/* NON_MATCHING classCFILTER_TAG_Filter_main (sn-2.95.3-136): retail keeps the 0xE00 width constant
+ * in s2 across all calls (4 s-regs, 0x50 frame); ours rematerializes it at the use, so the frame is
+ * 0x40 and every slot shifts */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -80,7 +82,8 @@ void classCFILTER_TAG_Filter_main(char *p)
     PushEntryAtField10000_299868(p, 0x19, *(long *)(g + 0x490));
     PushEntryAtField10000_299868(p, 0x4F, 0xA0000F8);
     PushEntryAtField10000_299868(p, 0x48, 0x50000);
-    PushEntryAtField10000_299868(p, 0x41, ((long)(D_003C1180 - 1) << 16) | ((long)(D_003C118C - 1) << 48));
+    PushEntryAtField10000_299868(p, 0x41,
+                                 ((long)(D_003C1180 - 1) << 16) | ((long)(D_003C118C - 1) << 48));
     PushEntryAtField10000_299868(p, 0x4D, (0xE00 >> 5) | ((long)(D_003C1180 / 64) << 16));
     cFILTER_gif_tag_end(p);
     GifPacket_closeAndQueue(p);

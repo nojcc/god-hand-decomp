@@ -1,4 +1,5 @@
-/* NON_MATCHING ObjTrans (sn-2.95.3-136): toggle path sw/addiu delay-slot order, dead reorg addiu before vcall slot 3 */
+/* NON_MATCHING ObjTrans (sn-2.95.3-136): toggle path sw/addiu delay-slot order, dead reorg addiu
+ * before vcall slot 3 */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -69,12 +70,15 @@ void ObjTrans(void)
             if (f & 0x20000000) {
                 char **p;
                 if (*(unsigned short *)(obj + 0x2FE) == 0) {
-                    Erase(((PVec *)D_00754C38), func_00312DB8(((PVec *)D_00754C38)->begin, ((PVec *)D_00754C38)->end, it, 0));
-                    p = func_00312DB8(((PVec *)D_00754C50)->begin, ((PVec *)D_00754C50)->end, it, 0);
+                    Erase(((PVec *)D_00754C38), func_00312DB8(((PVec *)D_00754C38)->begin,
+                                                              ((PVec *)D_00754C38)->end, it, 0));
+                    p = func_00312DB8(((PVec *)D_00754C50)->begin, ((PVec *)D_00754C50)->end, it,
+                                      0);
                     if (p < ((PVec *)D_00754C50)->end)
                         Erase(((PVec *)D_00754C50), p);
                 } else {
-                    Erase(((PVec *)D_00754C58), func_00312DB8(((PVec *)D_00754C58)->begin, ((PVec *)D_00754C58)->end, it, 0));
+                    Erase(((PVec *)D_00754C58), func_00312DB8(((PVec *)D_00754C58)->begin,
+                                                              ((PVec *)D_00754C58)->end, it, 0));
                 }
                 if (*it)
                     VCall(*it, 1, 3);

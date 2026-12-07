@@ -1,4 +1,10 @@
-/* NON_MATCHING func_0012A610 (sn-2.95.3-136, extern_jtbl D_0041CEC0): the frame is 0x10 smaller than retail's, which shifts every stack offset. Retail computes the address of the reach-centre vector once, before the matrix call, and keeps it in $s4 for the distance test inside the loop; ours recomputes sp+0x30 at each use and saves one register less. Holding that address in a pointer local reproduces the frame, but that is register steering. Past that, the facing test loads Turn_dest's arguments in a different order and builds the absolute value with bc1tl/neg instead of retail's bc1f/mov/neg. */
+/* NON_MATCHING func_0012A610 (sn-2.95.3-136, extern_jtbl D_0041CEC0): the frame is 0x10 smaller
+ * than retail's, which shifts every stack offset. Retail computes the address of the reach-centre
+ * vector once, before the matrix call, and keeps it in $s4 for the distance test inside the loop;
+ * ours recomputes sp+0x30 at each use and saves one register less. Holding that address in a
+ * pointer local reproduces the frame, but that is register steering. Past that, the facing test
+ * loads Turn_dest's arguments in a different order and builds the absolute value with bc1tl/neg
+ * instead of retail's bc1f/mov/neg. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -25,7 +31,8 @@ extern float Turn_dest(float *from, float *to, float cur, float max);
 extern int ChkLine(void *a0, void *a1, void *a2, int a3, int a4, int a5, int a6,
                    int a7, int a8, int a9, int a10, int a11, int a12);
 
-/* Finds a weapon the player can pick up: in reach, at about the same height, in front for the wall-mounted ones, and with a clear line to it. */
+/* Finds a weapon the player can pick up: in reach, at about the same height, in front for the
+ * wall-mounted ones, and with a clear line to it. */
 __attribute__((section(".text.func_0012A610")))
 cOmWeapon *func_0012A610(cGameObj *self)
 {

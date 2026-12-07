@@ -1,5 +1,8 @@
-/* NON_MATCHING func_0016DF38 (sn-2.95.3-136): matches only through `if (idx != 0) self->row = idx; else self->row = 0;`, an if/else whose arms store the same value, which is banned. Honest forms: plain `self->row = idx;` is 2 words off (936 of 938 agree), a ternary uses movn (942 words).
- * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/0016df38.c", "compiler": "sn-2.95.3-136", "as": "sn", "extern_jtbl": ["D_0041FF00"]}. */
+/* NON_MATCHING func_0016DF38 (sn-2.95.3-136): matches only through `if (idx != 0) self->row = idx;
+ * else self->row = 0;`, an if/else whose arms store the same value, which is banned. Honest forms:
+ * plain `self->row = idx;` is 2 words off (936 of 938 agree), a ternary uses movn (942 words).
+ * Moved back from src/cod on 2026-12-04 (review of work); config was {"path": "src/cod/0016df38.c",
+ * "compiler": "sn-2.95.3-136", "as": "sn", "extern_jtbl": ["D_0041FF00"]}. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -51,7 +54,8 @@ typedef struct cComboEditScl {
 
 extern cComboEditScl D_0041F250[];
 
-/* Retail returns void (001004c8.c defines it as int); declaring int switches the following store from v0 to v1 (2 words). */
+/* Retail returns void (001004c8.c defines it as int); declaring int switches the following store
+ * from v0 to v1 (2 words). */
 extern void GetTypeDefaultValue_16EDE0(void *a0);
 extern void cRecordIndex_clearSkillIfLevel1(cRecordIndex *self, int i);
 
@@ -94,7 +98,8 @@ void func_0016DF38(cComboEdit *self)
                 } else {
                     self->cursor = self->slotNum - 1;
                 }
-            } else if (self->slotNum - 1 < cursor || cCoreSave_getComboMax(&D_00569B70, 0) < cursor) {
+            } else if (self->slotNum - 1 < cursor ||
+                       cCoreSave_getComboMax(&D_00569B70, 0) < cursor) {
                 self->cursor = -1;
             }
         } else if (self->cursor < -1) {
@@ -164,7 +169,9 @@ void func_0016DF38(cComboEdit *self)
             } else {
                 self->category--;
             }
-            self->category = self->category < 0 ? COMBOEDIT_CAT_NUM - 1 : self->category < COMBOEDIT_CAT_NUM ? self->category : 0;
+            self->category = self->category < 0                   ? COMBOEDIT_CAT_NUM - 1
+                             : self->category < COMBOEDIT_CAT_NUM ? self->category
+                                                                  : 0;
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             switch (self->category) {
             case 0:
@@ -263,8 +270,9 @@ void func_0016DF38(cComboEdit *self)
         if (D_007474A0.rep & MENU_KEY_RIGHT) {
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             self->top += COMBOEDIT_ROWS;
-            if (ComboEdit_recNum() < self->top + COMBOEDIT_ROWS && self->row != ComboEdit_recNum() - 1
-                && self->row != COMBOEDIT_ROWS - 1 && self->top - COMBOEDIT_ROWS != ComboEdit_recNum()) {
+            if (ComboEdit_recNum() < self->top + COMBOEDIT_ROWS &&
+                self->row != ComboEdit_recNum() - 1 && self->row != COMBOEDIT_ROWS - 1 &&
+                self->top - COMBOEDIT_ROWS != ComboEdit_recNum()) {
                 self->row = COMBOEDIT_ROWS - 1;
                 self->top = ComboEdit_recNum() - COMBOEDIT_ROWS;
                 if (self->row >= ComboEdit_recNum()) {
@@ -318,9 +326,12 @@ void func_0016DF38(cComboEdit *self)
                     }
                     if (cCoreSave_getCombo(&D_00569B70, 0, i) == r->id) {
                         if (self->toggle == 0) {
-                            cCoreSave_setCombo(&D_00569B70, 0, i, cCoreSave_getCombo(&D_00569B70, 0, self->cursor), 0);
+                            cCoreSave_setCombo(&D_00569B70, 0, i,
+                                               cCoreSave_getCombo(&D_00569B70, 0, self->cursor), 0);
                         } else {
-                            cCoreSave_setCombo(&D_00569B70, 0, i, cCoreSave_getCombo(&D_00569B70, self->cursor + 1, 0), 0);
+                            cCoreSave_setCombo(&D_00569B70, 0, i,
+                                               cCoreSave_getCombo(&D_00569B70, self->cursor + 1, 0),
+                                               0);
                         }
                         found = 1;
                         break;
@@ -334,9 +345,13 @@ void func_0016DF38(cComboEdit *self)
                         }
                         if (cCoreSave_getCombo(&D_00569B70, i, 0) == r->id) {
                             if (self->toggle == 0) {
-                                cCoreSave_setCombo(&D_00569B70, i, 0, cCoreSave_getCombo(&D_00569B70, 0, self->cursor), 0);
+                                cCoreSave_setCombo(&D_00569B70, i, 0,
+                                                   cCoreSave_getCombo(&D_00569B70, 0, self->cursor),
+                                                   0);
                             } else {
-                                cCoreSave_setCombo(&D_00569B70, i, 0, cCoreSave_getCombo(&D_00569B70, self->cursor + 1, 0), 0);
+                                cCoreSave_setCombo(
+                                    &D_00569B70, i, 0,
+                                    cCoreSave_getCombo(&D_00569B70, self->cursor + 1, 0), 0);
                             }
                             break;
                         }

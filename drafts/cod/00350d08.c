@@ -1,5 +1,7 @@
-/* NON_MATCHING sfmpv_GetActiveSize (cygnus-2.96): empty case 0x40 gives the retail 8-pivot decision tree, but retail keeps a dead addiu 0x40 delay-slot residue and an extra copy of the MPV_CheckDelim result; prologue arg copies come out s3/s1/s2 instead of s1/s2/s3 (an explicit goto dispatch reaches 54 diffs at full length);
-* Sofdec MPV delimiter scan */
+/* NON_MATCHING sfmpv_GetActiveSize (cygnus-2.96): empty case 0x40 gives the retail 8-pivot decision
+ * tree, but retail keeps a dead addiu 0x40 delay-slot residue and an extra copy of the
+ * MPV_CheckDelim result; prologue arg copies come out s3/s1/s2 instead of s1/s2/s3 (an explicit
+ * goto dispatch reaches 54 diffs at full length); Sofdec MPV delimiter scan */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -21,8 +23,8 @@ extern void SFBUF_RingSetDlm(char *h, int buf, char *pos, char *end);
 extern int MPV_CheckDelim(char *p);
 extern int sfmpv_CheckViBufSiz(char *h);
 
-__attribute__((section(".text.sfmpv_GetActiveSize"))) int sfmpv_GetActiveSize(char *h, int *dist, int *code, int *flag)
-{
+__attribute__((section(".text.sfmpv_GetActiveSize"))) int
+sfmpv_GetActiveSize(char *h, int *dist, int *code, int *flag) {
     MpvCur cur;
     int delim;
     char *pos;

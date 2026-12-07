@@ -37,9 +37,8 @@ extern const char D_0045FEA8[];         /* "0123456789ABCDEF" */
 extern float dptofp(double d);
 extern int printfloat(int (*put)(void *arg, int *pn, int c), void *arg, int *pn, double d);
 
-__attribute__((section(".text._sceSnprintf")))
-int _sceSnprintf(int (*put)(void *arg, int *pn, int c), void *arg, int n, const char *fmt, va_list ap)
-{
+__attribute__((section(".text._sceSnprintf"))) int
+_sceSnprintf(int (*put)(void *arg, int *pn, int c), void *arg, int n, const char *fmt, va_list ap) {
     char buf[32];
     char prefix[2];
     char *end;

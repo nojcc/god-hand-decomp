@@ -1,4 +1,7 @@
-/* NON_MATCHING func_00241908 (sn-2.95.3-136, extern_jtbl D_0043C800): the game level switch differs. Retail dispatches levels 1..5 through a five-entry table (1 shares the default arm, 3..5 share one arm); our cc1 groups 1 into the default and 3..5 into one range, counts four case nodes and emits a compare tree instead. The rest follows retail. */
+/* NON_MATCHING func_00241908 (sn-2.95.3-136, extern_jtbl D_0043C800): the game level switch
+ * differs. Retail dispatches levels 1..5 through a five-entry table (1 shares the default arm, 3..5
+ * share one arm); our cc1 groups 1 into the default and 3..5 into one range, counts four case nodes
+ * and emits a compare tree instead. The rest follows retail. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -16,8 +19,9 @@ extern int moveMotion(void *self);
 /* cEm00.h does not name 0x1748 yet. */
 #define EM_1748(self) (*(float *)((char *)(self) + 0x1748))
 
-/* Wait facing forward: hold the waiting motion until both partner enemies (cEmManage slots 2 and 3) are down,
- * this one is told to go, or the level's time limit runs out; then wait one more second and switch to phase 0x75. */
+/* Wait facing forward: hold the waiting motion until both partner enemies (cEmManage slots 2 and 3)
+ * are down, this one is told to go, or the level's time limit runs out; then wait one more second
+ * and switch to phase 0x75. */
 __attribute__((section(".text.func_00241908")))
 void func_00241908(cEm00 *self)
 {
@@ -27,7 +31,8 @@ void func_00241908(cEm00 *self)
     switch (self->step) {
     case 0:
         nb = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
-        func_002A8578((int)self, EM_RES_REC(self->resource, 0x10A8), EM_RES_REC(self->resource, 0x10AC), 0xA, nb, 0, 0.0f);
+        func_002A8578((int)self, EM_RES_REC(self->resource, 0x10A8),
+                      EM_RES_REC(self->resource, 0x10AC), 0xA, nb, 0, 0.0f);
         switch (cCoreSave_getGameLevel(&D_00569B70)) {
         case 1:
         default:

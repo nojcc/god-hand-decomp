@@ -1,6 +1,6 @@
-/* NON_MATCHING func_0013B5F0 (sn-2.95.3-136): free look camera step. Retail loads each swing step in
- * its own arm of the branch; ours sets one before the branch and overrides it. The stick reads and
- * the copy into goal are also scheduled differently. */
+/* NON_MATCHING func_0013B5F0 (sn-2.95.3-136): free look camera step. Retail loads each swing step
+ * in its own arm of the branch; ours sets one before the branch and overrides it. The stick reads
+ * and the copy into goal are also scheduled differently. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

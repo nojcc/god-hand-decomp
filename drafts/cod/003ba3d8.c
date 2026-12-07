@@ -1,6 +1,6 @@
-/* NON_MATCHING func_003BA3D8 (cygnus-2.96, -freorder-blocks dropped): 2 instructions off. Retail fills the
- * fscod < 3 branch's delay slot without annulling (bnez) and annuls the frmsizecod < 38 one (bnel); this
- * C gives the opposite pair, with the same instructions in the slots. */
+/* NON_MATCHING func_003BA3D8 (cygnus-2.96, -freorder-blocks dropped): 2 instructions off. Retail
+ * fills the fscod < 3 branch's delay slot without annulling (bnez) and annuls the frmsizecod < 38
+ * one (bnel); this C gives the opposite pair, with the same instructions in the slots. */
 #include "include_asm.h"
 #include "godhand/sjFeedCtl.h"
 #include "godhand/ac3Hdr.h"

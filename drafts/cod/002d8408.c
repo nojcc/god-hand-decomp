@@ -110,10 +110,13 @@ cWorldLightPreset *cWorldLight_Light_curent_set(cWorldLight *self, int no)
                 wl->light[wl->lightNum] = *src;
                 if (wl->light[wl->lightNum].flags & 0x4000000) {
                     wl->light[wl->lightNum].v10[3] = 1.0f;
-                    if ((unsigned int)wl->light[wl->lightNum].owner[WORLDLIGHT_OWNER_IDX] > Getplayer()->partNum) {
+                    if ((unsigned int)wl->light[wl->lightNum].owner[WORLDLIGHT_OWNER_IDX] >
+                        Getplayer()->partNum) {
                         wl->light[wl->lightNum].key = (int)plChildAt(Getplayer(), frame, 0);
                     } else {
-                        wl->light[wl->lightNum].key = (int)plChildAtIdx(Getplayer(), frame, wl->light[wl->lightNum].owner[WORLDLIGHT_OWNER_IDX]);
+                        wl->light[wl->lightNum].key =
+                            (int)plChildAtIdx(Getplayer(), frame,
+                                              wl->light[wl->lightNum].owner[WORLDLIGHT_OWNER_IDX]);
                     }
                 }
             } else {

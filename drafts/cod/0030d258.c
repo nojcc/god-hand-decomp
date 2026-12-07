@@ -11,7 +11,8 @@ typedef struct { unsigned char data[0x60]; } sceGsLoadImage;
 #define INTC_TIM0 9
 
 extern unsigned char D_00753DC0[0x400];
-extern int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x, short y, short w, short h);
+extern int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x,
+                                short y, short w, short h);
 extern void FlushCache(int op);
 extern int sceGsExecLoadImage(sceGsLoadImage *lp, void *src);
 extern int sceGsSyncPath(int mode, int timeout);
@@ -24,7 +25,8 @@ extern int sceGsSyncPath(int mode, int timeout);
 #endif
 
 #ifdef NON_MATCHING
-/* 16 words short: retail keeps the short-argument shifts and the 0x400000>>8 block count unfolded. */
+/* 16 words short: retail keeps the short-argument shifts and the 0x400000>>8 block count unfolded.
+ */
 __attribute__((section(".text.func_0030D258")))
 void func_0030D258(void)
 {
@@ -74,7 +76,8 @@ extern void *D_003C2388;
 extern char D_00450540[];
 extern cTaskWorkRef D_00752C00;
 
-extern int cDvd_ReadAlloc(cDvd *dvd, const char *name, void *dst, void *heap, int a4, int a5, int a6, int a7);
+extern int cDvd_ReadAlloc(cDvd *dvd, const char *name, void *dst, void *heap, int a4, int a5,
+                          int a6, int a7);
 extern void cDvd_CheckWaitFrame(cDvd *dvd, int id);
 extern void cSnd_LoadStartupBanks(void *snd);
 
@@ -89,6 +92,7 @@ extern void func_002A5998(void);
 extern void func_0030D5C8(int a0, int a1);
 
 #ifdef NON_MATCHING
-/* Retail anchors the game-work addresses at D_007474A0+0x584 (flags) and derives the rest from it; ours anchors at the base. */
+/* Retail anchors the game-work addresses at D_007474A0+0x584 (flags) and derives the rest from it;
+ * ours anchors at the base. */
 #else
 #endif

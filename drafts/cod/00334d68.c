@@ -1,4 +1,5 @@
-/* NON_MATCHING func_00334D68 (cygnus-2.96: ): cc1 .s identical except first bne slot left unfilled (retail has lui in slot); loop .p2align nop follows from that shift */
+/* NON_MATCHING func_00334D68 (cygnus-2.96: ): cc1 .s identical except first bne slot left unfilled
+ * (retail has lui in slot); loop .p2align nop follows from that shift */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

@@ -1,5 +1,6 @@
 /* NON_MATCHING sfxzmv_GetZfrmInf (cygnus-2.96): 30 words vs 32
-block layout matches, but retail aligns the success label with a nop, duplicates *data = 0 into a bnel delay slot, and moves the t0 copy above the ra save. */
+block layout matches, but retail aligns the success label with a nop, duplicates *data = 0 into a
+bnel delay slot, and moves the t0 copy above the ra save. */
 #include "godhand/criSj.h"
 #include "include_asm.h"
 

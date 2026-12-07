@@ -78,7 +78,7 @@ typedef struct cObjGround {
     unsigned char wallNo;               /* 0x2D3 */
     unsigned int groundMode;            /* 0x2D4 */
     unsigned int wallMode;              /* 0x2D8 */
-    unsigned int ground;                /* 0x2DC bit 0 on the ground (read as ObjFlags), bit 2 start the fade */
+    unsigned int ground; /* 0x2DC bit 0 on the ground (read as ObjFlags), bit 2 start the fade */
     char unk2E0[0x2E4 - 0x2E0];
     unsigned char disabled;             /* 0x2E4 */
     unsigned char fadeInit;             /* 0x2E5 fade length, 0 for the default */

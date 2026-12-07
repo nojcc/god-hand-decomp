@@ -12,7 +12,8 @@ extern float sceVu0InnerProduct(void *a0, void *a1);
 extern int func_00135EC8(void *a0, void *a1, void *a2, void *a3, void *a4);
 extern int func_00136030(void *a0, void *a1);
 
-/* Whether the segment p0 p1 crosses the front of triangle tri; the crossing point goes to out when given. */
+/* Whether the segment p0 p1 crosses the front of triangle tri; the crossing point goes to out when
+ * given. */
 int func_00136458(cVec *p0, cVec *p1, cVec *tri, cVec *out)
 {
     struct {

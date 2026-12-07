@@ -24,7 +24,8 @@ extern void MtxInverse(void *dst, void *src);
 #define FIRE_BOX_Z_HALF  3.0f
 #define FIRE_BOX_Y_HALF  0.5f
 
-/* The frame: the actor's point in local space, the inverse matrix, the transform's result and work copy. */
+/* The frame: the actor's point in local space, the inverse matrix, the transform's result and work
+ * copy. */
 typedef struct FireBoxFrame {
     cVec local;
     float inv[16];

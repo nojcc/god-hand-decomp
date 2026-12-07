@@ -1,6 +1,7 @@
 /* sn-2.95.3-136 */
 #include "include_asm.h"
-/* NON_MATCHING: 165 of 168 words; retail keeps a second clamp compare (slti 0x1B) and zero-extends n | 0x8000 once per GIF tag, which also changes the schedule. */
+/* NON_MATCHING: 165 of 168 words; retail keeps a second clamp compare (slti 0x1B) and zero-extends
+ * n | 0x8000 once per GIF tag, which also changes the schedule. */
 #include "godhand/mdlPkt.h"
 
 #ifdef NON_MATCHING

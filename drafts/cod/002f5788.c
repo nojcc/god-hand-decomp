@@ -134,8 +134,12 @@ int func_002F5788(espRibbon *self, int arg)
     self->kind = data->kind + 2;
     self->twist = data->twist * 0.03f;
     self->spread = self->data->spread * 0.01f;
-    self->angle[0] = (self->data->angle[0] + self->data->angleRand[0] * func_0031D108(&self->seed)) * 3.1415927f * 0.0078125f;
-    self->angle[1] = (self->data->angle[1] + self->data->angleRand[1] * func_0031D108(&self->seed)) * 3.1415927f * 0.0078125f;
+    self->angle[0] =
+        (self->data->angle[0] + self->data->angleRand[0] * func_0031D108(&self->seed)) *
+        3.1415927f * 0.0078125f;
+    self->angle[1] =
+        (self->data->angle[1] + self->data->angleRand[1] * func_0031D108(&self->seed)) *
+        3.1415927f * 0.0078125f;
     self->angle[0] = Adjust_theta(self->angle[0]);
     self->angle[1] = Adjust_theta(self->angle[1]);
     StoreVecFromFieldB0_2B6160(&pos, self);

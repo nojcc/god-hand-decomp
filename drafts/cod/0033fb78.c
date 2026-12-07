@@ -19,7 +19,8 @@ typedef struct SifReq {
     short h;                    /* 0x38 */
 } SifReq;
 
-extern int ADX_DecodeMono4(int a, int b, int c, void *p, short e, short f, void *q, short g, short h);
+extern int ADX_DecodeMono4(int a, int b, int c, void *p, short e, short f, void *q, short g,
+                           short h);
 extern int ADX_DecodeSte4(int a, int b, int c, void *p, int d, void *p2, short e, short f, void *q,
                          short g, short h);
 extern void Obj33F8_SetFlag_D003EB850_FB68(void);
@@ -30,7 +31,8 @@ void ADXPD_ExecHndl(SifReq *r)
         r->state = 2;
     if (r->state == 2) {
         if (r->simple == 1) {
-            r->result = ADX_DecodeMono4(r->a, r->b, r->c, r->buf28, r->e, r->f, r->buf34, r->g, r->h);
+            r->result =
+                ADX_DecodeMono4(r->a, r->b, r->c, r->buf28, r->e, r->f, r->buf34, r->g, r->h);
         } else {
             r->result = ADX_DecodeSte4(r->a, r->b, r->c, r->buf28, r->d, r->buf2C, r->e, r->f,
                                       r->buf34, r->g, r->h);

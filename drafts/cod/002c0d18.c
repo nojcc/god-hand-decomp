@@ -1,4 +1,6 @@
-/* NON_MATCHING cSceAtUnit_AtInit (sn-2.95.3-136): 4 instructions differ. Retail keeps param3B (a3) in s1 and actType (t0) in s4; ours swaps the two. No order of the eight stores, and neither parameter type, changes that. */
+/* NON_MATCHING cSceAtUnit_AtInit (sn-2.95.3-136): 4 instructions differ. Retail keeps param3B (a3)
+ * in s1 and actType (t0) in s4; ours swaps the two. No order of the eight stores, and neither
+ * parameter type, changes that. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -6,7 +8,8 @@
 #include "godhand/criStm.h"
 #include "godhand/cSceAtUnit.h"
 
-/* Clears the unit and fills its header: enabled, no id, the given type, parameters and action type. */
+/* Clears the unit and fills its header: enabled, no id, the given type, parameters and action type.
+ */
 __attribute__((section(".text.cSceAtUnit_AtInit")))
 void cSceAtUnit_AtInit(cSceAtUnit *self, int type, int param38, int param3B, int actType)
 {

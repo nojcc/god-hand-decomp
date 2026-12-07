@@ -1,5 +1,6 @@
 /* NON_MATCHING func_00192588 (sn-2.95.3-136): struck object switch. Retail stores phase, step
- * and stepArg of the random-switch arm in a different order and loads the second flags word into v0. */
+ * and stepArg of the random-switch arm in a different order and loads the second flags word into
+ * v0. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

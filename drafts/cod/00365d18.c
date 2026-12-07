@@ -1,4 +1,5 @@
-/* NON_MATCHING func_00365D18 (cygnus-2.96): 15 insns, same size; frame, layout and the target copy match, only the load schedule of the eight source words differs. */
+/* NON_MATCHING func_00365D18 (cygnus-2.96): 15 insns, same size; frame, layout and the target copy
+ * match, only the load schedule of the eight source words differs. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

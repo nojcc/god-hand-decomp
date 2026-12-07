@@ -1,6 +1,8 @@
-/* NON_MATCHING SFADXT_Create: open the ADX stream for a handle: create the ADXT on the work at 0x35B0, map its buffer, fill the callback table at 0x365C, then start it.
-* The inline setter gives retail's register for every callback address.
-* Left: retail forms cb (s1+0x365C) between the low halves and loads adxt->id only after the 0x2114 and 0x14 stores; int-typed fields keep the load late but reshuffle the registers. */
+/* NON_MATCHING SFADXT_Create: open the ADX stream for a handle: create the ADXT on the work at
+ * 0x35B0, map its buffer, fill the callback table at 0x365C, then start it. The inline setter gives
+ * retail's register for every callback address. Left: retail forms cb (s1+0x365C) between the low
+ * halves and loads adxt->id only after the 0x2114 and 0x14 stores; int-typed fields keep the load
+ * late but reshuffle the registers. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -51,8 +53,8 @@ extern void func_00349BE8(int a0, int a1);
 extern void func_00349C08(int a0);
 extern void TargetOwner_setLogScaleValue(int a0);
 
-static inline void SetCb34AC60(AdxOpenCb *cb, int id, void *f0, void *f1, void *f2, void *f3, void *f4)
-{
+static inline void SetCb34AC60(AdxOpenCb *cb, int id, void *f0, void *f1, void *f2, void *f3,
+                               void *f4) {
     cb->id = id;
     cb->fn[0] = f0;
     cb->fn[1] = f1;
@@ -86,7 +88,8 @@ int SFADXT_Create(AdxOpenHn *hn)
     rec->span = span;
     rec->adxt = adxt;
     hn->cb = cb;
-    SetCb34AC60(cb, adxt->id, func_00349BA8, func_00349BC8, func_00349BE8, func_00349C08, TargetOwner_setLogScaleValue);
+    SetCb34AC60(cb, adxt->id, func_00349BA8, func_00349BC8, func_00349BE8, func_00349C08,
+                TargetOwner_setLogScaleValue);
     func_00329D38(adxt, span);
     sfadxt_WaitStart(hn, 1);
     sfadxt_SetTimeFn(hn);

@@ -509,7 +509,8 @@ int func_0020A178(cEm00 *self)
         }
         switch (cDamageTake_kind(self->unk698)) {
         default:
-            if (atk && absf(Turn_dest(&self->pos->x, &atk->pos->x, self->rot.y, 3.14159274f)) > 1.57079637f) {
+            if (atk && absf(Turn_dest(&self->pos->x, &atk->pos->x, self->rot.y, 3.14159274f)) >
+                           1.57079637f) {
                 break;
             }
             if (!(self->unk760 < 1.57079637f)) {
@@ -628,7 +629,8 @@ int func_0020A178(cEm00 *self)
         cEm00_setState(self, 1, 0x16, 0);
         return 1;
     }
-    if ((self->moveFlags & 8) || (cDamageTake_kind(self->unk698) == 0x2B && EM00_1754(self) > 0.0f)) {
+    if ((self->moveFlags & 8) ||
+        (cDamageTake_kind(self->unk698) == 0x2B && EM00_1754(self) > 0.0f)) {
         counter = 0;
         switch (cCoreSave_getGameLevel(&D_00569B70)) {
         default:

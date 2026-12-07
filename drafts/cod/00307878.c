@@ -1,4 +1,6 @@
-/* NON_MATCHING func_00307878 (sn-2.95.3-136): 6 insns; retail keeps the != 0 result in a register (copy to v0, andi 0xFF on return); a plain local spills it to the frame and a register local reallocates the earlier temps. */
+/* NON_MATCHING func_00307878 (sn-2.95.3-136): 6 insns; retail keeps the != 0 result in a register
+ * (copy to v0, andi 0xFF on return); a plain local spills it to the frame and a register local
+ * reallocates the earlier temps. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING

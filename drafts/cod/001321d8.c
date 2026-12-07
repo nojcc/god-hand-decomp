@@ -69,7 +69,8 @@ static __inline__ void cCollGrid_testList(cCollGrid *self, unsigned short *list,
     }
 }
 
-/* Probe the grid with a sphere at pos; the pushed-out centre and hit info go to outPos and outInfo. */
+/* Probe the grid with a sphere at pos; the pushed-out centre and hit info go to outPos and outInfo.
+ */
 int func_001321D8(cCollGrid *self, void *arg, cVec *pos, cVec *outPos, int mask, int a5, int a6,
                   int a7, float radius, int *outInfo)
 {
