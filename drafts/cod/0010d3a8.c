@@ -54,7 +54,7 @@ void func_0010D3A8(pl00 *self)
 
     switch (self->base.step) {
     case 0:
-        func_00124540(self, 0);
+        pl00_catchTarget(self, 0);
         self->unk1588 = 0.0f;
         if (self->held != 0) {
             d = pl00_targetDistXZ(self->base.pos, self->held) - 1.2f;
