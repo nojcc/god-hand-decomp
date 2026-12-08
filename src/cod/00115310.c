@@ -80,7 +80,8 @@ void func_00115310(pl00 *self)
             if (self->sub6A0 != 0) {
                 func_002A8578(self->sub6A0, EM_RES_REC(EM_RES(&self->base), 0x378),
                               EM_RES_REC(EM_RES(&self->base), 0x394), 0, 0.0f, 0, 0);
-                cCollisionScroll_SetCollEnableByName(&D_005CAE50, self->sub6A0->base.modelHandle, 0);
+                cCollisionScroll_SetCollEnableByName(&D_005CAE50, self->sub6A0->base.modelHandle,
+                                                     0);
             }
             func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x35C),
                           EM_RES_REC(EM_RES(&self->base), 0x360), 0, 0.0f, 0, 0);
@@ -91,7 +92,8 @@ void func_00115310(pl00 *self)
             if (self->sub6A0 != 0) {
                 func_002A8578(self->sub6A0, EM_RES_REC(EM_RES(&self->base), 0x6E8),
                               EM_RES_REC(EM_RES(&self->base), 0x6EC), 0, 0.0f, 0, 0);
-                cCollisionScroll_SetCollEnableByName(&D_005CAE50, self->sub6A0->base.modelHandle, 0);
+                cCollisionScroll_SetCollEnableByName(&D_005CAE50, self->sub6A0->base.modelHandle,
+                                                     0);
             }
             func_002A8578(self, EM_RES_REC(EM_RES(&self->base), 0x6E0),
                           EM_RES_REC(EM_RES(&self->base), 0x6E4), 0, 0.0f, 0, 0);
