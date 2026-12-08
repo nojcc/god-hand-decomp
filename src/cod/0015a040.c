@@ -1,5 +1,4 @@
 /* sn-2.95.3-136 matched TU. */
-extern "C" {
 
 #include "godhand/cDamageUnit.h"
 #include "godhand/cIDManager.h"
@@ -182,19 +181,15 @@ typedef struct MarkObj {
 __attribute__((section(".text.MarkObj_setPulse")))
 void MarkObj_setPulse(MarkObj *self, int on)
 {
-    COL from, to;
-
+    int base;
+    int peak;
+    int from;
+    int to;
     if (on) {
         CustomIDWork_SetMoveOffsetPosXSin(&self->moveWork, 3, 0x10);
-        from.r = 0x80;
-        from.g = 0x80;
-        from.b = 0x80;
-        from.a = 0x80;
-        to.r = 0xC0;
-        to.g = 0xC0;
-        to.b = 0xC0;
-        to.a = 0x80;
-        CustomIDWork_SetColorAnimSin(&self->colorWork, from, to, 4);
+        from = (((((((base & ~0xFF) | 0x80) & ~0xFF00) | 0x8000) & ~0xFF0000) | 0x800000) & ~0xFF000000) | 0x80000000;
+        to = (((((((peak & ~0xFF) | 0xC0) & ~0xFF00) | 0xC000) & ~0xFF0000) | 0xC00000) & ~0xFF000000) | 0x80000000;
+        CustomIDWork_SetColorAnimSin(&self->colorWork, COL_FROM_WORD(from), COL_FROM_WORD(to), 4);
     } else {
         CustomIDWork_ResetMoveOffsetPos(&self->moveWork);
         CustomIDWork_ResetColorAnim(&self->colorWork);
@@ -225,6 +220,4 @@ cCollisionUnit *Pool_createObjWithScale(cCollisionManager *pool, int group, cons
         (char *)shape + shape->vt[CCOLLISION_SHAPE_SETRADIUS].delta, radius);
     obj->shape = shape;
     return obj;
-}
-
 }

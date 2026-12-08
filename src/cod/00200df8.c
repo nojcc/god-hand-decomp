@@ -81,7 +81,7 @@ int cDvd_ReadAllocSized(cDvd *self, char *name, void **outBuf, cHeap *heap, int 
     job = cDvd_takeFreeJob(self);
     if (job == 0) return 0;
     job->fileNo = FindEntryValue_1FF9C0(D_00580D40, name, &job->size, job->unk0C);
-    /* main names job field 0x7C align; it holds the heap (decisions_needed) */
+    /* cDvdJob's field 0x7C is named align, but it holds the heap passed to _MemoryAlloc */
     job->align = (int)heap;
     job->blockNum = (unsigned int)(job->size + 0x7FF) >> 11;
     if (job->fileNo < 0) return 0;

@@ -37,7 +37,7 @@ void func_002A9528(cHeap *self);    /* constructor: clears the first two words *
 void Arena_init(cHeap *self, void *base, unsigned int size, int user);
 void func_002A94F0(cHeap *self);    /* one free block over the whole arena */
 void func_002A9620(cHeap *self, cHeapBlk *blk, cHeapBlk *after);  /* link blk after `after` */
-void *cHeap_allocFirstFit(cHeap *self, unsigned int size, unsigned int align);
+void *cHeap_allocFirstFit(cHeap *heap, unsigned int size, unsigned int align);
 void cHeap_free(cHeap *self, void *p);
 void *_MemoryAlloc(unsigned int size, unsigned int align, cHeap *heap);
 

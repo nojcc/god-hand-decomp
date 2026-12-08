@@ -30,6 +30,7 @@ void *func_002B5AF8(void *a0, int a1, unsigned int size)
     int i;
     void *v;
 
+    /* globals.h declares the table D_0044B288 as char[] */
     heaps = *(HeapPair *)D_0044B288;
     res = func_002B4FE8(a0, 0);
     if (res == 0) return 0;

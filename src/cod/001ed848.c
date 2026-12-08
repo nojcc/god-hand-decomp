@@ -1,5 +1,4 @@
 /* sn-2.95.3-136 matched TU. */
-extern "C" {
 #include "godhand/cSnd.h"
 #include "godhand/CustomIDWork.h"
 
@@ -9,6 +8,12 @@ extern int cSnd_SeCall(void *a0, int a1, short a2, int a3, int a4, int a5);
 extern void Panel_hideIcons(void *a0);
 extern int D_005CAFF0;
 
+/* Set the three colour bytes of x to 0x80 one at a time and clear alpha; retail keeps every
+ * step. */
+#define GREY(x) \
+    ((((((((x) & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) \
+      | 0x00000080) & ~0xFF000000)
+
 /* Advance the panel's intro: step 0 fades in and shrinks the first icon into place; steps 1
  * and 2 swap to the next icon once the 0x34C timer runs out, step 3 to the last one (a sound
  * at 0xF while each waits); step 4 fades it out (sound at 0x14); step 5 hides the icons;
@@ -16,6 +21,8 @@ extern int D_005CAFF0;
 __attribute__((section(".text.func_001ED848")))
 void func_001ED848(void *a0) {
     char *s1 = (char *)a0;
+    int c0, c1, c2, c3, c4, c5, c6, c7;
+
     long fl;
     unsigned int *flag;
 
@@ -27,17 +34,8 @@ void func_001ED848(void *a0) {
         switch (*(int *)(s1 + 0x348)) {
         case 0: {
             CustomIDWork *w0 = (CustomIDWork *)(s1 + 0x60);
-            COL from, to;
-
-            from.b = 0x80;
-            from.g = 0x80;
-            from.r = 0x80;
-            from.a = 0;
-            to.b = 0x80;
-            to.g = 0x80;
-            to.r = 0x80;
-            to.a = 0x80;
-            CustomIDWork_SetColorAnimNormal_2D68D8(w0, from, to, 0x14);
+            CustomIDWork_SetColorAnimNormal_2D68D8(w0, COL_FROM_WORD(GREY(c1)),
+                                                   COL_FROM_WORD(GREY(c0) | 0x80000000), 0x14);
             CustomIDWork_SetScaleAnimNormal(w0, 0xA, 6.0f, 1.5f);
             CustomIDWork_SetDisp(w0, 1);
             *(int *)(s1 + 0x348) += 1;
@@ -47,19 +45,10 @@ void func_001ED848(void *a0) {
         case 1:
             if (*(int *)(s1 + 0x34C) == 0) {
                 CustomIDWork *w1;
-                COL from, to;
-
                 CustomIDWork_SetDisp(s1 + 0x60, 0);
                 w1 = (CustomIDWork *)(s1 + 0xDC);
-                from.b = 0x80;
-                from.g = 0x80;
-                from.r = 0x80;
-                from.a = 0;
-                to.b = 0x80;
-                to.g = 0x80;
-                to.r = 0x80;
-                to.a = 0x80;
-                CustomIDWork_SetColorAnimNormal_2D68D8(w1, from, to, 0x14);
+                CustomIDWork_SetColorAnimNormal_2D68D8(w1, COL_FROM_WORD(GREY(c2)),
+                                                       COL_FROM_WORD(GREY(c3) | 0x80000000), 0x14);
                 CustomIDWork_SetScaleAnimNormal(w1, 0xA, 6.0f, 1.5f);
                 CustomIDWork_SetDisp(w1, 1);
                 *(int *)(s1 + 0x348) += 1;
@@ -74,19 +63,10 @@ void func_001ED848(void *a0) {
         case 2:
             if (*(int *)(s1 + 0x34C) == 0) {
                 CustomIDWork *w2;
-                COL from, to;
-
                 CustomIDWork_SetDisp(s1 + 0xDC, 0);
                 w2 = (CustomIDWork *)(s1 + 0x158);
-                from.b = 0x80;
-                from.g = 0x80;
-                from.r = 0x80;
-                from.a = 0;
-                to.b = 0x80;
-                to.g = 0x80;
-                to.r = 0x80;
-                to.a = 0x80;
-                CustomIDWork_SetColorAnimNormal_2D68D8(w2, from, to, 0x14);
+                CustomIDWork_SetColorAnimNormal_2D68D8(w2, COL_FROM_WORD(GREY(c4)),
+                                                       COL_FROM_WORD(GREY(c5) | 0x80000000), 0x14);
                 CustomIDWork_SetScaleAnimNormal(w2, 0xA, 6.0f, 1.5f);
                 CustomIDWork_SetDisp(w2, 1);
                 *(int *)(s1 + 0x348) += 1;
@@ -113,17 +93,9 @@ void func_001ED848(void *a0) {
             break;
         case 4:
             if (*(int *)(s1 + 0x34C) == 0) {
-                COL from, to;
-
-                from.b = 0x80;
-                from.g = 0x80;
-                from.r = 0x80;
-                from.a = 0x80;
-                to.b = 0x80;
-                to.g = 0x80;
-                to.r = 0x80;
-                to.a = 0;
-                CustomIDWork_SetColorAnimNormal_2D68D8((CustomIDWork *)(s1 + 0x1D4), from, to, 0xA);
+                CustomIDWork_SetColorAnimNormal_2D68D8((CustomIDWork *)(s1 + 0x1D4),
+                                                       COL_FROM_WORD(GREY(c6) | 0x80000000),
+                                                       COL_FROM_WORD(GREY(c7)), 0xA);
                 *(int *)(s1 + 0x348) += 1;
                 *(int *)(s1 + 0x34C) = 0xA;
             } else {
@@ -142,6 +114,4 @@ void func_001ED848(void *a0) {
             break;
         }
     }
-}
-
 }

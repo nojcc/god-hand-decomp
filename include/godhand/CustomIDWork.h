@@ -88,6 +88,8 @@ typedef struct CustomIDWork {
     unsigned char unk78;        /* 0x78 */
 } CustomIDWork;
 
+typedef char CustomIDWork_size_check[(sizeof(CustomIDWork) == 0x7C) ? 1 : -1];
+
 /* Constructor: clears the animation flags and detaches the object. */
 CustomIDWork *CustomIDWork__ctor(CustomIDWork *self);
 /* Set the element's local X and stop its position animation. */

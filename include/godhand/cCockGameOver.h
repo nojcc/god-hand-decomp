@@ -53,7 +53,10 @@ void IconScreen_waitChildDone(cCockGameOver *self);
  * counter reaches 0x10. */
 void func_0013D7B0(cCockGameOver *self);
 /* The intro flash of the second display's five CustomIDWorks, one step per
- * call while the save flag is set (assembly). */
+ * call while the save flag is set: 0 sets an 8-frame wait; 1 after it flashes
+ * cw[4] white; 2 shows cw[0] and cw[2] and squashes cw[2]'s width to 0 over 20
+ * frames; 3 after it fades cw[4] out and cw[1] in; 4 after that pulses cw[1];
+ * 5 waits for step to reach 2; 6 fades cw[3] in; 7 is done. */
 void func_0013DB50(cCockGameOver *self);
 
 #endif /* GODHAND_CCOCKGAMEOVER_H */

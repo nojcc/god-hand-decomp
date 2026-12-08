@@ -1,5 +1,4 @@
 /* sn-2.95.3-136 matched TU. */
-extern "C" {
 #include "godhand/globals.h"
 #include "godhand/PanelObj.h"
 #include "godhand/CustomIDWork.h"
@@ -22,6 +21,8 @@ __attribute__((section(".text.func_001DF528")))
 void func_001DF528(char *s3, unsigned char idx, unsigned short mode) {
     T12 arr;
     unsigned int i;
+    int c6;
+    int c7;
 
     if (idx < 3) {
         arr = *(T12 *)D_0042B6B8;
@@ -48,18 +49,11 @@ void func_001DF528(char *s3, unsigned char idx, unsigned short mode) {
         case 4: {
             CustomIDWork *q;
             {
-            COL from, to;
-            from.b = 0x80;
-            from.g = 0x80;
-            from.r = 0x80;
-            from.a = 0;
-            to.b = 0x80;
-            to.g = 0x80;
-            to.r = 0x80;
-            to.a = 0x80;
+            int ca = (((((((c6 & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) | 0x00000080) & ~0xFF000000);
+            int cb = (((((((c7 & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) | 0x00000080) & ~0xFF000000) | 0x80000000;
             /* the panel has no record type yet; its 0x7C-byte CustomIDWorks start at 0x60 */
             q = (CustomIDWork *)(s3 + (arr.w[idx] * 0x7C + 0x60));
-            CustomIDWork_SetColorAnimNormal_2D68D8(q, from, to, 8);
+            CustomIDWork_SetColorAnimNormal_2D68D8(q, COL_FROM_WORD(ca), COL_FROM_WORD(cb), 8);
             }
             CustomIDWork_SetOffsetPosX(s3 + (arr.w[idx] * 0x7C + 0x60), 0);
             func_001DEE60(s3, arr.w[idx], 1);
@@ -67,6 +61,4 @@ void func_001DF528(char *s3, unsigned char idx, unsigned short mode) {
         }
         }
     }
-}
-
 }

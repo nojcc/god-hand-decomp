@@ -417,7 +417,7 @@
 !src/cod/001bf4e0.c
 !src/cod/001bfac8.c
 !src/cod/001c25f0.c
-!src/cod/001c2c00.cc
+!src/cod/001c2c00.c
 !src/cod/001c8f30.c
 !src/cod/001cb828.c
 !src/cod/001cb8c0.c
@@ -1647,11 +1647,11 @@
 !src/cod/001d49e0.c
 !src/cod/001d4aa8.c
 !src/cod/001d61c0.c
-!src/cod/001d6310.cc
-!src/cod/001d6460.cc
-!src/cod/001d65b0.cc
-!src/cod/001d6700.cc
-!src/cod/001d6850.cc
+!src/cod/001d6310.c
+!src/cod/001d6460.c
+!src/cod/001d65b0.c
+!src/cod/001d6700.c
+!src/cod/001d6850.c
 !src/cod/001f7050.c
 !src/cod/001f7e28.c
 !src/cod/001fa1a0.c
@@ -2240,7 +2240,7 @@
 !src/cod/001db9b8.c
 !src/cod/001e5f30.c
 !src/cod/001e79e8.c
-!src/cod/001ed848.cc
+!src/cod/001ed848.c
 !src/cod/00207ee0.c
 !src/cod/0022a8d0.c
 !src/cod/0022b358.c
@@ -2285,7 +2285,7 @@
 !src/cod/003288e0.c
 !src/cod/0032c310.c
 !src/cod/001179c8.c
-!src/cod/001df528.cc
+!src/cod/001df528.c
 !src/cod/001df7d0.c
 !src/cod/0028c400.c
 !src/cod/0028cb90.c
@@ -3132,6 +3132,7 @@
 !include/godhand/cOmBase.h
 !include/godhand/cOmbb.h
 !include/godhand/cOmWeapon.h
+!include/godhand/cOmThrow.h
 !include/godhand/cSaveLoad.h
 !include/godhand/cSceAtManager.h
 !include/godhand/cSceAtUnit.h
@@ -3434,7 +3435,7 @@
 !src/cod/001e3c08.c
 !src/cod/0012bb38.c
 !src/cod/0012bc00.c
-!src/cod/0015a040.cc
+!src/cod/0015a040.c
 !src/cod/0013e260.c
 !src/cod/001632e8.c
 !src/cod/0012a2e0.c
@@ -3463,6 +3464,7 @@
 !src/cod/001df890.c
 !src/cod/0014e5d0.c
 !src/cod/0014e690.c
+!src/cod/0014e818.c
 !src/cod/00122c48.c
 !src/cod/002fc9a8.c
 !src/cod/002c7d18.c
@@ -3572,7 +3574,7 @@
 !src/cod/002ca390.c
 !src/cod/001f0bf8.c
 !src/cod/001a4430.c
-!src/cod/001bd780.cc
+!src/cod/001bd780.c
 !src/cod/001b92f0.c
 !src/cod/001bb548.c
 !src/cod/0027e0b0.c
@@ -3589,7 +3591,7 @@
 !src/cod/0013ed28.c
 !src/cod/001ddf08.c
 !src/cod/001f50a0.c
-!src/cod/001a4528.cc
+!src/cod/001a4528.c
 !src/cod/001551e0.c
 !src/cod/002c3058.c
 !src/cod/003a9538.c
@@ -3872,7 +3874,7 @@
 !src/cod/001dbf18.c
 !src/cod/001dc798.c
 !src/cod/001dd340.c
-!src/cod/001de4f8.cc
+!src/cod/001de4f8.c
 !src/cod/001e6ed8.c
 !src/cod/001ec928.c
 !src/cod/001ece30.c
@@ -4303,7 +4305,7 @@
 !src/cod/001e1d10.c
 !src/cod/001e58f8.c
 !src/cod/001e6498.c
-!src/cod/001edc28.cc
+!src/cod/001edc28.c
 !src/cod/001f1918.c
 !src/cod/001f20f8.c
 !src/cod/001f4ca8.c
@@ -4687,7 +4689,7 @@
 !src/cod/00299de0.c
 !src/cod/0029ac10.c
 !src/cod/00262aa8.c
-!src/cod/001deb08.cc
+!src/cod/001deb08.c
 !src/cod/0027d400.c
 !src/cod/00330fe8.c
 !src/cod/0013df70.c
@@ -4792,7 +4794,7 @@
 !include/godhand/cCockLoading.h
 !src/cod/0030d358.c
 !src/cod/001c8930.c
-!src/cod/0013db50.cc
+!src/cod/0013db50.c
 !src/cod/0012ac98.c
 !src/cod/00327a50.c
 !src/cod/002e64b0.c

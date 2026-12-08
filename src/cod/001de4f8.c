@@ -1,6 +1,4 @@
-/* sn-2.95.3-136 matched TU. */
-/* CustomID panel helpers (offset slides, scale/colour pulses on 0x7C-byte works at +0x60). */
-extern "C" {
+/* sn-2.95.3-136: CustomID panel helpers (offset slides, scale/colour pulses on 0x7C-byte works at +0x60). */
 #include "godhand/CustomIDPanel.h"
 
 __attribute__((section(".text.func_001DE5F8")))
@@ -47,7 +45,7 @@ void func_001DE858(char *self, unsigned char sel)
 {
     CustomIDSlotTbl8 ids;
     unsigned int i;
-    COL hi, from, to;
+    CustomIDColor hi, from, to;
 
     ids = D_0042B698;
     for (i = 0; i < 8; i++)
@@ -59,14 +57,15 @@ void func_001DE858(char *self, unsigned char sel)
         hi.r = 0xE1; hi.g = 0x51; hi.b = 0x13; hi.a = 0x80;
         /* the panel has no record type yet; its 0x7C-byte CustomIDWorks start at 0x60 */
         CustomIDWork_SetColorAnimNormal_2D6898((CustomIDWork *)(self + (ids.w[sel] * 0x7C + 0x60)),
-                                               hi, 1);
+                                               COL_FROM_WORD(*(unsigned int *)&hi), 1);
         from.r = 0x60; from.g = 0x60; from.b = 0x60; from.a = 0x50;
         to.r = 0xA0; to.g = 0xA0; to.b = 0xA0; to.a = 0x80;
         /* the CustomIDWork at 0xDF0 is the selection cursor, also untyped */
-        CustomIDWork_SetColorAnimSin((CustomIDWork *)(self + 0xDF0), from, to, 3);
+        CustomIDWork_SetColorAnimSin((CustomIDWork *)(self + 0xDF0),
+                                     COL_FROM_WORD(*(unsigned int *)&from),
+                                     COL_FROM_WORD(*(unsigned int *)&to), 3);
         CustomIDWork_SetOffsetPosY(self + 0xDF0, sel * 17);
         SetCustomIDDispOneOrAll_1DD258(self, 0x1C, 1);
     }
 }
 
-}

@@ -10,7 +10,7 @@ void FreeEntrySlot_2B5BB8(int a0, int a1, int a2)
     v0 = s0[0];
     v1 = s0[1];
     if (v0 != 0) {
-        /* the slot is raw words until cMovie.alloc[] is typed (decisions_needed, batch 260) */
+        /* s0 is a cMovieAlloc slot read as two words: the block, then its heap */
         cHeap_free((cHeap *)v1, (void *)v0);
     }
     s0[0] = 0;
