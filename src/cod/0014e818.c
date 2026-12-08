@@ -27,8 +27,8 @@
     }
 
 /* Turn the object's yaw (rot.y) toward target by at most maxTurn radians. */
-__attribute__((section(".text.func_0014E818")))
-void func_0014E818(cObjBase *self, float maxTurn, cVec *target)
+__attribute__((section(".text.cObjBase_turnToward")))
+void cObjBase_turnToward(cObjBase *self, float maxTurn, cVec *target)
 {
     CVEC_TEMPS;
     float diff;

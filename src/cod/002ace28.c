@@ -3,7 +3,6 @@
 #include "godhand/cIDManager.h"
 #include "godhand/heapArena.h"
 
-
 /* __get_eh_info: the address of the current thread's exception info. */
 __attribute__((section(".text.__get_eh_info")))
 cp_eh_info **__get_eh_info(void) {

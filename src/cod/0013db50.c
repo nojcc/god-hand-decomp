@@ -2,8 +2,9 @@
 #include "godhand/CustomIDPanel.h"
 #include "godhand/cCockGameOver.h"
 
-__attribute__((section(".text.func_0013DB50")))
-void func_0013DB50(cCockGameOver *self)
+/* One step of the intro flash; the steps are listed at the prototype in cCockGameOver.h. */
+__attribute__((section(".text.cCockGameOver_flashIntro")))
+void cCockGameOver_flashIntro(cCockGameOver *self)
 {
     switch (self->flashStep) {
     case 0:

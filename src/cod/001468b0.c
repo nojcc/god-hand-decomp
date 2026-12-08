@@ -75,9 +75,6 @@ typedef struct BlockOwner {
     int *blockD0;                       /* 0x2D0 */
 } BlockOwner;
 
-
-
-
 extern void func_002FBE28(BlockOwner *self, int flags);
 
 /* Destructor: reset the method table, free the six blocks, then run the base destructor. */

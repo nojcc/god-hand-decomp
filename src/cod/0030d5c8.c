@@ -86,6 +86,7 @@ void func_0030D5C8(void) {
         }
     }
     if ((D_00747A24 & 0x10000) == 0) {
+        /* D_00752C38 holds two buffer pointers, but is declared as bytes */
         *(void **)D_00752C38 = _MemoryAlloc(0x1E6800, 0x40, &D_00754200);
         *(void **)(D_00752C38 + 4) = _MemoryAlloc(0x19800, 0x40, &D_00754200);
         switch (cCoreSave_getCostumeNo(&D_00569B70)) {

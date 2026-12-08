@@ -19,7 +19,7 @@ extern char D_00754C38[];
 extern void func_003A52F0(void *d, int c, int n);
 extern void func_001FC810(void *n, void *buf, int cnt);
 
-/* The two heaps a buffer may come from, tried in order (rodata at 0x44B288). */
+/* The two heaps a buffer may come from, tried in order (rodata D_0044B288 and D_0044B28C). */
 typedef struct { cHeap *heap[2]; } HeapPair;
 
 __attribute__((section(".text.func_002B5AF8")))
@@ -38,6 +38,7 @@ void *func_002B5AF8(void *a0, int a1, unsigned int size)
     for (i = 0; i < 2; i++) {
         v = _MemoryAlloc(size, 0x80, heaps.heap[i]);
         if (v != 0) {
+            /* res is the caller's two-word slot: the block, then its heap */
             *(void **)(res + 0x0) = v;
             *(cHeap **)(res + 0x4) = heaps.heap[i];
             return v;

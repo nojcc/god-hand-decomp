@@ -2,7 +2,8 @@
 #include "godhand/Poker.h"
 
 /* Read through a helper: retail loads each rank with lw. A direct
- * obj->rank read narrows to lhu (same size, 5 instructions differ). */
+ * obj->rank read narrows to lhu (5 words differ, of 124), and an int
+ * local gives 122 for 124 instructions. */
 static __inline__ int BlackJackCardObj_getRank(BlackJackCardObj *obj)
 {
     return obj->rank;
@@ -11,8 +12,8 @@ static __inline__ int BlackJackCardObj_getRank(BlackJackCardObj *obj)
 /* Counts duplicate ranks in the five-card poker hand, marks duplicates with
  * sentinel 14 (count 0), sorts the (rank, count) pairs by ascending rank, and
  * writes them to the five output pairs. */
-__attribute__((section(".text.func_001DBFB8")))
-void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
+__attribute__((section(".text.Poker_groupRanks")))
+void Poker_groupRanks(Poker *work, unsigned short *rank0, unsigned short *num0,
                    unsigned short *rank1, unsigned short *num1,
                    unsigned short *rank2, unsigned short *num2,
                    unsigned short *rank3, unsigned short *num3,
@@ -22,8 +23,8 @@ void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
     unsigned short num[5];
     unsigned short tmp[2];      /* the swap temporaries: retail keeps them in
                                  * memory (sh/lhu at sp+0x20 and sp+0x22,
-                                 * 0x1DC0FC, 0x1DC114); two scalars are 4
-                                 * instructions short (120 for 124) */
+                                 * 0x1DC0FC, 0x1DC114); two scalars give
+                                 * 120 for 124 instructions */
     int i;
     int j;
     int k;

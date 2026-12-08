@@ -16,6 +16,7 @@ typedef struct cHeapBlk {
     unsigned int usedSize;      /* 0x10 header plus user bytes */
     char unk14[0xC];
 } cHeapBlk;                     /* 0x20 */
+typedef char cHeapBlk_size_check[(sizeof(cHeapBlk) == 0x20) ? 1 : -1];
 
 typedef struct cHeap {
     cHeapBlk *head;             /* 0x00 first block, at the arena's base; 0 when empty */
@@ -23,6 +24,7 @@ typedef struct cHeap {
     int user;                   /* 0x08 */
     int unk0C;
 } cHeap;                        /* 0x10 */
+typedef char cHeap_size_check[(sizeof(cHeap) == 0x10) ? 1 : -1];
 
 extern cHeap *D_003C3CF0;       /* the default arena */
 extern cHeap D_00754200;
@@ -42,7 +44,7 @@ void cHeap_free(cHeap *self, void *p);
 void *_MemoryAlloc(unsigned int size, unsigned int align, cHeap *heap);
 
 /* The heap a block came from, named in the header in front of it. */
-static inline cHeap *cHeap_ownerOf(void *p)
+static __inline__ cHeap *cHeap_ownerOf(void *p)
 {
     return ((cHeapBlk *)p - 1)->heap;
 }

@@ -64,7 +64,7 @@ void *func_001F2708(void *a0) {
     *(int *)this = 0;
     cIDBase(this + 0x10);
 
-    /* the CustomIDWork records start at 0x60; the owner has no record type yet */
+    /* this is the IdUi defined below, kept as bytes here: work[] starts at 0x60 */
     p = (CustomIDWork *)(this + 0x60);
     /* `i != -1`, not `i >= 0`: retail materialises -1 and closes with bne. */
     for (i = 0x11; i != -1; i--) {
@@ -74,7 +74,7 @@ void *func_001F2708(void *a0) {
 
     cIDBase(this + 0x930);
 
-    /* the CustomIDWork records start at 0x980; the owner has no record type yet */
+    /* IdUi.sub[] starts at 0x980 */
     p = (CustomIDWork *)(this + 0x980);
     for (i = 2; i != -1; i--) {
         CustomIDWork__ctor(p);

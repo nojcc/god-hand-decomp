@@ -18,7 +18,8 @@ typedef struct IDPanelScreen {
     cIDBaseObj base2;           /* 0x0D0 */
     char unk118[0x120 - 0x118];
     CustomIDWork cw[5];         /* 0x120 */
-    signed char flashStep;      /* 0x38C step of the intro flash (func_0013DB50), 7 when done */
+    signed char flashStep;      /* 0x38C step of the intro flash (cCockGameOver_flashIntro),
+                                 * 7 when done */
     char unk38D[3];
     int flashTimer;             /* 0x390 frames left in the flash step */
 } IDPanelScreen;

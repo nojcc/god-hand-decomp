@@ -102,6 +102,7 @@ int cSeData_PrepareDecode(char *p)
 
     if (cSeData_IsAlive(p) == 1) return 0;
 
+    /* p's record has no type yet: its heap at 0x8, its buffer at 0x24 */
     *(void **)(p + 0x24) = _MemoryAlloc(((**(unsigned int **)(p + 0x20) + 0x8E) >> 1) * 4,
                                         0x10, *(cHeap **)(p + 0x8));
 

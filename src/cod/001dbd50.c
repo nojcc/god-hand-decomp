@@ -9,7 +9,7 @@ extern int cCamManager_setSubScrCamera();
 
 /* clone */
 
-/* Constructor: clears the four animation flag words and detaches the object. */
+/* Constructor: clears the first word and the four animation flag words, and detaches the object. */
 __attribute__((section(".text.CustomIDWork__ctor")))
 CustomIDWork *CustomIDWork__ctor(CustomIDWork *self) {
     self->unk00 = 0;

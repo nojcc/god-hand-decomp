@@ -246,7 +246,6 @@ void func_00318338(void *self, int flags) {
     cObjBase__dtor(self, flags);
 }
 
-
 __attribute__((section(".text.func_0031C8E0")))
 void *func_0031C8E0(unsigned int size, unsigned int align, cHeap *heap)
 {

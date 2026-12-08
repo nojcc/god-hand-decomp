@@ -1,7 +1,7 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/Poker.h"
 
-/* Count the hand's cards of each suit (any other suit counts as 0). */
+/* Count the hand's cards of each suit (a card of any other suit counts as suit 0). */
 __attribute__((section(".text.func_001DBF18")))
 void func_001DBF18(Poker *work, unsigned short *nSuit0, unsigned short *nSuit1,
                    unsigned short *nSuit2, unsigned short *nSuit3)
@@ -43,7 +43,7 @@ int func_001DC2B8(Poker *work)
     int i;
     int k;
 
-    func_001DBFB8(work, &rank[0], &num[0], &rank[1], &num[1], &rank[2], &num[2],
+    Poker_groupRanks(work, &rank[0], &num[0], &rank[1], &num[1], &rank[2], &num[2],
                   &rank[3], &num[3], &rank[4], &num[4]);
     func_001DBF18(work, &nSuit[0], &nSuit[1], &nSuit[2], &nSuit[3]);
     if (nSuit[0] != 5 && nSuit[1] != 5 && nSuit[2] != 5 && nSuit[3] != 5) {

@@ -120,7 +120,6 @@ __attribute__((section(".text.pl00_stepCountedAttack"))) void pl00_stepCountedAt
     }
 }
 
-/* 1 while the track holds a player (a branch-built 0/1, as in retail). */
 /* Stop every track that holds a player, then clear the "movie playing" bit.
  * Two byte offsets walk the table, as in retail; the read offset is added
  * to the table pointer as an integer, which keeps retail's operand order. */

@@ -25,6 +25,7 @@ void func_002D73E0(cWorldLight *self)
     slot = (int *)self->slot;
     far = (char *)self + WORLDLIGHT_FAR_BASE;
     for (i = 0; i < WORLDLIGHT_PRESET_NUM; i++) {
+        /* preset[i].lights (cWorldLightRec *), read through the far base */
         node = *(void **)(far + (WORLDLIGHT_OFFSET(preset[0].lights) - WORLDLIGHT_FAR_BASE));
         if (node != 0) {
             cHeap_free(&D_00754220, node);

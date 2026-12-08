@@ -36,13 +36,13 @@ void func_0014EB90(cObjBase *self)
         if (moveMotion(self) != 0) {
             self->step = self->step + 1;
         }
-        func_0014E818(self, self->turnRate, &self->turnTarget);
+        cObjBase_turnToward(self, self->turnRate, &self->turnTarget);
         one = 1.0f;
         cObjBase_addNullSpeed(self, one);
         break;
     case 2:
         moveMotion(self);
-        func_0014E818(self, self->turnRate, &self->turnTarget);
+        cObjBase_turnToward(self, self->turnRate, &self->turnTarget);
         one = 1.0f;
         cObjBase_addNullSpeed(self, one);
         break;

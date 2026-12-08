@@ -23,6 +23,7 @@ extern void func_002BB868(void *a0, void *a1, float f);
 /* func_001212D0 — 0x001212D0, 760 B — sn-2.95.3-136.
  * +0x2F6 phase machine, 0x694 object family; template src/cod/0011c348.c. */
 #include "godhand/cCollisionSolid.h"
+#include "godhand/heapArena.h"
 #include "godhand/cSnd.h"
 #include "godhand/vu0.h"
 #include "godhand/cCoreSave.h"
@@ -243,7 +244,6 @@ call1:
 
 /* sn-2.95.3-136 candidate. */
 #include "godhand/vu0.h"
-#include "godhand/heapArena.h"
 
 
 
@@ -356,6 +356,7 @@ int func_002EBD10(void *a0, int a1, int n)
     unsigned int i;
     char *q;
 
+    /* s1's record has no type yet: 0x2BC to 0x2D0 hold the buffers below */
     if (*(int *)(s1 + 0x2E0) & 8) {
         cHeap *d = &D_00754240;
 

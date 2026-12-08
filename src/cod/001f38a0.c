@@ -6,7 +6,6 @@
 #include "godhand/cSceAtManager.h"
 #include "godhand/heapArena.h"
 
-
 /* Set the radius of the hit volume with the given id (first match only). */
 __attribute__((section(".text.cDamageUnit_SetDamageCollRadius")))
 void cDamageUnit_SetDamageCollRadius(cDamageUnit *self, int id, float radius)

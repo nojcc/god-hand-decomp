@@ -164,7 +164,7 @@ int cObj__dtor(struct cObjBase *self, int flag);
 void cObjBase__dtor(struct cObjBase *self, int flags);
 
 /* Turn the object's yaw (rot.y) toward target by at most maxTurn radians. */
-void func_0014E818(struct cObjBase *self, float maxTurn, cVec *target);
+void cObjBase_turnToward(struct cObjBase *self, float maxTurn, cVec *target);
 
 /* Byte offset of a cObjBase field, for the few bodies that must form the
  * address by hand to match retail. */

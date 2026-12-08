@@ -45,7 +45,6 @@ void KeyStop(void)
 #define PTRVEC_ALIGN 0x10
 #define PTRVEC_ALLOC(v) (*(unsigned char *)&(v)->unk00) /* the g++ empty allocator object */
 
-
 extern void *func_003A51F4(void *dst, const void *src, unsigned int n); /* memmove */
 
 

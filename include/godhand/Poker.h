@@ -86,11 +86,12 @@ extern cVec D_005681C0[2];
 /* The hand-ranking helpers (0x1DBF18..0x1DCDA8). Each test marks the cards
  * it scores with POKER_HAND_F_MARK. */
 
-/* Count the hand's cards of each suit into the four outputs (any other suit counts as 0). */
+/* Count the hand's cards of each suit into the four outputs (a card of any other suit
+ * counts as suit 0). */
 void func_001DBF18(Poker *work, unsigned short *nSuit0, unsigned short *nSuit1,
                    unsigned short *nSuit2, unsigned short *nSuit3);
 /* The hand's (rank, count) pairs, sorted by rank; repeated ranks read 14, count 0. */
-void func_001DBFB8(Poker *work, unsigned short *rank0, unsigned short *num0,
+void Poker_groupRanks(Poker *work, unsigned short *rank0, unsigned short *num0,
                    unsigned short *rank1, unsigned short *num1,
                    unsigned short *rank2, unsigned short *num2,
                    unsigned short *rank3, unsigned short *num3,

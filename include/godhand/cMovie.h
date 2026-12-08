@@ -94,7 +94,8 @@ typedef struct cMovie {
 extern cMovie D_005E79D0;
 
 /* The movie calls: cMovie_Start returns a clip handle, and the next three find the track
- * playing that handle (func_002B4F98) and act on it; with no such track they do nothing. */
+ * playing that handle (func_002B4F98) and act on it. With no such track, cMovie_haltActive
+ * does nothing, cMovie_GetStatus returns 0 and cMovie_Stop still clears the playing bit. */
 /* Retail: Start__6cMovieib. arg, a bool, is not read. */
 extern int cMovie_Start(cMovie *self, int id, int arg);
 extern void cMovie_haltActive(cMovie *self, unsigned int handle);

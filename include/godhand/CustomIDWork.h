@@ -90,7 +90,7 @@ typedef struct CustomIDWork {
 
 typedef char CustomIDWork_size_check[(sizeof(CustomIDWork) == 0x7C) ? 1 : -1];
 
-/* Constructor: clears the animation flags and detaches the object. */
+/* Constructor: clears unk00 and the animation flags, and detaches the object. */
 CustomIDWork *CustomIDWork__ctor(CustomIDWork *self);
 /* Set the element's local X and stop its position animation. */
 void CustomIDWork_SetLocalPosX(CustomIDWork *self, int v);

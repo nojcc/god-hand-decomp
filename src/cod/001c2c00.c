@@ -9,8 +9,7 @@ void SetBlendField5F4_1C2C00(void *a0)
 
     int s = *(short *)((char *)a0 + 0x5F4);
     if (s >= 0) {
-        /* a0 is the object the sound follows; cSnd takes it as cObj * */
-        cSnd_SeCall_2CBA48(&D_005FEE00, 2, s, (cObj *)a0, 0, 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 2, s, a0, 0, 0, 0, 0);
     }
 }
 
@@ -20,8 +19,7 @@ void SetBlendField5F6_1C2D60(void *a0)
 
     int s = *(short *)((char *)a0 + 0x5F6);
     if (s >= 0) {
-        /* a0 is the object the sound follows; cSnd takes it as cObj * */
-        cSnd_SeCall_2CBA48(&D_005FEE00, 2, s, (cObj *)a0, 0, 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 2, s, a0, 0, 0, 0, 0);
     }
 }
 
