@@ -83,7 +83,7 @@ int sfmpv_IsLate(FrmDueHn *s, int mode)
     if (a < 0)
         return 0;
     sfmpv_GetDtime(s, mode, &num, &den);
-    if (UTY_CmpTime(a, b, t - rate * num / den) != 0)
+    if (UTY_CmpTime(a, b, t - rate * num / den, rate) != 0)
         return 0;
     cnt->frames++;
     return 1;

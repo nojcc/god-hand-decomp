@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
+#include "godhand/cOmThrow.h"
 
 extern void sceVu0ApplyMatrix(void *v1, void *m0, void *v0);
 
@@ -325,42 +326,44 @@ void func_001C2378(char *p)
     }
 }
 
+/* Let it fall: phase 2, velocity (0, 0.065, 0); with a body, put it back at bodyAnchor
+ * unrotated. */
 __attribute__((section(".text.cOmThrow_SetFall")))
-void cOmThrow_SetFall(unsigned char *p)
+void cOmThrow_SetFall(cOmThrow *self)
 {
     char hold[16];
-    char *e;
+    cOmBase *body;
     int cnt;
 
-    p[0x2F4] = 0;
-    p[0x2F5] = 2;
-    p[0x2F6] = 0;
-    p[0x2F7] = 0;
-    *((int *) (p + 0x610)) = 0;
-    *((float *) (p + 0x614)) = 0.06499999761581421f;
-    *((int *) (p + 0x618)) = 0;
-    *((int *) (p + 0x644)) = 0;
-    cnt = *((unsigned char *) (p + 0x2B4));
+    self->base.mode = 0;
+    self->base.phase = 2;
+    self->base.step = 0;
+    self->base.stepArg = 0;
+    self->vel.x = 0.0f;
+    self->vel.y = 0.065f;
+    self->vel.z = 0.0f;
+    self->unk644 = 0;
+    cnt = self->base.partNum;
     *((int *) hold) = cnt;
     if (cnt != 0) {
-        e = *((char **) *((char **) (p + 0x278)));
+        body = self->base.children[0];
     } else {
-        e = 0;
+        body = 0;
     }
-    if (e != 0) {
-        float *d;
-        float *s;
+    if (body != 0) {
+        cVec *d;
+        cVec *s;
 
-        d = *((float **) (e + 0xD0));
-        s = (float *) (p + 0x630);
+        d = body->anchor;
+        s = &self->bodyAnchor;
         if (d != s) {
-            d[0] = s[0];
-            d[1] = s[1];
-            d[2] = s[2];
+            d->x = s->x;
+            d->y = s->y;
+            d->z = s->z;
         }
-        *((int *) (e + 0x100)) = 0;
-        *((int *) (e + 0x104)) = 0;
-        *((int *) (e + 0x108)) = 0;
+        body->rot.x = 0.0f;
+        body->rot.y = 0.0f;
+        body->rot.z = 0.0f;
     }
 }
 

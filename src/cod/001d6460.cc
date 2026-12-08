@@ -1,8 +1,10 @@
 /* sn-2.95.3-136 matched TU. */
+extern "C" {
+
+#include "godhand/CustomIDWork.h"
 
 extern void CustomIDWork_SetOffsetPosX(void *a0, int a1);
 extern void CustomIDWork_SetMoveOffsetPosX(void *a0, int a1, int a2, int a3);
-extern void CustomIDWork_SetColorAnimNormal_2D68D8(void *a0, int a1, int a2, int a3);
 extern void SetFlagOnEntries7C_1D51B8(void *a0, int a1, int a2);
 
 /* sn-2.95.3-136 matched TU. */
@@ -34,14 +36,23 @@ void func_001D6460(void *a0, int a1, int a2, int a3) {
         SetFlagOnEntries7C_1D51B8(s0, 0x15, 1);
         break;
     case 4: {
-        char *p = s0 + 0xA8C;
-        CustomIDWork_SetColorAnimNormal_2D68D8(p,
-            (((((((a3 & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) | 0x00000080) & ~0xFF000000),
-            (((((((a2 & ~0x00FF0000) | 0x00800000) & ~0x0000FF00) | 0x00008000) & ~0x000000FF) | 0x00000080) & ~0xFF000000) | 0x80000000,
-            8);
+        /* the owner has no record type yet; its CustomIDWork sits at 0xA8C */
+        CustomIDWork *p = (CustomIDWork *)(s0 + 0xA8C);
+        COL from, to;
+        from.b = 0x80;
+        from.g = 0x80;
+        from.r = 0x80;
+        from.a = 0;
+        to.b = 0x80;
+        to.g = 0x80;
+        to.r = 0x80;
+        to.a = 0x80;
+        CustomIDWork_SetColorAnimNormal_2D68D8(p, from, to, 8);
         CustomIDWork_SetOffsetPosX(p, 0);
         SetFlagOnEntries7C_1D51B8(s0, 0x15, 1);
         break;
     }
     }
+}
+
 }

@@ -222,47 +222,47 @@ void func_00246088(void *a0)
 }
 
 __attribute__((section(".text.func_00110E98")))
-void func_00110E98(void *a0)
+void func_00110E98(pl00 *self)
 {
-    cObjBase *s0 = a0;
-    char *v;
+    int res;
     float one;
 
-    *(int *)((char *)s0 + 0x15F4) |= 0x100000;
-    switch (s0->step) {
+    self->unk15F4 |= 0x100000;
+    switch (self->base.step) {
     case 0:
-        *(short *)((char *)s0 + 0x5E0) = 0;
-        *(short *)((char *)s0 + 0x5E2) = 0;
-        pl00_catchTarget(s0, 4);
-        if (*(int *)((char *)s0 + 0x6A0) != 0) {
-            v = s0->pack;
-            func_002A8578(*(void **)((char *)s0 + 0x6A0), *(int *)(v + 0x37C) + (int)v, *(int *)(v + 0x398) + (int)v, 3, 0.0f, 0, 0);
+        self->comboSlot = 0;
+        self->comboSet = 0;
+        pl00_catchTarget(self, 4);
+        if (self->sub6A0 != 0) {
+            res = EM_RES(&self->base);
+            func_002A8578(self->sub6A0, EM_RES_REC(res, 0x37C), EM_RES_REC(res, 0x398), 3, 0.0f,
+                          0, 0);
         }
-        v = s0->pack;
-        func_002A8578(s0, *(int *)(v + 0x364) + (int)v, *(int *)(v + 0x368) + (int)v, 3, 0.0f, 0, 0);
-        *(int *)((char *)s0 + 0x15B0) = 1;
-        s0->step = s0->step + 1;
+        res = EM_RES(&self->base);
+        func_002A8578(self, EM_RES_REC(res, 0x364), EM_RES_REC(res, 0x368), 3, 0.0f, 0, 0);
+        self->unk15B0 = 1;
+        self->base.step = self->base.step + 1;
     case 1:
-        if (*(int *)((char *)s0 + 0x640) != 0) {
-            *(unsigned char *)((char *)s0 + 0x648) = 0x14;
+        if (self->held != 0) {
+            self->unk648 = 0x14;
         }
-        InvokeVirtualAtField214AndForward_124E68(s0, 0.19634954f);
-        if (moveMotion(s0) != 0) {
-            Obj0000_Clear_Fields_640_648_124E58(s0);
-            s0->mode = 0;
-            s0->phase = 0;
-            s0->step = 0;
-            s0->stepArg = 0;
+        InvokeVirtualAtField214AndForward_124E68(self, 0.19634954f);
+        if (moveMotion(self) != 0) {
+            Obj0000_Clear_Fields_640_648_124E58(self);
+            self->base.mode = 0;
+            self->base.phase = 0;
+            self->base.step = 0;
+            self->base.stepArg = 0;
         }
         one = 1.0f;
-        cObjBase_addNullSpeed_Rotation(s0, one);
-        cObjBase_addNullSpeed(s0, one);
+        cObjBase_addNullSpeed_Rotation(self, one);
+        cObjBase_addNullSpeed(self, one);
         break;
     }
-    if (s0->seqFlags & 1) {
-        func_0012B618((pl00 *)s0);
+    if (self->base.seqFlags & 1) {
+        func_0012B618(self);
     }
-    if (func_00123938(s0, 1) != 0) {
-        Obj0000_Clear_Fields_640_648_124E58(s0);
+    if (func_00123938(self, 1) != 0) {
+        Obj0000_Clear_Fields_640_648_124E58(self);
     }
 }

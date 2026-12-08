@@ -18,7 +18,7 @@ extern void cOmWeapon_setThrowPL(cOmWeapon *self, const cVec *v);
 __attribute__((section(".text.func_0012AC98")))
 void func_0012AC98(pl00 *self)
 {
-    int frame[3]; /* 12 bytes at sp+0x0 for cOmBase_childAt's dead store (sw at 0x12ACC8) */
+    int frame[3]; /* 12 bytes at sp+0x0 for cGameObj_childAt's dead store (sw at 0x12ACC8) */
     cVec dir;
     cVec from;
     cVec aim;
@@ -31,7 +31,7 @@ void func_0012AC98(pl00 *self)
     if (self->sub698 == 0) {
         return;
     }
-    part = cOmBase_childAt((cOmBase *)self, frame, 10);
+    part = cGameObj_childAt(&self->base, frame, 10);
     if (part == 0) {
         return;
     }
@@ -50,7 +50,7 @@ void func_0012AC98(pl00 *self)
             aim.z = p->z;
             aim.y += 1.0f;
         } else {
-            body = cOmBase_childAt((cOmBase *)self->held, frame, 0);
+            body = cGameObj_childAt(self->held, frame, 0);
             if (body != 0) {
                 CVEC_ASSIGN(aim, body->pos);
                 aim.y += 0.5f;

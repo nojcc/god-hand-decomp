@@ -1,6 +1,6 @@
-/* NON_MATCHING func_00262750 (sn-2.95.3-136, extern_jtbl D_004440E0): 4 of 140 insns differ, a
- * v0/v1 swap in the motion vector block. Retail puts &posA in v1 and the vsub result address in v0;
- * ours has them the other way round. */
+/* NON_MATCHING func_00262750 (sn-2.95.3-136, extern_jtbl D_004440E0): matches retail (140 insns,
+ * 10 relocs), waiting on a ruling for the bound a_ and b_ below (decisions_needed.md).
+ * VU0_ZERO_VSUB_XYZ_MEM in their place is 4 words off: &posA and &delta swap v0 and v1. */
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 
@@ -98,7 +98,14 @@ void func_00262750(cEm00 *self, unsigned int kind)
     cDamageUnit_SetDamageCollOffset((cDamageUnit *)EM00_DAMAGE_GIVE(self), &ofs);
     ForwardEventToList_1FD820(EM00_DAMAGE_GIVE(self), &scale);
     VU0_SQC2_VF0_MEM(&hit, 0);
-    VU0_ZERO_VSUB_XYZ_MEM(&delta, 0, self->pos, &self->posA);
+    {
+        /* bound before the zero store, as operator- binds them */
+        cVec *a_ = self->pos;
+        cVec *b_ = &self->posA;
+
+        VU0_SQC2_VF0_MEM(&delta, 0);
+        VU0_VSUB_XYZ_MEM(&delta, 0, a_, b_);
+    }
     VU0_LQC2_SQC2_MEM(4, &dir, &delta);
     hit.x = dir.x;
     hit.y = dir.y;

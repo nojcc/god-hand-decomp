@@ -22,7 +22,7 @@ extern void func_001490B0(cModelNode *node, cMeshData **data, void *box);
  * the buffer can't be allocated. */
 __attribute__((section(".text.func_00148420"))) int func_00148420(cModelNode *node, cMeshData *data,
                                                                   int b, int flags, int n,
-                                                                  void *box, HeapArena *heap) {
+                                                                  void *box, cHeap *heap) {
     int big;
     unsigned short num;
 
@@ -34,7 +34,8 @@ __attribute__((section(".text.func_00148420"))) int func_00148420(cModelNode *no
     num = data->num;
     node->meshNum = num;
     if (node->pktBuf != 0) {
-        cHeap_free(HEAP_OWNER(node->pktBuf), (void *)node->pktBuf);
+        /* cModel.pktBuf is an int (cModel.h) */
+        cHeap_free(cHeap_ownerOf((void *)node->pktBuf), (void *)node->pktBuf);
     }
     big = data->num >= 2;
     if (big) {

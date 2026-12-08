@@ -23,6 +23,7 @@ typedef struct {
 extern void *Obj0000_Get_D_003EEA98_365EB0(void);
 extern void CFT_Ycc420mbToArgb8888UserTable(RectSize *size, RectBox *box, void *dst);
 
+__attribute__((section(".text.func_00365D18")))
 void func_00365D18(RectSrc *a, RectSrc *b, void **target)
 {
     RectSize size;

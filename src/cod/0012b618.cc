@@ -3,12 +3,12 @@ extern "C" {
 
 #include "godhand/pl00.h"
 #include "godhand/cOmBase.h"
+#include "godhand/cOmThrow.h"
 #include "godhand/capVu0.h"
 #include "godhand/sceVu0.h"
 #include "godhand/cVec.h"
 #include "godhand/vu0.h"
 
-extern void cOmThrow_SetThrow(unsigned char *p, float *v);
 
 /* The held object's position, through its getPos method. */
 #define LOCKON_POS(self) \
@@ -47,7 +47,7 @@ void func_0012B618(pl00 *self)
             int frame[4];
             cOmBase *body;
 
-            body = cOmBase_childAt((cOmBase *)self->held, frame, 0);
+            body = cGameObj_childAt(self->held, frame, 0);
             if (body != 0) {
                 CVEC_ASSIGN(aim, body->pos);
                 aim.y += 0.5f;
@@ -96,9 +96,9 @@ void func_0012B618(pl00 *self)
         dir.z = 0.7f;
         capVu0ApplyMatrixXYZ(&dir, self->base.mtx, &dir);
     }
-    cOmThrow_SetThrow((unsigned char *)self->sub6A0, &dir.x);
-    CVEC_PUT(self->sub6A0->pos, from);
-    CVEC_PUT(&self->sub6A0->posA, from);
+    cOmThrow_SetThrow(self->sub6A0, &dir);
+    CVEC_PUT(self->sub6A0->base.pos, from);
+    CVEC_PUT(&self->sub6A0->base.posA, from);
     self->sub6A0 = 0;
 }
 

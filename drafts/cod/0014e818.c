@@ -1,5 +1,6 @@
-/* NON_MATCHING func_0014E818 (sn-2.95.3-136): 4 differing words. Retail loads self->pos
- * into v1 and the work vector's address into v0; here the two registers are swapped. */
+/* NON_MATCHING func_0014E818 (sn-2.95.3-136): matches retail (42 insns, 3 relocs), waiting on a
+ * ruling for the bound b_ below (decisions_needed.md). VU0_ZERO_VSUB_XYZ_MEM in its place is 4
+ * words off: self->pos and the work vector's address swap v0 and v1. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -23,7 +24,13 @@ void func_0014E818(cGameObj *self, cVec *target, float maxStep)
     float diff;
     float step;
 
-    VU0_ZERO_VSUB_XYZ_MEM(&f, (int)&((TurnFrame *)0)->work, target, self->pos);
+    {
+        /* bound before the zero store, as operator- binds it */
+        cVec *b_ = self->pos;
+
+        VU0_SQC2_VF0_MEM(&f, (int)&((TurnFrame *)0)->work);
+        VU0_VSUB_XYZ_MEM(&f, (int)&((TurnFrame *)0)->work, target, b_);
+    }
     VU0_LQC2(4, &f.work, 0);
     VU0_SQC2(4, &f, 0);
     diff = Adjust_theta(capVu0Atan2(f.dir.x, f.dir.z) - self->rot.y);

@@ -31,8 +31,6 @@
 #include "godhand/cEmSetParam.h"
 #include "godhand/cGameLoop.h"
 
-extern void func_002A94F0(HeapArena *self);
-
 typedef struct PinnedEnt {
     int kind;
     int idx;

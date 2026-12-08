@@ -1,8 +1,7 @@
 /* sn-2.95.3-136 */
-/* NON_MATCHING func_0026A018 (sn-2.95.3-136, fp_hazard_rules fdiv): 2 instructions off. Using a
- * frame record with VU0_ZERO_VSUB_XYZ_TO gets retail's v1/v0 registers for head->pos and &f.diff,
- * but schedules lw(head->pos) before mov.s($f22, $f0). Splitting the VU0 ops with a head->pos
- * local keeps mov.s first but puts head->pos in v0 (also 2 off). */
+/* NON_MATCHING func_0026A018 (sn-2.95.3-136, fp_hazard_rules fdiv): matches retail (122 insns,
+ * 8 relocs), waiting on a ruling for the bound b_ below (decisions_needed.md). Without it the
+ * body is 5 words off; VU0_ZERO_VSUB_XYZ_TO in its place is 2 words off. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -55,7 +54,13 @@ void func_0026A018(cEm00 *self)
         head = cOmBase_childAt((cOmBase *)self, &f.count, HEAD_PART);
         if (head != 0) {
             yaw = Adjust_theta(self->rot.y + 3.1415927f);
-            VU0_ZERO_VSUB_XYZ_TO(&f.diff, 0, &f.target, head->pos);
+            {
+                /* bound before the zero store, as operator- binds it: 5 words off unbound */
+                cVec *b_ = head->pos;
+
+                VU0_SQC2_VF0_MEM(&f.diff, 0);
+                VU0_VSUB_XYZ_MEM(&f.diff, 0, &f.target, b_);
+            }
             VU0_LQC2(4, &f.diff, 0);
             VU0_SQC2(4, &f, HEADFRAME_OFFSET(work));
             f.dir.x = f.work.x;

@@ -1,17 +1,12 @@
 /* sn-2.95.3-136 matched TU. */
+extern "C" {
 #include "godhand/CustomIDPanel.h"
-#include "godhand/CustomIDWork.h"
 #include "godhand/IDPanelScreen.h"
 
-/* Kept local: MIPS EABI passes floats in $f12/$f13 and unsigned short in $a1;
- * frames last matches retail's delay-slot lhu $a1 (frames second: 4 words off at 0xec..0x100). */
-extern void func_002D69A8(void *work, float from, float to, unsigned short frames);
-extern void CustomIDWork_SetColorAnimNormal_2D68D8(void *work, unsigned int from, unsigned int to,
-                                                   int frames);
-
-/* Icon screen intro: flash panel 4 white, show panels 0 and 2 and grow panel 2,
- * fade panel 4 and bring in panel 1, pulse panel 1, wait for child screens, then fade in panel 3.
- */
+/* Icon screen intro, one step per call: 0 sets an 8-frame wait; 1 after it flashes panel 4
+ * white; 2 shows panels 0 and 2 and squashes panel 2's width to 0 over 20 frames; 3 after it
+ * fades panel 4 out and fades panel 1 in; 4 after that pulses panel 1; 5 waits for the screen
+ * to reach step 2; 6 fades panel 3 in; 7 is done. Each wait counts flashTimer down. */
 __attribute__((section(".text.func_0013DB50")))
 void func_0013DB50(IDPanelScreen *self)
 {
@@ -22,10 +17,11 @@ void func_0013DB50(IDPanelScreen *self)
         break;
     case 1:
         if (self->flashTimer == 0) {
-            CustomIDColor col;
+            COL col;
 
             col.r = 0x80; col.g = 0x80; col.b = 0x80; col.a = 0x80;
-            CustomIDWork_SetColorAnimNormal_2D6898((char *)&self->cw[4], *(unsigned int *)&col, 1);
+            CustomIDWork_SetColorAnimNormal_2D6898(&self->cw[4], col, 1);
+            /* CustomIDPanel.h declares SetDisp on char * */
             CustomIDWork_SetDisp((char *)&self->cw[4], 1);
             self->flashStep++;
         } else {
@@ -36,24 +32,20 @@ void func_0013DB50(IDPanelScreen *self)
         self->flashTimer = 0x14;
         CustomIDWork_SetDisp((char *)&self->cw[0], 1);
         CustomIDWork_SetDisp((char *)&self->cw[2], 1);
-        func_002D69A8((char *)&self->cw[2], 1.0f, 0.0f, self->flashTimer);
+        func_002D69A8(&self->cw[2], 1.0f, 0.0f, self->flashTimer);
         self->flashStep++;
         break;
     case 3:
         if (self->flashTimer == 0) {
-            CustomIDColor from, to, off, on;
+            COL from, to, off, on;
 
             from.r = 0x80; from.g = 0x80; from.b = 0x80; from.a = 0x80;
             to.r = 0xD0; to.g = 0xD0; to.b = 0xD0; to.a = 0;
-            CustomIDWork_SetColorAnimNormal_2D68D8((char *)&self->cw[4], *(unsigned int *)&from,
-                                                   *(unsigned int *)&to, 0xF);
+            CustomIDWork_SetColorAnimNormal_2D68D8(&self->cw[4], from, to, 0xF);
             CustomIDWork_SetDisp((char *)&self->cw[1], 1);
-            /* Zero colour built in CustomIDColor like from/to/on; literal 0 keeps on in $fp (206 vs
-             * 207 words). */
             off.r = 0; off.g = 0; off.b = 0; off.a = 0;
             on.r = 0x80; on.g = 0x80; on.b = 0x80; on.a = 0x80;
-            CustomIDWork_SetColorAnimNormal_2D68D8((char *)&self->cw[1], *(unsigned int *)&off,
-                                                   *(unsigned int *)&on, 6);
+            CustomIDWork_SetColorAnimNormal_2D68D8(&self->cw[1], off, on, 6);
             self->flashTimer = 6;
             self->flashStep++;
         } else {
@@ -62,12 +54,11 @@ void func_0013DB50(IDPanelScreen *self)
         break;
     case 4:
         if (self->flashTimer == 0) {
-            CustomIDColor from, to;
+            COL from, to;
 
             from.r = 0x80; from.g = 0x80; from.b = 0x80; from.a = 0x80;
             to.r = 0xD0; to.g = 0xD0; to.b = 0xD0; to.a = 0x80;
-            CustomIDWork_SetColorAnimSin((char *)&self->cw[1], *(unsigned int *)&from,
-                                         *(unsigned int *)&to, 6);
+            CustomIDWork_SetColorAnimSin(&self->cw[1], from, to, 6);
             self->flashStep++;
         } else {
             self->flashTimer--;
@@ -79,17 +70,18 @@ void func_0013DB50(IDPanelScreen *self)
         }
         break;
     case 6: {
-        CustomIDColor from, to;
+        COL from, to;
 
         CustomIDWork_SetDisp((char *)&self->cw[3], 1);
         from.r = 0x80; from.g = 0x80; from.b = 0x80; from.a = 0;
         to.r = 0x80; to.g = 0x80; to.b = 0x80; to.a = 0x80;
-        CustomIDWork_SetColorAnimNormal_2D68D8((char *)&self->cw[3], *(unsigned int *)&from,
-                                               *(unsigned int *)&to, 0x1E);
+        CustomIDWork_SetColorAnimNormal_2D68D8(&self->cw[3], from, to, 0x1E);
         self->flashStep++;
         break;
     }
     case 7:
         break;
     }
+}
+
 }

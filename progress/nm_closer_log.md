@@ -3468,3 +3468,358 @@ Both registered via `scripts/sa/nm_handoff.py --apply`, verified against both re
 
 
 
+
+## 2026-12-07 session (work after the #146/#148 merge)
+
+Read first: agent-rules.mdc, lucas_rulings.md, checklist.md, agent_work_order.md (7 Dec section),
+nm_solved/README.md. Scratch: progress/nm_work/s1207/. batch_log.md has no row after 4 Dec; the main
+agent is on the cMovie typing (cMovie.h, globals.h, 002b4f38.c, 001bd178.c, 001bfb80.c and the
+movie callers), which no candidate here touches.
+
+### Tooling for this session (scratch only, nothing tracked changed)
+- report.json leaves out some registered work units (0012ac98.c and 00327a50.c are in
+  compile_config and .gitignore but not in objdiff.json), so "still unmatched" is decided from
+  carved_funcs: a function counts as matched when its carve's tu defines it in C
+  (progress/nm_work/s1207/status.py).
+- count_diff.py takes only a registered unit. For an uncarved draft the figure is
+  `count_diff.py <host unit> <function> --variant <draft copy with NON_MATCHING defined>`, the host
+  being a registered unit with the same compiler and flags (s1207/host.py, s1207/cd.sh). Run
+  through scripts/container_local.sh.
+- match_check.py and run_permuter.sh call scripts/container_run.sh themselves; s1207/mc.sh and
+  s1207/pm.sh run them with container_local.sh's docker shim first on PATH (the same environment
+  container_local.sh sets), so the container keeps its volumes. match_check reads
+  build/SLUS_215.03.map on the host; it was copied out of the container once
+  (`scripts/container_local.sh cat build/SLUS_215.03.map > build/SLUS_215.03.map`).
+- Permuter bases are the draft preprocessed in the container with NON_MATCHING, without the
+  labels.inc line and the section attribute.
+
+### Candidates (every "NM closer candidate" row of batch_log.md, status from carved_funcs)
+Already matched on work, skipped: adxstmf_stat_exec, ADXSTMF_SetupHandleMember, func_0012AC98,
+GaugeScreen_draw (func_0016DC18), func_001756D8, func_00176D60, func_001C86E8,
+cEm00_swingTipPart (func_0027D400), func_002DACE8, func_00260438, func_00330BB0, func_00330C18,
+func_00360B18.
+
+No source survives, waiting: a fresh draft (their scratch was in build/scratch, which the cold
+builds on the named volumes cleared; nothing in drafts/, src/ or progress/nm_work/):
+func_00100530, func_00123160, func_001712C8, func_0017BAF0, func_0017C028, func_00182AE0,
+func_001A8B38, func_001A9210, func_001EC540, func_001F8AD8, func_00270338, func_0027A320,
+func_0027AE10, func_002ADC70, func_002FCD60, func_002FDE60.
+
+Measured (count_diff.py, host unit and draft copy as above):
+- func_0026A018: `python3 scripts/count_diff.py src/cod/00134e18.c func_0026A018 --variant
+  progress/nm_work/s1207/var/func_0026A018.c` -> "func_0026A018: 2 words differ (of 122)" at
+  0x26A0DC 0x26A0E0 (mov.s $f22,$f0 and lw $v1,0xF0($s0) swapped). Draft is clean otherwise:
+  header prototypes, Lucas's frame-record form (HeadFrame, as AimFrame in 00274d18.c).
+- func_00334310: `python3 scripts/count_diff.py src/cod/0033f8.c func_00334310 --variant
+  progress/nm_work/s1207/var/func_00334310.c` -> "2 words differ (of 110)" at 0x334348 (retail
+  reloads info.size into s1 with a second lw in the delay slot; ours copies v0) and 0x33448C
+  (retail bgezl, ours bgez).
+- func_002AC6E0: `... src/cod/00134e18.c func_002AC6E0 --variant .../func_002AC6E0.c` -> "2 words
+  differ (of 101)"; func_002AC878: "2 words differ (of 80)". skipped: retail reads dist[0], which
+  nothing writes; only C that reads an uninitialised local reproduces it (undefined behaviour,
+  lucas_rulings §3).
+- func_002000F8: `... src/cod/object/cOm53.c func_002000F8 --variant .../func_002000F8.c` ->
+  "242 for 243 instructions". waiting: record cleanup. The draft types D_007474A0 as cDoor.h's
+  cDoorWorld, a second record for the word gameWork.h types as GameWork (one name and one type
+  per memory word, §6); func_00200638 and InitSlotParams_200658 are defined (void) but passed the
+  door, func_002006B8 is defined on SavePointWork (§5). The s4 = &flags5D8 difference is the
+  GAMEWORK_AT pattern and is worth trying once the record is merged.
+- func_002769A8: `... src/cod/object/cOm53.c func_002769A8 --variant .../func_002769A8.c` ->
+  "180 for 184 instructions".
+- func_002890A0: "56 words differ (of 161)"; func_0028AE18: "45 words differ (of 161)" (host
+  src/cod/00134e18.c). Far; register choices only.
+- func_003315D8: `... src/cod/0033f8.c func_003315D8 --variant ...` -> "67 for 71 instructions".
+- func_001B5B30: the draft no longer compiles against today's headers (undeclared identifier at
+  its line 42); not measured.
+- func_0033A730, func_0033A8D0, func_0033AA48 (1 instruction each, logged before): skipped:
+  waiting on the same-TU REG_EH_REGION decision in decisions_needed.md, which needs a matched
+  function (func_0033A048) moved into another file; agents don't move matched functions.
+- func_002F5020 (drafts/cod/002f5020.cc): `s1207/mc.sh ... --lang c++ --fp-hazard-rules
+  fdiv,mtc1` -> "MATCH func_002F5020 (193 insns, 8 relocs)" as drafted (no .cc host unit has
+  fdiv,mtc1, so no count_diff figure). The 4 Dec tooling block is gone (nm_handoff.py's flag
+  regex is multi-line now). Rejected as it stands: hand-bound `cVec *t_ = &tmp; cVec *d_ = &diff;`
+  pointers before each subtraction (aliases kept to move registers; cVec.h's CVEC_SUB/SET_SUB with
+  CVEC_TEMPS is the allowed form), a local vec_copy helper, local externs for func_002F4DC8,
+  func_002B6310, func_002FBED0 and capVu0Length (declared in 4 to 6 shapes across the tree, raw
+  definitions such as `func_002F4DC8(char *p, float *dst)`), cNodeFn.h side header and a local
+  MoveNode view. waiting: the cNode/esp prototype cleanup (work order "cNode prototype PR").
+- func_001CFE88 (SN C++): 47 surviving forms in progress/nm_work/s1203/ re-measured with mc.sh
+  (`--lang c++ --fp-hazard-rules fdiv`); best 7 differing instructions (1cfe88_b0_orig.cc and 15
+  others). C++ unit, so no permuter. Left.
+- func_001F00E8: best surviving scratch (s1203/1f00e8_t_no_d.c) -> `count_diff.py
+  src/cod/object/cOm53.c func_001F00E8 --variant progress/nm_work/s1203/1f00e8_t_no_d.c` ->
+  "155 for 157 instructions", and it binds pointers by hand in a SUB_COPY macro (rejected form).
+
+### Permuter runs
+- Run 1, func_00334310 (cygnus-2.96, -freorder-blocks dropped), base drafts/cod/00334310.c:
+  base score 400. Started 11:14.
+- Run 2, func_0026A018 (sn-2.95.3-136, fdiv), base s1207/26a018_sq.c (the sqrt.s operand in a
+  local `sq` so the permuter's parser takes it; same 2 instructions differ, match_check): base
+  score 60. Started 11:15.
+- Hand tries on func_00334310 (all mc.sh, cygnus-2.96 --drop-reorder): early `return info.size`
+  13 off; `size = info.size` before the test 13 off; a second local `known` for info.size 12 off;
+  `return info.size` at the end of the else path 12 off. The draft's shape stays best.
+- Check 11:57: func_00334310 iteration 2153, best still the base (400); func_0026A018 iteration
+  1953, best still the base (60). No outputs.
+- func_00334310 types: the matched caller 00334520.c declares `long func_00334310(void *dev)` and
+  reads the same record as its local HostFileInfo (fd 0x00, size 0x04). `long` return: still 2
+  instructions (mc.sh); `long size` too: 112 words for 110; `long` size with func_00331DB8 declared
+  `long` as 00334f90.c does: 114 for 110. A handoff would use the caller's `long` return.
+- Left (far, or close only through rejected forms): sfmpv_DecodeFrm, best s1203/353928_t3_ptr_y_yv.c
+  `count_diff.py src/cod/0033f8.c sfmpv_DecodeFrm --variant progress/nm_work/s1203/353928_t3_ptr_y_yv.c`
+  -> "6 words differ (of 171)", but with 18 local externs, an unattested inline helper taking a
+  pointer to y, and a `*(PicStruct *)&pic->f38` cast that only steers. func_001C7310 best
+  s1203/1c7310_x7.c `count_diff.py src/cod/object/cOm53.c func_001C7310 --variant
+  progress/nm_work/s1203/1c7310_x7.c` -> "9 words differ (of 306)", reached through hand-bound
+  aliases (dpPtr, q3, t3, r3, q4) and a private VecPair record. SFADXT_Create (9 instructions per
+  its header; no section attribute) has a local AdxOpenHn view, 13 local externs and an inline
+  setter. func_0037B918 (section attribute added in s1207/37b918_sec.c): mc.sh -> 64 differing
+  instructions, address-suffixed local records (Pg37B).
+- Run 3, func_0028AE18 (sn-2.95.3-136, fdiv), base s1207/28ae18_sq.c (sqrt.s operand in `sq`; still
+  45 differing instructions, mc.sh): base score 645. Started 12:00. The draft binds a_/m_/t_ by
+  hand for CVEC_SET_APPLY without its operator= (would need its own cVec.h macro), so a hit here
+  also needs that macro question answered before it can count.
+- Run 4, func_002890A0 (sn-2.95.3-136, fdiv), base s1207/2890a0_sq.c (56 differing, mc.sh): base
+  score 1045. Started 12:03.
+- Check 12:05: 00334310 it 2423 best 400 (base); 0026A018 it 2208 best 60 (base); 0028AE18 it 186
+  best 645 (base); 002890A0 it 79 best 1045 (base).
+- func_00334310's callees have no owning header and disagreeing local declarations on work
+  (`rg --no-filename -o "extern[^;]*\bNAME\s*\([^;]*\);" src | sort | uniq -c`):
+  PushGlobalD8478History_331C78 in 17 units (5 spellings), htci_get_finf 2 shapes
+  (`void *dev, HostFileInfo *` / `int, int *`), func_00334D68 3, func_00334008 4, func_00331DB8 2
+  (`long long (int, long long, int)` / `long (int, int, int)`). So a byte match there still waits on
+  one host-I/O prototype header (and HostFileInfo moved out of 00334520.c) before it meets §5.
+  func_0026A018 is the only candidate whose draft already meets every ruling apart from the 2
+  instructions.
+- Check 12:28: 00334310 it 4206 best 400 (base); 0026A018 it 3826 best 60 (base); 0028AE18 it
+  1645 best 645 (base); 002890A0 it 1577, outputs down to 915 (output-915-1). Rejected: it adds
+  `new_var = &bust->rot` and reads rot.x through it (alias of one pointer), and reuses `len` to
+  hold `tilt * 0.5f * speedRate` (a dead local reused to move registers). Also noted: the 002890A0
+  draft itself binds `cVec *d_ = &self->bustVel;` by hand before CVEC_ADD_TO, which would need
+  its own look before any handoff.
+
+### 12:59 permuter check
+- func_00334310: iteration 5250. New outputs 200-1, 210-1 and 320-1. Both 200-1 and 210-1 read
+  `info.size` through `int *new_var = &info.size` (a pointer alias). Rejected. Measured 200-1 (with the
+  section attribute added back) using `progress/nm_work/s1207/mc.sh progress/nm_work/s1207/334310_p200.c
+  func_00334310 --compiler cygnus-2.96 --drop-reorder`, which printed `FAIL func_00334310: 1 differing
+  insns` (at 0x17c: bgezl vs bgez). What this shows: retail's second `lw` of info.size comes from a read
+  in the else arm that CSE can't merge with the `info.size == 0` test, because its address isn't
+  sp+4 when CSE runs. Any honest C would need a read like that without an alias. The bgezl is still
+  open even then.
+- func_0028AE18: iteration 2504. New outputs 380-1, 435-1 and 485-1. 380-1 hoists `cVec *new_var =
+  &self->hitPos` and binds it as the macro's `a_`, so it's an alias. Rejected.
+- func_0026A018: iteration 4778, no output below base 60.
+- func_002890A0: iteration 2442, nothing below 915 (already rejected).
+
+### 14:01 permuter check (Docker answering)
+- func_00334310: iteration 7013. Nothing below 200 (rejected at 12:59). Retried by hand: early `return
+  info.size` (variants 334310_a/_e, from earlier) stays 12-13 off. Any plain second read of info.size
+  gets merged by CSE/GCSE. Only a read whose address isn't sp+4 at CSE time (an alias) breaks the
+  merge. So: skipped, no honest form found.
+- func_0026A018: iteration 6389, no output below base 60.
+- func_0028AE18: iteration 3975, nothing below 380 (rejected at 12:59).
+- func_002890A0: iteration 3961. New output 875-1 sets `sq = v.z; sq = v.x*v.x + sq*v.z` (a local held only
+  to move registers) and hoists `float new_var = -bust->rot.x * 0.5f` before an unrelated store
+  (a temporary held only for ordering). It also wraps a plain store in `do { } while (0)`. Rejected.
+- batch_log.md: changed at 13:37 (Batch 260, cMovie retype). No new NM closer candidate rows; the latest
+  is still 259.9. None of my candidates touch the cMovie files.
+- func_0026A018 hand tries (14:10). Each was measured with `bash progress/nm_work/s1207/cd.sh
+  progress/nm_work/s1207/26a018_<v>.c func_0026A018 sn-2.95.3-136 --fp fdiv`, which runs `python3
+  scripts/count_diff.py <host> func_0026A018 --variant progress/nm_work/s1207/var/func_0026A018.c`:
+  - ya, `float yaw` moved to the function scope: "func_0026A018: 2 words differ (of 122)" at
+    0x26A0DC 0x26A0E0.
+  - yb, `float yaw = Adjust_theta(...)` declared at the top of the `head != 0` block: same, 2 words differ
+    (of 122) at the same addresses.
+  - yc, `cOmBase *head` declared at its assignment: doesn't compile in C (declaration after a statement).
+  This adds to the earlier 11k permuter iterations stuck at 60 (two sessions). The swap is a scheduling
+  rank between the post-call `mov.s` and `lw head->pos`. None of the scope or declaration forms move it.
+
+### 14:35 permuter check (Docker answering)
+- func_00334310: iteration 11692. func_0026A018: iteration 10733. func_0028AE18: iteration 7901. None has
+  anything below its last logged best (200 / 60 / 380, the non-base ones already rejected).
+- func_002890A0: iteration 7950. New output 825-1. Compared with base-score output 1045-1, its only change
+  is moving `d_->z = v.z` out of CVEC_ASSIGN_VEC's `d_ != &v` guard: a hand-split copy through the macro's
+  bound `d_`. Rejected. Honest counterpart: three plain stores into self->bustVel instead of the macro
+  (s1207/2890a0_plain.c). `python3 scripts/count_diff.py src/cod/00134e18.c func_002890A0 --variant
+  progress/nm_work/s1207/var/func_002890A0.c` printed "func_002890A0: 160 for 161 instructions", so
+  retail has the guard. The draft itself stays at "func_002890A0: 56 words differ (of 161)" (same
+  command run on the draft).
+- batch_log.md changed at 14:08: a note added to Batch 260's session_check line. No new candidates.
+
+### 15:06 final check, runs stopped (Docker answering)
+- func_002890A0 835-1: the same hand-split copy as 825-1 (`d_->y` moved out of the guard), rejected.
+  func_0028AE18 410-1: `new_var2 = &self->hitPos` reused as the macros' a_/d_, plus a float temporary
+  held for ordering. Rejected.
+- New candidates in Batch 261 (batch_log.md, 15:02):
+  - CustomIDWork_Main (drafts/cod/002d5de0.c; uncarved). `python3 scripts/count_diff.py <sn as-sn
+    fdivdep host> CustomIDWork_Main --variant progress/nm_work/s1207/var/CustomIDWork_Main.c` (through
+    `cd.sh progress/nm_work/s1207/2d5de0.c CustomIDWork_Main sn-2.95.3-136 --as sn --fp fdivdep`)
+    printed "CustomIDWork_Main: 55 words differ (of 428)". Batch 261's "424 for 428" is without
+    fdivdep. These are register choices across the function (divides in f3, flag reloads in v1), as
+    logged before, and the draft's `(unsigned int)` casts have no reasons. Skipped: not a near close.
+  - func_001F32A0 (39 words differ of 86) and func_001F2D60 (184 for 214): retail reads uninitialised
+    a3/a2. Skipped: no honest C reproduces it (same reason as func_002AC6E0).
+  - func_001F3118 (86 for 81; 44 off as SN C++): skipped, not a near close.
+- Permuter runs stopped at 15:08. Every candidate is classified, and every improvement the runs found
+  breaks a ruling. Where each run stood:
+  - func_00334310 (cygnus, drop reorder): iteration 18357, best 200 (alias, rejected); base 400.
+  - func_0026A018 (sn, fdiv): iteration 16871, nothing below base 60. About 21k iterations over two
+    sessions.
+  - func_0028AE18 (sn, fdiv): iteration 13306, best 380 (alias, rejected); base 645.
+  - func_002890A0 (sn, fdiv): iteration 13446, best 825 (hand-split copy, rejected); base 1045.
+  An orphaned fifth permuter group in the container (pid 64555, an earlier run) was stopped too.
+  Outputs stay in the container under /tmp/godhand-permuter/<function>/; bases are progress/permuter/<function>/.
+- Session result: nothing handed off. No src/, include/ or config file was touched.
+
+### 15:50 restart on the queued close drafts (Jon: "do what makes the most sense and gets us matches")
+- Status by address (progress/nm_work/s1207/status.py): still unmatched: sfmpv_IsLate, func_00331070,
+  func_0035A7A0, func_00342E50, func_00347E58, func_001C7138, func_00161D08, func_00192700,
+  func_00274150, func_00365D18, func_0014E818, ps2rna_sndcbf. cOmHitObj_damageStep (0x1AA510) is
+  matched in src/cod/001aa510.c, so skipped.
+- Measured with `bash progress/nm_work/s1207/cd.sh <draft> <fn> cygnus-2.96 --drop=-f=-freorder-blocks`
+  (which runs `python3 scripts/count_diff.py src/cod/0033f8.c <fn> --variant
+  progress/nm_work/s1207/var/<fn>.c`):
+  - sfmpv_IsLate: no longer compiles ("too few arguments to function `UTY_CmpTime'"). waiting: draft
+    update to today's prototype.
+  - func_00331070: "41 for 40 instructions".
+  - func_0035A7A0: "3 words differ (of 9)". Same under plain cygnus. SN gives "10 for 9 instructions".
+  - func_00342E50: "4 words differ (of 11)". Same under plain cygnus. SN gives 5 words differ (of 11).
+  - func_00347E58: "5 words differ (of 48)".
+  - func_00365D18: "no section .text.func_00365D18" (the draft has no section attribute).
+  - func_0014E818 (sn, host src/cod/object/cOm53.c): "4 words differ (of 42)", the same v0/v1 swap as
+    func_0026A018.
+- func_0035A7A0 hand forms (progress/nm_work/s1207/small/a0..a6.c, `mc.sh <file> func_0035A7A0 --compiler
+  cygnus-2.96`): early return / `== 4 ? 1 : 0` / two ifs all give 3 differing insns (v1/a2 swapped
+  between b->id and -1). `!=` with a fall-through, a ternary, `&&` and an `r` local are 5-6 off.
+- func_00342E50 hand forms (b0..b4): `return *a + *b + 0x600` gives 3 differing insns (the 0x600 load is
+  scheduled one slot early, and addiu replaces addu). Reordered sums are 6-8 off. The draft is 4.
+- func_00347E58 hand forms: the natural `if (mw->concat == ok && on == 0) mw->concatSave = mw->concat;`
+  (no `char c` local) gives 10 differing insns with reorder dropped. With `-fno-gcse` added (host
+  00340130.c), `cd.sh ... --add=-f=-fno-gcse` prints 9 words differ (of 48). `concatSave = 1` with
+  -fno-gcse prints 5 words differ (of 48). Not closed.
+- Permuter runs started 15:52/15:53 (cygnus): func_0035A7A0 (base small/a0.c, score 20) and func_00342E50
+  (base small/b0.c, score 60). func_00342E50 output 35-1 holds 0x600 in `new_var` (a constant held in a
+  variable) and adds a dead `*b = 0x100` after the return. Rejected.
+- func_00331070 (SRD_Destroy) hand forms (progress/nm_work/s1207/small/e0..e6.c, `mc.sh <file> func_00331070
+  --compiler cygnus-2.96 --drop-reorder`): the draft is 41 words vs retail 40. The only difference is
+  that retail fills the third stat test's delay slot with `lui $a0, %hi(D_00453E70)`, and ours leaves a
+  nop. These all stay at 41 words: the switch (46 words), `== || ==` with an empty then, `!(...)`,
+  explicit parentheses, srd_reset_obj without a prototype, and D_003D8410.stat in place of srd->stat.
+  srd_reset_obj really is void(void) (it clears D_003D8410). With -fno-gcse added (`cd.sh ...
+  --add=-f=-fno-gcse`, host src/cod/0033be80.c) it prints "func_00331070: 39 for 40 instructions"
+  (D_003D8410 is no longer kept in s1), which is further off. Skipped: no honest form found.
+- 16:19 check, both runs stopped: func_0035A7A0 reached iteration 4374, nothing below base 20 (the 20-1/20-2
+  outputs are equal-score). func_00342E50 reached iteration 4317, best 35 (rejected above). Stopped,
+  because for functions of 9 and 11 instructions that many iterations covers the permuter's
+  transformations. Outputs stay in the container under /tmp/godhand-permuter/<function>/.
+- Where matches can still come from (all outside the NM closer's remit):
+  - func_002F5020 already byte-matches as drafted and waits only on the cNode/esp prototype cleanup.
+  - func_0033A730/8D0/AA48 (1 instruction each) wait on the REG_EH_REGION decision.
+  - func_00334310's last two words need a host-I/O prototype header and a non-alias read of info.size.
+
+### 16:40 func_002F5020 rewritten without hand-bound pointers (Jon: "go for it")
+- The 15:06 note "waits only on the cNode/esp prototype cleanup" was wrong: the draft also needed its
+  hand-bound t_/d_ pointers and local vec_copy helper replaced, and without them it was 7 instructions
+  off.
+- Every measurement used `bash progress/nm_work/s1207/mc.sh <file> func_002F5020 --compiler
+  sn-2.95.3-136 --lang c++ --fp-hazard-rules fdiv,mtc1 -D NON_MATCHING`. There's no .cc host unit with
+  fdiv,mtc1, so no count_diff figure.
+  - Frame-record form (s1207/2f5020_fr.cc): "194 words vs retail 193", frame -0x110.
+  - cVec.h operators only, first try (2f5020_cv.cc): "199 words vs retail 193".
+  - Rewriting the matched draft onto CVEC_TEMPS and existing operators, with bound copies throughout
+    (2f5020_bb.cc), matches. Narrowing down: it needs only CVEC_SUB_BOUND at the first two
+    subtractions and CVEC_COPY_BOUND at the else branch's first copy (2f5020_d4.cc, d6.cc: MATCH).
+    Without them: x0 "191 words vs retail 193", x1 (no COPY_BOUND) "8 differing insns", x2 (no
+    SUB_BOUND) "191 words vs retail 193". CVEC_SET_SUB for the delta copy: 196 words. CVEC_ASSIGN for
+    the tmp_ copies: 195 words.
+- drafts/cod/002f5020.cc now holds the matching form: CVEC_TEMPS once per block, right after its cVec
+  locals; unit and tmp2 in inner blocks; a comment naming each branch; a reason line for each (float)
+  conversion; no line over 100 columns (awk check printed nothing). The draft's mc.sh run printed
+  "MATCH func_002F5020 (193 insns, 8 relocs)".
+- Not handed off: the two macros are a proposal (decisions_needed.md, "func_002F5020 ... two bound
+  cVec.h operators"), and the cNode prototype cleanup is still pending.
+
+### 16:55 the three leads after func_002F5020 (Jon: "ok")
+- func_0026A018: tried bound-operand blocks around the subtraction, the same technique that closed
+  func_002F5020 (s1207/26a018_g1..g5.c: a_/b_, t_/b_, b_/t_, a_/b_/t_, t_ only). Each measured with
+  `bash progress/nm_work/s1207/cd.sh progress/nm_work/s1207/26a018_<v>.c func_0026A018 sn-2.95.3-136
+  --fp fdiv` and each printed "func_0026A018: 2 words differ (of 122)" at 0x26A0DC 0x26A0E0. The
+  mov.s/lw swap isn't an address-binding order. Still open.
+- func_0014E818 (sn): `mc.sh progress/nm_work/s1207/small/h<v>.c func_0014E818 --compiler
+  sn-2.95.3-136`. The draft is 4 differing insns (v0/v1 swapped between self->pos and &f.work). Aim's
+  VU0_ZERO_VSUB_XYZ_TO form gives 12. t_-bound forms give 11. a_/b_ bound gives 4. TO plus
+  VU0_LQC2_SQC2_MEM gives 12. Not closed.
+- sfmpv_IsLate: the draft's call left out UTY_CmpTime's fourth argument, so it didn't compile. Retail
+  passes rate (a3 = s3), and the draft now does. `cd.sh drafts/cod/00353630.c sfmpv_IsLate cygnus-2.96
+  --drop=-f=-freorder-blocks` printed "sfmpv_IsLate: 92 for 94 instructions" (host src/cod/0033f8.c).
+  Plain cygnus gives 95 for 94; adding -fno-gcse or `as sn` gives 92 for 94 again; as sn without the
+  drop gives 96 for 94. The missing two are retail's re-copies of s/mode into a0/a1 before the
+  callback (retail loads tm->base into a0, ours into a2). Five reorderings of the time sum and an
+  early rate read stay at 92 words (78-82 insns off). The old "3 insns" figure is out of date.
+  Skipped: not close.
+- func_00365D18: added the draft's missing section attribute (drafts/cod/00365d18.c). With
+  `mc.sh <file> func_00365D18 --compiler cygnus-2.96 --drop-reorder` the draft gives 15 differing insns,
+  but only through its `cur`/`dst` double copy of *target (a register mover). The natural `dst =
+  *target; if (dst == 0) ...` forms give 28 words vs retail 29 (25 insns off). Skipped: no honest form
+  near.
+
+## 7 Dec, 17:40: func_0026A018 closed in a draft; the same shape closes func_0014E818 and func_00262750
+
+- Sweeps on Lucas's frame-record form, each file through `bash progress/nm_work/s1207/mc.sh <file>
+  func_0026A018 --compiler sn-2.95.3-136 --fp-hazard-rules fdiv`:
+  - v26a (`gen26a.py`, 384 variants: declaration order and scope, cParts/cOmBase, vec3_copy or the
+    guarded copy, LQC2_SQC2_MEM or LQC2+SQC2, step local, pi+rot, Getplayer()->pos): 96 at 2
+    differing insns, 96 at 6, 96 at 112, 96 at 115.
+  - v26b (192: six 2-scoring bases x sqrt local, `emNo == 0x264`, no aligned attribute, explicit
+    `x = x + y`, `0.0f -` negation): 45 at 2, 48 at 12, 47 at 114, 48 at 118. The emNo `==` and the
+    `0.0f -` forms are never 2; every 2 is the same swap at 0xC4/0xC8.
+  - v26c (32, SN C++ with cVec locals and CVEC_SUB / t_-bound / a_b_t_-bound subtraction, `--lang c++
+    --wrap-arg=-f=-fno-exceptions`): all 94 differing insns. cc1plus drops count's store (frame 0xA0
+    against 0xB0) and still puts mov.s first.
+  - Flags (-fno-gcse, -fmove-all-movables, -ffast-math), `--as sn`: 2. -ftrapv doesn't compile.
+    cygnus-2.96 119, ee-2.9-991111 and ee-2.9-990721 13; sn-2.95.3-114/-107, sn-2.95.2-273a/-274,
+    ee-2.9-991111-plain/a aren't installed (only 2.95.3-sn-136's cc1.exe is).
+- The direction was wrong in earlier notes: retail is mov.s $f22,$f0 then lw $v1,0xF0($s0) (asm/cod/
+  000000.s line 442810); ours had lw first.
+- SN cc1 dumps (`progress/nm_work/s1207/schedump.py`, run with `scripts/container_local.sh python3
+  /src/progress/nm_work/s1207/schedump.py <src> <outdir> -dS -dR -dl -dg`): both insns issue in
+  cycle 8; with VU0_ZERO_VSUB_XYZ_TO (not volatile) lw's chain to the next volatile asm is one asm
+  longer, so it wins. VU0_ZERO_VSUB_XYZ_MEM (volatile) puts mov.s first but then head->pos and &f.diff
+  each live one insn and local-alloc gives the earlier one (head->pos) v0: 4 differing insns across
+  all 586 v26a/v26b variants rewritten to _MEM (`v26d`, 230 at 4, none lower).
+- Fix: bind head->pos before a separate VU0_SQC2_VF0_MEM, then VU0_VSUB_XYZ_MEM (VU0_VSUB_XYZ_MEM's
+  own comment names this shape, func_00262AA8). `bash progress/nm_work/s1207/cd.sh
+  drafts/cod/0026a018.c func_0026A018 sn-2.95.3-136 --fp fdiv` ->
+  `$ python3 scripts/count_diff.py src/cod/00134e18.c func_0026A018 --variant
+  progress/nm_work/s1207/var/func_0026A018.c` -> "func_0026A018: matches retail". Unbound split
+  (`v26d/split_s3.c`): "5 words differ (of 122)" at 0x26A0E0 0x26A0E4 0x26A0EC 0x26A0F8 0x26A0FC.
+  a_ and b_ bound (`split_s2.c`): "123 for 122 instructions". _MEM: "4 words differ (of 122)".
+- The same rewrite over the 17 unmatched drafts that use a zero-subtract macro
+  (`progress/nm_work/s1207/vsub_sweep.py`, jobs in `vsub_jobs.txt`, results in `vsub_<addr>.txt`):
+  - func_0014E818: b_ and a_/b_ bound both MATCH. `cd.sh drafts/cod/0014e818.c func_0014E818
+    sn-2.95.3-136` -> `$ python3 scripts/count_diff.py src/cod/object/cOm53.c func_0014E818 --variant
+    progress/nm_work/s1207/var/func_0014E818.c` -> "func_0014E818: matches retail"; unbound split
+    "7 words differ (of 42)".
+  - func_00262750: a_/b_ bound MATCH (b_ only 7, a_ only 5, b_ then a_ 4, unbound split 6). `cd.sh
+    drafts/cod/00262750.c func_00262750 sn-2.95.3-136` -> `$ python3 scripts/count_diff.py
+    src/cod/object/cOm53.c func_00262750 --variant progress/nm_work/s1207/var/func_00262750.c` ->
+    "func_00262750: matches retail"; the previous draft "4 words differ (of 140)" at 0x262918
+    0x262924 0x262930 0x262934.
+  - func_001329C0: bound forms fix the entry swap (13 -> 8) but the to/from copy after the floor walk
+    still differs. Waiting: that copy.
+  - func_0012AFE8 6, func_001EB7B8 10, func_001B51B0 27, func_001A4010 28, func_001C20D8 83 (swap to
+    TO: 35), func_001361A0 67, func_0026B240 168 (TO: 82), func_001377E8 129 (a_ only: 90), others
+    100+: no variant better than the draft except where noted, and none near. func_00136030 and
+    func_00137670 drafts have no section attribute (the check can't find them); func_0031B560's
+    subtract sits inside a local multi-line macro, which the sweep's rewrite breaks (parse error at
+    line 28); not tried by hand.
+    func_002299C0 is far (210).
+- The three drafts now hold the matching bodies under NON_MATCHING with a one-line note at the
+  binding. Not handed off: the binding is a local that exists to set register lifetimes, which the
+  rulings allow only inside cVec.h macros. Asked in decisions_needed.md ("Bound operands before a
+  split zero-and-subtract"), with a proposed two-form vu0.h macro. No line over 100 columns
+  (`awk 'length > 100 ...'` on the three drafts printed nothing).
+- Scratch-only sweep bug, fixed: parallel match_check runs collided on object names (same stem in
+  different folders under build/), giving random COMPILE-FAIL/"no section"; stems now carry the
+  function name.

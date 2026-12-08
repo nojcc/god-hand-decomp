@@ -70,32 +70,32 @@ void CustomIDWork_Main(CustomIDWork *self)
         if ((f >> 1 & 1) == 1) {
             self->colorCount++;
             t = (float)self->colorCount / (float)self->colorTotal;
-            self->obj->color[0] =
-                (int)(self->colorFrom[0] + (self->colorTo[0] - self->colorFrom[0]) * t);
-            self->obj->color[1] =
-                (int)(self->colorFrom[1] + (self->colorTo[1] - self->colorFrom[1]) * t);
-            self->obj->color[2] =
-                (int)(self->colorFrom[2] + (self->colorTo[2] - self->colorFrom[2]) * t);
-            self->obj->color[3] =
-                (int)(self->colorFrom[3] + (self->colorTo[3] - self->colorFrom[3]) * t);
+            self->obj->color.r =
+                (int)(self->colorFrom.r + (self->colorTo.r - self->colorFrom.r) * t);
+            self->obj->color.g =
+                (int)(self->colorFrom.g + (self->colorTo.g - self->colorFrom.g) * t);
+            self->obj->color.b =
+                (int)(self->colorFrom.b + (self->colorTo.b - self->colorFrom.b) * t);
+            self->obj->color.a =
+                (int)(self->colorFrom.a + (self->colorTo.a - self->colorFrom.a) * t);
             if (self->colorCount >= self->colorTotal)
                 self->colorFlags = 0;
         } else if ((f >> 2 & 1) == 1) {
             self->colorCount += self->colorTotal;
             if (self->colorCount >= CIDW_SINE_PERIOD)
                 self->colorCount -= CIDW_SINE_PERIOD;
-            self->obj->color[0] = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
-                                            (self->colorTo[0] - self->colorFrom[0]) +
-                                        self->colorFrom[0]);
-            self->obj->color[1] = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
-                                            (self->colorTo[1] - self->colorFrom[1]) +
-                                        self->colorFrom[1]);
-            self->obj->color[2] = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
-                                            (self->colorTo[2] - self->colorFrom[2]) +
-                                        self->colorFrom[2]);
-            self->obj->color[3] = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
-                                            (self->colorTo[3] - self->colorFrom[3]) +
-                                        self->colorFrom[3]);
+            self->obj->color.r = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
+                                            (self->colorTo.r - self->colorFrom.r) +
+                                        self->colorFrom.r);
+            self->obj->color.g = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
+                                            (self->colorTo.g - self->colorFrom.g) +
+                                        self->colorFrom.g);
+            self->obj->color.b = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
+                                            (self->colorTo.b - self->colorFrom.b) +
+                                        self->colorFrom.b);
+            self->obj->color.a = (int)(capVu0Sin(self->colorCount * CIDW_DEG_TO_RAD) *
+                                            (self->colorTo.a - self->colorFrom.a) +
+                                        self->colorFrom.a);
         }
     }
 

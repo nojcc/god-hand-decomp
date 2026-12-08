@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
+extern "C" {
 
 /* sn-2.95.3-136, CustomIDWork_pulseSlot clone with the CustomIDPanel colour idiom */
 #include "godhand/CustomIDPanel.h"
@@ -15,19 +16,21 @@ __attribute__((section(".text.CustomIDPanel_pulseSlotColor")))
 void CustomIDPanel_pulseSlotColor(char *self, unsigned char slot, int on, int base)
 {
     CustomIDSlotTbl tbl;
-    union { unsigned int w; CustomIDColor c; } from;
-    CustomIDColor to;
+    COL from, to;
 
     if (slot < 5) {
         tbl = D_0042B5D0;
         if (on) {
-            from.w = (unsigned short)base;
-            from.c.a = 0x80; from.c.b = 0x80; from.c.g = 0x80; from.c.r = 0x80;
+            from.a = 0x80; from.b = 0x80; from.g = 0x80; from.r = 0x80;
             to.r = 0xFF; to.g = 0xFF; to.b = 0xFF; to.a = 0x80;
-            CustomIDWork_SetColorAnimSin(self + (tbl.w[slot] * IDWORK_SIZE + IDWORK_FIRST),
-                                         from.w, *(unsigned int *)&to, PULSE_FRAMES);
+            /* the display has no record type yet; its CustomIDWorks start at IDWORK_FIRST */
+            CustomIDWork_SetColorAnimSin(
+                (CustomIDWork *)(self + (tbl.w[slot] * IDWORK_SIZE + IDWORK_FIRST)), from, to,
+                PULSE_FRAMES);
         } else {
             CustomIDWork_ResetColorAnim(self + (tbl.w[slot] * IDWORK_SIZE + IDWORK_FIRST));
         }
     }
+}
+
 }

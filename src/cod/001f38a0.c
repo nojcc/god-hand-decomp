@@ -4,8 +4,8 @@
 #include "godhand/cIDManager.h"
 #include "godhand/ColiseumEmSelect.h"
 #include "godhand/cSceAtManager.h"
+#include "godhand/heapArena.h"
 
-extern void cHeap_free(int heap, int *node);
 
 /* Set the radius of the hit volume with the given id (first match only). */
 __attribute__((section(".text.cDamageUnit_SetDamageCollRadius")))
@@ -34,7 +34,7 @@ void ColiseumEmSelect_close(ColiseumEmSelect *self)
     mgr->pair[0x15].tex = 0;
     mgr->pair[0x15].data = 0;
     if (self->cardNode != 0) {
-        cHeap_free(self->cardNode[-8], self->cardNode);
+        cHeap_free(cHeap_ownerOf(self->cardNode), self->cardNode);
     }
 }
 

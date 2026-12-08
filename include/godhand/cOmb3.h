@@ -16,6 +16,7 @@
 
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageUnit.h"
+#include "godhand/heapArena.h"
 
 #define PATH_REVERSE 0x1                /* pathFlags: walking the nodes backward */
 #define PATH_LOOP    0x2                /* pathFlags: turn around at either end */

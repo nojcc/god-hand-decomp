@@ -3,11 +3,7 @@
 #include "godhand/heapArena.h"
 
 #define PTRVEC_ALIGN 0x10
-/* each heap block keeps its heap pointer 0x20 B before the data */
-#define HEAP_BLOCK_OWNER_OFFSET 0x20
 
-extern void *_MemoryAlloc(unsigned int size, int align, HeapArena *heap);
-extern void cHeap_free(HeapArena *heap, void *p);
 extern void *func_003A51F4(void *dst, const void *src, unsigned int n); /* memmove */
 
 /* Inlined g++ 2.x __copy_trivial: copy [first, last) to result and return the
@@ -68,7 +64,7 @@ void func_00317FF0(PtrVec *vec, void **pos, void **val)
 
         old = vec->begin;
         if (old != 0) {
-            cHeap_free(*(HeapArena **)((char *)old - HEAP_BLOCK_OWNER_OFFSET), old);
+            cHeap_free(cHeap_ownerOf(old), old);
         }
         vec->begin = new_start;
         vec->end = new_finish;

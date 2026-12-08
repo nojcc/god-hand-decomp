@@ -806,3 +806,31 @@ Not a checkpoint: the header merge, the held registrations and the full and cold
 - Symbols/config: added `func_0036EB58` (and NM-closer's `func_001DBFB8`) to `config/symbol_addrs.txt`, registered all 8 units in `compile_config.json` and `.gitignore`.
 - Drafts/proposals: saved literal-only `drafts/cod/0017dcb8.c` (`cOl21_createShapes`, 716 B) and logged non-const float local question in `progress/decisions_needed.md`.
 - Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both match retail (692 externalized tables/constants equal retail). `session_check` (Docker): 20 pass (`c_flags_necessary` 467s, `naming_sync` 9,787 carves / 0 mismatch, `carve_allowlist`, `compile_units_tracked`, `text_coverage`, `tu_complete`, etc.), 0 warn + standalone `dual_compiler_regress.sh --only` PASS on all 9 touched `.c` units. Zero `-Wall` warnings on all 9 touched `src/cod/` units and `drafts/cod/0017dcb8.c`. Stopped cleanly after Batch 259 on user request.
+
+### Batch 260 (work order 1: cMovie_Start's retype)
+- Retyped the movie manager: `cMovie` (0x21C) with `cMovieAlloc` in `include/godhand/cMovie.h`, `D_005E79D0` as `cMovie`, `D_005E7E30` as `cMovieTrack[]`; globals.h's `char[]` declarations removed. 22 functions in 21 units retyped onto `cMovie *` / `cMovieTrack *`; every one matches retail (`python3 scripts/count_diff.py <unit> <function>`). No new functions matched; three local inline copies of `cMovieTrack_inUse` and the duplicate `MoviePool` record folded into the header.
+- §5 fix: cMovie_Stop, cMovie_GetStatus and cMovie_haltActive take `(cMovie *, unsigned int handle)` and pass both on to func_002B4F98.
+- drafts/cod/0030b420.c compiles under -DNON_MATCHING again.
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both retail. session_check: 20 pass; dual_compiler_regress is covered by batch 261's standalone run. Decision rows: "cMovie follow-ups after batch 260".
+
+### Batch 261 (work order 3: func_0013DB50 and retail's COL type)
+- Retail's `COL` (RGBA, aligned(4), passed by value) in `include/godhand/CustomIDWork.h`, with `COL_FROM_WORD` for constant colours. CustomIDWork's colour fields and SetColorAnimNormal/Sin, func_002D69A8 and ResetColorAnim are typed on it; CustomIDPanel.h's bitfield `CustomIDColor` is gone.
+- The CustomIDWork constructor (0x2D5D60) is now `CustomIDWork__ctor`, across symbol_addrs, carved_funcs, its definition and 9 callers.
+- 15 units moved to SN C++ for the field-store colour form; 140 functions in 39 units, all matching retail (`python3 scripts/count_diff.py <unit> <function>`). No new functions matched.
+- Builds: cold re-split, ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both retail. session_check: 20 pass; dual_compiler_regress passed alone. Decision rows: "COL follow-ups after batch 261".
+
+### Batch 262 (work order 4: heapArena.h prototypes)
+- Retail's `cHeap` and its block header `cHeapBlk` in `include/godhand/heapArena.h`, with one prototype each for `_MemoryAlloc` and `cHeap_free` (from `_MemoryAlloc__FUiUiR5cHeap` and `free__5cHeapPv`) and the rest of the heap family; `HeapArena`, `Arena`, `Heap`/`HeapBlk` and `struct node` folded into it. Every local `_MemoryAlloc`/`cHeap_free` declaration removed (70 files); the block-owner read has one form, `cHeap_ownerOf`.
+- 89 changed functions in 68 units, all matching retail (`python3 scripts/count_diff.py <unit> <function>`). No new functions matched.
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both retail. session_check: 20 pass; dual_compiler_regress passed alone. Decision rows: "cHeap follow-ups after batch 262".
+
+### Batch 263 (work order 6 and 7)
+- func_002873B8: waiting on a shared cEmBase field block so cEma2 can name the base fields it reads (decisions_needed "cEmBase fields for cEma2 (batch 263)").
+- drafts/cod/002ac9b8.c retyped to main's `(cIDBaseObj *, cIDBaseEnt *, unsigned short)`; still 137 for 139 instructions (count_diff --variant). No src/ change.
+
+### Batch 264 (pr-pl-throw fix path, steps 1, 3 and 4)
+- cGameObj_childAt in cGameObj.h; cOmThrow.h (record plus SetThrow/SetFall typed); pl00.sub6A0 typed `struct cOmThrow *`; func_00110E98 and func_0012B928 typed `pl00 *`. pr-pl-throw is down from six non-upcast casts to one (`(cOmWeapon *)self->sub698`, waiting on sub698's type).
+- Builds: ELF `1742f95bef65bdb2…`, r207 `ea59932301345e48…`, both retail. session_check: 20 pass; dual_compiler_regress passed alone. count_diff: 8/8 changed functions match retail.
+
+### Batch 265 (the Poker record fold)
+- PokerHandView, PartHolder and SlotObj folded into Poker/BlackJackCard; 12 hand-ranking prototypes and `enum PokerHand` in Poker.h; func_001D9CA0 typed `Poker *`. 13/13 functions match retail (count_diff); both hashes retail; session_check 20 pass, dual_compiler_regress passed alone.

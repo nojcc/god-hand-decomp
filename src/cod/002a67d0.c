@@ -29,7 +29,6 @@ extern char D_005FEA60[];
 extern void *D_003C264C;
 extern char D_00586AF0[];
 extern char D_005CAE50[];
-extern cMovie D_005E79D0;
 extern cWorldLight D_00604700;
 
 extern void cSnd_quietAll(cSnd *self);
@@ -37,7 +36,6 @@ extern void cCamManager_setPlCamera(cCamManager *self, unsigned char blend);
 
 extern void cNowLoading_executeTask(void *task);
 extern void Set_bg_mode(int mode, unsigned char r, unsigned char g, unsigned char b);
-extern void cMovie_stopAllTracks(cMovie *self);
 extern void func_00305B90(void *sys);
 extern void func_002C0038(void *p);
 extern void func_002BF948(void *mgr);

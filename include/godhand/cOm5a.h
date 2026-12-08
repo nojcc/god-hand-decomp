@@ -14,6 +14,7 @@
 
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageGive.h"
+#include "godhand/heapArena.h"
 
 /* Read only at 0x2C: 1 gives open type 1, anything else 0. */
 typedef struct cOm5aUnk5E0 {

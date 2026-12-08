@@ -1,71 +1,76 @@
 /* NON_MATCHING func_002AC9B8 (sn-2.95.3-136): straight-line code and calls match; the child loop
  * hoists the ~0x4000 / ~0x2000 / ~0x1000 masks (s5-s7) where retail hoists ~0x2000 / ~0x1000 /
  * ~0x800 / ~0x400 (fp, s7-s5) and reloads ~0x4000 in the loop, so the frame is 0x10 smaller and
- * everything after shifts. Step an ID entry and all its child entries for one frame and set / clear
- * the five 0x400..0x4000 update flags. */
+ * everything after shifts. */
+#include "godhand/cIDBase.h"
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
-extern void func_002ABC18(void *self, void *ent);
-extern void func_002ABC30(void *self, void *ent);
-extern void func_002ABCE8(void *self, void *ent);
-extern void func_002ABD30(void *self, void *ent);
-extern void func_002ABD78(void *self, void *ent);
-extern void func_002ABDC0(void *self, void *ent);
-extern void cIDBase_stepMoveAnim(void *self, void *ent);
-extern void func_002AC1C0(void *self, void *ent);
-extern void IdEnt_stepCurveRotation(void *self, void *ent);
-extern void func_002AC378(void *self, void *ent);
+/* Typed as cIDBase.c declares them; four of the definitions take other types. */
+extern void func_002ABC18(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002ABC30(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002ABCE8(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002ABD30(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002ABD78(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002ABDC0(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void cIDBase_stepMoveAnim(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002AC1C0(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void IdEnt_stepCurveRotation(cIDBaseObj *self, cIDBaseEnt *ent);
+extern void func_002AC378(cIDBaseObj *self, cIDBaseEnt *ent);
 
-static inline void step_ent(char *p, char *e)
+/* Clear the entry's jitter and step each of its animators once. */
+static inline void step_ent(cIDBaseObj *self, cIDBaseEnt *ent)
 {
-    *(short *)(e + 0xA0) = 0;
-    *(short *)(e + 0xA2) = 0;
-    *(short *)(e + 0xA6) = 0;
-    *(short *)(e + 0xA8) = 0;
-    *(short *)(e + 0xA4) = 0;
-    func_002ABC18(p, e);
-    func_002ABC30(p, e);
-    func_002ABCE8(p, e);
-    func_002ABD30(p, e);
-    func_002ABD78(p, e);
-    func_002ABDC0(p, e);
-    cIDBase_stepMoveAnim(p, e);
-    func_002AC1C0(p, e);
-    IdEnt_stepCurveRotation(p, e);
-    func_002AC378(p, e);
+    ent->jit[0] = 0;
+    ent->jit[1] = 0;
+    ent->jit[3] = 0;
+    ent->jit[4] = 0;
+    ent->jit[2] = 0;
+    func_002ABC18(self, ent);
+    func_002ABC30(self, ent);
+    func_002ABCE8(self, ent);
+    func_002ABD30(self, ent);
+    func_002ABD78(self, ent);
+    func_002ABDC0(self, ent);
+    cIDBase_stepMoveAnim(self, ent);
+    func_002AC1C0(self, ent);
+    IdEnt_stepCurveRotation(self, ent);
+    func_002AC378(self, ent);
 }
 
+/* Restart ent: clear the display's frame counter, b1D and b1E, then return if ent is 0.
+ * Otherwise step it, and set (setBits nonzero) or clear its flag bits 0x0400-0x4000; every
+ * entry whose parent is ent is stepped the same way with those bits cleared. */
 __attribute__((section(".text.func_002AC9B8")))
-void func_002AC9B8(char *p, char *e, unsigned short on)
+void func_002AC9B8(cIDBaseObj *self, cIDBaseEnt *ent, unsigned short setBits)
 {
-    char *c;
+    cIDBaseEnt *child;
     int i;
 
-    *(short *)(p + 0x1A) = 0;
-    *(char *)(p + 0x1D) = 0;
-    *(char *)(p + 0x1E) = 0;
-    if (e == 0)
+    self->frame = 0;
+    self->b1D = 0;
+    self->b1E = 0;
+    if (ent == 0)
         return;
-    step_ent(p, e);
-    if (on == 0) {
-        *(int *)(e + 0x2C) &= ~0x4000;
-        *(int *)(e + 0x2C) &= ~0x2000;
-        *(int *)(e + 0x2C) &= ~0x1000;
-        *(int *)(e + 0x2C) &= ~0x800;
-        *(int *)(e + 0x2C) &= ~0x400;
+    step_ent(self, ent);
+    if (setBits == 0) {
+        ent->flags &= ~IDENT_FLAG_ANIM_ON;
+        ent->flags &= ~0x2000;
+        ent->flags &= ~0x1000;
+        ent->flags &= ~0x800;
+        ent->flags &= ~IDENT_FLAG_ANIM_DONE;
     } else {
-        *(int *)(e + 0x2C) |= 0x7C00;
+        ent->flags |= 0x7C00;
     }
-    for (i = 0; i < *(int *)(p + 0xC); i++) {
-        c = *(char **)(p + 4) + i * 0xAC;
-        if (*(char **)(c + 0x20) == e) {
-            step_ent(p, c);
-            *(int *)(c + 0x2C) &= ~0x4000;
-            *(int *)(c + 0x2C) &= ~0x2000;
-            *(int *)(c + 0x2C) &= ~0x1000;
-            *(int *)(c + 0x2C) &= ~0x800;
-            *(int *)(c + 0x2C) &= ~0x400;
+    for (i = 0; i < self->entNum; i++) {
+        child = &self->ent[i];
+        if (child->parent == ent) {
+            step_ent(self, child);
+            child->flags &= ~IDENT_FLAG_ANIM_ON;
+            child->flags &= ~0x2000;
+            child->flags &= ~0x1000;
+            child->flags &= ~0x800;
+            child->flags &= ~IDENT_FLAG_ANIM_DONE;
         }
     }
 }
