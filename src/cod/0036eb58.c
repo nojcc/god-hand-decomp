@@ -1,6 +1,8 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/M2vHn.h"
 
+/* Reads the next big-endian word into nxt; the (unsigned char) casts zero-extend the
+ * bytes, as parseShc's REFILL does. */
 #define REFILL() \
     nxt = *p++; \
     nxt <<= 8; \
@@ -10,8 +12,13 @@
     nxt <<= 8; \
     nxt |= (unsigned char)*p++
 
-__attribute__((section(".text.func_0036EB58")))
-char *func_0036EB58(char *ctx, char *start)
+/* Parses an MPEG-1/2 sequence_end_code: counts it, counts an error when the
+ * parser expected another header (any state but 0 or 0x80, or a pending
+ * extension), reads the code into seqEndCode and clears the expected header.
+ * Returns the address past the code. ctx is the decoder handle and the reads
+ * go through byte pointers, as in parseShc. */
+__attribute__((section(".text.parseSec")))
+char *parseSec(char *ctx, char *start)
 {
     M2vSeq *d;
     char *p;
@@ -20,7 +27,7 @@ char *func_0036EB58(char *ctx, char *start)
     int bitpos;
     int state;
 
-    d = &((M2vHandle *)ctx)->seq;
+    d = &((M2vHandle *)ctx)->seq;   /* ctx is the handle, passed as char * as to parseShc */
     d->lastHeader = 1;
     d->secCount = d->secCount + 1;
     state = d->expectedCode;
@@ -28,9 +35,10 @@ char *func_0036EB58(char *ctx, char *start)
         d->errCount = d->errCount + 1;
     }
 
-    p = (char *)((int)start & ~3);
-    bitpos = ((int)start - (int)p) * 8;
+    p = (char *)((int)start & ~3);  /* the aligned word holding start */
+    bitpos = ((int)start - (int)p) * 8;    /* start's bit offset in that word */
 
+    /* The first word, as REFILL reads it (the casts zero-extend each byte). */
     acc = *p++;
     acc <<= 8;
     acc |= (unsigned char)*p++;

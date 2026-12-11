@@ -1,15 +1,19 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/angle.h"
+#include "godhand/cCamera.h"
+#include "godhand/capVu0.h"
 
 #define PI_F 3.1415927f
 #define ABS_F(x) (0.0f < (x) ? (x) : -(x))
 
-extern float capVu0MagnitudeXZ(const float *from, const float *to);
 extern float func_003A1648(float x);
 
+/* The yaw and pitch steps from curYaw and curPitch toward the direction
+ * from -> to, each at most maxYaw or maxPitch, into *outYaw and *outPitch.
+ * Straight along X (dz == 0) the yaw target is +-pi/2 by the sign of dx; at
+ * no XZ distance (dist == 0) the pitch target is +-pi/2 by the sign of dy. */
 __attribute__((section(".text.Turn_dest_Y")))
-void Turn_dest_Y(const float *from, const float *to, float *outYaw, float *outPitch,
-                 float curYaw, float curPitch, float maxYaw, float maxPitch)
+void Turn_dest_Y(const float *from, float curYaw, float curPitch, const float *to,
+                 float maxYaw, float maxPitch, float *outYaw, float *outPitch)
 {
     float dx;
     float dz;

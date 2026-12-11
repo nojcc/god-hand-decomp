@@ -8,7 +8,6 @@
 #include "godhand/capVu0.h"
 
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
-extern float capVu0MagnitudeXZ(void *a0, void *a1);
 extern void func_0010A438(void *a0);
 extern void func_00124EC0(void *a0);
 extern void func_002DB7A8(void);

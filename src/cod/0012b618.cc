@@ -14,10 +14,14 @@ extern "C" {
 #define LOCKON_POS(self) \
     cGameObj_vt((self)->held)->getPos((char *)(self)->held + cGameObj_vt((self)->held)->getPosDelta)
 
-/* Throw sub6A0 toward the locked-on target (at child 0 + 0.5 or getPos + 1.0/1.6),
- * or forward along the player's matrix when nothing is locked on. */
-__attribute__((section(".text.func_0012B618")))
-void func_0012B618(pl00 *self)
+/* The player throws sub6A0, from 1.6 above the player. When it holds an object whose
+ * actor id is outside 0x200-0x2FF, it aims 1.0 above that object's position; inside
+ * that range, 0.5 above the object's first part, or 1.6 above its position when it has
+ * no part; the direction is scaled to 0.7. Holding nothing, it throws along its own
+ * matrix at (0, 0.01, 0.7). Then puts sub6A0 at the start point and clears it. Does
+ * nothing when sub6A0 is 0. */
+__attribute__((section(".text.pl00_throwObj")))
+void pl00_throwObj(pl00 *self)
 {
     cVec dir;
     cVec from;
@@ -41,13 +45,19 @@ void func_0012B618(pl00 *self)
             aim.z = p->z;
             aim.y += 1.0f;
         } else {
-            /* C++ block scoping shares 0x30($sp) between childAt's dead count
-             * (int frame[4]; int frame[1] gives 193 vs 195 words) and ret below
-             * (plain C gives 31 diffs). */
+            /* C++ block scoping shares 0x30($sp) between childAt's dead count and
+             * ret below: compiled as C, 31 words differ. frame[1] in place of frame[4]
+             * gives 193 for 195 instructions. */
             int frame[4];
+            cGameObj *held;
             cOmBase *body;
+            int cnt;
 
-            body = cGameObj_childAt(self->held, frame, 0);
+            held = self->held;
+            if ((frame[0] = cnt = held->partNum) != 0)
+                body = held->children[0];
+            else
+                body = 0;
             if (body != 0) {
                 CVEC_ASSIGN(aim, body->pos);
                 aim.y += 0.5f;
@@ -60,9 +70,9 @@ void func_0012B618(pl00 *self)
             }
         }
         /* dir = aim - from, then dir = unit(dir), then dir *= 0.7: each result
-         * goes through its return slot. Without t, 7 words differ; without r,
-         * 8; without u, 193 vs 195 words; binding u before cVec_unitOf gives
-         * 20 words off; dropping either self-check gives 194/191 vs 195 words. */
+         * goes through its return slot. Without t, 7 words differ; without r, 8;
+         * without u, or with u bound after cVec_unitOf, 193 for 195 instructions.
+         * Without the first self-check 194 for 195, without the second 191. */
         {
             cVec ret;
             cVec diff;

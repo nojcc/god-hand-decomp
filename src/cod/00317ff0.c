@@ -2,18 +2,20 @@
 #include "godhand/cObjPtrArrayWrapper.h"
 #include "godhand/heapArena.h"
 
-#define PTRVEC_ALIGN 0x10
-
-extern void *func_003A51F4(void *dst, const void *src, unsigned int n); /* memmove */
+/* memmove. No header declares it: main has 32 local declarations of it, 31 with these
+ * types (git grep -h "extern.*func_003A51F4(" -- src). */
+extern void *func_003A51F4(void *dst, const void *src, unsigned int n);
 
 /* Inlined g++ 2.x __copy_trivial: copy [first, last) to result and return the
- * end pointer (inlining directly at the second call gives 5 words off). */
+ * end pointer. It works in bytes, as __copy_trivial's memmove length is: in
+ * elements (last - first, dst + n), 3 words differ. Inlined by hand at the
+ * second call, 5 words differ. */
 static __inline__ void **copy_tail(void **first, void **last, void **result)
 {
-    int bytes = (char *)last - (char *)first;
+    int bytes = (char *)last - (char *)first;  /* in bytes, as above */
     void **dst = result;
 
-    result = (void **)((char *)dst + bytes);
+    result = (void **)((char *)dst + bytes);   /* in bytes, as above */
     func_003A51F4(dst, first, (bytes >> 2) * sizeof(void *));
     return result;
 }
@@ -30,8 +32,8 @@ static __inline__ void copy_backward(void **first, void **last, void **result)
 /* g++ 2.x vector<void *>::insert_aux: insert *val before pos, growing capacity
  * (doubling, or 1 when empty) if full. The null checks before placement writes
  * are g++ 2.95's inlined placement-new null checks. */
-__attribute__((section(".text.func_00317FF0")))
-void func_00317FF0(PtrVec *vec, void **pos, void **val)
+__attribute__((section(".text.PtrVec_insertAux")))
+void PtrVec_insertAux(PtrVec *vec, void **pos, void **val)
 {
     if (vec->end != vec->cap) {
         void *x_copy;
@@ -48,13 +50,14 @@ void func_00317FF0(PtrVec *vec, void **pos, void **val)
     } else {
         unsigned int old_size = vec->end - vec->begin;
         unsigned int len = old_size != 0 ? old_size * 2 : 1;
-        void **new_start = (void **)_MemoryAlloc(len * sizeof(void *), PTRVEC_ALIGN, D_003C3CF0);
+        void **new_start = _MemoryAlloc(len * sizeof(void *), PTRVEC_ALIGN, D_003C3CF0);
         void **new_finish;
         void **old;
         int bytes;
 
+        /* The same byte arithmetic, inlined: in elements, 83 for 82 instructions. */
         bytes = (char *)pos - (char *)vec->begin;
-        new_finish = (void **)((char *)new_start + bytes);
+        new_finish = (void **)((char *)new_start + bytes); /* in bytes, as above */
         func_003A51F4(new_start, vec->begin, (bytes >> 2) * sizeof(void *));
         if (new_finish != 0) {
             *new_finish = *val;

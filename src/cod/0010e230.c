@@ -3,6 +3,7 @@
 #include "godhand/motion.h"
 #include "godhand/pl00.h"
 #include "godhand/cGameObj.h"
+#include "godhand/capVu0.h"
 
 /* L1 w34 parked: 216/225 EXACT, insn delta -1, needs --assembler sn (ps2eeas supplies the mtc1 nop
  * at .L0010E2EC). Residue: flag copy daddu $a0,$v0 (R allocated $v0 here), beqzl for beqz at
@@ -10,8 +11,6 @@
  * Edits this wave: int one = 1 hoisted, extern int pl00_catchTarget, stores 15C4/15B0 first. */
 /* func_0010E230 — 0x0010E230, 900 B — sn-2.95.3-136. */
 
-extern float capVu0MagnitudeXZ(void *a0, void *a1);
-extern float capVu0MagnitudeSqXZ(void *a0, void *a1);
 extern void InvokeVirtualAtField214AndForward_124E68(void *a0, float f);
 extern int  moveMotion(void *a0);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);

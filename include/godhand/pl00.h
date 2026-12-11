@@ -150,8 +150,8 @@ int pl00_catchTarget(void *obj, int kind);
  * 0x2A5, 1 at the first slot in a busy motion, else 0. */
 int func_0010B2E8(void *a0, int a1);
 
-/* Throw sub6A0 toward the locked-on target, or forward along the player's
- * matrix when nothing is locked on, then clear sub6A0. */
-void func_0012B618(pl00 *self);
+/* Throw sub6A0 at the held object, or along the player's matrix when it holds
+ * nothing, then clear sub6A0 (0012b618.cc). */
+void pl00_throwObj(pl00 *self);
 
 #endif

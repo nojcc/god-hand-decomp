@@ -1,5 +1,4 @@
 /* Struct: CGObj3260_t — dispatch/trampoline object; byte flag +0x1, indirect target +0xC (mostly tail-call trampolines). */
-#include "include_asm.h"
 #include "godhand/adxsjd.h"
 #include "godhand/globals.h"
 
@@ -301,10 +300,10 @@ int Obj3260_Tramp_003383B0_D358(int a0) {
     return PS2RNA_GetNumData(a0);
 }
 
-/* Forward to PS2RNA_GetNumRoom. */
-__attribute__((section(".text.func_00326370")))
-int func_00326370(void *rna) {
-    return PS2RNA_GetNumRoom((int *)rna);
+/* Returns PS2RNA_GetNumRoom(rna): a tail call (j PS2RNA_GetNumRoom). */
+__attribute__((section(".text.ADXRNA_GetNumRoom")))
+int ADXRNA_GetNumRoom(int *rna) {
+    return PS2RNA_GetNumRoom(rna);
 }
 
 /* Obj3260_Tramp_00338638_D390 → j PS2RNA_ExecServer */

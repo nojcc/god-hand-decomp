@@ -260,7 +260,7 @@ void func_00110E98(pl00 *self)
         break;
     }
     if (self->base.seqFlags & 1) {
-        func_0012B618(self);
+        pl00_throwObj(self);
     }
     if (func_00123938(self, 1) != 0) {
         Obj0000_Clear_Fields_640_648_124E58(self);

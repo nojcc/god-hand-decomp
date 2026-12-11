@@ -45,7 +45,7 @@ int m2vhdec_ParseSj(char *dec, SjObj *sj)
             end = parseShc(dec, ck.data);
             break;
         case 0x80:
-            end = func_0036EB58(dec, ck.data);
+            end = parseSec(dec, ck.data);
             break;
         case 0x20:
             end = MpvBits_searchStartCode(dec, ck.data);

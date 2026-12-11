@@ -7,6 +7,8 @@
 
 #include "godhand/cOmBase.h"
 
+/* The XZ-plane distance between a0 and a1 (001f7e80.c). */
+float capVu0MagnitudeXZ(const void *a0, const void *a1);
 /* Squared distance between a and b in the ground plane (x and z). */
 float capVu0MagnitudeSqXZ(cVec *a, cVec *b);
 

@@ -32,7 +32,7 @@ extern AdxSjd D_003CF9F0[ADXSJD_SLOTS];
 extern int Obj3270_GetVia4_Obj33C8_14_7788(void *a0);
 extern int Obj3270_GetVia4_0033CEF0_77B8(void *a0);
 extern int Obj3270_GetVia4_Obj33C8_18_77E8(void *a0);
-/* Forward to PS2RNA_GetNumRoom. */
-extern int func_00326370(void *rna);
+/* Returns PS2RNA_GetNumRoom(rna) (003260.c). */
+extern int ADXRNA_GetNumRoom(int *rna);
 
 #endif

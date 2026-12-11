@@ -13,21 +13,22 @@ typedef struct MpegFrameDesc {
 typedef struct MpegDecState {
     char pad000[0x10C];
     unsigned int buf[3];    /* 0x10C, 0x110, 0x114 */
-    char pool[0x1C];        /* 0x118 */
-    int h_size;             /* 0x134 */
-    int v_size;             /* 0x138 */
+    MpegPool pool;          /* 0x118 */
+    char pad128[0x0C];
+    int horizontal_size;    /* 0x134 */
+    int vertical_size;      /* 0x138 */
     int mb_width;           /* 0x13C */
     int mb_height;          /* 0x140 */
     char pad144[0x08];
-    int prog_seq;           /* 0x14C */
-    int chroma_fmt;         /* 0x150 */
-    int matrix_coeff;       /* 0x154 */
+    int progressive_sequence; /* 0x14C */
+    int chroma_format;      /* 0x150 */
+    int matrix_coefficients; /* 0x154 */
     char pad158[0x2C];
-    int pic_struct;         /* 0x184 */
+    int picture_structure;  /* 0x184 */
     int pad188;
-    int frame_pred_dct;     /* 0x18C */
+    int frame_pred_frame_dct; /* 0x18C */
     char pad190[0x08];
-    int prog_frame;         /* 0x198 */
+    int progressive_frame;  /* 0x198 */
     char pad19C[0x5C];
     MpegFrameDesc frame[3]; /* 0x1F8, 0x260, 0x2C8 */
     MpegFrameDesc top[3];   /* 0x330, 0x398, 0x400 */
@@ -38,16 +39,6 @@ typedef struct MpegDecState {
     int uncached_mode;      /* 0x87C */
 } MpegDecState;
 
-typedef struct sceMpegWork {
-    int width;              /* 0x00 */
-    int height;             /* 0x04 */
-    char pad08[0x38];
-    MpegDecState *dec;      /* 0x40 */
-} sceMpegWork;
-
-extern int func_0039ADD0(void *pool);
-extern unsigned int func_0039ADE0(void *dec, void *pool, unsigned int size, unsigned int align);
-
 static __inline__ void initFrame(MpegFrameDesc *f, int w, int h)
 {
     f->width = w;
@@ -56,30 +47,36 @@ static __inline__ void initFrame(MpegFrameDesc *f, int w, int h)
     f->mb_height = h >> 4;
 }
 
+/* Sets the sequence up in mp's decoder: MPEG-1 streams get MPEG-2's fixed
+ * defaults (progressive, 4:2:0, frame pictures), then the macroblock size is
+ * worked out (interlaced MPEG-2 rounds the height to 32 lines). Returns if the
+ * size is unchanged; otherwise takes three frame buffers from the decoder's
+ * pool and sets each frame's and field's address and size. Uncached mode 0
+ * addresses the buffers through the uncached segment (| 0x20000000), mode 1
+ * as they are, and any other mode leaves the addresses. */
 __attribute__((section(".text._initSeq")))
-void _initSeq(void *mp_)
+void _initSeq(sceMpeg *mp)
 {
-    sceMpegWork *mp = (sceMpegWork *)mp_;
-    MpegDecState *dec = mp->dec;
+    MpegDecState *dec = mp->sys;
     int w;
     int h;
     int mb_h;
     unsigned int size;
 
     if (!dec->is_mpeg2) {
-        dec->prog_seq = 1;
-        dec->chroma_fmt = 1;
-        dec->prog_frame = 1;
-        dec->pic_struct = 3;
-        dec->frame_pred_dct = 1;
-        dec->matrix_coeff = 5;
+        dec->progressive_sequence = 1;
+        dec->chroma_format = 1;
+        dec->progressive_frame = 1;
+        dec->picture_structure = 3;
+        dec->frame_pred_frame_dct = 1;
+        dec->matrix_coefficients = 5;
     }
 
-    dec->mb_width = (dec->h_size + 15) >> 4;
-    if (dec->is_mpeg2 && !dec->prog_seq) {
-        mb_h = ((dec->v_size + 31) >> 5) << 1;
+    dec->mb_width = (dec->horizontal_size + 15) >> 4;
+    if (dec->is_mpeg2 && !dec->progressive_sequence) {
+        mb_h = ((dec->vertical_size + 31) >> 5) << 1;
     } else {
-        mb_h = (dec->v_size + 15) >> 4;
+        mb_h = (dec->vertical_size + 15) >> 4;
     }
     dec->mb_height = mb_h;
     h = mb_h << 4;
@@ -89,6 +86,7 @@ void _initSeq(void *mp_)
         return;
     }
 
+    /* unsigned: retail shifts the product right logically (srl). */
     size = (unsigned int)((w * 0x180) * h) >> 8;
     mp->width = w;
     mp->height = h;

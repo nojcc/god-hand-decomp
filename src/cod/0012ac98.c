@@ -15,8 +15,8 @@ extern void cOmWeapon_setThrowPL(cOmWeapon *self, const cVec *v);
 /* Throw the held weapon (sub698) from child part 10 toward the locked-on
  * target, or forward along the player's matrix; actor 0x3AF overrides the
  * launch vector. */
-__attribute__((section(".text.func_0012AC98")))
-void func_0012AC98(pl00 *self)
+__attribute__((section(".text.pl00_throwHeldWeapon")))
+void pl00_throwHeldWeapon(pl00 *self)
 {
     int frame[3]; /* 12 bytes at sp+0x0 for cGameObj_childAt's dead store (sw at 0x12ACC8) */
     cVec dir;
