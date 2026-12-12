@@ -67,7 +67,7 @@ void _sceMpegError(void *m, const char *msg);
 void func_0039C3E8(void *m, const char *fmt, int a);
 /* _sceMpegDispatchMpegCallback: cb points at the callback data's type word. */
 int func_0039AB20(void *m, int *cb);
-/* _initSeq: set up the sequence defaults in the decoder at mp's 0x40. */
+/* _initSeq: set up the sequence defaults in the decoder at mp->sys. */
 void _initSeq(sceMpeg *mp);
 /* Set pool->cur back to pool->start; returns it. */
 int func_0039ADD0(MpegPool *pool);

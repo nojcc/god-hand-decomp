@@ -39,6 +39,7 @@ typedef struct MpegDecState {
     int uncached_mode;      /* 0x87C */
 } MpegDecState;
 
+/* Sets a frame's or field's size and its size in macroblocks. */
 static __inline__ void initFrame(MpegFrameDesc *f, int w, int h)
 {
     f->width = w;
@@ -48,12 +49,13 @@ static __inline__ void initFrame(MpegFrameDesc *f, int w, int h)
 }
 
 /* Sets the sequence up in mp's decoder: MPEG-1 streams get MPEG-2's fixed
- * defaults (progressive, 4:2:0, frame pictures), then the macroblock size is
- * worked out (interlaced MPEG-2 rounds the height to 32 lines). Returns if the
- * size is unchanged; otherwise takes three frame buffers from the decoder's
- * pool and sets each frame's and field's address and size. Uncached mode 0
- * addresses the buffers through the uncached segment (| 0x20000000), mode 1
- * as they are, and any other mode leaves the addresses. */
+ * defaults (progressive, 4:2:0, frame pictures, frame DCT, matrix 5), then the
+ * macroblock size is worked out (interlaced MPEG-2 rounds the height to 32
+ * lines). Returns if the size is unchanged; otherwise takes three frame buffers
+ * from the decoder's pool and sets each frame's and field's address and size.
+ * Uncached mode 0 addresses the buffers through the uncached segment
+ * (& 0x0FFFFFFF | 0x20000000), mode 1 as they are, and any other mode leaves
+ * the addresses. */
 __attribute__((section(".text._initSeq")))
 void _initSeq(sceMpeg *mp)
 {

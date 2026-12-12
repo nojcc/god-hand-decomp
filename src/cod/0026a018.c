@@ -13,8 +13,8 @@
 
 /* Enemy 0x264 turns its head toward the player. Returns at once for any other emNo, or when
  * child 37 is missing; otherwise turns the head part toward a point 1.7 above the player,
- * clamped to 45 degrees off the body's back direction, by speedRate * 3 degrees a frame, and
- * sets CPARTS_EXTRA_YAW. */
+ * pitch clamped to 45 degrees from level and yaw to 45 degrees off the body's back direction,
+ * by speedRate * 3 degrees a frame, and sets CPARTS_EXTRA_YAW. */
 __attribute__((section(".text.cEm00_turnHeadToPlayer")))
 void cEm00_turnHeadToPlayer(cEm00 *self)
 {
@@ -38,7 +38,7 @@ void cEm00_turnHeadToPlayer(cEm00 *self)
         head = cOmBase_childAt((cOmBase *)self, frame, HEAD_PART); /* defined on cOmBase */
         if (head != 0) {
             yaw = Adjust_theta(self->rot.y + 3.1415927f);
-            /* target - head->pos, as Lucas's pl00_throwWeapon (0012afe8.c) writes it, with
+            /* target - head->pos, as pl00_throwWeapon (0012afe8.c) writes it, with
              * head->pos bound before the zero store as EM_VEC_SUB (0014e818.c) binds it:
              * unbound, 4 words differ; binding &target too gives 123 for 122 instructions.
              * The copy into dir has no self-check, so it is written out. */

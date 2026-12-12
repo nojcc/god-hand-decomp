@@ -24,7 +24,9 @@ static __inline__ void objScroll_copyVec3(cVec *dst, const cVec *src)
 
 /* The flag tests below are inline functions because retail shifts or masks each bit in its
  * own temporary. In place, the draw-mode test gives 1 word differing, the bit-4 test 223 for
- * 224 instructions, and the bit-26/25/5 test 216 for 224 (count_diff on objScroll_init). */
+ * 224 instructions, and the bit-26/25/5 test 216 for 224 (count_diff on objScroll_init).
+ * unsigned long is 64-bit under SN: retail tests these bits with dsrl; int gives srl, 1 word
+ * off each. */
 static __inline__ unsigned long ScrollSet_hasDrawMode3(const ScrollSet *set)
 {
     unsigned long b = set->u.flagByte[1];
@@ -42,9 +44,9 @@ static __inline__ int ScrollSet_hasBit25(int flags)
     return flags & 0x2000000;
 }
 
-static __inline__ unsigned long ScrollSet_hasBit4(unsigned long flags)
+static __inline__ unsigned long ScrollSet_isHidden(unsigned long flags)
 {
-    return (flags >> 4) & 1;
+    return (flags >> 4) & 1;    /* CMODEL_MESH_HIDDEN */
 }
 
 static __inline__ unsigned long ScrollSet_hasBit5(unsigned long flags)
@@ -53,7 +55,9 @@ static __inline__ unsigned long ScrollSet_hasBit5(unsigned long flags)
 }
 
 /* objScroll's init: resets the state bytes, sets up both packet buffers, applies the
- * setup record's display flags, scroll speeds, life and fade, and its start rotation. */
+ * setup record's display flags, scroll speeds, life and fade, and its start rotation, copies
+ * D_003BD890 to unk310, sets texFlags bits 31 and 30, and sets bit 29 of bits[0] for setup
+ * flags 26, 25 or 5. */
 __attribute__((section(".text.objScroll_init")))
 int objScroll_init(objScroll *self)
 {
@@ -111,7 +115,7 @@ int objScroll_init(objScroll *self)
         func_0031A088((char *)self, 3); /* defined on char * */
     /* globals.h declares D_003BD890 as float[]; it is read here as one vector. */
     objScroll_copyVec3(&self->unk310, (const cVec *)D_003BD890);
-    if (ScrollSet_hasBit4(self->set->u.flags))
+    if (ScrollSet_isHidden(self->set->u.flags))
         cModel_getMeshPtr((cModel *)self, 0)->dispFlags |= CMODEL_NODE_HIDE; /* upcast, as above */
     {
         int fl = self->set->u.flags;
