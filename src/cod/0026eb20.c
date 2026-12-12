@@ -39,7 +39,7 @@ void func_0026EB20(cEm00 *self)
         cVec_applyMatrix(&back, self->mtx);
         back.y = Pos_probeGroundBelow(&back);
         dy = front.y - back.y;
-        slope = -capVu0Atan2(dy, capVu0MagnitudeXZ(&front, &back));
+        slope = -capVu0Atan2(dy, capVu0MagnitudeXZ(&front.x, &back.x));
     } else {
         slope = 0.0f;
     }

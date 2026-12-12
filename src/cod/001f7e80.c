@@ -7,7 +7,7 @@
  * its exact .word. */
 
 __attribute__((section(".text.capVu0MagnitudeXZ")))
-float capVu0MagnitudeXZ(const void *a0, const void *a1) {
+float capVu0MagnitudeXZ(const float *a0, const float *a1) {
     float r;
     int t;
     VU0_LQC2(4, a0, 0);

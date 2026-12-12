@@ -113,7 +113,7 @@ void cObj_setFloatAndVec(SteerCtl *self, float x) {
     cVec_copy3(&target->dir, &v);
     func_0031A0B8(target, 3);
     if (v.x != 0.0f || v.y != 0.0f || v.z != 0.0f) {
-        func_0031A088(target, 3);
+        func_0031A088((char *)target, 3); /* defined on char * */
     }
 }
 

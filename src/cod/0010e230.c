@@ -58,7 +58,8 @@ void func_0010E230(void *a0)
             vt = *(char **)(o + 0x214);
             p = *(char **)((char *)s1 + 0xF0);
             fp = *(int (**)())(vt + 0x6C);
-            d = capVu0MagnitudeXZ(p, (void *)fp(o + *(short *)(vt + 0x68)));
+            /* p is the position read as char *; the method returns it untyped. */
+            d = capVu0MagnitudeXZ((float *)p, (float *)fp(o + *(short *)(vt + 0x68)));
             d = d - 1.2f;
             lim = 0.5f;
             if (*(unsigned short *)((char *)s1 + 0x5E0) == 0
@@ -118,10 +119,10 @@ void func_0010E230(void *a0)
         if (o != 0) {
             char *vt;
             int (*fp)();
-            char *p;
+            cVec *p;
 
             vt = *(char **)(o + 0x214);
-            p = *(char **)((char *)s1 + 0xF0);
+            p = *(cVec **)((char *)s1 + 0xF0);
             fp = *(int (**)())(vt + 0x6C);
             if (capVu0MagnitudeSqXZ(p, (void *)fp(o + *(short *)(vt + 0x68))) < 1.21f) {
                 *(int *)((char *)s1 + 0x330) = 0;

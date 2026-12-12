@@ -50,7 +50,9 @@ void func_0010F720(pl00 *self)
         target = self->held;
         if (target != 0) {
             cVec *pos = self->base.pos;
-            float dist = capVu0MagnitudeXZ(pos, cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta)) - 0.5f;
+            cVec *tpos =
+                cGameObj_vt(target)->getPos((char *)target + cGameObj_vt(target)->getPosDelta);
+            float dist = capVu0MagnitudeXZ(&pos->x, &tpos->x) - 0.5f;
 
             if (dist > 0.0f && dist < 2.5f)
                 self->unk1588 = dist * 0.15f;
