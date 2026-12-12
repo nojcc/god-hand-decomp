@@ -155,7 +155,7 @@ void func_0010E5B8(void *a0)
             char *e = *(char **)((char *)s1 + 0x640);
             if (e != 0) {
                 struct VtEnt *vt = *(struct VtEnt **)(e + 0x214);
-                cVec *pos = *(cVec **)((char *)s1 + 0xF0);
+                cVec *pos = *(cVec **)((char *)s1 + 0xF0); /* the position pointer at 0xF0 */
                 void *r = ((void *(*)(void *))vt[13].pfn)(e + vt[13].delta);
                 if (capVu0MagnitudeSqXZ(pos, r) < 1.21000004f) {
                     *(int *)((char *)s1 + 0x330) = 0;

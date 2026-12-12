@@ -6,11 +6,11 @@
 #define REFILL() \
     nxt = *p++; \
     nxt <<= 8; \
-    nxt |= (unsigned char)*p++; \
+    nxt |= (unsigned char)*p++; /* zero-extends */ \
     nxt <<= 8; \
-    nxt |= (unsigned char)*p++; \
+    nxt |= (unsigned char)*p++; /* zero-extends */ \
     nxt <<= 8; \
-    nxt |= (unsigned char)*p++
+    nxt |= (unsigned char)*p++ /* zero-extends */
 
 /* Parses an MPEG-1/2 sequence_end_code: counts it, counts an error when the
  * parser expected another header (any state but 0 or 0x80, or a pending
@@ -41,11 +41,11 @@ char *parseSec(char *ctx, char *start)
     /* The first word, as REFILL reads it (the casts zero-extend each byte). */
     acc = *p++;
     acc <<= 8;
-    acc |= (unsigned char)*p++;
+    acc |= (unsigned char)*p++; /* zero-extends */
     acc <<= 8;
-    acc |= (unsigned char)*p++;
+    acc |= (unsigned char)*p++; /* zero-extends */
     acc <<= 8;
-    acc |= (unsigned char)*p++;
+    acc |= (unsigned char)*p++; /* zero-extends */
     REFILL();
 
     acc <<= bitpos;
