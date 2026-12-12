@@ -12,9 +12,10 @@
     nxt <<= 8; \
     nxt |= (unsigned char)*p++ /* zero-extends */
 
-/* Parses an MPEG-1/2 sequence_end_code: counts it, counts an error when the
- * parser expected another header (any state but 0 or 0x80, or a pending
- * extension), reads the code into seqEndCode and clears the expected header.
+/* Parses an MPEG-1/2 sequence_end_code: marks the last header as a sequence
+ * header (lastHeader = 1), counts it, counts an error when the parser expected
+ * another header (any state but 0 or 0x80, or a pending extension), reads the
+ * code into seqEndCode and clears the expected header.
  * Returns the address past the code. ctx is the decoder handle and the reads
  * go through byte pointers, as in parseShc. */
 __attribute__((section(".text.parseSec")))
@@ -51,12 +52,10 @@ char *parseSec(char *ctx, char *start)
     acc <<= bitpos;
     if (bitpos != 0) {
         d->seqEndCode = acc | (nxt >> (32 - bitpos));
-        acc = nxt << bitpos;
     } else {
         d->seqEndCode = acc;
-        acc = nxt;
     }
-    REFILL();
+    REFILL();   /* advances p by the next word; the return reads p */
 
     d->expectedCode = 0;
     d->expectedExtId = 0;

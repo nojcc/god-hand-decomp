@@ -9,7 +9,7 @@
 typedef struct ScrollSet {
     char unk00[0x34];
     union {
-        int flags;                      /* 0x34 */
+        int flags;                      /* 0x34 CMODEL_MESH_* bits, as cMeshInfo.flags */
         unsigned char flagByte[4];
     } u;
     char unk38[6];

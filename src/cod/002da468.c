@@ -10,7 +10,9 @@ extern float func_003A1648(float x);
 /* The yaw and pitch steps from curYaw and curPitch toward the direction
  * from -> to, each at most maxYaw or maxPitch, into *outYaw and *outPitch.
  * Straight along X (dz == 0) the yaw target is +-pi/2 by the sign of dx; at
- * no XZ distance (dist == 0) the pitch target is +-pi/2 by the sign of dy. */
+ * no XZ distance (dist == 0) the pitch target is +-pi/2 by the sign of dy.
+ * The yaw target loses pi when dz < 0, the pitch target when dist < 0 (never,
+ * dist is a length); each difference wraps into [-pi, pi] before the clamp. */
 __attribute__((section(".text.Turn_dest_Y")))
 void Turn_dest_Y(const float *from, float curYaw, float curPitch, const float *to,
                  float maxYaw, float maxPitch, float *outYaw, float *outPitch)

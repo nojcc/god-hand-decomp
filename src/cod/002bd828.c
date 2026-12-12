@@ -9,8 +9,8 @@
 extern void MtxCopy(void *dst, void *src);
 
 /* Nonzero when two boxes overlap: each is centred half its height (size y)
- * above the origin of its matrix, takes that matrix's axes and half its size,
- * and the pair goes to func_00136A88. */
+ * above the origin of its matrix, copies the whole matrix (rows 0..2 into axis,
+ * row 3 into pos) and takes half its size, and the pair goes to func_00136A88. */
 __attribute__((section(".text.cCollisionSolid_boxesOverlap")))
 int cCollisionSolid_boxesOverlap(void *mtxA, cVec *sizeA, void *mtxB, cVec *sizeB)
 {
@@ -52,7 +52,7 @@ int cCollisionSolid_boxesOverlap(void *mtxA, cVec *sizeA, void *mtxB, cVec *size
         boxA.center.z = vD0.z;
     }
 
-    MtxCopy(boxA.axis, mtxA);
+    MtxCopy(boxA.axis, mtxA);   /* 0x40 bytes: the copy runs on into boxA.pos */
     VU0_LQC2(4, sizeA, 0);
     VU0_SQC2_MEM(4, &vE0, 0);
     VU0_VSCALE_XYZ_MEM(&vE0, 0, 0.5f);
