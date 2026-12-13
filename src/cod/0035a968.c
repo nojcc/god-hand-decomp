@@ -1,18 +1,14 @@
 /* cygnus-2.96 matched TU. */
-extern long D_003EE308;
-extern int D_003EE310;
+#include "godhand/sftim.h"
+#include "godhand/globals.h"
 
-typedef struct SftimAudioStart {
-    char unk000[0x158];
-    long pts;                           /* 0x158 start PTS in 90 kHz ticks */
-} SftimAudioStart;
-
-/* Converts the audio start PTS (90 kHz ticks) to a sample offset at sample
- * rate sfreq, caching the last PTS and result. Returns -1 when unset. */
+/* Converts the audio start PTS (90 kHz ticks) to a sample offset at sample rate sfreq,
+ * keeping the PTS and the result in D_003EE308 and D_003EE310. Returns -1 while the PTS
+ * is unset (negative). */
 __attribute__((section(".text.SFTIM_GetAudioStartSample")))
-int SFTIM_GetAudioStartSample(SftimAudioStart *tim, int sfreq)
+int SFTIM_GetAudioStartSample(SftimWork *tim, int sfreq)
 {
-    long pts = tim->pts;
+    long pts = tim->audioPts;
     int sample;
 
     if (pts < 0) {

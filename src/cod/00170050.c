@@ -1,5 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 
+#include "godhand/lineGeom.h"
 #include "godhand/vu0.h"
 #include "godhand/cEm00.h"
 #include "godhand/cOmHitVolume.h"
@@ -7,13 +8,11 @@
 #include "godhand/objField.h"
 #include "godhand/cDamageManage.h"
 extern void sceVu0ApplyMatrix(void *out, void *mtx, void *vec);
-extern float LengthPositionToGivenLine(void *line, void *pos, void *dir, int *flag);
 extern int D_00427CF0;
 extern int D_005CAE50;
 extern void func_0012EC58(void *a, int b);
 extern void KillEffect(void *a0, int a1, int a2);
 extern void SetField214PtrThenInit_1B6F38(void *a, void *b);
-extern float D_00747B00[];
 
 /* True when the distance from the line, taken from the matrix position along its turned offset vector, is at most k. */
 __attribute__((section(".text.LengthFromLineAtTurnedOffset")))
@@ -49,7 +48,7 @@ int LengthFromLineAtTurnedOffset(void *line, void *mtx, void *offset, float k)
         *(float *)(buf + 0x14) = y;
         *zp = z;
     }
-    return LengthPositionToGivenLine(line, buf, v, 0) <= k;
+    return LengthPositionToGivenLine(line, (cVec *)buf, (cVec *)v, 0) <= k;
 }
 
 /* An object that owns a slot (0x604), a damage give (0x608) and three effect handles from 0x60C. */
@@ -99,7 +98,7 @@ void cEm00_armAttackVolume(cEm00 *self)
 {
     float radius;
     volatile cDamageGive *rec;  /* volatile keeps the epilogue restores below these stores */
-    float *dir;
+    const cVec *dir;
     if (self->emNo != 0x260) {
         EM_ATK_REC(self)->kind = 0x49;
         radius = 2.0f;
@@ -110,8 +109,8 @@ void cEm00_armAttackVolume(cEm00 *self)
     cDamageUnit_SetDamageCollRadius((cDamageUnit *)EM_ATK_REC(self), EM_ATK_NEXT(self), radius);
     EM_ATK_REC(self)->power = 0;
     cDamageUnit_SetDamageCollActive((cDamageUnit *)EM_ATK_REC(self), 1);
-    dir = D_00747B00;
-    cDamageGive_SetDmgGiveHitVec(EM_ATK_REC(self), (const cVec *)dir);
+    dir = &D_00747B00;
+    cDamageGive_SetDmgGiveHitVec(EM_ATK_REC(self), dir);
     rec = EM_ATK_REC(self);
     rec->unk40 = -1;
     do { } while (0);

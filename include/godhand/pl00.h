@@ -150,6 +150,15 @@ int pl00_catchTarget(void *obj, int kind);
  * 0x2A5, 1 at the first slot in a busy motion, else 0. */
 int func_0010B2E8(void *a0, int a1);
 
+struct cOmWeapon;
+
+/* The player throws weapon from the weapon's first part toward the object it
+ * holds, or straight ahead (0012afe8.c). */
+void pl00_throwWeapon(pl00 *self, struct cOmWeapon *weapon);
+/* The player throws the weapon in sub698 from its child part 10 at speed 0.7,
+ * toward the held object or ahead along its matrix, and clears sub698. Actor
+ * 0x3AF always goes ahead. No weapon or no part 10: returns (0012ac98.c). */
+void pl00_throwHeldWeapon(pl00 *self);
 /* Throw sub6A0 at the held object, or along the player's matrix when it holds
  * nothing, then clear sub6A0 (0012b618.cc). */
 void pl00_throwObj(pl00 *self);

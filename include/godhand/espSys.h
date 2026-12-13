@@ -139,14 +139,26 @@ typedef struct LinkRec {
     signed char part;                   /* 0xBE partner child index */
 } LinkRec;
 
-/* The link object of 001810a0.c and 001bfb80.c (LockOn_aimAtTarget). */
+/* A link object: an effect node tied to a partner object. LinkObj_callLockOn
+ * (001810a0.c) calls its lock-on hook; LinkObj_halfSpan takes half the vector
+ * between two of the partner's parts. */
 typedef struct LinkObj {
-    char unk00[0x110];
+    char unk00[0xF0];
+    cVtEnt *vt;                         /* 0x0F0 */
+    char unkF4[0x110 - 0xF4];
     LinkRec *rec;                       /* 0x110 */
     struct cOmBase *partner;            /* 0x114 */
-    char unk118[0x2B0 - 0x118];
+    char unk118[4];
+    int flags;                          /* 0x11C LINKOBJ_F_* */
+    char unk120[0x2B0 - 0x120];
     int part;                           /* 0x2B0 partner child index of the far end */
 } LinkObj;
+
+#define LINKOBJ_F_SKIP        0x800000  /* flags bit 23: no hook call */
+/* flags bit 7: call the hook even when the partner is hidden */
+#define LINKOBJ_F_VISIBLE_BIT 7
+#define LINKPARTNER_F_HIDE    0x2       /* partner objFlags bit 1 */
+#define LINKVT_HOOK           16        /* vtable entry 16, byte offset 0x80 */
 
 typedef struct espScaleRec {
     char unk00;
@@ -199,8 +211,11 @@ typedef struct espScaleWaveNode {
     short phaseX, phaseY;               /* 0x164 0x800 is a full turn */
 } espScaleWaveNode;
 
-cVec *func_002F5588(cVec *dst, LinkObj *self);
 void func_002FD078(espScaleNode *self);
 void func_00304F80(void *self, cNode *node);
+
+/* *dst = half the vector from the partner part rec->part names to the partner part
+ * self->part names (world positions); returns dst. */
+cVec *LinkObj_halfSpan(cVec *dst, LinkObj *self);
 
 #endif
