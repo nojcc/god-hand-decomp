@@ -95,7 +95,7 @@ void adxstmf_stat_exec(ADXStm *stm)
             func_00330BB0(stm->fd, stm->ofst + stm->cursct, 0);
             if (D_003D1400 == 1) {
                 D_003D8498 = 1;
-                if (stm->unk03 == 1)
+                if (stm->rt == 1)
                     D_003D849C = 0;
                 else
                     D_003D849C = 1;

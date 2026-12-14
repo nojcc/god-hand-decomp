@@ -145,7 +145,7 @@ void func_002A5EC0(cGameLoop *self)
         if (((f >> 7) & 1) == 0) {
             if (!(fl & 0x400)) {
                 do {
-                    cTaskWork_sleep(D_00752C00.task, 1);
+                    cTaskWork_sleep(D_00752C00.cur, 1);
                 } while (!(GAMEWORK_AT(flags) & 0x400));
             }
             cDataManager_addPinnedData(&D_00580D20, 0x100, D_00752C38[0]);
@@ -204,7 +204,7 @@ void func_002A5EC0(cGameLoop *self)
     func_002CA8C8(&D_005FEE00);
     func_002BF150(D_003C2648);
     while (!cMovie_isIdle(&D_005E79D0))
-        cTaskWork_sleep(D_00752C00.task, 1);
+        cTaskWork_sleep(D_00752C00.cur, 1);
     InitEspWork();
     InitEmitterWork();
     func_002A6C78(self);

@@ -76,10 +76,7 @@ extern void *D_003C2388;
 extern char D_00450540[];
 extern cTaskWorkRef D_00752C00;
 
-extern int cDvd_ReadAlloc(cDvd *dvd, const char *name, void *dst, void *heap, int a4, int a5,
-                          int a6, int a7);
 extern void cDvd_CheckWaitFrame(cDvd *dvd, int id);
-extern void cSnd_LoadStartupBanks(void *snd);
 
 extern void func_002A4970(int font);
 extern void cMenu_loadDataTables(void *a0);

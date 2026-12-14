@@ -4660,6 +4660,8 @@
 !include/godhand/cCockAlert.h
 !include/godhand/cCockPrintData.h
 !include/godhand/cCockGameOver.h
+!include/godhand/cCockMess.h
+!include/godhand/cCockEmBar.h
 !include/godhand/cOmb3.h
 !include/godhand/cOmbe.h
 !include/godhand/cOmea.h
