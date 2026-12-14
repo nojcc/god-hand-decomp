@@ -3,6 +3,7 @@
 #include "godhand/cModel.h"
 #include "godhand/cCamera.h"
 #include "godhand/cNode.h"
+#include "godhand/cModelFn.h"
 
 extern void UpdateObjByIndexedOp_2FBE50(void *a0);
 extern void func_002FBED0(int a0);

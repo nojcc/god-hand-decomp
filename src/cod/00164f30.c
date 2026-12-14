@@ -6,17 +6,11 @@
 #include "godhand/cRecordIndex.h"
 #include "godhand/player.h"
 #include "godhand/cIDBase.h"
-
-extern void cIDBase_restartAnim(cIDBaseObj *self);
-extern int cIDBase_initialize(cIDBaseObj *self, int resNo, int id);
-extern int cIDBase_setPackedMessData(cIDBaseObj *self, int resNo, int arg);
-
-extern unsigned int D_00747A80[];
-extern char D_0041F6A0[];               /* "idsubscrmenu" */
-extern int func_002C8EF8(void *self);
+#include "godhand/gameWork.h"
 
 #define SUBSCR_MENU_RES     4           /* manager slot and resource of the menu */
 
+/* Retail stores playing again after cIDBase_restartAnim, which already sets it. */
 static __inline__ void cIDBase_play(cIDBaseObj *b)
 {
     cIDBase_restartAnim(b);
@@ -31,7 +25,7 @@ void func_00164F30(cSubScrMenu *self)
     int i;
     unsigned short lv;
     cGameObj *pl;
-    unsigned int godNum;
+    int godNum;
 
     Obj0000_Set_Fields_68_6C_From_D_007474A0_1615D0(&self->obj);
     cIDBase_initialize(&self->items, 1, 0xC);
@@ -117,7 +111,7 @@ void func_00164F30(cSubScrMenu *self)
 
     godNum = cCoreSave_getGodItemNum(&D_00569B70);
     for (i = 0; i < 6; i++) {
-        if (i < (int)godNum) {
+        if (i < godNum) {
             self->itemEnt[i]->flags &= ~IDENT_FLAG_NO_DRAW;
         } else {
             self->itemEnt[i]->flags |= IDENT_FLAG_NO_DRAW;
@@ -141,13 +135,18 @@ void func_00164F30(cSubScrMenu *self)
     self->stageShown = 0;
     self->ent[0x16]->msg = 0x2005;
     self->ent[0x13]->number = 0;
-    D_00747A80[0] |= 0x04000000;
-    D_00747A80[0] |= 0x02000000;
-    D_00747A80[0] |= 0x40000000;
-    D_00747A80[0] |= 0x80000000;
-    D_00747A80[0] |= 0x00200000;
-    D_00747A80[0] |= 0x20000000;
-    D_00747A80[0] |= 0x10000000;
-    D_00747A80[0] |= 0x08000000;
+    /* Readers of these flags5E0 bits: each makes a clip test return 1 before
+     * it tests anything: 0x80000000 at 0x1020F0 and 0x107F20, 0x20000000 at
+     * 0x1B80C0, 0x10000000 at 0x2B8978, 0x08000000 at 0x319848, 0x00200000 at
+     * 0x1004C8. classCFILTER_TAG_Filter_main reads 0x04000000; cEvent_endPlay
+     * clears 0x02000000. */
+    GAMEWORK_AT(flags5E0) |= 0x04000000;
+    GAMEWORK_AT(flags5E0) |= 0x02000000;
+    GAMEWORK_AT(flags5E0) |= FLAGS5E0_ENEMY_CLIP;
+    GAMEWORK_AT(flags5E0) |= 0x80000000;
+    GAMEWORK_AT(flags5E0) |= 0x00200000;
+    GAMEWORK_AT(flags5E0) |= 0x20000000;
+    GAMEWORK_AT(flags5E0) |= 0x10000000;
+    GAMEWORK_AT(flags5E0) |= 0x08000000;
     func_002C8EF8(&D_005FEC58);
 }

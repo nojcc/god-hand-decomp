@@ -1,5 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
-#include "godhand/cOmBase.h"
+#include "godhand/cOmThrow.h"
 #include "godhand/cEmManage.h"
 #include "godhand/vu0.h"
 #include "godhand/cVec.h"
@@ -10,23 +10,15 @@
 #define FLY_GRAVITY     0.013f
 #define FLY_FRAMES      15.0f
 
-/* A thrown piece that flies along its velocity until its timer runs out. */
-typedef struct cOmFlyPiece {
-    cOmBase base;
-    char unk5E0[0x30];
-    cVec vel;                           /* 0x610 */
-    float timer;                        /* 0x620 frames left */
-} cOmFlyPiece;
-
-extern void func_001C8DD8(char *a0);
-
-/* Fly the piece: face it along its velocity on the first frame, then spin the
- * collision body, move by the velocity under gravity and remove the piece when
- * its timer runs out. */
+/* Phase 3 of cOmThrow's phase table D_003BDE50 (run by PhaseDispatch_callRow).
+ * Step 0 faces the object along vel, gives it 15 frames and goes on to step 1
+ * in the same frame. Step 1 spins child 0, moves by vel under gravity and,
+ * when life runs out, ends the throw (func_001C8DD8) and dies. Other steps do
+ * nothing. */
 __attribute__((section(".text.func_001C8930")))
-void func_001C8930(cOmFlyPiece *self)
+void func_001C8930(cOmThrow *self)
 {
-    int frame[3];
+    int frame[3]; /* 12 bytes at sp+0x0 for cOmBase_childAt's dead store (sw at 0x1C8960) */
     CVEC_TEMPS;
     float rate = cEmManage_GetSpeedRate(&D_005864F0);
     cOmBase *child = cOmBase_childAt(&self->base, frame, 0);
@@ -37,9 +29,10 @@ void func_001C8930(cOmFlyPiece *self)
         FPU_SQRT_S(len, self->vel.x * self->vel.x + self->vel.z * self->vel.z);
         self->base.rot.x = -capVu0Atan2(self->vel.y, len);
         self->base.rot.y = capVu0Atan2(self->vel.x, self->vel.z);
-        self->timer = FLY_FRAMES;
+        self->life = FLY_FRAMES;
         self->base.step++;
         self->base.rot.z = 0.0f;
+        /* fall through */
     case 1:
         if (child != 0) {
             child->rot.x += rate * FLY_SPIN_STEP;
@@ -55,10 +48,10 @@ void func_001C8930(cOmFlyPiece *self)
             VU0_LQC2_SQC2_MEM(4, &ret_, t_);
         }
         CVEC_ADD_TO(*self->base.pos, &ret_);
-        self->timer -= rate;
+        self->life -= rate;
         self->vel.y -= rate * FLY_GRAVITY;
-        if (self->timer <= 0.0f) {
-            func_001C8DD8((char *)self);
+        if (self->life <= 0.0f) {
+            func_001C8DD8(self);
             cOmBase_dieCommon(&self->base);
         }
         break;

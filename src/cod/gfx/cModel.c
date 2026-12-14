@@ -1,4 +1,4 @@
-#include "godhand/cModel.h"
+#include "godhand/cModelFn.h"
 
 /* TU: cModel [gfx] - recovered C++ class. */
 

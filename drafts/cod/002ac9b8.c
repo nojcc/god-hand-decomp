@@ -1,7 +1,7 @@
-/* NON_MATCHING func_002AC9B8 (sn-2.95.3-136): straight-line code and calls match; the child loop
- * hoists the ~0x4000 / ~0x2000 / ~0x1000 masks (s5-s7) where retail hoists ~0x2000 / ~0x1000 /
- * ~0x800 / ~0x400 (fp, s7-s5) and reloads ~0x4000 in the loop, so the frame is 0x10 smaller and
- * everything after shifts. */
+/* NON_MATCHING func_002AC9B8 (sn-2.95.3-136, c_flags_add -f=-fmove-all-movables): matches retail.
+ * Held because the ten callees are declared locally: four of their definitions take other types
+ * (func_002ABC30, func_002AC1C0, IdEnt_stepCurveRotation, func_002AC378), so they can't share a
+ * cIDBase.h prototype until those are retyped. */
 #include "godhand/cIDBase.h"
 #include "include_asm.h"
 
@@ -63,8 +63,8 @@ void func_002AC9B8(cIDBaseObj *self, cIDBaseEnt *ent, unsigned short setBits)
         ent->flags |= 0x7C00;
     }
     for (i = 0; i < self->entNum; i++) {
-        child = &self->ent[i];
-        if (child->parent == ent) {
+        if (ent == self->ent[i].parent) {
+            child = &self->ent[i];
             step_ent(self, child);
             child->flags &= ~IDENT_FLAG_ANIM_ON;
             child->flags &= ~0x2000;

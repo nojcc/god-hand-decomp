@@ -14,9 +14,6 @@ void cIDBase_trans(cIDBaseObj *self);
 void Forward2AAC28_13F070(cIDBaseObj *self);
 /* Re-initialise entry idx of an ID work (the record type is not known yet). */
 void cIDBase_initIDWork(void *self, int idx);
-int cIDBase_initialize(cIDBaseObj *self, int resNo, int id);
-int cIDBase_setPackedMessData(cIDBaseObj *self, int resNo, int arg);
-void cIDBase_restartAnim(cIDBaseObj *self);
 /* Reset every entry's animation. */
 void cIDBase_resetAnim(cIDBaseObj *self);
 

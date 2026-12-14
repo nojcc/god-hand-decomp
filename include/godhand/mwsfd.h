@@ -32,6 +32,20 @@ struct MwsfSubObj {
     MwsfSubVtbl *vt;
 };
 
+/* Most buffers func_00344568 records on one handle. */
+#define MWSFD_BUF_NUM   0x20
+
+/* The creation parameters func_00343340 builds a handle from. */
+typedef struct MwsfdCrePrm {
+    int ftype;                  /* 0x00 file type: 1, 2 or 3 */
+    int unk04;                  /* 0x04 */
+    int w;                      /* 0x08 frame width */
+    int h;                      /* 0x0C frame height */
+    int nfrm;                   /* 0x10 frame buffers */
+    int unk14[4];               /* 0x14 */
+    int fmt;                    /* 0x24 buffer format, as mwsfcre_ConvBufFmtFromMwsfd takes it */
+} MwsfdCrePrm;
+
 /* One of the handle's two stream slots (0x20 bytes). */
 typedef struct MwsfdSlot {
     int flag;                   /* 0x00 1 = open */
@@ -67,15 +81,25 @@ typedef struct MwsfdHn {
     void *unkA8;                /* 0x0A8 */
     char unkAC[0xB8 - 0xAC];
     int fileType;               /* 0x0B8 */
-    char unkBC[0x1C0 - 0xBC];
+    char unkBC[0x1A4 - 0xBC];
+    void *picBuf;               /* 0x1A4 picture work buffer (func_00343340) */
+    int picBufSize;             /* 0x1A8 */
+    char unk1AC[0x1C0 - 0x1AC];
     MwsfSubObj *sub1C0;         /* 0x1C0 */
-    char unk1C4[0x1E0 - 0x1C4];
+    void *stmBuf;               /* 0x1C4 stream buffer */
+    int stmBufSize;             /* 0x1C8 stream buffer size less stmHdr */
+    int stmHdr;                 /* 0x1CC 0x800, or D_003EC7CC */
+    char unk1D0[0x1E0 - 0x1D0];
     MwsfSubObj *sub1E0;         /* 0x1E0 */
-    char unk1E4[0x284 - 0x1E4];
+    char unk1E4[0x1EC - 0x1E4];
+    int pool;                   /* 0x1EC nonzero: func_00344568 takes buffers from the own pool */
+    char unk1F0[0x200 - 0x1F0];
+    int nbuf;                   /* 0x200 buffers func_00344568 has handed out */
+    void *buf[MWSFD_BUF_NUM];   /* 0x204 */
     MwsfdSlot slot[2];          /* 0x284 */
     char unk2C4[0x2CC - 0x2C4];
     int unk2CC;                 /* 0x2CC */
-    void *unk2D0;               /* 0x2D0 */
+    void *kg;                   /* 0x2D0 the MWSKG_Create handle */
     int latch;                  /* 0x2D4 status, set once */
     char unk2D8[4];
     int unk2DC;                 /* 0x2DC */
@@ -182,5 +206,12 @@ extern int SFBUF_GetPrepFlg(SfdHn *hn, int ch);
 extern void SFBUF_SetPrepFlg(SfdHn *hn, int ch, int arg);
 extern SfdBufInf *sfmps_GetSupSj(SfdHn *hn);
 extern int SFBUF_GetWTot(SfdHn *hn, int arg);
+
+/* Allocate size bytes for hn, from its own pool when hn->pool is set, and
+ * record the buffer; 0 when MWSFD_BUF_NUM are out or size is negative. */
+void *func_00344568(MwsfdHn *hn, int size);
+/* Fill tab with prm->nfrm frame buffers, from D_00758A38 when D_003EC7D0 is set
+ * or func_00344568 otherwise; -1 when one is missing or too small. */
+int mwsfcre_MallocTab(MwsfdHn *hn, MwsfdCrePrm *prm, void **tab);
 
 #endif

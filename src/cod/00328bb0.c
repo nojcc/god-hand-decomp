@@ -10,13 +10,13 @@ __attribute__((section(".text.func_00328BB0")))
 void func_00328BB0(void) {
     int i;
     int queued;
-    Obj3290Ent *ent;
+    ADXStm *ent;
 
     if (Obj3290_Tramp_0033BF18_9058(&D_003D04C4) != 0) {
         queued = OBJ3290_STATE_QUEUED;
         ent = D_003D04D0;
-        for (i = OBJ3290_POOL_NUM - 1; i >= 0; i--) {
-            if (ent->state == queued)
+        for (i = ADXSTM_POOL_NUM - 1; i >= 0; i--) {
+            if (ent->used == queued)
                 func_003288E0(ent);
             ent++;
         }

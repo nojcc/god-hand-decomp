@@ -14,7 +14,6 @@
 
 extern void cCamera_move(void *cam);
 extern void cEmSetParam_updateSetDataFlag(cEmSetParam *self, int id, unsigned int flags);
-extern void cTaskWork_sleep(cTaskWork *work, int frames);
 extern int cIDBase_release(void *idBase);
 
 /* Calls the object's own method at vtable slot 0x10, unless the object

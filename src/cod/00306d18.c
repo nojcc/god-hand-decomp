@@ -1,27 +1,10 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cVec.h"
+#include "godhand/espSys.h"
 
-typedef struct PoolNode306 {
-    struct PoolNode306 *prev;   /* 0x00 */
-    struct PoolNode306 *next;   /* 0x04 */
-    unsigned char f08;          /* 0x08 */
-    unsigned char f09;          /* 0x09 */
-    short         f0A;          /* 0x0A */
-    cVec         *vecs;         /* 0x0C */
-    short         f10;          /* 0x10 */
-    short         f12;          /* 0x12 */
-    int           f14;          /* 0x14 */
-} PoolNode306;
-
-typedef struct {
-    PoolNode306  nodes[32];     /* 0x0000 */
-    PoolNode306 *slots[32];     /* 0x0300 */
-    cVec         vecs[1000];    /* 0x0380 */
-    PoolNode306  head;          /* 0x4200 */
-} Pool306;
-
-extern PoolNode306 *func_00306F88(Pool306 *self);
-
+/* *dst = cVec(0, 0, 0, 1): retail's inlined operator=, with its self-check
+ * against the temporary, copying xyz only. CVEC_PUT's macro form loses the
+ * dst parameter and doesn't match. */
 static __inline__ void cVec_setZero(cVec *dst)
 {
     cVec tmp;
@@ -38,41 +21,41 @@ static __inline__ void cVec_setZero(cVec *dst)
 }
 
 __attribute__((section(".text.func_00306D18")))
-void func_00306D18(Pool306 *self)
+void func_00306D18(espMemPool *self)
 {
     unsigned int i;
-    PoolNode306 *p;
-    PoolNode306 *node;
-    PoolNode306 *head;
+    espMemNode *p;
+    espMemNode *node;
+    espMemNode *head;
 
-    for (i = 0; i < 1000; i++) {
-        cVec_setZero(&self->vecs[i]);
+    for (i = 0; i < ESP_MEM_BLOCK_NUM; i++) {
+        cVec_setZero(&self->blocks[i]);
     }
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < ESP_MEM_NODE_NUM; i++) {
         p = &self->nodes[i];
         p->prev = 0;
         p->next = 0;
-        p->f08 = 0;
-        p->f09 = 0;
-        p->f0A = 0;
-        p->f10 = 0;
-        p->vecs = 0;
-        p->f12 = 0;
+        p->used = 0;
+        p->unk09 = 0;
+        p->unk0A = 0;
+        p->size = 0;
+        p->base = 0;
+        p->unk12 = 0;
     }
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < ESP_MEM_NODE_NUM; i++) {
         self->slots[i] = 0;
     }
     node = func_00306F88(self);
-    node->vecs = self->vecs;
-    node->f10 = 1000;
+    node->base = (char *)self->blocks; /* (char *): espMemNode.base is a byte pointer */
+    node->size = ESP_MEM_BLOCK_NUM;
     head = &self->head;
     head->prev = 0;
-    head->f08 = 0;
-    head->f09 = 0;
-    head->f0A = 0;
-    head->f10 = 0;
-    head->vecs = 0;
-    head->f12 = 0;
+    head->used = 0;
+    head->unk09 = 0;
+    head->unk0A = 0;
+    head->size = 0;
+    head->base = 0;
+    head->unk12 = 0;
     head->next = node;
     node->prev = head;
 }

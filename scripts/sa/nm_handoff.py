@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Take NM-closer handoffs from progress/nm_solved/ into the matching build.
 
-    python3 scripts/sa/nm_handoff.py            # verify only, print verdicts
-    python3 scripts/sa/nm_handoff.py --apply    # also splice, register, file folders
+    scripts/container_local.sh .venv/bin/python scripts/sa/nm_handoff.py          # verify only
+    scripts/container_local.sh .venv/bin/python scripts/sa/nm_handoff.py --apply  # also register
+
+It runs inside the build container (/src), where build/ and expected/ are the named volumes: the
+probe compile, the full build and the retail hash gate all read the container's files. It refuses
+to run on the host, and never calls scripts/container_run.sh.
 
 Folder format: see progress/nm_solved/README.md.
 
@@ -25,7 +29,7 @@ A handoff that changes a header is verified with one full build (compile.py):
 build/SLUS_215.03.elf and build/rel/r207.rel must stay byte-identical to retail.
 Handoffs without header changes share one full build at the end of the run.
 
-Transactional: every file is copied into build/sa/handoff/journal/ before its
+Transactional: every file is copied into progress/nm_work/handoff/journal/ before its
 first write. A handoff that fails is rolled back to its own snapshot; an error,
 Ctrl-C or SIGTERM rolls the whole run back; a run that was killed outright is
 rolled back at the start of the next one. Folders move to done/ or rejected/
@@ -38,8 +42,11 @@ progress/nm_solved/handoff_log.tsv (date, fn, verdict, reason) for checkpoints.
 from __future__ import annotations
 
 import argparse
+import ast
+import contextlib
 import datetime
 import fcntl
+import io
 import json
 import re
 import hashlib
@@ -50,12 +57,18 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import match_check  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+CONTAINER_ROOT = Path("/src")
 INBOX = ROOT / "progress" / "nm_solved"
 LOG = INBOX / "handoff_log.tsv"
 CFG = ROOT / "compile_config.json"
-WORK = ROOT / "build" / "sa" / "handoff"
+# On the bind mount, not under build/: cold builds clear build/, and a journal must outlive a
+# killed run so the next run can undo it.
+WORK = ROOT / "progress" / "nm_work" / "handoff"
 
 ASM_RE = re.compile(r"__asm__|\basm\s*(volatile\s*)?\(|\.word\b")
 ALLOWED_ASM_RE = re.compile(r'__asm__\s*(__volatile__|volatile)?\s*\(\s*"(nop)?"\s*(:::\s*"memory"\s*)?\)\s*;')
@@ -89,12 +102,17 @@ def extra_definitions(text: str, fn: str) -> list[str]:
 
 
 def supported_flag_sets() -> tuple[set[str], set[str]]:
-    text = (ROOT / "compile.py").read_text()
-    out = []
-    for name in ("SUPPORTED_C_FLAG_ADDS", "SUPPORTED_C_FLAG_DROPS"):
-        m = re.search(rf"^{name} = frozenset\(\{{(.*?)\}}\)", text, re.M | re.S)
-        out.append(set(re.findall(r'"([^"]+)"', m.group(1))) if m else set())
-    return out[0], out[1]
+    """compile.py's per-file flag vocabularies, read from its module-level frozenset({...}) literals
+    whatever their line breaks."""
+    sets = {}
+    for node in ast.parse((ROOT / "compile.py").read_text()).body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in ("SUPPORTED_C_FLAG_ADDS", "SUPPORTED_C_FLAG_DROPS")
+                and isinstance(node.value, ast.Call) and len(node.value.args) == 1):
+            sets[node.targets[0].id] = set(ast.literal_eval(node.value.args[0]))
+    if len(sets) != 2:
+        raise SystemExit("nm_handoff: cannot read SUPPORTED_C_FLAG_ADDS/DROPS from compile.py")
+    return sets["SUPPORTED_C_FLAG_ADDS"], sets["SUPPORTED_C_FLAG_DROPS"]
 
 
 def find_nm_source(fn: str) -> Path | None:
@@ -145,8 +163,31 @@ def header_opts(text: str) -> dict:
             "extern_jtbl": []}
 
 
+def _in_container(script: str) -> subprocess.CompletedProcess:
+    """match_check's compile step, run directly: this process is already inside the container."""
+    return subprocess.run(["bash", "-lc", script], cwd=ROOT, capture_output=True, text=True)
+
+
+match_check.container = _in_container
+
+
+def run_match_check(args: list[str]) -> str:
+    """match_check.main() on args, in this process; its printed output."""
+    buf = io.StringIO()
+    argv = sys.argv
+    sys.argv = ["match_check.py"] + args
+    try:
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            match_check.main()
+    except SystemExit:
+        pass
+    finally:
+        sys.argv = argv
+    return buf.getvalue()
+
+
 def check(path: Path, fn: str, o: dict) -> tuple[bool, str]:
-    cmd = ["python3", "scripts/match_check.py", str(path), fn, "--compiler", o["compiler"]]
+    cmd = [str(path), fn, "--compiler", o["compiler"]]
     if path.suffix == ".cc":
         cmd += ["--lang", "c++"]
     if "-f=-freorder-blocks" in o.get("c_flags_drop", []):
@@ -159,8 +200,7 @@ def check(path: Path, fn: str, o: dict) -> tuple[bool, str]:
     if o.get("call_loop_pad"):
         cmd.append("--wrap-arg=--call-loop-pad")
     cmd += [f"--extern-jtbl={s}" for s in o.get("extern_jtbl", [])]
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    out = r.stdout + r.stderr
+    out = run_match_check(cmd)
     m = re.search(rf"^MATCH {fn} .*$", out, re.M)
     if m:
         return True, m.group(0)
@@ -334,7 +374,7 @@ def sha(p: Path) -> str:
 
 def full_build() -> str | None:
     """One full compile.py build; None when the ELF and r207.rel match retail."""
-    r = subprocess.run(["./scripts/container_run.sh", "python3", "compile.py"], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "compile.py"], cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         return "full build failed: " + (r.stdout + r.stderr).strip()[-300:]
     for built, retail in (("build/SLUS_215.03.elf", "disc_extract/SLUS_215.03"),
@@ -482,7 +522,7 @@ def process(folder: Path, apply: bool, j: Journal) -> tuple[str, str]:
     for f in (CFG, ROOT / "progress" / "sa_registered.json", ROOT / ".gitignore", ROOT / "config" / "symbol_addrs.txt",
               ROOT / "config" / "jtbl_extern_words.txt"):
         j.save(f)
-    cmd = ["python3", "scripts/sa_register.py", "add", "--compiler", o["compiler"]]
+    cmd = [sys.executable, "scripts/sa_register.py", "add", "--compiler", o["compiler"]]
     if unit is None:
         cmd += [f"--c-flags-drop={f}" for f in o["c_flags_drop"]]
         cmd += [f"--c-flags-add={f}" for f in o["c_flags_add"]]
@@ -497,7 +537,8 @@ def process(folder: Path, apply: bool, j: Journal) -> tuple[str, str]:
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         return "rejected", f"register failed: {(r.stdout + r.stderr).strip()[-200:]}"
-    r = subprocess.run(["python3", "scripts/checks/carve_allowlist.py", "--fix"], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "scripts/checks/carve_allowlist.py", "--fix"], cwd=ROOT,
+                       capture_output=True, text=True)
     if r.returncode != 0:
         return "rejected", f"allowlist failed: {(r.stdout + r.stderr).strip()[-200:]}"
     if changes and (err := full_build()):
@@ -517,6 +558,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
+    if ROOT != CONTAINER_ROOT or not Path("/.dockerenv").exists():
+        print("nm_handoff: run it inside the container: "
+              "scripts/container_local.sh .venv/bin/python scripts/sa/nm_handoff.py [--apply]")
+        return 2
     # Another run's journals look like an interrupted run to the recovery below, which would undo its work.
     WORK.mkdir(parents=True, exist_ok=True)
     lock = open(WORK / ".lock", "w")

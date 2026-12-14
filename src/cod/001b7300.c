@@ -2,6 +2,7 @@
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cOmBase.h"
 #include "godhand/heapArena.h"
+#include "godhand/cModelFn.h"
 
 extern int D_00747A84;
 extern char D_005E8658[];
@@ -49,7 +50,7 @@ void cHeap_free(cHeap *self, void *p) {
 /* Set or clear display flag bit 13 on every mesh node of one layer. */
 __attribute__((section(".text.SetField380Bit2000ForTag_1B7300")))
 void SetField380Bit2000ForTag_1B7300(void *model, int layer, int clear) {
-    cModelNode *node = (cModelNode *)cModel_getMeshPtr(model, 0);
+    cModelNode *node = cModel_getMeshPtr(model, 0);
     if (node != 0) {
         do {
             if (node->layer == layer) {

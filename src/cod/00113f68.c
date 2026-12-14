@@ -30,7 +30,6 @@ extern char D_00747470[];
 extern int D_005FEA60;
 extern void cScenario_startSoftEvent(int a0, int a1);
 extern void cScenario__endSoftEvent(int a0);
-extern void cTaskWork_exit(int a0);
 extern void classFADE_start(void *p, int b, int c, int d, int e, unsigned int f, int g);
 extern void classFADE_kill(void *p);
 extern void Slot2_dispatchStep(void *p);
@@ -250,5 +249,6 @@ void func_001E9F68(char *p)
     classFADE_kill(D_00747470);
     cSceAtManager_SetEnable_2C2950(&D_005FEA60, *(unsigned short *)(p + 0x1B0));
     cScenario__endSoftEvent(D_003C2F84);
-    cTaskWork_exit(*(int *)(D_003C2F84 + 0x20));
+    /* D_003C2F84 is declared int here; the running task is the word at 0x20. */
+    cTaskWork_exit(*(cTaskWork **)(D_003C2F84 + 0x20));
 }

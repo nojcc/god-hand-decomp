@@ -1,73 +1,56 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/criSj.h"
 #include "godhand/criStm.h"
-
-typedef struct {
-    void *buf;
-    int   size;
-} MwsfTagUsr;
-
-typedef struct {
-    int   flag;
-    void *data;
-    int   len;
-} MwsfTagAinf;
-
-typedef struct {
-    char        pad00[0x17C];
-    SjObj      *sj;         /* 0x17C */
-    void       *buf;        /* 0x180 */
-    int         pad184;     /* 0x184 */
-    MwsfTagUsr  usr;        /* 0x188 */
-    int         pad190;     /* 0x190 */
-    MwsfTagAinf ainf;       /* 0x194 */
-} MwsfTagWork;
+#include "godhand/mwsfHn.h"
 
 extern Sint8 D_00458C98[];
 extern Sint8 D_00458CA0[];
-extern int MWSFTAG_ClearUsrSj(MwsfTagWork *mwsf);
 
+/* No data on tagSj, or no AINF tag in it: ainf is set and empty. A user
+ * buffer: the tag is copied there and tagSj's data is moved back to its free
+ * side and the joint reset. No user buffer: ainf points into tagSj and the
+ * user SJ is cleared. */
 __attribute__((section(".text.mwsftag_GetAinfFromSj")))
-void mwsftag_GetAinfFromSj(MwsfTagWork *mwsf)
+void mwsftag_GetAinfFromSj(MwsfHn *mwsf)
 {
     SjChunk ck;
     SjChunk tag;
     SjChunk tmp;
-    MwsfTagAinf *ainf;
-    MwsfTagUsr *usr;
+    SjTagRec *ainf;
+    SjChunk *usr;
     SjObj *sj;
     int n;
 
     ainf = &mwsf->ainf;
-    sj = mwsf->sj;
+    sj = mwsf->tagSj;
     n = sj->vt->getNumData(sj, 1);
     if (n == 0) {
-        ainf->data = 0;
-        ainf->len = 0;
-        ainf->flag = 1;
+        ainf->ck.data = 0;
+        ainf->ck.len = 0;
+        ainf->set = SJ_TAG_SET;
         return;
     }
-    ck.data = mwsf->buf;
+    ck.data = mwsf->tagBuf;
     ck.len = n;
     if (SJ_SearchTag(&ck, D_00458C98, D_00458CA0, &tag) == 0) {
-        ainf->data = 0;
-        ainf->len = 0;
-        ainf->flag = 1;
+        ainf->ck.data = 0;
+        ainf->ck.len = 0;
+        ainf->set = SJ_TAG_SET;
         return;
     }
     usr = &mwsf->usr;
-    if (usr->buf != 0) {
-        func_003A5148(usr->buf, tag.data, tag.len);
-        ainf->data = usr->buf;
-        ainf->len = tag.len;
-        ainf->flag = 1;
+    if (usr->data != 0) {
+        func_003A5148(usr->data, tag.data, tag.len);
+        ainf->ck.data = usr->data;
+        ainf->ck.len = tag.len;
+        ainf->set = SJ_TAG_SET;
         sj->vt->getChunk(sj, 1, 0x7FFFFFFF, &tmp);
         sj->vt->putChunk(sj, 0, &tmp);
         sj->vt->reset(sj);
     } else {
-        ainf->data = tag.data;
-        ainf->len = tag.len;
-        ainf->flag = 1;
+        ainf->ck.data = tag.data;
+        ainf->ck.len = tag.len;
+        ainf->set = SJ_TAG_SET;
         MWSFTAG_ClearUsrSj(mwsf);
     }
 }

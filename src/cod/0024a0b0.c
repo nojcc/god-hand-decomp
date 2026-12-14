@@ -8,7 +8,6 @@
 #include "godhand/mtx.h"
 #include "godhand/vu0.h"
 
-extern void CopyVec3ToField30_147C40(float *a0, float *a1);
 extern void sceVu0ApplyMatrix(void *dst, void *m, void *src);
 extern float Tramp_001F7DF8_00101E28(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);

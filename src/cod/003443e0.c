@@ -41,8 +41,8 @@ void func_003443E0(MwsfdHn *self)
     if (self->sub1E0 != 0) {
         self->sub1E0->vt->destroy(self->sub1E0);
     }
-    if (self->unk2D0 != 0) {
-        func_00342B98(self->unk2D0);
+    if (self->kg != 0) {
+        func_00342B98(self->kg);
     }
     if (self->sfd != 0) {
         MWSFCRE_DestroySfd(self->sfd);

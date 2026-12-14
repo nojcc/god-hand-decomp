@@ -6,7 +6,6 @@
 
 extern void NoOp_208260(void *self);
 extern void func_002714B0(void *self);
-extern void cOmBase_dieCommon(void *self);
 
 typedef struct cEm00GiveSlot {
     cDamageGive *give;

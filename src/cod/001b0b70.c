@@ -6,6 +6,8 @@
 #include "godhand/globals.h"
 #include "godhand/ColiseumEmSelect.h"
 #include "godhand/heapArena.h"
+#include "godhand/cDvd.h"
+#include "godhand/cTaskWork.h"
 
 /* ──────────────────────────── small picks ─────────────────────────────── */
 
@@ -64,7 +66,6 @@ void *GetPilotClassDesc2_2BA948(void) {
  *                29 insns, 116 B. */
 extern void cIDBase_restartAnim(void *);
 extern void classFADE_start(void *p, int b, int c, int d, unsigned int e, int f, int g);
-extern void cTaskWork_sleep(void *p, int a);
 extern int D_00747470;
 extern void *D_003C2F84;
 
@@ -124,8 +125,6 @@ int BuildObjEntry_387160(short arg1, const void *src) {
 /* ColiseumEmSelect__Initialize: 183 insns, 732 B — sq-prologue, saves $s0..$s4,$ra. */
 typedef struct { char b[0x28]; } EmEntry;
 
-extern int cDvd_ReadAlloc();
-extern void cDvd_CheckWait();
 extern void InitUiIdWorksAndShowAll();
 extern void func_001F4B78();
 extern void func_001F4068();
@@ -134,7 +133,6 @@ extern void MarkObj_setPulse();
 
 extern short D_00568240[];
 extern EmEntry D_003BE8B0[];
-extern char D_00583F20[];
 extern int D_00747A2C;
 
 __attribute__((section(".text.ColiseumEmSelect__Initialize")))
@@ -155,8 +153,8 @@ void ColiseumEmSelect__Initialize(char *a0)
     *(short *)(a0 + 0x37D2) = a - b;
     *(EmEntry *)(a0 + 0x37A8) = D_003BE8B0[a];
     cIDManager_getLocalFileName(D_003C2388, buf, D_0042BF40, -1);
-    r = cDvd_ReadAlloc(D_00583F20, buf, a0 + 0x37D8, &D_00754220, 0, 0, 0, 0);
-    cDvd_CheckWait(D_00583F20, r);
+    r = cDvd_ReadAlloc(&D_00583F20, buf, (void **)(a0 + 0x37D8), &D_00754220, 0, 0, 0, 0);
+    cDvd_CheckWait(&D_00583F20, r);
     cIDManager_setIDData(*D_003C2384, 0x15, *(void **)(a0 + 0x37D8));
     InitUiIdWorksAndShowAll(a0 + 0x60);
     func_001F4B78(a0 + 0x60, cCoreSave_getGold(&D_00569B70));
@@ -169,7 +167,8 @@ void ColiseumEmSelect__Initialize(char *a0)
     func_001F4068(a0, 5, &D_003BE8B0[*(short *)(a0 + 0x37D4) + 5], 1);
     func_001F4068(a0, 6, &D_003BE8B0[*(short *)(a0 + 0x37D4) + 6], 1);
     func_001F4248(a0, 1);
-    CustomIDWork_placeByIndex(a0 + 0x60, *(unsigned short *)(a0 + 0x37D2), 1);
+    /* a0 is the screen, still untyped here; its display is the object at idBase. */
+    CustomIDWork_placeByIndex((ColiseumEmDisp *)(a0 + 0x60), *(unsigned short *)(a0 + 0x37D2), 1);
     if (D_00747A2C & 0x200) {
         D_00569B70.data->flags |= 0x800000;
     }
@@ -186,46 +185,44 @@ void ColiseumEmSelect__Initialize(char *a0)
 }
 
 /* func_001F4928: 147 insns, 588 B — sq-prologue, saves $s0..$s5,$ra. */
-extern void SetCustomIDDispOneOrAll_1F4778(int a0, int a1, int a2);
-
 __attribute__((section(".text.func_001F4928")))
-void func_001F4928(int a0, int a1)
+void func_001F4928(ColiseumEmDisp *self, int on)
 {
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x50, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x51, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x52, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x53, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x54, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x55, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x56, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x57, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x58, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x59, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x5A, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x5B, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x5C, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x5D, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x5E, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x5F, 0);
-    SetCustomIDDispOneOrAll_1F4778(a0, 0x60, 0);
-    if (a1 != 0) {
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x50, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x51, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x52, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x53, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x54, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x55, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x56, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x57, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x58, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x59, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x5A, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x5B, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x5C, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x5D, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x5E, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x5F, 1);
-        SetCustomIDDispOneOrAll_1F4778(a0, 0x60, 1);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x50, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x51, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x52, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x53, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x54, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x55, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x56, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x57, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x58, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x59, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x5A, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x5B, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x5C, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x5D, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x5E, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x5F, 0);
+    SetCustomIDDispOneOrAll_1F4778(self, 0x60, 0);
+    if (on != 0) {
+        SetCustomIDDispOneOrAll_1F4778(self, 0x50, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x51, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x52, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x53, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x54, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x55, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x56, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x57, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x58, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x59, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x5A, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x5B, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x5C, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x5D, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x5E, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x5F, 1);
+        SetCustomIDDispOneOrAll_1F4778(self, 0x60, 1);
     }
 }
 

@@ -3130,6 +3130,7 @@
 !include/godhand/cOl40.h
 !include/godhand/cOmBreak.h
 !include/godhand/ColiseumBattle.h
+!include/godhand/ColiseumEmDisp.h
 !include/godhand/ColiseumEmSelect.h
 !include/godhand/cOm4f.h
 !include/godhand/cOmb0.h
@@ -4839,3 +4840,4 @@
 !src/cod/00306d18.c
 !src/cod/003431d8.c
 !src/cod/00347498.c
+!src/cod/001329c0.c

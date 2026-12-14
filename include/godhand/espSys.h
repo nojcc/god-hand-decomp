@@ -16,12 +16,37 @@
 typedef struct espMemNode {
     struct espMemNode *prev;    /* 0x00 */
     struct espMemNode *next;    /* 0x04 */
-    char unk08[4];
+    unsigned char used;         /* 0x08 set when func_00306F88 hands the node out */
+    unsigned char unk09;        /* 0x09 */
+    short unk0A;                /* 0x0A */
     char *base;                 /* 0x0C */
     unsigned short size;        /* 0x10 in 16-byte units */
+    short unk12;                /* 0x12 */
+    int unk14;                  /* 0x14 */
 } espMemNode;
 
+typedef char espMemNode_size_check[sizeof(espMemNode) == 0x18 ? 1 : -1];
+
 #define ESP_MEM_HEAD_OFS 0x4200
+#define ESP_MEM_NODE_NUM 32
+#define ESP_MEM_BLOCK_NUM 1000
+
+/* The effect memory pool (D_00743250): its nodes, a slot table, the 16-byte
+ * blocks the nodes hand out, and the free-list head. */
+typedef struct espMemPool {
+    espMemNode nodes[ESP_MEM_NODE_NUM];         /* 0x0000 */
+    espMemNode *slots[ESP_MEM_NODE_NUM];        /* 0x0300 */
+    cVec blocks[ESP_MEM_BLOCK_NUM];             /* 0x0380 */
+    espMemNode head;                            /* 0x4200 */
+} espMemPool;
+
+typedef char espMemPool_head_check[(int)&((espMemPool *)0)->head == ESP_MEM_HEAD_OFS ? 1 : -1];
+
+/* Reset the pool: every block (0, 0, 0, 1), every node and slot cleared, and
+ * one node holding all the blocks linked after the head. */
+void func_00306D18(espMemPool *self);
+/* The first node whose used byte is 0, now marked used; 0 when all are. */
+espMemNode *func_00306F88(espMemPool *self);
 
 extern int func_00305858(int *entry, int force);
 extern int *func_003058D8(void *sys, int kind);

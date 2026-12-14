@@ -57,7 +57,7 @@ typedef struct cSubScrMenu {
     cIDBaseObj level;                               /* 0x230 */
     char unk278[0x280 - 0x278];
     cIDBaseEnt *levelEnt[SUBSCR_MENU_LEVEL_NUM];    /* 0x280 */
-    int *data;                                      /* 0x298 the file FileHolder_reload keeps (the stage picture), 0 when none */
+    void *data;                                     /* 0x298 the file FileHolder_reload keeps (the stage picture), 0 when none */
     int jobId;                                      /* 0x29C disc job that read it */
     signed char stageSel;                           /* 0x2A0 stage picked, 0 = none, up to stageNum */
     signed char stageShown;                         /* 0x2A1 stage whose picture is up */
@@ -72,6 +72,9 @@ typedef char cSubScrMenu_stageNum_check[(int)&((cSubScrMenu *)0)->stageNum == 0x
 /* The photo table: 24 photos, four per stage for stages 1 to 6, at 0, 15,
  * 30 and 45 minutes. */
 extern cSubScrMenuPhoto D_0041F718[SUBSCR_MENU_PHOTO_NUM];
+
+/* "idsubscrmenu": the name of the menu's id resource. */
+extern char D_0041F6A0[];
 
 /* Free the kept file, read `name` into it again and wait for the read. */
 void FileHolder_reload(cSubScrMenu *self, const char *name);

@@ -48,6 +48,8 @@ extern int func_001FEEA0(cDataManager *self);            /* index of a free slot
 extern int cDataManager_isLoaded(cDataManager *self, int kind);
 extern int cDataManager_isUnload(cDataManager *self, int kind); /* 1 unless a slot of kind is in a state other than SLOT_STATE_IDLE */
 extern void cDataManager_resetKind(cDataManager *self, int kind, int arg);
+/* Drop every slot, last to first. */
+void cDataManager_clear(cDataManager *self);
 extern void *cDataManager_useDataAddress(cDataManager *self, int kind); /* load address of kind, one more use counted */
 extern void *cDataManager_loadWait(cDataManager *self, int kind, void *buf, int keep); /* load address of kind, loaded first if needed */
 

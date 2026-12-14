@@ -2,16 +2,16 @@
 
 #include "godhand/ScenarioCursor.h"
 #include "godhand/cCockAlert.h"
+#include "godhand/cIDBase.h"
+#include "godhand/cObj.h"
 
 extern void func_002BF708(ScenarioCursor *self);
 extern void SysFlags_saveAndFreeze(ScenarioCursor *self);
 extern void func_002C09E8(void *p);
 extern void *D_003C264C;
 extern char D_0044F1C8[];
-extern void ReleaseObj(void *obj);
 extern void func_002FBE28(void *self, int flags);
 extern void func_002D5790(void *work);
-extern void cIDBase_restartAnim(void *self);
 
 /* Re-initialise a second scenario cursor: run the two reset steps, tell the manager,
  * then set its four state bytes (step = 2, keep = old keep value, rest 0). */
@@ -37,10 +37,6 @@ typedef struct OwnerObj {
     void *owned;                        /* 0x2B0 */
 } OwnerObj;
 
-
-
-
-
 /* Destructor of the object with vtable D_0044F1C8: reset the vtable, release
  * the owned object at +0x2B0 if any, then run the base destructor. */
 __attribute__((section(".text.OwnerObj_destroyOwned2")))
@@ -59,8 +55,6 @@ typedef struct TaskPool {
     unsigned short count;               /* 0x0C */
 } TaskPool;
 
-
-
 /* Run func_002D5790 on every work record of a pool: works array at +0, count at +0xC. */
 __attribute__((section(".text.TaskPool_runAll")))
 void TaskPool_runAll(TaskPool *self) {
@@ -77,14 +71,11 @@ typedef struct IdScreen3 {
     cIDBaseEnt *ent[ENTRY_COUNT];       /* 0x90 */
 } IdScreen3;
 
-
-
-
 /* Restart the animation and refill the 3 entry pointers at 0x90 from cIDBase_getIDWork. */
 __attribute__((section(".text.IdScreen3_refillEntries")))
 void IdScreen3_refillEntries(IdScreen3 *self) {
     unsigned short i = 0;
-    cIDBase_restartAnim(self);
+    cIDBase_restartAnim(&self->base);
     self->base.playing = 1;
     do {
         self->ent[i] = cIDBase_getIDWork(&self->base, i);
@@ -98,7 +89,7 @@ __attribute__((section(".text.cCockAlert_refillEntries")))
 void cCockAlert_refillEntries(cCockAlert *self) {
     unsigned short i = 0;
     self->unk90 = 0;
-    cIDBase_restartAnim(self);
+    cIDBase_restartAnim(&self->base);
     self->base.playing = 1;
     do {
         self->ent[i] = cIDBase_getIDWork(&self->base, i);

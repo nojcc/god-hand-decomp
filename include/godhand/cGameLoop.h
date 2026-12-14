@@ -52,9 +52,6 @@ extern cGameLoop D_005CAC90;
  * scene subsystems, spawn the room's items, enemies, objects, area cameras and
  * path lines, then end the loading task and clear the transition flags. */
 void func_002A5EC0(cGameLoop *self);
-/* The scene exit state: tear the scene down over six steps (0 to 5), move to the next room and pick
- * the next state. */
-void func_002A67D0(cGameLoop *self);
 
 /* Point i of the set, or 0 when i is out of range. */
 static __inline__ PathLinePt *PathLineSet_point(PathLineSet *set, int i)

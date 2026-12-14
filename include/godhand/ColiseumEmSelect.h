@@ -9,6 +9,11 @@
 #ifndef GODHAND_COLISEUMEMSELECT_H
 #define GODHAND_COLISEUMEMSELECT_H
 
+#define COLISEUMEM_ELEM_NUM 0x6F    /* CustomIDWork elements of the display */
+
+/* The display at idBase (0x60); its layout is in ColiseumEmDisp.h. */
+typedef struct ColiseumEmDisp ColiseumEmDisp;
+
 typedef struct ColiseumEmSelect {
     char unk000[0x04];
     int vtIndex;                /* 0x04 index into the D_003BF0A8 dispatch table */
@@ -23,6 +28,10 @@ typedef struct ColiseumEmSelect {
 void func_001F46E0(void *a0);
 void func_001F4700(void *a0);
 void func_001F4758(void *a0);
+/* Show (on != 0) or hide element id, or every element when id is COLISEUMEM_ELEM_NUM. */
+void SetCustomIDDispOneOrAll_1F4778(ColiseumEmDisp *self, int id, int on);
+/* Hide the gauge block 0x50..0x60, then show it again when on != 0. */
+void func_001F4928(ColiseumEmDisp *self, int on);
 /* Hide everything, show elements 0..9, elements 0x61..0x67 and the gauge block 0x50..0x60. */
 void DispMenu_open(void *self);
 /* Hide both marks of slot no and, if lit, show the left (right 0) or the right one. */
@@ -34,7 +43,7 @@ void CustomIDOwner_setTimeRow(void *self, unsigned short idx, int val, int show)
 /* Show or hide element 0x49 + value (value 0..6). */
 void func_001F5278(void *self, unsigned short value, int on);
 /* Place elements 8 and 9 at the Y of position idx (0..6) and show or hide them. */
-void CustomIDWork_placeByIndex(char *self, unsigned short idx, int on);
+void CustomIDWork_placeByIndex(ColiseumEmDisp *self, unsigned short idx, int on);
 /* Show or hide elements 0x61..0x67. */
 void CustomIDOwner_setAllShown(void *self, int on);
 /* Scale bar element 102 to b / a (at most 1) of element 100's f6C and start the arrows 97 and 98 bobbing. */

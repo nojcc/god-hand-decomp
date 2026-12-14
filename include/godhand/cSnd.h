@@ -262,5 +262,14 @@ static __inline__ cVec *copyVecArg(cVec *dst, const void *src)
  * times longer for sounds behind the listener, clamped to 0..32000. Either
  * output may be 0. self, the sound's owner, is not read. */
 void cSnd_CalcListenerPanDist(void *self, cVec *pos, short *dist, short *pan);
+/* Quiet the sound manager: fade every key and BGM node, stop the voices whose
+ * handle is not live. */
+void cSnd_quietAll(cSnd *self);
+/* Shut the sound manager down: free slot 2, the emitter sounds and two heaps,
+ * then release or fade the BGM nodes. */
+void cSnd_shutdown(cSnd *self);
+/* Load sound banks 0 and 3 and the first BGM from disc, a frame at a time
+ * until each is ready; returns early when the BGM bank has nothing to load. */
+void cSnd_LoadStartupBanks(cSnd *self);
 
 #endif /* GODHAND_CSND_H */

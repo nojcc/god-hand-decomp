@@ -24,8 +24,9 @@ typedef struct cGame {
                                          * 3 starts a room, 4 runs gameLoop, 5 leaves the
                                          * scene; states 0 to 3 each store the next,
                                          * state 5 goes back to 3 or 2 */
-    char unk001[0x4 - 0x1];             /* 0x001 cleared with state by func_002A5B00;
-                                         * byte 3 also by func_002A67D0 */
+    unsigned char step;                 /* 0x001 the step within the state */
+    unsigned char unk002;               /* 0x002 cleared with step on a state change */
+    unsigned char unk003;               /* 0x003 cleared with step on a state change */
     int unk004;                         /* 0x004 one more each time the player continues at
                                          * the game-over panel (lw at 0x13D968); cleared
                                          * when a room starts (sw $zero at 0x2A5F70) */
@@ -56,7 +57,8 @@ void func_002A5BB8(cGame *self);
 void GameLoop_stageClearToState3(cGame *self);
 /* State 3: start a room (assembly). */
 void func_002A5EC0(cGame *self);
-/* State 5: leave the scene (assembly). */
+/* State 5: tear the scene down over steps 0 to 5, move to the next room and
+ * pick the next state (3, or 2 for a new game or an area change). */
 void func_002A67D0(cGame *self);
 
 /* Set up the path block (PathFinding on self->path); returns self. */

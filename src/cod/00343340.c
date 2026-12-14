@@ -1,15 +1,6 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/mwsfHn.h"
-
-typedef struct MwsfdCrePrm {
-    int ftype;          /* 0x00 */
-    int unk04;          /* 0x04 */
-    int f08;            /* 0x08 */
-    int f0C;            /* 0x0C */
-    int f10;            /* 0x10 */
-    int pad14[4];       /* 0x14..0x23 */
-    int f24;            /* 0x24 */
-} MwsfdCrePrm;
+#include "godhand/mwsfd.h"
 
 typedef struct SfdCrePrm {
     int f00;            /* 0x00 */
@@ -53,19 +44,6 @@ typedef struct SfdAdxtPara {
     void *f18;          /* 0x18 */
 } SfdAdxtPara;
 
-typedef struct MwsfdHnCre {
-    char pad000[0x1A4];
-    void *f1A4;         /* 0x1A4 */
-    int f1A8;           /* 0x1A8 */
-    char pad1AC[0x1C4 - 0x1AC];
-    void *f1C4;         /* 0x1C4 */
-    int f1C8;           /* 0x1C8 */
-    int f1CC;           /* 0x1CC */
-    char pad1D0[0x2D0 - 0x1D0];
-    void *f2D0;         /* 0x2D0 */
-    int f2D4;           /* 0x2D4 */
-} MwsfdHnCre;
-
 extern SfdCrePrm D_003EC6B0;
 extern SfdCrePrm D_003EC6F8;
 extern SfdCrePrm D_003EC740;
@@ -93,31 +71,29 @@ extern void mwsfcre_CalcWorkStmBuf(MwsfdCrePrm *prm, int *a1, int *a2, int *a3, 
 extern void mwsfcre_CalcWorkFrmBuf(MwsfdCrePrm *prm, int *a1, int *a2);
 extern void func_00342E50(MwsfdCrePrm *prm, int *a1, int *a2, int *a3);
 extern int func_00342E80(void);
-extern void *func_00344568(MwsfdHnCre *hn, int size);
-extern int mwsfcre_MallocRfb(MwsfdHnCre *hn, MwsfdCrePrm *prm, int *rfb);
-extern int mwsfcre_MallocTab(MwsfdHnCre *hn, MwsfdCrePrm *prm, int *tab);
+extern int mwsfcre_MallocRfb(MwsfdHn *hn, MwsfdCrePrm *prm, int *rfb);
 extern int mwsfcre_IsPlayAudio(int ftype);
-extern void mwsfcre_AllFree(MwsfdHnCre *hn);
+extern void mwsfcre_AllFree(MwsfdHn *hn);
 extern void mwsfcre_CalcFrmRes(MwsfdCrePrm *prm, int *w, int *h, int *dw, int *dh);
 extern int mwsfcre_ConvBufFmtFromMwsfd(int fmt);
-extern void SFD_SetMpvParaTbl(SfdMpvPara *mpv, int *rfb, int *tab);
+extern void SFD_SetMpvParaTbl(SfdMpvPara *mpv, int *rfb, void **tab);
 extern void SFD_SetAdxtPara(SfdAdxtPara *adxt);
 extern void Obj0000_Set_D_003EE2F4_356348(int v);
 extern void *func_00358228(SfdCrePrm *prm, int a1);
-extern int func_0034DE20(void *sfd, void (*cb)(int, int), MwsfdHnCre *hn);
+extern int func_0034DE20(void *sfd, void (*cb)(int, int), MwsfdHn *hn);
 extern void func_00345848(int obj, int err);
 extern void *MWSKG_Create(void *buf, int size);
-extern void mwsfcre_SetupInnerPicUsrBuf(MwsfdHnCre *hn, void *buf, int size, int align);
+extern void mwsfcre_SetupInnerPicUsrBuf(MwsfdHn *hn, void *buf, int size, int align);
 
 /* Allocates stream, frame, audio, and auxiliary buffers and creates the SFD playback handle.
  * Frees all allocations and returns 0 on buffer failure; reports error and returns 0 if
  * SFD creation, callback registration, or MWSKG_Create fails. */
 __attribute__((section(".text.func_00343340")))
-void *func_00343340(MwsfdHnCre *hn, MwsfdCrePrm *prm)
+void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
 {
     SfdCrePrm sfdPrm;
     int rfb[4];
-    int tab[16];
+    void *tab[16];
     int szA0;
     int szA4;
     int szA8;
@@ -144,10 +120,10 @@ void *func_00343340(MwsfdHnCre *hn, MwsfdCrePrm *prm)
     int bufFmt;
     void *sfd;
 
-    f10 = prm->f10;
+    f10 = prm->nfrm;
     ftype = prm->ftype;
-    f08 = prm->f08;
-    f0C = prm->f0C;
+    f08 = prm->w;
+    f0C = prm->h;
 
     mwsfcre_CalcWorkStmBuf(prm, &D_00758A0C, &D_00758A10, &D_00758A14, &D_00758A18, &D_00758A28, &D_00758A24);
     mwsfcre_CalcWorkFrmBuf(prm, &D_00758A1C, &D_00758A20);
@@ -206,21 +182,21 @@ void *func_00343340(MwsfdHnCre *hn, MwsfdCrePrm *prm)
     switch (ftype) {
     case 1:
         sfdPrm = D_003EC6B0;
-        hn->f1C4 = D_00758A08;
-        hn->f1C8 = D_00758A0C - D_003EC7CC;
-        hn->f1CC = D_003EC7CC;
+        hn->stmBuf = D_00758A08;
+        hn->stmBufSize = D_00758A0C - D_003EC7CC;
+        hn->stmHdr = D_003EC7CC;
         break;
     case 2:
         sfdPrm = D_003EC6F8;
-        hn->f1C4 = D_00758A08;
-        hn->f1C8 = D_00758A0C - 0x800;
-        hn->f1CC = 0x800;
+        hn->stmBuf = D_00758A08;
+        hn->stmBufSize = D_00758A0C - 0x800;
+        hn->stmHdr = 0x800;
         break;
     case 3:
         sfdPrm = D_003EC740;
-        hn->f1C4 = D_00758A08;
-        hn->f1C8 = D_00758A0C - D_003EC7CC;
-        hn->f1CC = D_003EC7CC;
+        hn->stmBuf = D_00758A08;
+        hn->stmBufSize = D_00758A0C - D_003EC7CC;
+        hn->stmHdr = D_003EC7CC;
         break;
     }
 
@@ -229,7 +205,7 @@ void *func_00343340(MwsfdHnCre *hn, MwsfdCrePrm *prm)
         D_00758A10 -= D_00758A10 % D_003EC7CC;
     }
 
-    bufFmt = mwsfcre_ConvBufFmtFromMwsfd(prm->f24);
+    bufFmt = mwsfcre_ConvBufFmtFromMwsfd(prm->fmt);
     sfdPrm.f04 = buf1;
     sfdPrm.f08 = D_00758A10;
     sfdPrm.f0C = D_00758A14;
@@ -260,16 +236,16 @@ void *func_00343340(MwsfdHnCre *hn, MwsfdCrePrm *prm)
         return 0;
     }
 
-    hn->f2D0 = MWSKG_Create(bufA4, szA4);
-    if (hn->f2D0 == 0) {
+    hn->kg = MWSKG_Create(bufA4, szA4);
+    if (hn->kg == 0) {
         MWSFSVM_Error(D_004572C8);
         return 0;
     }
 
-    hn->f1A4 = buf2E80;
-    hn->f1A8 = sz2E80;
+    hn->picBuf = buf2E80;
+    hn->picBufSize = sz2E80;
     mwsfcre_SetupInnerPicUsrBuf(hn, buf800, 0x800, 0x40);
-    hn->f2D4 = 0;
+    hn->latch = 0;
 
     return sfd;
 }

@@ -132,6 +132,11 @@ typedef char GameFlagWords_size_check[sizeof(GameFlagWords) == 0xC ? 1 : -1];
 
 #define GAME_FLAG_WORDS (*(GameFlagWords *)&D_00747A78)
 
+/* GameWork.flags5E0: while set, the 17 enemy clip tests from 0x2684A0 to
+ * 0x28E9D0 (the first is slot 0x34 of D_004479C8) return 1 before testing
+ * anything else. */
+#define FLAGS5E0_ENEMY_CLIP 0x40000000
+
 #define GAMEWORK_MODE_PAL 1             /* GameWork.mode */
 
 /* 1 when the game runs in PAL mode. */
@@ -172,12 +177,7 @@ typedef struct DmaPktSet {
     DmaPkt pkt[11][2];
 } DmaPktSet;
 
-typedef struct cTaskWorkRef {
-    int unk0;
-    struct cTaskWork *task;     /* 0x4 */
-} cTaskWorkRef;
-
-extern cTaskWorkRef D_00752C00;
+#include "godhand/cTaskWork.h"
 
 /* The constructor D_00752C00 and D_005FEB00's part share: clears the head and sets the vtable D_0044D1C8. */
 extern void *func_002D50C0(void *self);
@@ -187,6 +187,5 @@ extern void SetPackedFields10And18_14FF60(int pkt, int *next);
 extern int sceGsSyncPath(int mode, int timeout);   /* GS path sync */
 extern void FlushCache(int op);
 extern void iFlushCache(int op);
-extern void cTaskWork_sleep(struct cTaskWork *task, int frames);
 
 #endif

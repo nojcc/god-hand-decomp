@@ -159,7 +159,7 @@ extern unsigned char D_003C3BB0;
 extern int D_003C3BB4;
 extern int D_003C3BB8;
 extern int D_003C3BC0;
-extern int D_003C3BC8[];
+extern char *D_003C3BC8[];     /* data file names: [2] system, [3..9] one per language */
 extern char*D_003C3BF8[];
 extern char D_003C3C18[];
 extern int*D_003C3CC4;

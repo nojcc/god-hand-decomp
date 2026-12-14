@@ -2,12 +2,11 @@
 
 #include "godhand/cFxTrail.h"
 #include "godhand/vu0.h"
-
+#include "godhand/mtx.h"
 
 extern void *StoreVecFromFieldB0_2B6160(cVec *dst, void *obj);
 extern float *CallThenReturnPlusB0_002B6420_2B61B0(void *node);
 extern void MtxCopy(void *dst, void *src);
-extern void CopyVec3ToField30_147C40(float *a0, float *a1);
 
 #define SEG(base, i)  ((FxTrailSeg *)((base) + ((i) << 6)))
 #define FXTRAIL_K60   0x3F80000080808080L   /* segment constant at 0x60 */

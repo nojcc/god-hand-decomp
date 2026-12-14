@@ -9,6 +9,7 @@
 #include "godhand/cNowLoading.h"
 #include "godhand/PanelObj.h"
 #include "godhand/scrollLayer.h"
+#include "godhand/cIDBase.h"
 
 extern void func_002E8038(WaveObj *self, float width);
 extern void WaveObj_fillWaveTable(WaveObj *self, float step);
@@ -22,7 +23,6 @@ extern char D_006036A0[];
 extern char D_00603310[];
 extern int ClearField5B4IfFlagUnset_1B76B0(void *self);
 extern void cModel_calcParts(void *self);
-extern void cIDBase_restartAnim(cNowLoading *self);
 
 /* Copies the wave settings from the parameter block, clamps the entry count
  * to 1..32 (0 or less gives 25), builds the smoothing table from the squared
@@ -236,7 +236,7 @@ void cNowLoading_setup(cNowLoading *self)
     cIDBase_initIDWork(self, 1);
     cIDBase_initIDWork(self, 2);
     cIDBase_initIDWork(self, 3);
-    cIDBase_restartAnim(self);
+    cIDBase_restartAnim(&self->base);
     self->base.playing = 1;
     ent[0] = cIDBase_getIDWork(&self->base, 0);
     ent[1] = cIDBase_getIDWork(&self->base, 1);

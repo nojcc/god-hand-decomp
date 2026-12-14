@@ -13,6 +13,8 @@
 
 #include "godhand/CustomIDWork.h"
 
+struct Poker;
+
 typedef struct { int w[5]; } CustomIDSlotTbl;
 typedef struct { int w[8]; } CustomIDSlotTbl8;
 typedef struct { int w[5][2]; } CustomIDDigitTbl;
@@ -29,7 +31,7 @@ extern void CustomIDWork_SetDisp(CustomIDWork *work, int disp);
 extern void CustomIDWork_SetLocalPosY(void *work, int y);
 extern void CustomIDWork_SetMessNo(void *work, int no);
 extern void CustomIDWork_SetNumber(void *work, int n);
-extern void SetCustomIDDispOneOrAll_1DD258(char *self, int id, int disp);
+extern void SetCustomIDDispOneOrAll_1DD258(struct Poker *self, int id, int disp);
 extern void SetCustomIDDispOneOrAll_1F29C0(void *self, int id, int disp);
 extern void CustomIDWork_SetNoDisp(void *work, int noDisp);
 extern void CustomIDWork_SetChildNoDisp(void *work, int noDisp);

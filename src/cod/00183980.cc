@@ -193,8 +193,8 @@ int func_00183980(cOl40 *self)
     cOmBase_setDispModeLayers2E(&self->base, 0);
 
     for (i = 0; i < 7; i++) {
-        self->unk654[i] = 0;
-        self->unk65B[i] = 0;
+        self->stage[i] = 0;
+        self->dead[i] = 0;
     }
 
     espSys_effDataRegist(D_007419A0, 0x298, (void *)(*(int *)((char *)self->base.pack + 0xC) + (int)self->base.pack));

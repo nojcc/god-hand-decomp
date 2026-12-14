@@ -8,10 +8,8 @@
 #include "godhand/cWorldLight.h"
 #include "godhand/cVec.h"
 #include "godhand/globals.h"
+#include "godhand/cIDBase.h"
 
-extern int cIDBase_initialize(cIDBaseObj *self, int resNo, int id);
-extern int cIDBase_setPackedMessData(cIDBaseObj *self, int resNo, int arg);
-extern void cIDBase_restartAnim(cIDBaseObj *self);
 extern void cIDBase_resetAnim(cIDBaseObj *self);
 extern void cCamManager_setSubScrCamera(char *a0, unsigned char a1);
 extern cWorldLight D_00604700;

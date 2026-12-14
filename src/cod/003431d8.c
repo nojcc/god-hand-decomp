@@ -1,21 +1,16 @@
 /* cygnus-2.96 matched TU. */
 #include "godhand/globals.h"
-
-typedef struct {
-    char pad00[0x08];
-    int  w;         /* 0x08 */
-    int  h;         /* 0x0C */
-    int  nfrm;      /* 0x10 */
-    char pad14[0x10];
-    int  fmt;       /* 0x24 */
-} MwsfCrePrm;
+#include "godhand/mwsfd.h"
 
 extern void *D_00758A38[];
 extern int mwsfcre_ConvBufFmtFromMwsfd(int fmt);
-extern void *func_00344568(void *mwsf, int size);
 
+/* Size one frame buffer from prm's 16x16 blocks (1024 bytes a block in format
+ * 2, else 384), then take prm->nfrm of them: from D_00758A38 when D_003EC7D0
+ * is set (-1 when it holds fewer than nfrm + 2 or D_003EC7D4 is too small),
+ * otherwise from func_00344568. -1 when any buffer is 0. */
 __attribute__((section(".text.mwsfcre_MallocTab")))
-int mwsfcre_MallocTab(void *mwsf, MwsfCrePrm *prm, void **tab)
+int mwsfcre_MallocTab(MwsfdHn *mwsf, MwsfdCrePrm *prm, void **tab)
 {
     int w;
     int h;

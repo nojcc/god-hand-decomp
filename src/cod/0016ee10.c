@@ -3,6 +3,7 @@
 #include "godhand/ColiseumEmSelect.h"
 #include "godhand/cCamera.h"
 #include "godhand/cloth.h"
+#include "godhand/cTaskWork.h"
 /* sn-2.95.3-136 matched TU. */
 
 typedef struct {
@@ -25,7 +26,6 @@ extern int D_00747A0C;
 extern void cCamera_reset(void *self);
 extern void ClearFields_1614D0(void *self);
 extern void Obj0000_Clear_Fields_50_To_7C_13C5C8(void *self);
-extern void SetCustomIDDispOneOrAll_1F4778(void *self, int id, int on);
 extern void func_002949C8(void *self);
 extern void func_002B4528(void *self, int value);
 extern void func_002D5918(void *self);
@@ -134,10 +134,10 @@ void func_001F5278(void *self, unsigned short value, int on)
 }
 
 __attribute__((section(".text.func_002D5890")))
-void func_002D5890(char *self, int value)
+void func_002D5890(cTaskWork *self, void (*fn)(void))
 {
-    *(int *)(self + 0x14) = value;
-    *(short *)(self + 0x1E) = 0;
+    self->fn = fn;
+    self->kind = 0;
     func_002D5918(self);
 }
 

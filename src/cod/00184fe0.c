@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
+#include "godhand/cOl40.h"
 #include "godhand/globals.h"
 
 extern void cOmBase_setDispMode(void *a0, int a1);
@@ -7,54 +8,43 @@ extern void cSpline_setBasePoint(void *a0, void *a1);
 extern void cSpline_getPoint(void *a0, void *a1, float a2);
 extern int D_003C23B0;
 
-/* sn-2.95.3-136 matched TU. */
-
-
-
+/* Part 5: at half and none of its hit points set display mode 1 then 4,
+ * stepping stage; at stage 2, mark it dead. */
 __attribute__((section(".text.func_00184FE0")))
-void func_00184FE0(void *a0) {
-    char *s0 = (char *)a0;
-    float f1 = (float)*(short *)(s0 + 0x626) / (float)*(short *)(s0 + 0x634);
-    switch (*(unsigned char *)(s0 + 0x659)) {
+void func_00184FE0(cOl40 *self) {
+    float f1 = (float)self->partHp[5] / (float)self->partHpMax[5];
+    switch (self->stage[5]) {
     case 0:
-        if (f1 <= 0.5f) { cOmBase_setDispMode(s0, 1); *(unsigned char *)(s0 + 0x659) += 1; }
+        if (f1 <= 0.5f) { cOmBase_setDispMode(self, 1); self->stage[5] += 1; }
         break;
     case 1:
-        if (f1 <= 0.0f) { cOmBase_setDispMode(s0, 4); *(unsigned char *)(s0 + 0x659) += 1; }
+        if (f1 <= 0.0f) { cOmBase_setDispMode(self, 4); self->stage[5] += 1; }
         break;
     case 2:
-        *(unsigned char *)(s0 + 0x660) = 1;
+        self->dead[5] = 1;
         break;
     }
 }
 
-/* sn-2.95.3-136 matched TU. */
-
-
-
+/* Part 6: at half and none of its hit points set layer mode 1 then 4
+ * (cOmBase_setDispModeLayers2E), stepping stage; at stage 2, mark it dead. */
 __attribute__((section(".text.func_001850B0")))
-void func_001850B0(void *a0) {
-    char *s0 = (char *)a0;
-    float f1 = (float)*(short *)(s0 + 0x628) / (float)*(short *)(s0 + 0x636);
-    switch (*(unsigned char *)(s0 + 0x65A)) {
+void func_001850B0(cOl40 *self) {
+    float f1 = (float)self->partHp[6] / (float)self->partHpMax[6];
+    switch (self->stage[6]) {
     case 0:
-        if (f1 <= 0.5f) { cOmBase_setDispModeLayers2E(s0, 1); *(unsigned char *)(s0 + 0x65A) += 1; }
+        if (f1 <= 0.5f) { cOmBase_setDispModeLayers2E(self, 1); self->stage[6] += 1; }
         break;
     case 1:
-        if (f1 <= 0.0f) { cOmBase_setDispModeLayers2E(s0, 4); *(unsigned char *)(s0 + 0x65A) += 1; }
+        if (f1 <= 0.0f) { cOmBase_setDispModeLayers2E(self, 4); self->stage[6] += 1; }
         break;
     case 2:
-        *(unsigned char *)(s0 + 0x661) = 1;
+        self->dead[6] = 1;
         break;
     }
 }
 
 /* sn-2.95.3-136 matched TU.  fp_hazard_rules: "mtc1" */
-
-
-
-
-
 
 __attribute__((section(".text.func_002EDEA0")))
 void func_002EDEA0(void *a0, void *a1, void *a2, int a3) {
@@ -73,8 +63,6 @@ void func_002EDEA0(void *a0, void *a1, void *a2, int a3) {
 }
 
 /* frameless leaf. */
-
-
 
 __attribute__((section(".text.func_002B04C0")))
 int func_002B04C0(void *a0, void *a1, void *a2) {

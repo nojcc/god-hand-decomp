@@ -16,4 +16,8 @@ typedef struct cCockLoading {
 
 typedef char cCockLoading_size_check[sizeof(cCockLoading) == 0xC0 ? 1 : -1];
 
+/* Load the display (id resource 1, item 2), then set unkBE to -1. Returns
+ * cIDBase_initialize's result. DispMgr's setup calls it at 0x140D70. */
+int func_0013ECF0(cCockLoading *self);
+
 #endif

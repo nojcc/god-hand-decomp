@@ -1,5 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmBase.h"
+#include "godhand/cOl40.h"
 #include "godhand/angle.h"
 #include "godhand/cCamera.h"
 #include "godhand/player.h"
@@ -12,27 +13,6 @@ extern void MtxInitRotVec(void *mtx, cVec *rot, unsigned char order);
 extern void MtxMulScaleVec(void *dst, void *src, cVec *scale);
 extern void MtxCopy(void *dst, void *src);
 
-typedef struct cOl40Debris {
-    cVec pos;                           /* 0x00 */
-    cVec rot;                           /* 0x10 */
-    cVec vel;                           /* 0x20 */
-    cVec spin;                          /* 0x30 */
-    cVec scale;                         /* 0x40 */
-    float *mtx;                         /* 0x50 */
-    unsigned char active;               /* 0x54 */
-    char unk55[3];
-    float gravity;                      /* 0x58 */
-    char unk5C[4];
-} cOl40Debris;                          /* 0x60 */
-
-typedef struct cOl40 {
-    cOmBase base;                       /* 0x000 */
-    char unk5E0[0x65C - 0x5E0];
-    unsigned char partDead[6];          /* 0x65C..0x661 */
-    char unk662[0x670 - 0x662];
-    cOl40Debris debris[20];             /* 0x670..0xDF0 */
-} cOl40;
-
 typedef struct cPosRotVt {
     char unk00[0x80];
     short getPosDelta;                  /* 0x80 */
@@ -43,19 +23,7 @@ typedef struct cPosRotVt {
     cVec *(*getRot)(void *self);        /* 0x8C */
 } cPosRotVt;
 
-extern unsigned char cOl40_isDead(cOl40 *self);
-extern void func_001846D8(cOl40 *self);
-extern void func_00186398(cOl40 *self);
-extern void func_00184A40(cOl40 *self);
-extern void func_00184B60(cOl40 *self);
-extern void func_00184CE0(cOl40 *self);
-extern void func_00184E60(cOl40 *self);
-extern void func_00184FE0(cOl40 *self);
-extern void func_001850B0(cOl40 *self);
-extern void func_00185180(cOl40 *self);
 extern void func_001B7EE0(void *self, float dist);
-extern void Adjust_theta_vec(cVec *v);
-extern void CopyVec3ToField30_147C40(void *mtx, void *src);
 extern int GetField_54_173900(void *a0);
 
 static __inline__ cVec *get_pos(void *obj)
@@ -96,12 +64,12 @@ static __inline__ void debris_update(cOl40Debris *rec)
         vec_scale_to(&step, &rec->spin, rate);
         vec_add_ip(&rec->rot, &step);
 
-        Adjust_theta_vec(&rec->rot);
+        Adjust_theta_vec(&rec->rot.x);
         {
             float mtx[16] __attribute__((aligned(16)));
 
             MtxInitRotVec(mtx, &rec->rot, 0);
-            CopyVec3ToField30_147C40(mtx, &rec->pos);
+            CopyVec3ToField30_147C40(mtx, &rec->pos.x);
             MtxMulScaleVec(mtx, mtx, &rec->scale);
             MtxCopy(rec->mtx, mtx);
         }
@@ -112,11 +80,14 @@ static __inline__ void debris_update(cOl40Debris *rec)
     }
 }
 
-/* Per-frame update for cOl40: check which face the player is looking at to
- * offer interaction if intact, update the six destructible parts (or run
- * post-break logic when all six are broken), and step the 20 debris pieces. */
-__attribute__((section(".text.func_001842B0")))
-void func_001842B0(cOl40 *self)
+/* Mode 0 of cOl40's phase table D_003BDB38, run by func_001841E8. While the
+ * object stands: func_001846D8, the shake (func_00186398), then offer the
+ * action (func_001B7EE0, 3.5) if the part on the player's side is still
+ * there: part 1 within 45 degrees of rot.y, part 4 of rot.y + 90, part 3 of
+ * rot.y - 90, part 2 otherwise. Then update the six parts while any is left, or break the
+ * whole object (func_00185180) once all are dead, and move the debris. */
+__attribute__((section(".text.cOl40_stepIdle")))
+void cOl40_stepIdle(cOl40 *self)
 {
     unsigned int i;
 
@@ -133,27 +104,27 @@ void func_001842B0(cOl40 *self)
         ang2 = Adjust_theta(get_rot(self)->y + -1.5707964f);
 
         if (Dest_ck(&get_pos(self)->x, ang0, &get_pos(Getplayer())->x, 0.7853982f) != 0) {
-            if (self->partDead[0] == 0) {
+            if (self->dead[1] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
         } else if (Dest_ck(&get_pos(self)->x, ang1, &get_pos(Getplayer())->x, 0.7853982f) != 0) {
-            if (self->partDead[3] == 0) {
+            if (self->dead[4] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
         } else if (Dest_ck(&get_pos(self)->x, ang2, &get_pos(Getplayer())->x, 0.7853982f) != 0) {
-            if (self->partDead[2] == 0) {
+            if (self->dead[3] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
         } else {
-            if (self->partDead[1] == 0) {
+            if (self->dead[2] == 0) {
                 func_001B7EE0(self, 3.5f);
             }
         }
     }
 
-    if (self->partDead[0] == 0 || self->partDead[1] == 0 ||
-        self->partDead[2] == 0 || self->partDead[3] == 0 ||
-        self->partDead[4] == 0 || self->partDead[5] == 0) {
+    if (self->dead[1] == 0 || self->dead[2] == 0 ||
+        self->dead[3] == 0 || self->dead[4] == 0 ||
+        self->dead[5] == 0 || self->dead[6] == 0) {
         func_00184A40(self);
         func_00184B60(self);
         func_00184CE0(self);
@@ -164,7 +135,7 @@ void func_001842B0(cOl40 *self)
         func_00185180(self);
     }
 
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < OL40_DEBRIS_NUM; i++) {
         debris_update(&self->debris[i]);
     }
 }

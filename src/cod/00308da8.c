@@ -1,4 +1,5 @@
 #include "godhand/cVecType.h"
+#include "godhand/cCollisionSolid.h"
 
 typedef struct HitRec {
     char pad0[8];
@@ -12,8 +13,6 @@ typedef struct HitKeyEnt {
 } HitKeyEnt;
 
 extern char D_005CAE50[];
-extern int func_0012ED60(void *db, void *a1, void *a2, int a3, int a4, int a5, int a6, HitRec **out,
-                         int max, unsigned int *count, int a10, int a11, int a12, int a13);
 extern HitKeyEnt *Obj0000_Get_Field_20_Plus_A1_Shifted3_1333B8(void *db, int id);
 extern int func_00308D68(int self, int key);
 

@@ -8,8 +8,6 @@
 #include "godhand/sceVu0.h"
 #include "godhand/vu0.h"
 
-extern void CopyVec3ToField30_147C40(float *a0, float *a1);
-
 typedef struct Frame270 {
     float mtx[16];
     float inv[16];

@@ -13,8 +13,7 @@ extern "C" {
 #include "godhand/cVec.h"
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
-
-extern void CopyVec3ToField30_147C40(float *a0, float *a1);
+#include "godhand/mtx.h"
 
 /* A helper, not self->base.partNum in the loop test: the plain read is
  * 416 words against retail's 404. */

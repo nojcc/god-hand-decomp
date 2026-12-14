@@ -11,6 +11,9 @@ void MtxInitRotY(float *mtx, float angle);
 /* dst = the inverse of src. */
 void MtxInverse(float *dst, float *src);
 
+/* Row 3 of mtx (the translation) = pos x, y and z; w is left alone. */
+void CopyVec3ToField30_147C40(float *mtx, float *pos);
+
 /* q (x, y, z, w) = the rotation of the 4x4 matrix m. */
 void func_0015A190(float *q, void *m);
 

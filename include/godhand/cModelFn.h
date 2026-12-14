@@ -15,6 +15,8 @@ void cParts_setRotationOrder(char *arg0, int arg1);
 void IK_InverseKinematics(void *ik, void *self);
 void cModel_calcNullPart(struct cModel *self);
 cModelNode *cModel_getMeshPtr_14B730(struct cModel *self, char *name);
+/* Mesh node n of the model's list; the first node when the list is shorter. */
+cModelNode *cModel_getMeshPtr(struct cModel *self, int n);
 
 /* The model's part of the destructor: put cModel's method table back, free
  * the packet block, drop the meshes and parts, then run the base part. */

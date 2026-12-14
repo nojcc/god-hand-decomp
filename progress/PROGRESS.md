@@ -834,3 +834,61 @@ Not a checkpoint: the header merge, the held registrations and the full and cold
 
 ### Batch 265 (the Poker record fold)
 - PokerHandView, PartHolder and SlotObj folded into Poker/BlackJackCard; 12 hand-ranking prototypes and `enum PokerHand` in Poker.h; func_001D9CA0 typed `Poker *`. 13/13 functions match retail (count_diff); both hashes retail; session_check 20 pass, dual_compiler_regress passed alone.
+
+### Batch 267 (work order 1: cIDBase prototypes, func_00164F30's notes)
+- One prototype each for cIDBase_initialize/setPackedMessData/restartAnim in cIDBase.h; 63 local declarations gone from 40 units, 4 left in raw units (batch_log). New cCockMess.h and cCockEmBar.h; IdScreen folded into cIDScreen3 (both cCockRader); cIDBaseScreen_init, func_0013ECF0, func_002C8EF8 and cCockItem_LoadTicket typed. func_00164F30: GAMEWORK_AT(flags5E0) with FLAGS5E0_ENEMY_CLIP, fdivdep and as: sn measured (424 and 422 for 425 without them).
+- 11/11 body-changed functions match retail (count_diff); both hashes retail; session_check 19 pass, dual_compiler_regress and data_decls passed alone; -Wall 54 to 54, same messages.
+
+### Batch 268 (work order 2: cOl40_stepIdle and the cOl40 merge)
+- func_001842B0 renamed cOl40_stepIdle (mode 0 of D_003BDB38); its local cOl40 merged into cOl40.h (dead[7], stage[7], debris[20]); the six part updates, func_00185180 and cOl40_isDead typed on cOl40. 10/10 functions match retail (count_diff); cold build, both hashes retail; session_check 20 pass. Waiting: cGameObjVt slot names; the Mtx/Adjust_theta_vec/CopyVec3 prototype batches come next.
+
+### Batch 269 (Adjust_theta_vec's prototype)
+- `void Adjust_theta_vec(float *p)` in angle.h (retail Adjust_theta_vec__FPf); 45 local declarations gone, 13 cVec call sites pass `&v.x`. 12/12 body-changed functions match retail (count_diff); both hashes retail; session_check 20 pass; -Wall 27 to 27, same messages.
+
+### Batch 270 (CopyVec3ToField30_147C40's prototype)
+- Prototype in mtx.h; 24 units lose their local declaration. 33 stay local: 32 raw debris-loop units would gain 45 incompatible-pointer warnings, so the debris-record family batch comes first. Both hashes retail; session_check 20 pass, dual_compiler_regress passed alone; -Wall 29 to 29.
+
+### Batch 271 (nm_handoff.py on the volume layout)
+- nm_handoff.py runs inside the container through scripts/container_local.sh (refuses on the host), never calls container_run.sh, reads compile.py's flag sets with ast, and keeps its probe and journal in progress/nm_work/handoff/. func_001329C0 handed off with it: matches retail, both hashes retail inside the container, session_check 20 pass.
+
+### Batch 272 (work-order item 3)
+- ReleaseObj(cObj *) prototyped in cObj.h and cOmBase_dieCommon(cOmBase *) in cOmBase.h: 24 local declarations dropped, 73 trampolines typed, ReleaseObj's and dieCommon's definitions typed. func_001C8930, func_001C86E8 and func_001C8DD8 are on cOmThrow (retail phase table D_003BDE50 belongs to cOmThrow); FPU_SQRT_S kept (__builtin_sqrtf is 102 for 95 instructions). Both hashes retail, -Wall 59 -> 58 on the 38 files.
+
+### Batch 273 (work-order item 4)
+- func_002A67D0 is on main's cGame (step, unk002, unk003 named at 0x001..0x003); six local externs moved into cDvd.h, cSnd.h, cIDManager.h, cDataManager.h and cWorldLight.h; the two remaining casts have reasons. cCoreSave.unkB8C stays int (unsigned is 275 for 274 instructions). Both hashes retail, -Wall 8 -> 8.
+
+### Batch 274 (work-order item 5)
+- ADXSTMF_SetupHandleMember prototyped in ADXStm.h; the stream pool D_003D04D0 is `ADXStm[40]` everywhere (Obj3290Ent view dropped, four `char[]` declarations gone); the two create functions typed on ADXStm. Both hashes retail, -Wall 4 -> 3.
+
+### Batch 275 (work-order item 6)
+- mwsfcre_MallocTab, func_00344568 and func_00343340 are on mwsfd.h's MwsfdHn (creator fields named there; MwsfdHnCre and MwsfCre views dropped); MwsfdCrePrm is in mwsfd.h; tab is `void *[16]` through SFD_SetMpvParaTbl. Both hashes retail, -Wall 7 -> 7.
+
+### Batch 276 (work-order item 7)
+mwsftag_GetAinfFromSj, MWSFTAG_UpdateTagInf, MWSFTAG_SetAinfSj and MWSFTAG_ClearUsrSj typed on MwsfHn; the tag words 0x17C..0x1A0 named in mwsfHn.h (SjChunk usr, SjTagRec ainf); three prototypes in mwsfHn.h. All four match retail; both hashes retail; session_check 20 pass, 7 skip.
+
+### Batch 277 (work-order item 11)
+func_00306D18 and func_00306F88 typed on espSys.h's espMemNode (now all 0x18 bytes) and a new espMemPool (head checked against ESP_MEM_HEAD_OFS); prototypes in espSys.h; the inlined operator= commented. All match retail; both hashes retail; session_check 20 pass, 7 skip.
+
+### Batch 278 (work-order item 12, part 1)
+D_00583F20 is a cDvd in cDvd.h (38 local declarations gone); cDvd gains state/timer (00139910.c's cDvdState folded in); eight cDvd prototypes from retail's exports (ReadAlloc with void **outBuf); 57 local function declarations dropped; call sites typed or given reasoned casts. 268 functions in 56 units match retail; both hashes retail; -Wall 140 -> 137; session_check 20 pass, 7 skip.
+
+### Batch 279 (work-order item 12, part 2)
+D_00752C00 is a cTaskManager (cTaskWorkRef and cMcTaskRef folded); cTaskWork names fn/arg/kind (TaskFnWork folded); cTaskManager_execute, cTaskWork_exit, func_002D5890 and cSnd_LoadStartupBanks prototyped and typed; 24 local function declarations and 12 global declarations dropped. 302 functions in 73 units match retail; both hashes retail; -Wall 112 -> 111; session_check 20 pass, 7 skip.
+
+### Batch 280 (work-order item 12, part 3)
+D_003C3BC8 typed `char *[]` in globals.h (local declaration and two casts gone); func_0030D358's comment moved above it; the extern_jtbl reason logged. Both functions match retail; both hashes retail; session_check 20 pass, 7 skip. Item 12 done except the D_003C2380/D_003C23A4 families.
+
+### Batch 281 (work-order item 16, part 1)
+ColiseumEmDisp (the coliseum pick screen's display) gets its own header, folding three local views; SetCustomIDDispOneOrAll_1F4778, func_001F4928, CustomIDWork_placeByIndex, func_001F5650 and func_001F4CA8 typed on it, SetCustomIDDispOneOrAll_1DD258 on Poker, func_002D65F8 on CustomIDWork (CustomIDObj.uv). 77 functions in 13 units match retail; both hashes retail; -Wall 40 -> 8 (001f5650.c's 32 gone); session_check 20 pass, 7 skip.
+
+### Batch 282 (work-order item 16, part 2)
+The 15 enemy-file warnings (0x277000-0x281000): `cEm00 *` upcast to cObjBase/cModel at the calls, with reasons. 5 functions match retail; both hashes retail; -Wall 15 -> 0; session_check 20 pass, 7 skip.
+
+### Batch 283 (work-order item 16, part 3)
+00281968.c's four enemy upcasts; func_001FD9D8's box vectors as cVec in 00188b50.c and 00193550.c; cModel_getMeshPtr prototyped in cModelFn.h (definition includes it). 8 functions match retail; both hashes retail; -Wall 14 -> 0; session_check 20 pass, 7 skip. A -DNON_MATCHING sweep of all 480 drafts found 4 broken by batches 272-279 (logged for the NM closer).
+
+### Batch 284 (work-order item 16, part 4)
+cTaskWork_sleep prototyped in cTaskWork.h from retail (sleep__9cTaskWorkUs), with its definition typed and 13 local declarations gone; operator new (func_0030F550) prototyped in heapArena.h. 78 functions match retail; both hashes retail; -Wall 28 -> 24; session_check 20 pass, 7 skip, and dual_compiler_regress passed alone.
+
+### Stopped after batch 284 (14 Dec)
+Resume at item 16's remaining rows; the list is in batch_log.md under "Stopped here".

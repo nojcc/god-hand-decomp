@@ -71,6 +71,9 @@ void *cIDManager_allocBufRun(cIDManager *self, int n, int tag, int arg);
 /* Empty the job queue and the buffer pool, clear the pairs
  * (func_002ACCD8) and look data up into pair 1. */
 void cIDManager_systemInit(cIDManager *self, unsigned int *data);
+/* Cut the job queue back to its leading tag-1 jobs and count the pool buffers
+ * they hold; 0 when nothing changed. */
+int func_002AD108(cIDManager *self);
 /* Address of entry n in pair[slot].data; 0 for slot 0x21,
  * n 0, a missing or short table, or an empty entry. */
 void *func_002ACD78(cIDManager *self, int slot, unsigned int n);

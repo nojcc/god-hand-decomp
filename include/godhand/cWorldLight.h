@@ -203,6 +203,8 @@ typedef char cWorldLight_lightDir_check[WORLDLIGHT_OFFSET(lightDir) == 0x161A0 ?
     (*(T *)((char *)(self) + WORLDLIGHT_OFFSET(field)))
 
 void cWorldLight_savePreset(cWorldLight *self, cWorldLightPreset *dst, cWorldLight *src);
+/* Clear every light and free the lights each preset still owns. */
+void func_002D73E0(cWorldLight *self);
 /* The current slot's fog entry for self->areaId (see 002d8eb0.c); 0 when
  * there is none. */
 cWorldLightSlotEnt *cWorldLight_getAreaFog(cWorldLight *self);

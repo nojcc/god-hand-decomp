@@ -249,6 +249,11 @@ int cCollisionSolidManage_ChkHit(cCollisionSolidManage *self, struct cGameObj *o
 /* The line test between two points (assembly); the parameters as its callers pass them. */
 int ChkLine(void *a0, void *a1, void *a2, int a3, int a4, int a5, int a6,
             int a7, int a8, int a9, int a10, int a11, int a12);
+/* The record search between from and to in the collision set db (D_005CAE50; assembly): the
+ * hit point goes to hit, up to max records to recs and their number to *count; the others as
+ * its callers pass them. Nonzero when it finds one. */
+int func_0012ED60(void *db, cVec *from, cVec *to, cVec *hit, int a4, int a5, int a6, void *recs,
+                  int max, unsigned int *count, int a10, int a11, int a12, int a13);
 /* The collision record of a surface ChkCollScrWall hits (retail's name; its layout isn't known). */
 struct AK_HIT_INFO;
 
@@ -257,8 +262,8 @@ struct AK_HIT_INFO;
  * ChkCollScrWall__FR8cGameObjfP4cVecUiPP11AK_HIT_INFOUiPUi). */
 int ChkCollScrWall(struct cGameObj *obj, float radius, cVec *hit, unsigned int a2, struct AK_HIT_INFO **info,
                    unsigned int a4, unsigned int *a5);
-/* Floor test of obj within range of its position; the hit point goes to hit
- * (assembly; obj and hit as for ChkCollScrWall, the others as its callers pass them). */
-int func_001329C0(struct cGameObj *obj, cVec *hit, int a2, void *a3, float range);
+/* Line test down from drop above obj's position (walking the floor from posA when obj moved
+ * 1.5 or more); the hit point goes to hit, and to out when out is set. 1 on a hit. */
+int func_001329C0(struct cGameObj *self, cVec *hit, int mask, void *out, float drop);
 
 #endif

@@ -20,4 +20,8 @@ static inline float absf(float x)
 /* 0 when the XZ angle from -> to differs from cur by at least max, 1 when within max. */
 extern int Dest_ck(const float *from, float cur, const float *to, float max);
 
+/* Bring the three angles p[0..2] (a rotation's x, y and z) back into range in
+ * place, taking off whole turns as Adjust_theta does for one angle (VU0). */
+void Adjust_theta_vec(float *p);
+
 #endif
