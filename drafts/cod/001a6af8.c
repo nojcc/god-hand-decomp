@@ -9,14 +9,6 @@
 #include "godhand/cVec.h"
 
 #ifdef NON_MATCHING
-/* The system flag words from D_00747A78 on: the third one is at +8. */
-typedef struct SysFlagWords {
-    unsigned int f78;                   /* 0x747A78 */
-    unsigned int f7C;
-    unsigned int f80;                   /* 0x747A80 */
-} SysFlagWords;
-
-extern SysFlagWords D_00747A78;
 extern char *Cockpit;
 extern char D_004273F8[];               /* "A00" */
 extern void cCockGetPoint_setData(void *self, cVec *pos, int point, short kind);
@@ -35,8 +27,8 @@ void func_001A6AF8(cOmScripted *self)
     cVec pos;
     int gold;
 
-    D_00747A78.f78 &= ~0x40000;
-    D_00747A78.f80 &= ~0x2000000;
+    GAME_FLAG_WORDS.flags5D8 &= ~0x40000;
+    GAME_FLAG_WORDS.flags5E0 &= ~0x2000000;
     self->base.objFlags |= 0x10000;
     cScenario_execUpCut(D_003C2F84, 0xFFFF, D_004273F8, 0, 1, 1);
     cTaskWork_sleep(D_003C2F84->task.cur, 10);

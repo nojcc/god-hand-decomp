@@ -3,6 +3,7 @@
  * the delay loop's lui 0x10 / addiu -1 as %hi/%lo of the auto symbol D_FFFFF, which no C source
  * reproduces. */
 #include "godhand/eeKernel.h"
+#include "godhand/sif.h"
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -18,17 +19,15 @@ typedef struct FsFdRpc {
     int fC;
 } FsFdRpc;
 
-typedef struct FsPoffRpc {
-    int f0;
-    int f4;
-} FsPoffRpc;
+/* The power-off callback record, as _sceFs_Poff_Intr (src/cod/003b3f08.c) reads it. */
+typedef struct { void (*fn)(void *); void *arg; } PoffCb;
 
 typedef struct FsRpcBuf {
     char *start;
     char *end;
 } FsRpcBuf;
 
-extern FsPoffRpc D_00781740;
+extern PoffCb D_00781740;
 extern char D_00781700[];
 extern FsCdRpc D_007816C0;
 extern FsFdRpc D_007814C0[32];
@@ -39,11 +38,9 @@ extern char D_00780C00[];
 extern char D_007816E8[];
 extern int D_003FAEDC;
 extern int D_003FAEE0;
-extern void _sceFs_Rcv_Intr(void);
+extern void _sceFs_Rcv_Intr(void *pkt, void *data);
 extern void _sceFs_Poff_Intr(int a0, PoffCb *cb);
-extern void sceSifInitRpc(unsigned int mode);
 extern int func_003B63A0(void);
-extern void func_003B2488(unsigned int cmd, void (*fn)(void), void *data);
 extern int sceSifBindRpc(FsCdRpc *cd, unsigned int num, int mode);
 extern void func_003B3858(void);
 extern int WaitSema(int sema);
@@ -61,8 +58,8 @@ int sceFsInit(void)
     int i;
 
     sceSifInitRpc(0);
-    D_00781740.f0 = 0;
-    D_00781740.f4 = 0;
+    D_00781740.fn = 0;
+    D_00781740.arg = 0;
     oldei = func_003B63A0();
     func_003B2488(0x80000011, _sceFs_Rcv_Intr, D_00781700);
     func_003B2488(0x80000013, _sceFs_Poff_Intr, &D_00781740);

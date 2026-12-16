@@ -1,10 +1,11 @@
-/* NON_MATCHING func_002B3D70 (sn-2.95.3-136;
- * step 0 waits for hold to clear and arms bit 0x80; step 1 counts, and once the 90-frame wait or
- * the skip buttons fire, resets the counter, clears the flags, rewinds the step and clears the cut
- * entry if asked. Only the schedule differs: retail keeps D_003C2550 = 0 first in the join block
- * (reorg then copies it into the three branch delay slots); ours moves the flags load above it.
- * Splitting the store into each branch changes register allocation instead (score 61).
- * The bit-4 test needs the long widening idiom (lw + dsrl). */
+/* NON_MATCHING func_002B3D70 (sn-2.95.3-136): step 0 waits for hold to clear and arms bit 0x80;
+ * step 1 counts, and once the 90-frame wait or the skip buttons fire, resets the counter, clears
+ * the flags, rewinds the step and clears the cut entry if asked. Only the schedule differs: retail
+ * keeps D_003C2550 = 0 first in the join block (reorg then copies it into the three branch delay
+ * slots); ours moves the flags load above it. Splitting the store into each branch changes
+ * register allocation instead. The bit-4 test needs the long widening idiom (lw +
+ * dsrl). Retail also passes D_00586AF0 in $a0 to cEvent_clearCutEntry, which main declares
+ * void(void). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -29,11 +30,11 @@ typedef struct WaitStepObj {
 extern int D_00747A84;
 extern long D_003C3D48;
 extern int D_003C2550;
-extern char D_00586AF0[];
 
 extern void func_002B4768(void *self, void *a, void *b);
 extern void cEvent_clearCutEntry(void);
 
+__attribute__((section(".text.func_002B3D70")))
 void func_002B3D70(WaitStepObj *self)
 {
     long t;
@@ -70,7 +71,7 @@ void func_002B3D70(WaitStepObj *self)
         self->sub = 0;
         self->subE = 0;
         if (D_00747A84 & 0x20000000)
-            cEvent_clearCutEntry(D_00586AF0);
+            cEvent_clearCutEntry();
     }
 }
 #else

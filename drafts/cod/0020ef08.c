@@ -69,7 +69,7 @@ int func_0020EF08(cEm00 *self)
             return 1;
         if (!(flags & EM_FLAG_HOLD) && self->sub0 != 0 && func_002815D0((cEm00 *)self->sub0) != 0)
             return 1;
-        if (self->moveFlags & 8)
+        if (self->seqFlags & 8)
             return 1;
         if (self->vital <= 0) {
             cEm00_setState(self, 1, 0x1A, 0);

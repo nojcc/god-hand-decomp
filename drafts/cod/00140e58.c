@@ -1,7 +1,8 @@
 /* NON_MATCHING func_00140E58 (sn-2.95.3-136): retail tests the 0x40000 pause bit as lui/and/sltu
  * and keeps the bool in v0 for a second test, ours folds it to sra/andi; retail also passes p +
  * 0x1DC0 through v0 before s3 in the update path. The if/return bool helpers and the SetA/SetB
- * setters already line up the flag-set tail; stage object per-frame update */
+ * setters already line up the flag-set tail; stage object per-frame update. Retail passes p
+ * in $a0 to NoOp_1415E0, which main declares void(void). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -62,7 +63,6 @@ __attribute__((section(".text.func_00140E58")))
 void func_00140E58(char *p)
 {
     int paused;
-    int i;
     char *sub;
 
     if (D_00747A2C[0] < 0)
@@ -71,7 +71,7 @@ void func_00140E58(char *p)
     sub = p + 0x1DC0;
     if (!paused) {
         if (!(D_00747A2C[0x16] & 0x4000))
-            NoOp_1415E0(p);
+            NoOp_1415E0();
         func_0013C950(sub);
         func_0013F5D0(p + 0x1E90);
         func_0013E970(p + 0x2220);

@@ -1,19 +1,21 @@
-/* NON_MATCHING func_0020A178 (sn-2.95.3-136): 2646 vs 2644 words, 2571 the same
- * with s-registers masked. Needs extern_jtbl D_00430890 D_004309F0 D_00430AE0
- * D_00430BD0 D_00430D00 D_00430E20 D_00430F70 D_00430F90 D_00430FB0 D_004311A0
- * D_00431300 D_004314C0 D_00431620 D_00431780 D_004318E0 D_00431950 D_00431B10
- * D_00431CD0 (all 18 tables come out in retail's order and range).
- * Still differs: retail saves one more s-register (0xE0 frame) holding 1 for the
- * 0x17BD counter bonus (movn), where this gives slt; take->flags loads lw, retail lwu;
- * 0x17CA reads lh in retail (cEm00.h types it unsigned short); several setState
- * store orders and cross-jumped tails (the death blocks, vital = 0, 0x17C8, the
- * 1/0x16 tails of kinds 0x20/0x21); register choice in the absf code and the two
- * spark effects. Retail has identical arms (kind 0x19/0x1A flinch, and case 0xD of
- * the last emNo switch), written here as a switch with two equal bodies. */
+/* NON_MATCHING func_0020A178 (sn-2.95.3-136): 2646 for 2644 instructions. Needs extern_jtbl
+ * D_00430890 D_004309F0 D_00430AE0 D_00430BD0 D_00430D00 D_00430E20 D_00430F70 D_00430F90
+ * D_00430FB0 D_004311A0 D_00431300 D_004314C0 D_00431620 D_00431780 D_004318E0 D_00431950
+ * D_00431B10 D_00431CD0 (all 18 tables come out in retail's order and range).
+ * Still differs: retail saves one more s-register (0xE0 frame): it keeps the 1 of the 0x17BD
+ * counter bonus's case compare in s0, sets the bonus from it before cCoreSave_getGameLevel and
+ * clears it after with movn, where this gives slt. take->hitFlags loads lw, retail lwu. 0x17CA
+ * reads lh in retail (cEm00.h types it unsigned short). Several setState store orders and
+ * cross-jumped tails (the death blocks, hp = 0, 0x17C8, the 1/0x16 tails of kinds 0x20/0x21).
+ * Retail has identical arms (kind 0x19/0x1A flinch, and case 0xD of the last emNo switch),
+ * written here as a switch with two equal bodies. The EM00_* macros stand for cEm00.h fields
+ * still in padding (0x1718 is a float here; cEm00.h types it int). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
 #include "godhand/cEm00.h"
+#include "godhand/cDamageUnit.h"
+#include "godhand/cCamera.h"
 #include "godhand/player.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cHeatSys.h"
@@ -26,14 +28,14 @@
 #include "godhand/vu0.h"
 #include "godhand/effectPos.h"
 
-/* Fields cEm00.h still covers with padding (it is off-limits while #25-#37 are open). */
-#define EM00_770(self) (*(float *)((char *)(self) + 0x770))
+/* Fields cEm00.h still covers with padding, or types otherwise (0x1718). */
 #define EM00_1718(self) (*(float *)((char *)(self) + 0x1718))
-#define EM00_1734(self) (*(float *)((char *)(self) + 0x1734))
+#define EM00_173C(self) (*(float *)((char *)(self) + 0x173C))
 #define EM00_1754(self) (*(float *)((char *)(self) + 0x1754))
 #define EM00_17A4(self) (*(int *)((char *)(self) + 0x17A4))
 #define EM00_17B4(self) (*(int *)((char *)(self) + 0x17B4))
 #define EM00_17BD(self) (*(unsigned char *)((char *)(self) + 0x17BD))
+#define EM00_1866(self) (*(unsigned char *)((char *)(self) + 0x1866))
 
 /* A float past the end of cEm00, in the derived enemy's record. */
 #define EM00_F1940(self) (*(float *)((char *)(self) + 0x1940))
@@ -43,6 +45,17 @@
 #define EM_MODE_PHASE_IS(self, m, p) \
     ((*(long *)&(self)->unk2F0 & 0xFFFF00000000L) == ((long)(((p) << 8) | (m)) << 32))
 
+/* The same accessor as 0020cd00.c's (cDamageUnit.h, once both are matched): an int switch
+ * index, where the short field gives a 16-bit subtract (lhu, sll, sra). */
+static __inline__ int cDamageTake_getKind(cDamageTake *t)
+{
+    return t->kind;
+}
+
+/* Declared locally like 0020da18.c, 00214de0.c and 0020d140.c do; no header owns them yet. */
+extern unsigned int irand(void);
+extern int func_0026F1D8(void *a0);
+extern int Obj0000_Get_Field_5FC_NE_Zero_12C748(void *a0);
 extern cEm00 *D_00586A80;
 extern unsigned short D_00747A50;
 
@@ -64,10 +77,10 @@ void func_0028ED28(void *a0, int d);
 /* Sets the hit points to v, capped at vitalMax. */
 static __inline__ void cEm00_setVital(cEm00 *self, int v)
 {
-    if (v >= self->vitalMax) {
-        self->vital = self->vitalMax;
+    if (v >= self->hpMax) {
+        self->hp = self->hpMax;
     } else {
-        self->vital = v;
+        self->hp = v;
     }
 }
 
@@ -86,7 +99,8 @@ static __inline__ void cEm00_guardBreak(cEm00 *self)
     int frame[3];
     cOmBase *part;
 
-    cSnd_SeCall_2CBA48(&D_005FEE00, 0, 1, self, 0, 0, 0, 0);
+    /* (struct cObj *): the enemy is the sound's object; cEm00 starts with cObj. */
+    cSnd_SeCall_2CBA48(&D_005FEE00, 0, 1, (struct cObj *)self, 0, 0, 0, 0);
     self->unk1740 = 60.0f;
     part = cOmBase_childAt((cOmBase *)self, frame, 4);
     if (part) {
@@ -109,7 +123,7 @@ static __inline__ void cEm00_guardBreak(cEm00 *self)
  * its motion flag 4 is set. */
 #define EM_FLINCH7(self, a)                                             \
     {                                                                   \
-        if (EM_MODE_PHASE_IS(self, 1, 7) && ((self)->moveFlags & 4)) {  \
+        if (EM_MODE_PHASE_IS(self, 1, 7) && ((self)->seqFlags & 4)) {  \
             return 1;                                                   \
         }                                                               \
         cEm00_setState(self, 1, 7, a);                                  \
@@ -133,52 +147,52 @@ int func_0020A178(cEm00 *self)
     unsigned int lim;
 
     pl = Getplayer();
-    if (EM00_770(self) > 0.0f && self->vital > 0) {
+    if (self->unk770 > 0.0f && self->hp > 0) {
         EM00_1718(self) -= self->speedRate;
         if (EM00_1718(self) <= 0.0f) {
             EM00_1718(self) = 15.0f;
-            cSnd_SeCall_2CBA48(&D_005FEE00, 1, 0x2A, self, 0, 0, 0, 0);
+            cSnd_SeCall_2CBA48(&D_005FEE00, 1, 0x2A, (struct cObj *)self, 0, 0, 0, 0);
         }
-        EM00_770(self) -= self->speedRate;
-        if (EM00_770(self) <= 0.0f) {
+        self->unk770 -= self->speedRate;
+        if (self->unk770 <= 0.0f) {
             self->emFlags2 |= 0x100000;
             cEm00_setState(self, 2, 2, 0);
             self->hitFlash = 30.0f;
-            self->vital = 0;
+            self->hp = 0;
             return 1;
         }
     }
-    if (self->emNo == 0x21F && (self->emFlags2 & 0x100000) && self->vital > 0 &&
-        D_00586A80 != 0 && D_00586A80->vital <= 0) {
+    if (self->emNo == 0x21F && (self->emFlags2 & 0x100000) && self->hp > 0 &&
+        D_00586A80 != 0 && D_00586A80->hp <= 0) {
         cEm00_setState(self, 2, 2, 0);
         self->hitFlash = 30.0f;
-        self->vital = 0;
+        self->hp = 0;
         return 1;
     }
-    if (self->unk698 == 0) {
+    if (self->take == 0) {
         return 0;
     }
-    if ((self->unk698->flags & 1) == 0) {
+    if ((self->take->hitFlags & 1) == 0) {
         return 0;
     }
     if (self->hitFlash > 0.0f) {
         return 0;
     }
-    if (!(self->moveFlags & 8) && cDamageTake_kind(self->unk698) == 0x2B) {
+    if (!(self->seqFlags & 8) && cDamageTake_getKind(self->take) == 0x2B) {
         return 0;
     }
     if (self->unk17CA) {
-        self->moveFlags &= ~0x100;
+        self->seqFlags &= ~0x100;
     }
-    if ((self->emFlags & 0x40000) || self->unk1740 > 0.0f || EM00_1734(self) > 0.0f) {
-        self->moveFlags |= 0x100;
+    if ((self->emFlags & 0x40000) || self->unk1740 > 0.0f || self->unk1734 > 0.0f) {
+        self->seqFlags |= 0x100;
         self->emFlags2 |= 0x8000;
     }
     self->unk17CA = 10;
-    atk = (cEm00 *)self->unk698->attacker;
-    switch (cDamageTake_kind(self->unk698)) {
+    atk = (cEm00 *)self->take->attacker;
+    switch (cDamageTake_getKind(self->take)) {
     case 0x2E:
-        if (self->vital <= 0) {
+        if (self->hp <= 0) {
             return 0;
         }
         /* fall through */
@@ -189,7 +203,7 @@ int func_0020A178(cEm00 *self)
         break;
     }
 
-    switch (cDamageTake_kind(self->unk698)) {
+    switch (cDamageTake_getKind(self->take)) {
     case 7: case 0xE:
         heat = 0.8f;
         break;
@@ -215,12 +229,12 @@ int func_0020A178(cEm00 *self)
         heat = 0.0f;
         break;
     }
-    if (self->vital <= 0) {
+    if (self->hp <= 0) {
         heat = 0.0f;
     }
     if (heat > 0.0f) {
         cHeatSys_AddHeatGage(&D_005CB000, 0, heat);
-        if (self->moveFlags & 0x100) {
+        if (self->seqFlags & 0x100) {
             if (cCoreSave_getGameLevel(&D_00569B70) == 5) {
                 cHeatSys_AddHeatGage(&D_005CB000, 0, 1.0f);
             } else {
@@ -228,13 +242,13 @@ int func_0020A178(cEm00 *self)
             }
         }
     }
-    self->counterVital = self->vital;
-    power = self->unk698->power;
-    if (cDamageTake_kind(self->unk698) == 0x54) {
-        self->vital = 0;
+    self->counterVital = self->hp;
+    power = self->take->power;
+    if (cDamageTake_getKind(self->take) == 0x54) {
+        self->hp = 0;
     }
-    if (self->moveFlags & 0x100) {
-        switch (cDamageTake_kind(self->unk698)) {
+    if (self->seqFlags & 0x100) {
+        switch (cDamageTake_getKind(self->take)) {
         case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22:
         case 0x23: case 0x24: case 0x25: case 0x26: case 0x27: case 0x29: case 0x2A:
         case 0x2E: case 0x2F: case 0x30: case 0x31: case 0x52: case 0x55:
@@ -246,7 +260,7 @@ int func_0020A178(cEm00 *self)
         self->emFlags &= ~0x800000;
     }
     big = 0;
-    switch (cDamageTake_kind(self->unk698)) {
+    switch (cDamageTake_getKind(self->take)) {
     case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22:
     case 0x23: case 0x24: case 0x25: case 0x26: case 0x27: case 0x29: case 0x2A:
     case 0x2E: case 0x2F: case 0x30: case 0x31: case 0x52: case 0x55:
@@ -257,12 +271,12 @@ int func_0020A178(cEm00 *self)
     EM00_17A4(self) += power;
     self->unk17A8 += power;
     EM00_17B4(self) = power;
-    if (self->emNo == 0x218 && D_00747A50 == 1 && self->vital <= 0) {
-        self->vital = 1;
+    if (self->emNo == 0x218 && D_00747A50 == 1 && self->hp <= 0) {
+        self->hp = 1;
     }
-    if (cDamageTake_kind(self->unk698) == 0x2C || cDamageTake_kind(self->unk698) == 0x24) {
-        if (self->vital <= 0) {
-            self->vital = 1;
+    if (cDamageTake_getKind(self->take) == 0x2C || cDamageTake_getKind(self->take) == 0x24) {
+        if (self->hp <= 0) {
+            self->hp = 1;
         }
         self->unk5B4 = 0;
         self->unk17CC = 0;
@@ -278,7 +292,7 @@ int func_0020A178(cEm00 *self)
         break;
     }
     self->hitFlash = 3.0f;
-    switch (cDamageTake_kind(self->unk698)) {
+    switch (cDamageTake_getKind(self->take)) {
     case 0xD: case 0xF: case 0x1A: case 0x1B:
         self->hitFlash = 10.0f;
         break;
@@ -332,35 +346,35 @@ int func_0020A178(cEm00 *self)
         return func_0020EF08(self);
     }
 
-    if (cDamageTake_kind(self->unk698) == 0x1E) {
-        if ((self->emFlags2 & 0x100000) && self->vital <= 0) {
+    if (cDamageTake_getKind(self->take) == 0x1E) {
+        if ((self->emFlags2 & 0x100000) && self->hp <= 0) {
             cEm00_setState(self, 2, 2, 0);
             return 1;
         }
         cEm00_setState(self, 1, 5, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x1F) {
+    } else if (cDamageTake_getKind(self->take) == 0x1F) {
         cEm00_setState(self, 1, 0xB, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x21 || cDamageTake_kind(self->unk698) == 0x54) {
+    } else if (cDamageTake_getKind(self->take) == 0x21 || cDamageTake_getKind(self->take) == 0x54) {
         if (EM_MODE_PHASE_IS(self, 1, 0x16) && self->step < 4) {
-            if (self->vital > 0) {
+            if (self->hp > 0) {
                 cEm00_setState(self, 1, 0x16, 0);
             } else {
                 cEm00_setState(self, 2, 4, 0);
             }
             return 1;
         }
-        if (cDamageTake_kind(self->unk698) == 0x54) {
-            self->vital = 0;
+        if (cDamageTake_getKind(self->take) == 0x54) {
+            self->hp = 0;
             cEm00_setState(self, 1, 0x13, 1);
             return 1;
         }
         cEm00_setState(self, 1, 0x13, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x20) {
+    } else if (cDamageTake_getKind(self->take) == 0x20) {
         if (EM_MODE_PHASE_IS(self, 1, 0x16) && self->step < 4) {
-            if (self->vital > 0) {
+            if (self->hp > 0) {
                 cEm00_setState(self, 1, 0x16, 0);
             } else {
                 cEm00_setState(self, 2, 4, 0);
@@ -369,7 +383,7 @@ int func_0020A178(cEm00 *self)
         }
         cEm00_setState(self, 1, 0xB, 1);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x22) {
+    } else if (cDamageTake_getKind(self->take) == 0x22) {
         switch (self->emNo) {
         case 0x215: case 0x21A: case 0x21B: case 0x21C: case 0x21D: case 0x21E:
         case 0x225: case 0x22C: case 0x22D: case 0x22E: case 0x22F: case 0x248:
@@ -377,7 +391,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setVital(self, self->counterVital);
             self->hitSeKey = 0x7C;
             self->hitFlash = 5.0f;
-            self->moveFlags &= ~0x100;
+            self->seqFlags &= ~0x100;
             self->hitSeSlot = 0;
             break;
         }
@@ -390,7 +404,7 @@ int func_0020A178(cEm00 *self)
         }
         cEm00_setState(self, 1, 0x15, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x23) {
+    } else if (cDamageTake_getKind(self->take) == 0x23) {
         switch (self->emNo) {
         default:
             if (EM_MODE_PHASE_IS(self, 1, 8)) {
@@ -407,7 +421,7 @@ int func_0020A178(cEm00 *self)
             }
             return 1;
         }
-    } else if (cDamageTake_kind(self->unk698) == 0x25) {
+    } else if (cDamageTake_getKind(self->take) == 0x25) {
         if (EM_MODE_PHASE_IS(self, 1, 0x16)) {
             cEm00_setVital(self, self->counterVital);
             self->hitSeSlot = -1;
@@ -415,11 +429,11 @@ int func_0020A178(cEm00 *self)
             self->hitSeKey = 0;
             return 0;
         }
-        self->moveFlags &= ~0x100;
+        self->seqFlags &= ~0x100;
         if (self->slowFlinch == 0) {
             cEm00_setVital(self, self->slowFlinch);
         }
-        if (self->vital > 0) {
+        if (self->hp > 0) {
             cEm00_setState(self, 1, 0xB, 1);
             return 1;
         }
@@ -430,24 +444,24 @@ int func_0020A178(cEm00 *self)
         if (self->slowFlinch == 0) {
             cEm00_setVital(self, self->slowFlinch);
         }
-        if (func_00272688((char *)self) && self->vital <= 0) {
+        if (func_00272688((char *)self) && self->hp <= 0) {
             cEm00_setVital(self, 0);
             cEm00_setState(self, 1, 0xC, 0);
             return 1;
         }
         cEm00_setState(self, 1, 3, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x26) {
+    } else if (cDamageTake_getKind(self->take) == 0x26) {
         cEm00_setState(self, 1, 0xB, 1);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x28) {
+    } else if (cDamageTake_getKind(self->take) == 0x28) {
         func_0028ED28(self, 999);
-        if (self->vital <= 0) {
+        if (self->hp <= 0) {
             if (self->counterVital < 2) {
                 cEm00_setState(self, 1, 3, 0);
                 return 1;
             }
-            self->vital = 1;
+            self->hp = 1;
         }
         switch (self->emNo) {
         case 0x20F: case 0x210: case 0x211: case 0x226:
@@ -462,9 +476,9 @@ int func_0020A178(cEm00 *self)
         }
         cEm00_setState(self, 1, 1, 1);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x1C) {
+    } else if (cDamageTake_getKind(self->take) == 0x1C) {
         self->hitFlash = 15.0f;
-        if ((self->emFlags2 & 0x100000) && self->vital <= 0) {
+        if ((self->emFlags2 & 0x100000) && self->hp <= 0) {
             cEm00_setState(self, 2, 2, 0);
             return 1;
         }
@@ -475,13 +489,13 @@ int func_0020A178(cEm00 *self)
         }
         cEm00_setState(self, 1, 8, 2);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x1D) {
+    } else if (cDamageTake_getKind(self->take) == 0x1D) {
         cEm00_setState(self, 1, 4, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x27) {
+    } else if (cDamageTake_getKind(self->take) == 0x27) {
         cEm00_setState(self, 1, 3, 0);
         return 1;
-    } else if (cDamageTake_kind(self->unk698) == 0x2C || cDamageTake_kind(self->unk698) == 0x24) {
+    } else if (cDamageTake_getKind(self->take) == 0x2C || cDamageTake_getKind(self->take) == 0x24) {
         self->hitFlash = 3.0f;
         EM00_17A4(self) = 0;
         switch (self->emNo) {
@@ -507,9 +521,9 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0x12, 0);
             return 1;
         }
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         default:
-            if (atk && absf(Turn_dest(&self->pos->x, &atk->pos->x, self->rot.y, 3.14159274f)) >
+            if (atk && absf(Turn_dest(&self->pos->x, self->rot.y, &atk->pos->x, 3.14159274f)) >
                            1.57079637f) {
                 break;
             }
@@ -521,12 +535,12 @@ int func_0020A178(cEm00 *self)
                 self->emFlags2 |= 0x4000;
                 return 1;
             }
-            if (self->unk173C > 0.0f) {
+            if (EM00_173C(self) > 0.0f) {
                 if (func_0020CAC8(self, 1)) {
                     return 0;
                 }
                 if (cCoreSave_getGameLevel(&D_00569B70) >= 3 && fRand0_1() <= 0.5f) {
-                    self->unk173C = 0.0f;
+                    EM00_173C(self) = 0.0f;
                 }
                 cEm00_setVital(self, self->counterVital);
                 func_00274238(self, 1);
@@ -547,7 +561,7 @@ int func_0020A178(cEm00 *self)
         case 3: case 4: case 0x2D: case 0x32: case 0x34: {
             cOmBase *part;
 
-            cSnd_SeCall_2CBA48(&D_005FEE00, 0, 1, self, 0, 0, 0, 0);
+            cSnd_SeCall_2CBA48(&D_005FEE00, 0, 1, (struct cObj *)self, 0, 0, 0, 0);
             self->unk1740 = 60.0f;
             part = cEm00_part(self, 4);
             if (part) {
@@ -582,17 +596,17 @@ int func_0020A178(cEm00 *self)
         }
     }
 
-    if ((self->emFlags & 0x800000) && self->vital > 0 && !D_005CB010) {
+    if ((self->emFlags & 0x800000) && self->hp > 0 && !D_005CB010) {
         func_0026A338((char *)self);
         return 1;
     }
     if (EM_MODE_PHASE_IS(self, 1, 0x16) && self->step < 4) {
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         case 8: case 9: case 0xA: case 0xB: case 0x1C: case 0x30: case 0x52:
             cEm00_setState(self, 1, 8, 0);
             return 1;
         }
-        if (self->vital <= 0) {
+        if (self->hp <= 0) {
             cEm00_setState(self, 2, 4, 0);
             return 1;
         }
@@ -616,12 +630,12 @@ int func_0020A178(cEm00 *self)
         }
         switch (self->emNo) {
         case 0x211: case 0x270: case 0x271: case 0x272: case 0x273: case 0x274:
-            if (lim < self->unk1866 && (irand() & 1)) {
+            if (lim < EM00_1866(self) && (irand() & 1)) {
                 self->mode = 1;
                 self->phase = 0x16;
                 self->step = 4;
                 self->stepArg = 0;
-                self->unk1866 = 0;
+                EM00_1866(self) = 0;
                 return 0;
             }
             break;
@@ -629,8 +643,8 @@ int func_0020A178(cEm00 *self)
         cEm00_setState(self, 1, 0x16, 0);
         return 1;
     }
-    if ((self->moveFlags & 8) ||
-        (cDamageTake_kind(self->unk698) == 0x2B && EM00_1754(self) > 0.0f)) {
+    if ((self->seqFlags & 8) ||
+        (cDamageTake_getKind(self->take) == 0x2B && EM00_1754(self) > 0.0f)) {
         counter = 0;
         switch (cCoreSave_getGameLevel(&D_00569B70)) {
         default:
@@ -655,9 +669,9 @@ int func_0020A178(cEm00 *self)
             lim /= 2;
             break;
         }
-        if (cDamageTake_kind(self->unk698) == 0x2B) {
+        if (cDamageTake_getKind(self->take) == 0x2B) {
             self->unk5B4 = 0;
-            if (self->unk1866 >= lim) {
+            if (EM00_1866(self) >= lim) {
                 counter = irand() & 1;
             }
         } else {
@@ -684,7 +698,7 @@ int func_0020A178(cEm00 *self)
             counter = 0;
         }
         if (counter && self->counterVital > 0 && !func_0026F1D8(self)) {
-            self->unk1866 = 0;
+            EM00_1866(self) = 0;
             cEm00_setVital(self, self->counterVital);
             self->hitFlash = 5.0f;
             self->hitSeSlot = -1;
@@ -692,14 +706,14 @@ int func_0020A178(cEm00 *self)
             self->hitSeKey = 0;
             return 0;
         }
-        if ((self->emFlags2 & 0x100000) && self->vital <= 0) {
+        if ((self->emFlags2 & 0x100000) && self->hp <= 0) {
             cEm00_setState(self, 2, 2, 0);
             return 1;
         }
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         case 2: case 3: case 4: case 5: case 7: case 0x19: case 0x2A: case 0x2C:
         case 0x2D: case 0x2E:
-            if (self->vital > 0) {
+            if (self->hp > 0) {
                 func_0026A338((char *)self);
                 return 1;
             }
@@ -716,7 +730,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0xA, 0);
             return 1;
         case 0x54:
-            self->vital = 0;
+            self->hp = 0;
             cEm00_setState(self, 1, 0x13, 1);
             return 1;
         case 0x14:
@@ -732,7 +746,7 @@ int func_0020A178(cEm00 *self)
             case 0x20A: case 0x20B: case 0x20C: case 0x20D: case 0x20E: case 0x218:
             case 0x245: case 0x246: case 0x247: case 0x24F: case 0x250: case 0x251:
             case 0x260: case 0x264: case 0x265: case 0x278: case 0x279:
-                if (self->vital > 0) {
+                if (self->hp > 0) {
                     func_0026A338((char *)self);
                     return 1;
                 }
@@ -745,12 +759,12 @@ int func_0020A178(cEm00 *self)
 
     if (self->emFlags & 0x4000) {
         cEm00_setVital(self, self->counterVital);
-        if (cDamageTake_kind(self->unk698) == 0x30 || cDamageTake_kind(self->unk698) == 0x52) {
+        if (cDamageTake_getKind(self->take) == 0x30 || cDamageTake_getKind(self->take) == 0x52) {
             cEm00_setState(self, 1, 0x10, 0);
             return 1;
         }
     }
-    if (self->vital <= 0 && (self->emFlags2 & 0x100000)) {
+    if (self->hp <= 0 && (self->emFlags2 & 0x100000)) {
         cEm00_setState(self, 2, 2, 0);
         return 1;
     }
@@ -758,8 +772,8 @@ int func_0020A178(cEm00 *self)
         cEm00_setState(self, 1, 0x18, 0);
         return 1;
     }
-    if ((self->moveFlags & 0x24) || (self->emFlags & 0x20)) {
-        switch (cDamageTake_kind(self->unk698)) {
+    if ((self->seqFlags & 0x24) || (self->emFlags & 0x20)) {
+        switch (cDamageTake_getKind(self->take)) {
         case 0x1C: case 0x30: case 0x36: case 0x52:
             break;
         default:
@@ -768,7 +782,7 @@ int func_0020A178(cEm00 *self)
             }
             break;
         }
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         default:
             cEm00_setState(self, 1, 8, 1);
             return 1;
@@ -793,7 +807,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0xA, 0);
             return 1;
         case 0x54:
-            self->vital = 0;
+            self->hp = 0;
             cEm00_setState(self, 1, 0x13, 0);
             return 1;
         case 0x14:
@@ -807,10 +821,10 @@ int func_0020A178(cEm00 *self)
             return 1;
         }
     }
-    if (self->vital <= 0 || self->counterVital <= 0) {
-        switch (cDamageTake_kind(self->unk698)) {
+    if (self->hp <= 0 || self->counterVital <= 0) {
+        switch (cDamageTake_getKind(self->take)) {
         case 2: case 3: case 4: case 5: case 7: case 0x2C: case 0x2D: case 0x2E:
-            if (self->moveFlags & 8) {
+            if (self->seqFlags & 8) {
                 cEm00_setState(self, 2, 1, 0);
             } else {
                 cEm00_setState(self, 2, 0, 0);
@@ -840,7 +854,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0xA, 0);
             return 1;
         case 0x54:
-            self->vital = 0;
+            self->hp = 0;
             cEm00_setState(self, 1, 0x13, 0);
             return 1;
         case 0x14:
@@ -870,12 +884,12 @@ int func_0020A178(cEm00 *self)
     if (func_0020D140(self)) {
         return 0;
     }
-    switch (cDamageTake_kind(self->unk698)) {
+    switch (cDamageTake_getKind(self->take)) {
     default:
         if (func_0024BF20(self)) {
             return 1;
         }
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             switch (self->emNo) {
             default:
                 cEm00_setState(self, 1, 1, 0);
@@ -892,7 +906,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 8, 4);
             return 1;
         }
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         case 2: case 3: case 4: case 5:
             cEm00_setState(self, 1, 1, 0);
             return 1;
@@ -911,7 +925,7 @@ int func_0020A178(cEm00 *self)
             return 1;
         }
         strong = 0;
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             strong = 1;
         }
         switch (self->emNo) {
@@ -924,7 +938,7 @@ int func_0020A178(cEm00 *self)
             break;
         }
         if (strong) {
-            switch (cDamageTake_kind(self->unk698)) {
+            switch (cDamageTake_getKind(self->take)) {
             case 0x12: case 0x15:
             default:
                 EM_FLINCH7(self, 0);
@@ -932,7 +946,7 @@ int func_0020A178(cEm00 *self)
                 EM_FLINCH7(self, 1);
             }
         }
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         case 0x15:
         default:
             cEm00_setState(self, 1, 2, 0);
@@ -949,7 +963,7 @@ int func_0020A178(cEm00 *self)
             return 1;
         }
         strong = 0;
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             strong = 1;
         }
         switch (self->emNo) {
@@ -965,14 +979,14 @@ int func_0020A178(cEm00 *self)
             strong = 1;
         }
         if (strong) {
-            switch (cDamageTake_kind(self->unk698)) {
+            switch (cDamageTake_getKind(self->take)) {
             default:
                 EM_FLINCH7(self, 0);
             case 0x18:
                 EM_FLINCH7(self, 1);
             }
         }
-        switch (cDamageTake_kind(self->unk698)) {
+        switch (cDamageTake_getKind(self->take)) {
         case 0x18:
         default:
             cEm00_setState(self, 1, 2, 1);
@@ -982,7 +996,7 @@ int func_0020A178(cEm00 *self)
             return 1;
         }
     case 1: case 6: case 0xE: case 0x10: case 0x19: case 0x1A:
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             switch (self->emNo) {
             default:
                 cEm00_setState(self, 1, 3, 0);
@@ -998,7 +1012,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 3, 0);
             return 1;
         case 0x260: case 0x264: case 0x265:
-            switch (cDamageTake_kind(self->unk698)) {
+            switch (cDamageTake_getKind(self->take)) {
             case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 0xA:
             case 0xB: case 0xC: case 0xD: case 0xF: case 0x11: case 0x12: case 0x13:
             case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A:
@@ -1020,7 +1034,7 @@ int func_0020A178(cEm00 *self)
             case 0x265: case 0x278: case 0x279:
                 break;
             default:
-                switch (cDamageTake_kind(self->unk698)) {
+                switch (cDamageTake_getKind(self->take)) {
                 case 0x19:
                     break;
                 default:
@@ -1045,7 +1059,7 @@ int func_0020A178(cEm00 *self)
         cEm00_setState(self, 1, 1, 0);
         return 1;
     case 0xC: case 0xF:
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             switch (self->emNo) {
             case 0x260: case 0x264: case 0x265:
                 cEm00_setState(self, 1, 1, 0);
@@ -1062,7 +1076,7 @@ int func_0020A178(cEm00 *self)
         cEm00_setState(self, 1, 3, 0);
         return 1;
     case 0xD:
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             switch (self->emNo) {
             case 0x260: case 0x264: case 0x265:
                 cEm00_setState(self, 1, 1, 0);
@@ -1084,7 +1098,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0, 0);
             return 1;
         }
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             cEm00_setState(self, 1, 8, 2);
             return 1;
         }
@@ -1111,7 +1125,7 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0, 0);
             return 1;
         }
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
             cEm00_setState(self, 1, 8, 3);
             return 1;
         }
@@ -1150,8 +1164,8 @@ int func_0020A178(cEm00 *self)
             cEm00_setState(self, 1, 0, 0);
             return 1;
         }
-        if (func_0026F1D8(self) || (self->moveFlags & 0x100)) {
-            if (cDamageTake_kind(self->unk698) == 0x14) {
+        if (func_0026F1D8(self) || (self->seqFlags & 0x100)) {
+            if (cDamageTake_getKind(self->take) == 0x14) {
                 cEm00_setState(self, 1, 0xA, 1);
                 return 1;
             }
@@ -1188,7 +1202,7 @@ int func_0020A178(cEm00 *self)
         cEm00_setState(self, 1, 0xA, 0);
         return 1;
     case 0x54:
-        self->vital = 0;
+        self->hp = 0;
         cEm00_setState(self, 1, 0x13, 0);
         return 1;
     case 0x32: case 0x34: case 0x36:

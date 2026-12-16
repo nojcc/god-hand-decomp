@@ -1,6 +1,6 @@
 /* sn-2.95.3-136 */
 #include "include_asm.h"
-/* NON_MATCHING func_00242B68 (fp_hazard_rules fdiv, extern_jtbl D_0043C870
+/* NON_MATCHING cEm00_stepPickAction (fp_hazard_rules fdiv, extern_jtbl D_0043C870
  * D_0043C890): 552 of 552 words, 17 differ. Retail keeps the temporary's
  * address in s2 and the return slot's in s3 for the heading to the next
  * spot (this C swaps them), and in step 5 puts the temporary's address in
@@ -9,6 +9,7 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cCamera.h"
 #include "godhand/capVu0.h"
@@ -43,6 +44,10 @@
 #define EM_BOB_STEP             0.17453292f /* 10 degrees per frame */
 #define EM_BOB_HEIGHT           0.02f
 #define EM_SPOT_NUM             7
+
+/* The floater's stage spots (globals.h declares the table as bytes). */
+extern cVec D_00585040[EM_SPOT_NUM];
+extern int irand(void);
 #define EM_PHASE_FLOAT_END      0x83
 
 /* A floating enemy's flight between the seven way points. It starts at the
@@ -52,8 +57,8 @@
  * then drifts to a stop and either attacks (0x80 to 0x82) or starts over.
  * When unk172C runs out it goes to phase 0x83. The body bobs every frame
  * except while it flies. followTimer holds the spot it is at. */
-__attribute__((section(".text.func_00242B68")))
-void func_00242B68(cEm00 *self)
+__attribute__((section(".text.cEm00_stepPickAction")))
+void cEm00_stepPickAction(cEm00 *self)
 {
     cVec step;
     CVEC_TEMPS;
@@ -65,20 +70,21 @@ void func_00242B68(cEm00 *self)
     int go;
 
     CVEC_ZERO(step);
-    cCollisionSolidManage_SetActive((int)D_00462FC0, (int)self, 0);
+    /* cGameObj *: cEm00 begins with cGameObj's fields */
+    cCollisionSolidManage_SetActive(&D_00462FC0, (cGameObj *)self, 0);
     self->emFlags |= EMFLAG_NO_SOLID;
     switch (self->step) {
     case 0:
         best = 1e12f;
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
-        func_002A8578((int)self, EM_RES_REC(self->resource, 0x2464),
-                      EM_RES_REC(self->resource, 0x2468), 3, 0.0f, sel, 0);
-        self->followTimer = 0;
+        func_002A8578(self, EM_RES_REC(EM_RES(self), 0x2464),
+                      EM_RES_REC(EM_RES(self), 0x2468), 3, 0.0f, sel, 0);
+        self->unk56E = 0;
         for (i = 0; i < EM_SPOT_NUM; i++) {
             dist = capVu0MagnitudeSqXZ(&D_00585040[i], self->pos);
             if (best < dist)
                 continue;
-            self->followTimer = i;
+            self->unk56E = i;
             best = dist;
         }
         self->unk60C = 0.0f;
@@ -86,7 +92,7 @@ void func_00242B68(cEm00 *self)
         self->step++;
         /* fallthrough */
     case 1:
-        cGameObj_SetTgtTurn((char *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE);
+        cGameObj_SetTgtTurn((cGameObj *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE);
         moveMotion(self);
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
@@ -97,7 +103,7 @@ void func_00242B68(cEm00 *self)
         break;
     case 2:
         Obj0000_Get_Byte_17C3_NZ_2_276468(self);
-        switch (self->followTimer) {
+        switch (self->unk56E) {
         case 0:
             self->unk56C = (unsigned int)irand() % 6 + 1;
             break;
@@ -211,7 +217,9 @@ void func_00242B68(cEm00 *self)
         CVEC_SUB(&self->unk580, self->pos);
         cVec_copy3(&self->unk590, &ret_);
         self->unk590.y = 0.0f;
-        CVEC_UNIT(&self->unk590);
+        cVec_unitOf(&tmp_, &self->unk590);
+        VU0_LQC2(4, &tmp_, 0);
+        VU0_SQC2_MEM(4, &ret_, 0);
         cVec_copy3(&self->unk590, &ret_);
         CVEC_MUL_SCALAR(self->unk590, 0.3f);
         self->timer = 90.0f;
@@ -223,7 +231,7 @@ void func_00242B68(cEm00 *self)
         FLOAT_MUL(ret_, &self->unk590, self->speedRate);
         CVEC_FROM_RET(step);
         CVEC_ADD_TO(*self->pos, &step);
-        cGameObj_SetTgtTurn((char *)self, &self->unk580, self->speedRate * EM_FLY_TURN_RATE);
+        cGameObj_SetTgtTurn((cGameObj *)self, &self->unk580, self->speedRate * EM_FLY_TURN_RATE);
         moveMotion(self);
         if (capVu0MagnitudeSqXZ(&self->unk580, self->pos) < 9.0f) {
             self->step = 4;
@@ -241,7 +249,7 @@ void func_00242B68(cEm00 *self)
         self->step++;
         /* fallthrough */
     case 5:
-        cGameObj_SetTgtTurn((char *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE);
+        cGameObj_SetTgtTurn((cGameObj *)self, Getplayer()->pos, self->speedRate * EM_TURN_RATE);
         FLOAT_MUL(ret_, &self->unk590, self->speedRate);
         CVEC_FROM_RET(step);
         CVEC_ADD_TO(*self->pos, &step);
@@ -298,5 +306,5 @@ void func_00242B68(cEm00 *self)
     self->pos->y += bob * self->speedRate;
 }
 #else
-INCLUDE_ASM("asm/nonmatching", func_00242B68);
+INCLUDE_ASM("asm/nonmatching", cEm00_stepPickAction);
 #endif

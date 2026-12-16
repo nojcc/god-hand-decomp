@@ -2,6 +2,7 @@
 #include "godhand/cEm00.h"
 #include "godhand/cOmWeapon.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/motion.h"

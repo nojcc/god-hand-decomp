@@ -1,5 +1,6 @@
 /* NON_MATCHING ObjTrans (sn-2.95.3-136): toggle path sw/addiu delay-slot order, dead reorg addiu
- * before vcall slot 3 */
+ * before vcall slot 3. Retail also passes 0 in $a3 to each func_00312DB8 (the find's empty
+ * iterator tag), which main declares with three parameters. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -71,14 +72,13 @@ void ObjTrans(void)
                 char **p;
                 if (*(unsigned short *)(obj + 0x2FE) == 0) {
                     Erase(((PVec *)D_00754C38), func_00312DB8(((PVec *)D_00754C38)->begin,
-                                                              ((PVec *)D_00754C38)->end, it, 0));
-                    p = func_00312DB8(((PVec *)D_00754C50)->begin, ((PVec *)D_00754C50)->end, it,
-                                      0);
+                                                              ((PVec *)D_00754C38)->end, it));
+                    p = func_00312DB8(((PVec *)D_00754C50)->begin, ((PVec *)D_00754C50)->end, it);
                     if (p < ((PVec *)D_00754C50)->end)
                         Erase(((PVec *)D_00754C50), p);
                 } else {
                     Erase(((PVec *)D_00754C58), func_00312DB8(((PVec *)D_00754C58)->begin,
-                                                              ((PVec *)D_00754C58)->end, it, 0));
+                                                              ((PVec *)D_00754C58)->end, it));
                 }
                 if (*it)
                     VCall(*it, 1, 3);

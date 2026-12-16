@@ -1,4 +1,7 @@
-/* sn-2.95.3-136 */
+/* NON_MATCHING func_0011E748 (sn-2.95.3-136): three words over retail: the second add copies
+ * &ofs and &tmp_ into new registers where retail reuses the ones the first add set up, and retail
+ * also saves $f20. */
+#include "include_asm.h"
 #include "godhand/cEm00.h"
 #include "godhand/mtx.h"
 #include "godhand/cCamera.h"
@@ -6,6 +9,7 @@
 #include "godhand/cCoreSave.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/cSnd.h"
 #include "godhand/cVec.h"
 #include "godhand/gameWork.h"
@@ -21,43 +25,42 @@ extern void CallWithAndClearField698_12AC28(char *a0);
 extern void func_0012B928(char *a0);
 extern void cEm00_GetPlMotion(void *a0, int a1, float f12, float f13);
 extern void func_00124EC0(void *obj);
+extern void cSnd_DieDemoStart(cSnd *self);
 extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern short func_0012C0F8(void *a0, int a1);
 extern void func_0012C348(int a0, unsigned int a1);
 
-/* A two-hit catch of the player: step 0 puts the enemy 2.8 behind the catch
- * point (the player's position, or a fixed point in three rooms) and the
- * player in front of it facing back, and starts the first hold; step 2 the
- * second. The first motion-end bit of each hold hits the player once, for 5
- * and then 50 times the player's damage scale; the second hit kills the
- * player when it empties the hit points (death sound and demo) and plays the
- * plain hit sound otherwise.
- * Two words over retail: the second add copies &ofs and &tmp_ into new
- * registers where retail reuses the ones the first add set up. */
+#ifdef NON_MATCHING
+/* The player caught by the enemy em (unk694), two hits: step 0 puts the player 2.8 behind the
+ * catch point (the player's position, or a fixed point in three rooms) and em just in front of
+ * the player facing it, and starts the first hold; step 2 the second. The first motion-end bit of
+ * each hold hits the player once, for 5 and then 50 times em's catch damage scale (0 without em);
+ * the second hit kills the player when it empties the hit points (death sound and demo) and plays
+ * the plain hit sound otherwise. */
 __attribute__((section(".text.func_0011E748")))
-void func_0011E748(cEm00 *self)
+void func_0011E748(pl00 *self)
 {
     float mtx[16];
     cVec pos;
     cVec ofs;
     CVEC_TEMPS;
-    pl00 *pl;
+    struct cEm00 *em;
 
-    pl = self->catchPl;
+    em = self->unk694;
     CVEC_ZERO(pos);
     CVEC_ZERO(ofs);
-    self->objFlags |= 0x10000;
-    self->hitFlash = 5.0f;
+    self->base.objFlags |= 0x10000;
+    self->base.hitFlash = 5.0f;
     self->unk15F4 |= 0x2000;
-    cCollisionSolidManage_SetActive((int)D_00462FC0, (int)self, 0);
+    cCollisionSolidManage_SetActive(&D_00462FC0, &self->base, 0);
     cEmManage_SetPlCatched(&D_005864F0);
-    switch (self->step) {
+    switch (self->base.step) {
     case 0:
         CallWithAndClearField698_12AC28((char *)self);
         func_0012B928((char *)self);
         switch (D_007474A0.room) {
         default:
-            CVEC_ASSIGN(pos, self->pos);
+            CVEC_ASSIGN(pos, self->base.pos);
             break;
         case ROOM_CATCH_A:
             pos.x = 87.0f;
@@ -78,76 +81,78 @@ void func_0011E748(cEm00 *self)
         ofs.z = -2.8f;
         ofs.x = 0.0f;
         ofs.y = 0.0f;
-        MtxInitRotY(mtx, self->rot.y);
+        MtxInitRotY(mtx, self->base.rot.y);
         cVec_applyMatrix(&ofs, mtx);
-        CVEC_SET_ADD(*self->pos, &pos, &ofs);
+        CVEC_ADD(&pos, &ofs);
+        CVEC_PUT(self->base.pos, ret_);
         ofs.x = -0.1445f;
         ofs.z = 0.9874f;
         ofs.y = 0.0f;
         cVec_applyMatrix(&ofs, mtx);
-        CVEC_SET_ADD(*pl->base.pos, self->pos, &ofs);
-        pl->base.rot.y = self->rot.y + 3.1415927f;
-        pl->base.rot.y = Adjust_theta(pl->base.rot.y);
-        cEm00_GetPlMotion(pl, 0x19, 0.0f, 0.0f);
-        self->gotoFlags = 1;
-        self->followTimer = 60;
-        self->step++;
-        self->stepVar.count = 0;
+        CVEC_ADD(self->base.pos, &ofs);
+        CVEC_PUT(em->pos, ret_);
+        em->rot.y = self->base.rot.y + 3.1415927f;
+        em->rot.y = Adjust_theta(em->rot.y);
+        cEm00_GetPlMotion(em, 0x19, 0.0f, 0.0f);
+        self->unk15B0 = 1;
+        self->base.unk56E = 60;
+        self->base.step++;
+        self->stepCount = 0;
     case 1:
         func_00124EC0(self);
         if (moveMotion(self) != 0) {
             pl00_clearMotionCam(self, 1, 0);
-            self->mode = 0;
-            self->phase = 0;
-            self->step = 0;
-            self->stepArg = 0;
+            self->base.mode = 0;
+            self->base.phase = 0;
+            self->base.step = 0;
+            self->base.stepArg = 0;
         }
         cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
-        if ((self->moveFlags & 1) && self->stepVar.count == 0) {
-            self->stepVar.count = 1;
+        if ((self->base.seqFlags & 1) && self->stepCount == 0) {
+            self->stepCount = 1;
             cCoreSave_addGameLevelPoint(&D_00569B70, -160);
-            if (pl != 0) {
-                func_0012C0F8(self, (int)(pl->unk76C * 5.0f));
+            if (em != 0) {
+                func_0012C0F8(self, (int)(em->unk76C * 5.0f));
             }
             func_0012C348((int)self, 2);
         }
         break;
     case 2:
-        cEm00_GetPlMotion(pl, 0x1A, 0.0f, 0.0f);
-        self->gotoFlags = 1;
-        self->stepVar.count = 0;
-        self->followTimer = 60;
+        cEm00_GetPlMotion(em, 0x1A, 0.0f, 0.0f);
+        self->unk15B0 = 1;
+        self->stepCount = 0;
+        self->base.unk56E = 60;
         cCoreSave_addGameLevelPoint(&D_00569B70, 100);
-        self->step++;
+        self->base.step++;
     case 3:
         func_00124EC0(self);
         if (moveMotion(self) != 0) {
-            if (self->vital > 0) {
+            if (self->base.hp > 0) {
                 pl00_clearMotionCam(self, 0, 0);
-                self->mode = 1;
-                self->phase = 4;
-                self->step = 0;
-                self->stepArg = 0;
+                self->base.mode = 1;
+                self->base.phase = 4;
+                self->base.step = 0;
+                self->base.stepArg = 0;
             } else {
                 D_00747A24 |= 8;
             }
         }
         cObjBase_addNullSpeed_Rotation((struct cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((struct cObjBase *)self, 1.0f);
-        if ((self->moveFlags & 1) && self->stepVar.count == 0) {
-            self->stepVar.count = 1;
+        if ((self->base.seqFlags & 1) && self->stepCount == 0) {
+            self->stepCount = 1;
             cCoreSave_addGameLevelPoint(&D_00569B70, -320);
-            if (pl != 0) {
-                func_0012C0F8(self, (int)(pl->unk76C * 50.0f));
+            if (em != 0) {
+                func_0012C0F8(self, (int)(em->unk76C * 50.0f));
             }
             func_0012C348((int)self, 2);
-            if (self->vital <= 0) {
-                self->vital = 0;
+            if (self->base.hp <= 0) {
+                self->base.hp = 0;
                 cSnd_SeCall_2CBA48(&D_005FEE00, 0, 0xD6, self, 0, 0, 0, 0);
                 cSnd_DieDemoStart(&D_005FEE00);
                 cCoreSave_addGameLevelPoint(&D_00569B70, -1000);
-                self->unk434 |= 8;
+                self->base.motionFlags |= 8;
             } else {
                 cSnd_SeCall_2CBA48(&D_005FEE00, 0, 0xD7, self, 0, 0, 0, 0);
             }
@@ -155,3 +160,6 @@ void func_0011E748(cEm00 *self)
         break;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatching", func_0011E748);
+#endif

@@ -1,91 +1,76 @@
-/* NON_MATCHING func_00332178: DTX remote slot open with alignment checks.
- * Remaining: retail keeps id in t0 (mine a1) and reuses t0 for the used byte, and retail fills the
- * arg2-check beqz delay slot with the following bufsize andi; else-if chains and wrapped bodies are
- * far worse (91-99). */
+/* NON_MATCHING func_00332178 (cygnus-2.96): retail keeps id in t0 (ours a1) and reuses t0 for the
+ * used byte, and fills the dest-check beqz delay slot with the following size andi; else-if chains
+ * and wrapped bodies come out further from retail. */
 #include "include_asm.h"
 #include "godhand/criStm.h"
+#include "godhand/IopXfer.h"
 
 #ifdef NON_MATCHING
-typedef struct DtxRmt {
-    signed char used;                   /* 0x00 */
-    unsigned char unk01;                /* 0x01 */
-    unsigned char unk02;                /* 0x02 */
-    char pad03;
-    int rmt;                            /* 0x04 */
-    int unk08;                          /* 0x08 */
-    char *buf;                          /* 0x0C */
-    int size;                           /* 0x10 */
-    char *end;                          /* 0x14 */
-    int arg2;                           /* 0x18 */
-    int bufsize;                        /* 0x1C */
-    void (*fn20)(void);                 /* 0x20 */
-    int unk24;                          /* 0x24 */
-    void (*fn28)(void);                 /* 0x28 */
-    int unk2C;                          /* 0x2C */
-    char pad30[0x44 - 0x30];
-} DtxRmt;
-
-extern DtxRmt D_003D84C0[16];
 extern char D_004541D8[];
 extern char D_004541F8[];
 extern char D_00454218[];
 extern char D_00454230[];
 extern char D_00454248[];
-extern int dtx_create_rmt(Sint32 a, Sint32 b, Sint32 c, Sint32 d);
+extern int dtx_create_rmt(int id, char *buf, unsigned int dest, int size);
 extern void SyncDCache(void *start, void *end);
 extern void func_003B0640(void *start, void *end);
-extern void Obj0000_Increment_D_003D84B0_3320E0(void);
-extern void dtx_def_sndcbf(int a0, char *a1, int a2);
+extern void Obj0000_Increment_D_003D84B0_3320E0(int arg, char *buf, int size);
+extern void dtx_def_sndcbf(int arg, char *buf, int size);
 
+/* Opens transfer slot id on buf (size bytes, the last IOPXFER_HDR_LEN of them the uncached sequence
+ * header) for IOP address dest. It reports and returns 0 when buf, dest or size is misaligned, id
+ * is out of range, or the remote object can't be created; returns 0 when the slot is taken.
+ * Otherwise it clears and flushes the buffer, sets the default callbacks and returns the slot. */
 __attribute__((section(".text.func_00332178")))
-DtxRmt *func_00332178(unsigned int id, char *buf, int arg2, int bufsize)
+IopXfer *func_00332178(unsigned int id, char *buf, unsigned int dest, int size)
 {
-    DtxRmt *e;
+    IopXfer *e;
     int rmt;
-    int size;
+    int len;
 
-    if ((int)buf & 0x3F) {
+    if ((int)buf & IOPXFER_ALIGN_BUF) {         /* alignment test on the address */
         func_003260C8(D_004541D8);
         return 0;
     }
-    if (arg2 & 0x1F) {
+    if (dest & IOPXFER_ALIGN_DEST) {
         func_003260C8(D_004541F8);
         return 0;
     }
-    if (bufsize & 0x3F) {
-        func_003260C8(D_00454218, bufsize);
+    if (size & IOPXFER_ALIGN_BUF) {
+        func_003260C8(D_00454218, size);
         return 0;
     }
-    if (id >= 16) {
+    if (id >= IOPXFER_SLOTS) {
         func_003260C8(D_00454230, id);
         return 0;
     }
     e = &D_003D84C0[id];
     if (e->used != 0)
         return 0;
-    rmt = dtx_create_rmt();
+    rmt = dtx_create_rmt(id, buf, dest, size);
     e->rmt = rmt;
     if (rmt == 0) {
         func_003260C8(D_00454248);
         return 0;
     }
-    size = bufsize - 0x40;
-    e->size = size;
-    e->bufsize = bufsize;
-    e->arg2 = arg2;
-    e->end = (char *)((int)(buf + size) | 0x20000000);
-    e->unk08 = 0;
+    len = size - IOPXFER_HDR_LEN;
+    e->size = len;
+    e->dsize = size;
+    e->dest = dest;
+    /* the header's uncached alias, an address computed from the buffer's */
+    e->hdr = (IopXferHdr *)((int)(buf + len) | IOPXFER_UNCACHED);
+    e->count = 0;
     e->buf = buf;
-    e->unk01 = 0;
-    func_003A52F0(buf, 0, size);
-    SyncDCache(e->buf, e->buf + e->size + 0x3F);
-    func_003B0640(e->buf, e->buf + e->size + 0x3F);
-    e->fn20 = Obj0000_Increment_D_003D84B0_3320E0;
-    e->fn28 = dtx_def_sndcbf;
+    e->state = 0;
+    func_003A52F0(buf, 0, len);
+    SyncDCache(e->buf, e->buf + e->size + IOPXFER_ALIGN_BUF);
+    func_003B0640(e->buf, e->buf + e->size + IOPXFER_ALIGN_BUF);
+    e->recv = Obj0000_Increment_D_003D84B0_3320E0;
+    e->fill = dtx_def_sndcbf;
     e->used = 1;
-    e->unk24 = 0;
-    e->unk2C = 0;
-    e->unk02 = 1;
+    e->recvArg = 0;
+    e->fillArg = 0;
+    e->active = 1;
     return e;
 }
 #else

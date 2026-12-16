@@ -24,7 +24,6 @@
 #define SYS_F_PAD_LOCK     0x02000000
 #define FADE_BLACK         0xFF000000
 
-extern unsigned int D_00747A78;
 extern char D_005FEA60[];
 extern void cTaskWork_exit(struct cTaskWork *task);
 extern int cSceAtManager_SetEnable_2C2950(void *mgr, unsigned short id);

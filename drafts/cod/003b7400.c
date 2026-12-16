@@ -1,57 +1,48 @@
-/* NON_MATCHING func_003B7400 (ee-2.9-991111): retail stores $gp into the alarm record (sw
- * $gp,0x2C). */
+/* NON_MATCHING func_003B7400 (ee-2.9-991111): 68 instructions for retail's 67. Retail stores
+ * $gp straight into the counter (sw $gp, 0x2C at 0x3B74BC); GetGp() copies it through a
+ * register first. timerCounter.h's names at 0x20, 0x28 and 0x30 (handler, common, arg) hold the
+ * schedule time, the handler and its common argument here. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
-typedef struct AlarmEnt {
-    int unk0;
-    int unk4;
-    int id;
-    int flags;
-    char pad10[0x10];
-    long time;
-    void *handler;
-    void *gp;
-    void *arg;
-} AlarmEnt;
+#include "godhand/gp.h"
+#include "godhand/timerCounter.h"
 
-typedef struct {
-    char pad0[0x1C];
-    int cur;
-    AlarmEnt *head;
-} AlarmSys;
-
-extern AlarmSys D_003FBE90;
-extern void *_gp;
-extern AlarmEnt *UnlinkAlarm(AlarmEnt *a);
-extern void InsertAlarm(AlarmEnt *a);
-extern long iGetTimerSystemTime(void);
-extern void SetNextComp(long t);
-
-int func_003B7400(int id, long time, void *handler, void *arg)
+/* Sets counter id's handler (the SDK's iSetTimerHandler): TC_ERR_BAD_ID for a negative id or one
+ * whose low 10 bits aren't the counter's, TC_ERR_BUSY while the handler runs on it. A counter
+ * with a handler is unlinked from the alarm list first (the list head moves on if it was the
+ * head). A null handler clears TC_HANDLER; otherwise the schedule time, the caller's $gp and the
+ * common argument are stored, TC_HANDLER is set and a running counter is linked back in. Then the
+ * next compare is set from the system time. Returns 0. */
+__attribute__((section(".text.func_003B7400")))
+int func_003B7400(int id, long schedule, void *handler, void *common)
 {
-    AlarmEnt *a = (AlarmEnt *)(((unsigned int)id >> 10) << 6);
-    AlarmEnt *n;
+    TimerCounter *t = (TimerCounter *)((unsigned int)id >> 10 << 6); /* the id's record address */
+    TimerCounter *next;
 
-    if (id < 0 || (id & 0x3FF) != a->id)
-        return 0x80008002;
-    if (D_003FBE90.cur == id)
-        return 0x80000010;
-    if (a->flags & 2) {
-        n = UnlinkAlarm(a);
-        if (D_003FBE90.head == a)
-            D_003FBE90.head = n;
+    if (id < 0 || (id & TC_ID_MASK) != t->id) {
+        return TC_ERR_BAD_ID;
     }
-    a->handler = handler;
+    if (D_003FBE90.f1C == id) {
+        return TC_ERR_BUSY;
+    }
+    if (t->flags & TC_HANDLER) {
+        next = UnlinkAlarm(t);
+        if (D_003FBE90.f20 == t) {
+            D_003FBE90.f20 = next;
+        }
+    }
+    t->common = (int)handler; /* 0x28 holds the handler (see the top comment) */
     if (handler == 0) {
-        a->flags &= ~2;
+        t->flags &= ~(unsigned int)TC_HANDLER; /* unsigned: retail builds 0xFFFFFFFD with lui/ori */
     } else {
-        a->time = time;
-        a->flags |= 2;
-        a->gp = &_gp;
-        a->arg = arg;
-        if (a->flags & 1)
-            InsertAlarm(a);
+        t->handler = schedule; /* 0x20 holds the schedule time */
+        t->flags |= TC_HANDLER;
+        t->gp = GetGp();
+        t->arg = (int)common; /* 0x30 holds the common argument */
+        if (t->flags & TC_RUN) {
+            InsertAlarm(t);
+        }
     }
     SetNextComp(iGetTimerSystemTime());
     return 0;

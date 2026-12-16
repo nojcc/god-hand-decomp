@@ -10,6 +10,7 @@
 #include "godhand/cEmManage.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 
 extern void func_002A8578(int a0, int a1, int a2, int a3, int t0, int t1, float f12);
 extern float Turn_dest_dir(float angle, float dest, float rate);
@@ -31,8 +32,8 @@ void func_00241908(cEm00 *self)
     switch (self->step) {
     case 0:
         nb = Obj0000_Get_Byte_17C3_NZ_2_276468(self) & 0xFFFF;
-        func_002A8578((int)self, EM_RES_REC(self->resource, 0x10A8),
-                      EM_RES_REC(self->resource, 0x10AC), 0xA, nb, 0, 0.0f);
+        func_002A8578((int)self, EM_RES_REC(EM_RES(self), 0x10A8),
+                      EM_RES_REC(EM_RES(self), 0x10AC), 0xA, nb, 0, 0.0f);
         switch (cCoreSave_getGameLevel(&D_00569B70)) {
         case 1:
         default:

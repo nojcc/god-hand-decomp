@@ -4122,3 +4122,285 @@ Measured (count_diff.py, host unit and draft copy as above):
   nm_handoff writes its probe to build/sa/handoff/ on the host, where the container's
   match_check can't see it (COMPILE-FAIL), and hashes build/ outputs on the host, where only the
   lock files are.
+
+## 15 Dec (session s1215, scratch progress/nm_work/s1215/)
+
+### Start
+- Read agent-rules.mdc, lucas_rulings.md (through "After #178 to #190"), checklist.md,
+  agent_work_order.md (14 Dec section, off-limits list), nm_solved/README.md, this log's 13 Dec
+  entries and .review/targets_2026-12-14.md. Docker answering; `scripts/container_local.sh
+  --check`: godhand-nix up with both volumes. Main agent's last entry: batch 284 and "Stopped
+  here (14 Dec)"; none of its in-flight rows touch my candidates.
+- Candidate list: `python3 progress/nm_work/s1215/list77.py` (the targets file's 77 drafts within
+  20 instructions, by bytes per distance; list77.txt). `python3 progress/nm_work/s1215/status.py`
+  on all 77 against progress/report.json: every one is still 0% and uncarved except
+  cSaveLoad_openSave (INCLUDE_ASM in system/cSaveLoad.c). None matched since the targets file.
+  Each one's last log line: progress/nm_work/s1215/lastlog.txt.
+- Tooling: match_check.py calls scripts/container_run.sh and reads build/ on the host, so it works
+  neither on the host (build/ is the volume) nor inside the container (no docker). New
+  progress/nm_work/s1215/mc_in.py imports match_check inside the container and replaces its
+  container() helper with a direct `bash -lc`; run as `bash progress/nm_work/s1215/mc.sh ARGS`
+  (= `scripts/container_local.sh python3 progress/nm_work/s1215/mc_in.py ARGS`). No host wrapper
+  around container_run.sh. Permuter: progress/nm_work/s1215/pm.sh builds the case in
+  progress/nm_work/s1215/perm/<fn>/ and runs permuter.py inside the container through
+  container_local.sh; outputs stay in that directory.
+
+### sn_fmod: skipped (tooling, unchanged)
+- `bash progress/nm_work/s1215/cd.sh drafts/cod/003ad348.c sn_fmod sn-2.95.3-136` ->
+  `$ python3 scripts/count_diff.py src/cod/object/cOm53.c sn_fmod --variant
+  progress/nm_work/s1215/var/sn_fmod.c` -> "sn_fmod: 3 words differ (of 273)" at 0x3AD61C 0x3AD6A8
+  0x3AD73C. Two are ee-as's `dli 0xffffffff` (lui 0xffff where retail has addiu -1) inside
+  fdlibm's INSERT_WORDS; the third the bgtz/bnez loop test. as sn fixes the dli but drops the
+  pads on the call-free ilogb loops, and call_loop_pad only pads call-bearing loops
+  (ee-cc-wrap.py:833). skipped: tooling (no unit setting gives both).
+
+### func_002E7750: waiting (unchanged)
+- The draft matches as SN C++ with as sn and -f=-fno-exceptions (decisions_needed
+  "c_flags_necessary.py ... func_002E7750"); c_flags_necessary.py still returns VOID when the
+  without-flag compile fails (scripts/checks/c_flags_necessary.py:178-183), and the row has no
+  answer. waiting: that decision.
+
+### func_0024BB68: waiting (ChkLine prototype, "+m" row)
+- `bash progress/nm_work/s1215/mc.sh drafts/cod/0024bb68.c func_0024BB68 --compiler sn-2.95.3-136
+  -D NON_MATCHING`: 3 differing (neg.s $f1,$f1 for retail's $f1,$f0; the in-place vadd through
+  0(v1) for 0xB0($sp)).
+- Variants (progress/nm_work/s1215/24bb68/a..h.c, same command): VU0_VADD_XYZ_IP written directly
+  in place of the inline helper (a): the vadd goes to 0xB0($sp) but retail's earlier
+  `addiu $v1,$sp,0xB0` moves after it (6 lines differ there). The absolute value as absf (b),
+  absf with the compare flipped (c), `dist = turn; if (turn < 0) dist = -turn` (d), the ternary
+  (e), `0.0f > turn` (f), `turn >= 0.0f` arms (g), no turn local (h): none reaches retail's
+  neg.s $f1,$f0 (b, c, f stay at 1 there; d, e, h go to bc1tl, 5 lines).
+- It also can't be handed off as it is: ChkLine's prototype in cCollisionSolid.h takes `int a3`
+  and `int a6` where this passes &normal and &poly, and cCollisionSolid.h is off-limits (#185).
+  waiting: ChkLine prototype (after #185 merges) and the "+m" VU0_VADD_XYZ_IP row.
+
+### func_001646C0: parked (23)
+- `bash progress/nm_work/s1215/mc.sh drafts/cod/001646c0.cc func_001646C0 --compiler
+  sn-2.95.3-136 --as sn --lang c++ --wrap-arg=-f=-fno-exceptions -D NON_MATCHING`: 23 differing,
+  same length. Retail computes &t (s2 = sp+0x10, s1 = sp+0x20) before the copy into the
+  temporary; ours just before the copy out.
+- progress/nm_work/s1215/1646c0/v1.cc (`cVec *t_ = &t;` first in the helper, copy out through
+  t_), v2.cc (t_ used for all three), v4.cc (the helper builds into a caller-side return slot,
+  one block per term): 23 each. v3.cc (`*d = t` struct copy): 192. skipped: no form moves the
+  address set; C++ cases don't run in the permuter.
+
+### func_002A4FD8: bitfield replaced by masks, 198 for 196; permuter run 1
+- The draft matches only through the u64 bitfield Tex0Bits (`mc.sh drafts/cod/002a4fd8.c
+  func_002A4FD8 --compiler sn-2.95.3-136 --as sn -D NON_MATCHING`: MATCH, 196 insns).
+- Retail's TEX0 patch is plain 64-bit and/or (0x2A51EC-0x2A5264: andi/daddiu/andi on TBP0, the
+  CBP mask ~(0x3FFF << 37) built at 0x2A5208, or 0x1CF0 << 37, or 1 << 34). Mask forms
+  (progress/nm_work/s1215/2a4fd8/m1..m6.c, same command): m1 (three statements) "198 words vs
+  retail 196": the same operations, but cc1 loads the CBP mask early into its own register (t6),
+  where retail builds it in place late, so the allocation shifts function-wide. m2 (one or) 194
+  words; m3 (&= then |=) 135 differing; m4 (literal mask), m5 (casts), m6 (no parentheses) 160.
+- Permuter run 1, base m1: `bash progress/nm_work/s1215/pm.sh func_002A4FD8
+  progress/nm_work/s1215/2a4fd8/m1.c sn-2.95.3-136 --assembler=sn`, started 11:52, base score
+  9290. Log progress/nm_work/s1215/perm/func_002A4FD8.log.
+- Even at 0 it needs typing first: the draft's `*(u128 *)(t + 0xNN)` image-packet copies, the
+  raw TEX0 word at res + 0x20 and the u128 typedef have no record in cFontTex.h.
+
+### func_003B7400 (iSetTimerHandler): one $gp store from matching; proposal logged
+- gp.h now has the SDK's GetGp(). With it and timerCounter.h, ee-2.9-991111 (the neighbours'
+  compiler): `mc.sh progress/nm_work/s1215/3b7400/g1.c func_003B7400 --compiler ee-2.9-991111
+  -D NON_MATCHING`: 11 differing. Retail builds ~TC_HANDLER as 0xFFFFFFFD with lui/ori: with an
+  unsigned mask (g2 `unsigned int flags`, g3 `&= 0xFFFFFFFD`, g4 `~2U`) the only difference left
+  is GetGp's copy, "68 words vs retail 67" (retail `sw $gp, 0x2C($s0)` at 0x3B74BC; ours
+  `move v1,$28` then sw). Other compilers: ee-2.9-990721 34 differing, cygnus-2.96 62,
+  sn 44.
+- Measurement only (not in any source): an `sw $28, %0` statement with an "=m" output gives 66
+  words (the flags reload after it moves); with a "memory" clobber as well,
+  progress/nm_work/s1215/3b7400/probe_swgp2.c: "MATCH func_003B7400 (67 insns, 6 relocs)".
+- drafts/cod/003b7400.c rewritten: timerCounter.h's record and callees (the local AlarmEnt,
+  AlarmSys and externs are gone), GetGp() from gp.h, TC_* names, the unsigned mask with its note,
+  every branch in the function comment. It is iSetTimerHandler by position (between
+  iStartTimerCounter's neighbours and SetTimerHandler at 0x3B7510, which 003b7768.c calls with
+  the same four arguments). timerCounter.h names 0x20/0x28/0x30 handler/common/arg, but this
+  stores the schedule time, the handler and the common argument there; the draft says so at
+  each store. `mc.sh drafts/cod/003b7400.c func_003B7400 --compiler ee-2.9-991111 -D
+  NON_MATCHING --wrap-arg=-f=-Wall --wrap-arg=-f=-Werror`: no warnings, "68 words vs retail 67"
+  (progress/nm_work/s1215/wprobe.c with an unused local fails, so -Wall reaches cc1). 100 columns:
+  nothing over.
+- waiting: a store-$gp macro in gp.h's project section, and the timerCounter.h field names
+  (decisions_needed "func_003B7400 ... store $gp").
+
+### func_001321D8: skipped, no honest form near
+- The draft's 10 differing needs `row[2]` indexing past the declared row and a pointer alias of
+  the top entry (both banned). The honest forms: `bash progress/nm_work/s1215/cd.sh
+  progress/nm_work/s1215/1321d8/h0.c func_001321D8 sn-2.95.3-136` (runs `python3
+  scripts/count_diff.py src/cod/object/cOm53.c func_001321D8 --variant
+  progress/nm_work/s1215/var/func_001321D8.c`): "48 words differ (of 241)"; h1.c, same command:
+  "124 words differ (of 241)".
+- skipped: honest forms 48 and 124 words off; the draft's 10 rests on banned forms.
+
+### func_003977C8: 3 words, store order; permuter run 2
+- `bash progress/nm_work/s1215/cd.sh progress/nm_work/s1215/3977c8/a.c func_003977C8
+  ee-2.9-991111` (runs `python3 scripts/count_diff.py src/cod/0038f0.c func_003977C8 --variant
+  progress/nm_work/s1215/var/func_003977C8.c`): "3 words differ (of 61)", at 0x397828 0x397830
+  0x39783C. Retail stores `sw $zero, 0x10($s1)` before the command store; ours after.
+- Statement-order variants b, c, d (same command): still 3. A pointer local (e.c): 46.
+- Permuter run 2: `bash progress/nm_work/s1215/pm.sh func_003977C8
+  progress/nm_work/s1215/3977c8/a.c ee-2.9-991111`, base score 340, log
+  progress/nm_work/s1215/perm/func_003977C8.log. No improvement in the first 560 iterations.
+
+### Permuter run 1 (func_002A4FD8) stopped: invalid
+- The permuter's C parser rewrote `typedef int u128 __attribute__((mode(TI)))` as `typedef int
+  u128;` (perm/func_002A4FD8/output-8550-1/source.c line 72), so every candidate compiled the
+  image-packet copies as int. Its best scores (8550, 8650) also come only from `short new_var =
+  0x3FFFUL` (a constant held in a variable: rejected). Stopped at about iteration 1400.
+- pm.sh can't run units whose typedefs depend on attributes (mode(TI), aligned) until the base
+  keeps them; checked run 2's base (no attributes) and run 3's (cVec has none).
+
+### func_00136030: 5 words, a delay slot and the last test's sense; permuter run 3
+- progress/nm_work/s1215/136030/a.c (the draft with a section attribute), `bash
+  progress/nm_work/s1215/mc.sh progress/nm_work/s1215/136030/a.c func_00136030 --compiler
+  sn-2.95.3-136 -D NON_MATCHING`: 5 differing. Retail's first `d < 0` branch is `bc1t` + nop at
+  0xEC; ours `bc1tl` with the abs.s pulled into the slot. Retail's last test is `c.lt.s
+  |d|, 1e-6` with v0 = 1 in the slot (branch to the shared return-1 exit); ours tests the other
+  way.
+- Tail forms, same command: b (`if (fabsf(d) < 1e-6f) return 1; return 0;`), c (`return
+  fabsf(d) < 1e-6f;`), f (`return !(fabsf(d) >= 1e-6f)`), g (`?:`), h (if/else): 22 differing
+  each (cc1 then inverts the inner `d < 0` test and the blocks move). d (`if (!(fabsf(d) <
+  1e-6f)) return 0; return 1;`) and e (operands swapped): 5. A per-branch test (i, j: the abs
+  check repeated in each `d < 0` arm, k: `return fabsf(d) < 1e-6f` in each arm): 22, 5, 32;
+  l, m (`d < 0 && ...` returns 0): 53.
+- `bash progress/nm_work/s1215/cd.sh progress/nm_work/s1215/136030/d.c func_00136030
+  sn-2.95.3-136` (runs `python3 scripts/count_diff.py src/cod/object/cOm53.c func_00136030
+  --variant progress/nm_work/s1215/var/func_00136030.c`): "5 words differ (of 92)", at 0x13611C
+  0x136120 0x136174 0x136178 0x13617C.
+- Permuter run 3: `bash progress/nm_work/s1215/pm.sh func_00136030
+  progress/nm_work/s1215/136030/d.c sn-2.95.3-136`, base score 660. output-400-1 rejected (an
+  empty `if (d) {}` and `new_var = 1; return new_var;`).
+- The draft also still has local extern sceVu0* declarations and an anonymous frame struct to
+  clean before any handoff.
+
+### func_00136458: skipped, register order needs the `e` alias
+- progress/nm_work/s1215/136458/z1.c (progress/nm_work/func_00136458/z1.c with a section
+  attribute), `bash progress/nm_work/s1215/mc.sh progress/nm_work/s1215/136458/z1.c
+  func_00136458 --compiler sn-2.95.3-136 -D NON_MATCHING`: 6 differing, all address-register
+  order (&tri[1] in v0 before s1 = &f.e; &tri[2] in v1, &f.d2 in v0). It needs `cVec *e = &f.e`
+  held only to place s1. Without it (n1.c): 18. `e` set before the zeroing (p1.c), before the
+  second subtraction (p2.c), at its declaration (p3.c): 19, 10, 19.
+- skipped: the near form rests on a pointer local held only to move registers.
+
+### sceSifRebootIop: skipped, tooling (short-loop pad)
+- progress/nm_work/s1215/3b6290/a.c (the draft with a section attribute), `bash
+  progress/nm_work/s1215/mc.sh progress/nm_work/s1215/3b6290/a.c sceSifRebootIop --compiler
+  ee-2.9-991111 -D NON_MATCHING`: "66 words vs retail 68", 52 differing. Retail's strlen loop
+  (0x3B62B8) carries the R5900 short-loop three-nop pad at 0x3B62C0-0x3B62C8; ours has none, and
+  `--wrap-arg=--call-loop-pad` changes nothing (it pads loops with calls only). The rest is
+  retail's `name - 11` base computed ahead of the loop (0x3B62B4, 0x3B62DC), where ours adds 11
+  after it. An inline strlen helper (b.c, c.c): 52; an indexed one (d.c, e.c): 59. Other
+  compilers on a.c: ee-2.9-990721 57, cygnus-2.96 61, sn 61.
+- skipped: tooling (no short-loop pad for a call-free loop on ee-2.9-991111).
+
+### func_00354B40, func_0033E5C0: skipped, cygnus scheduling and reorg
+- progress/nm_work/s1215/354b40/a.c (drafts/cod/0033e5c0.c), `bash
+  progress/nm_work/s1215/mc.sh progress/nm_work/s1215/354b40/a.c func_00354B40 func_0033E5C0
+  --compiler cygnus-2.96 -D NON_MATCHING`: func_00354B40 2 differing (retail stores ent.b then
+  increments in the bgez slot; ours increments first), func_0033E5C0 13. With --drop-reorder:
+  2 and 1 (retail `bne` with `addiu v0, 1` in the slot, ours `bnel`). `--as sn` with or without
+  --drop-reorder: same; `-f=-fno-gcse`: 18 for func_00354B40.
+- func_0033E5C0 with int-returning callees (b.c): still 1 (the callees are void in
+  0033e3b8.c, 0033e220.c and 0033e0a8.c). As a switch (c.c, d.c with a default): 18, 15.
+- skipped: no source or unit setting moves cygnus's delay-slot choice (same class as
+  func_0033FB78, func_00341EC0).
+
+### Never-logged drafts from the targets list (cygnus figures on a host that drops
+### -freorder-blocks, as most cygnus units do)
+Each figure: `bash progress/nm_work/s1215/cd.sh progress/nm_work/s1215/<copy> <function>
+<compiler> [--drop=-f=-freorder-blocks]`, which prints and runs `python3 scripts/count_diff.py
+<host> <function> --variant progress/nm_work/s1215/var/<function>.c`. Hosts: cygnus with the
+drop, src/cod/0033f8.c; sn, src/cod/object/cOm53.c. Copies in progress/nm_work/s1215/nl/ are
+the drafts with a section attribute added.
+- sfadxt_SupplyData (nl/00349ef0.c): "2 words differ (of 35)", at 0x349F20 0x349F28 (with
+  -freorder-blocks kept, src/cod/000000.c: "37 for 35 instructions"). After RingGetRead, retail
+  sets `a3 = &used` before the bnez and `a0 = self` in its slot; ours the reverse. Both are the
+  next call's arguments, hoisted above the branch by the scheduler. Variants
+  (progress/nm_work/s1215/349ef0/v1..v6.c: int-returning feed, void *self, the assignment in
+  the test, the two first statements swapped, `*size = len` folded into the call, char *data):
+  7, 2, 2, 2, 2, 2 (mc.sh with --drop-reorder). Permuter run 4: `NOREORDER=1 bash
+  progress/nm_work/s1215/pm.sh sfadxt_SupplyData progress/nm_work/s1215/nl/00349ef0.c
+  cygnus-2.96`, base 120; output-60-1 rejected (`int *new_var = &used`, a pointer alias).
+- AC3CNV_Init (nl/003b9e10.c): "6 words differ (of 19)", register choice only: retail holds the
+  counter in a0 and the %hi in v1; ours v0 and v0. `D++`, `++D`, `+= 1`, `!D` (3b9e10/a..d.c):
+  6; `if (D++ == 0)` 16; returning the new count (f.c) 10; unsigned counter 6. `-f=-fno-gcse` 7,
+  `--as sn` 6. skipped: register-only, no honest form moves it.
+- mwsflib_InitLibWork (nl/003454f0.c): "7 words differ (of 42)". Retail ends both arms with
+  `max = X; disp = max` merged by cross-jumping (0x345564-0x345570), so the iprm arm copies
+  disp and then overwrites it with max. A struct copy (3454f0/a, c, d, e, f.c) compiles to
+  ldl/ldr pairs (29-31); a field copy with `dst->disp = dst->max` after the if (b.c) reloads
+  max (26); the plain struct copy without the overwrite (g.c) 25. The field copy that matches
+  retail stores disp twice in one arm (a dead store at C level). The draft's own then-arm uses
+  locals held only to order loads. skipped: needs a dead store or load-ordering locals.
+- sfmpv_ReadPtsQue (nl/00352008.c): "13 words differ (of 42)". sfmps_IsPrepEnd
+  (nl/0034f8d0.c): "23 for 24 instructions" (the draft's header: register allocation; it
+  includes mwsfd.h, off-limits until its PR merges). Not pursued further this pass.
+- ssqCtlPodMain (nl/00376438.c, sn): "48 for 52 instructions". ssqCtlTrkControl
+  (nl/00376720.c, sn): "19 words differ (of 36)". Both are loop-shape rewrites (the drafts'
+  headers); not pursued this pass.
+- func_00354B40 / func_0033E5C0 (354b40/a.c) on the same host: "2 words differ (of 21)" at
+  0x354B80 0x354B88; "1 word differs (of 22)" at 0x33E5D0.
+
+### Permuter rejections (s1215)
+- func_003977C8 output-230-1 (perm/func_003977C8/): `intr = 0x10; D_0077C300.cmd = intr;`,
+  a constant held in a variable. Rejected.
+- func_00136030 output-320-1: drops the second `VU0_SQC2(4, &f, 0x00)` copy, which changes
+  what the function computes. Rejected.
+- sfadxt_SupplyData output-60-1: `new_var = &used`. Rejected.
+
+### The 4 drafts broken by header batches 272-279 (decisions_needed, 14 Dec)
+- `bash progress/nm_work/s1213m/nmcheck.sh . progress/nm_work/s1215/nmc4 drafts/cod/0030d258.c
+  drafts/cod/002a5ec0.c drafts/cod/003284b8.c drafts/cod/00208858_named_ids.c`: only 003284b8.c
+  failed ("46: too many arguments to function"); the other three's listed errors were already
+  gone. Fixed 003284b8.c:46 to ADXStm.h's one-argument `stm->eosfn(stm->eosobj)`. Rerun: no
+  errors in any of the four. adxstmf_stat_exec is matched in src/cod/003284b8.c, so that draft
+  is superseded (deletion left for Jon; noted in decisions_needed).
+
+### Short-loop pad with a forward exit: proposal logged
+- Re-measured the six drafts blocked by it (copies in progress/nm_work/s1215/pad/, `mc.sh ...
+  --compiler sn-2.95.3-136 -D NON_MATCHING`, also with `--as sn` and `--fp-hazard-rules mtc1`):
+  func_001346C8 "11 words vs retail 12" (6 differing; the missing pad at 0x1346E4 is the only
+  difference), func_00192700 106/107 (12 with --as sn), create 6, func_002BEBC8 42,
+  func_0012EC58 28, cOmBase_setMeshAlphaFromLayer 22/23 (9). func_00291D48 147 differing and
+  func_002C31D0 40/44 (two nops plus a bc1tl fill) stay out of it.
+- waiting: decisions_needed "R5900 short-loop pad in loops with a forward exit: six functions
+  now".
+
+### cScrSpriteDraw_drawRectLine: still 2, parked
+- progress/nm_work/s1215/2c6840/a.c (the draft with a section attribute), `bash
+  progress/nm_work/s1215/mc.sh progress/nm_work/s1215/2c6840/a.c cScrSpriteDraw_drawRectLine
+  --compiler sn-2.95.3-136 -D NON_MATCHING --fp-hazard-rules mtc1 --extern-jtbl D_0044C320`: 2
+  differing (0x2F8/0x2FC: retail sets the counter 3 before src = sp, ours after). The closing
+  vertex copy as an inline helper (b.c): 2; with const src and an unsigned count (c.c): 10;
+  declaration orders of dst/src/n (d, e, f, g.c): 2 each; `while (--n >= 0)` (h.c): 318 words;
+  unsigned n (i.c): 10; const src only (j.c): 2. The color shifts sit in the same block (moved
+  out of the later loops), so the order is the scheduler's.
+- Stays parked at 2.
+
+### func_00342E50, func_0035A7A0: skipped, schedule and register order only
+- progress/nm_work/s1215/nl/00342e50.c (drafts/cod/00342e50.c), `bash
+  progress/nm_work/s1215/mc.sh progress/nm_work/s1215/nl/00342e50.c func_00342E50
+  func_0035A7A0 --compiler cygnus-2.96 -D NON_MATCHING` (same with --drop-reorder): 4 and 3
+  differing. func_00342E50: retail materialises 0x600 after the first store, ours first.
+  func_0035A7A0: retail holds id in v1 and -1 in a2, ours the reverse.
+- Variants (progress/nm_work/s1215/342e50/): one statement per line (a.c) 4; the sum reversed
+  or regrouped (b, c.c) 8. `if (b->id != -1) return ...; return 0;` (d.c) 6 and a word longer;
+  `-1 == b->id` (e.c) 3; one `&&` return (f.c) 5; if/return 1/return 0 (g.c) 3.
+- skipped: no source form moves cygnus's register or schedule choice.
+
+### Rechecks after the header batches (unchanged)
+- `bash progress/nm_work/s1215/mc.sh progress/nm_work/s1215/nl/<addr>.c <function> --compiler
+  <c> -D NON_MATCHING` (copies are the drafts with a section attribute): func_0030B420 (sn)
+  "156 words vs retail 157", 27 differing (also with --drop-reorder); func_003B21D0
+  (ee-2.9-991111, the draft's compiler; the address band's cygnus-2.96 gives 118) 13 differing;
+  func_002CABE8 (sn) "140 words vs retail 138", 36 differing. Same as their last entries; not
+  pursued.
+
+### Session s1215 status
+- Matched and handed off: none. No honest form reached 0 this session.
+- New waiting rows in decisions_needed: func_003B7400 (store-$gp macro, timerCounter.h names)
+  and the short-loop pad with a forward exit (six functions).
+- Drafts edited: drafts/cod/003b7400.c (rewritten on timerCounter.h and gp.h) and
+  drafts/cod/003284b8.c (eosfn call fixed; superseded by src/cod/003284b8.c).
+- Permuter runs 1-4 all stopped; every improvement was a banned form (listed above). No
+  permuter is running.

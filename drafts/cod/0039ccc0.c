@@ -7,7 +7,8 @@
 #ifdef NON_MATCHING
 extern char D_0045E6A0[];
 extern void func_0039C3E8(void *mp, char *msg, int type);
-extern void func_0039C5B8(void *mp, int x, int y, int flags, int a4, int a5, int a6);
+extern void func_0039C5B8(char *c, int bx, int by, int mbType, int motionType,
+                          int PMV[2][2][2], int mvfs[2][2], int *dmvector);
 extern void dmaRefImage(void *mp);
 
 typedef struct {
@@ -21,7 +22,8 @@ typedef struct {
 #define MB(mp, f) (((MbEnt *)((mp) + 0x6C8))[*(int *)((mp) + 0x820)].f)
 
 __attribute__((section(".text.func_0039CCC0")))
-int func_0039CCC0(char *mp, int n, int mode, int flags, int type)
+int func_0039CCC0(char *mp, int n, int mode, int flags, int type, int PMV[2][2][2],
+                  int mvfs[2][2], int *dmvector)
 {
     int intra = flags & 1;
     int w = *(int *)(mp + 0x13C);
@@ -42,7 +44,7 @@ int func_0039CCC0(char *mp, int n, int mode, int flags, int type)
             *(int *)(mp + 0x12C) = 1;
             return 0;
         }
-        func_0039C5B8(mp, x, y, flags);
+        func_0039C5B8(mp, x, y, flags, type, PMV, mvfs, dmvector);
         while ((*(volatile unsigned int *)0x1000D400 >> 8) & 1)
             ;
         dmaRefImage(mp);

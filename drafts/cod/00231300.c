@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "godhand/cEm00.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
 #include "godhand/angle.h"
 #include "godhand/motion.h"
@@ -46,12 +47,12 @@ void func_00231300(cEm00 *self)
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
-            motA = EM_RES_REC(self->resource, 0x73C);
-            motB = EM_RES_REC(self->resource, 0x740);
+            motA = EM_RES_REC(EM_RES(self), 0x73C);
+            motB = EM_RES_REC(EM_RES(self), 0x740);
             break;
         EM_CASE_ALT_MOTIONS:
-            motA = EM_RES_REC(self->resource, 0x1218);
-            motB = EM_RES_REC(self->resource, 0x121C);
+            motA = EM_RES_REC(EM_RES(self), 0x1218);
+            motB = EM_RES_REC(EM_RES(self), 0x121C);
             break;
         }
         func_002A8578((int)self, motA, motB, 10, 0.0f, sel, 0);
@@ -71,12 +72,12 @@ void func_00231300(cEm00 *self)
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
-            motA = EM_RES_REC(self->resource, 0x744);
-            motB = EM_RES_REC(self->resource, 0x748);
+            motA = EM_RES_REC(EM_RES(self), 0x744);
+            motB = EM_RES_REC(EM_RES(self), 0x748);
             break;
         EM_CASE_ALT_MOTIONS:
-            motA = EM_RES_REC(self->resource, 0x1220);
-            motB = EM_RES_REC(self->resource, 0x1224);
+            motA = EM_RES_REC(EM_RES(self), 0x1220);
+            motB = EM_RES_REC(EM_RES(self), 0x1224);
             break;
         }
         func_002A8578((int)self, motA, motB, 10, 0.0f, sel, 0);
@@ -125,8 +126,8 @@ void func_00231300(cEm00 *self)
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
-            motA = EM_RES_REC(self->resource, 0x74C);
-            motB = EM_RES_REC(self->resource, 0x750);
+            motA = EM_RES_REC(EM_RES(self), 0x74C);
+            motB = EM_RES_REC(EM_RES(self), 0x750);
             self->timerA = 7;
             self->timerB = 0;
             StoreMotionParamsBoth_2609A8((char *)self, 0x3E7, 0x11, 0x4E, -1, 0);
@@ -134,8 +135,8 @@ void func_00231300(cEm00 *self)
             break;
         EM_CASE_ALT_MOTIONS:
             StoreMotionParamsBoth_2609A8((char *)self, 0x1E, 0x1C, 0x3E, -1, 0);
-            motA = EM_RES_REC(self->resource, 0x1230);
-            motB = EM_RES_REC(self->resource, 0x1234);
+            motA = EM_RES_REC(EM_RES(self), 0x1230);
+            motB = EM_RES_REC(EM_RES(self), 0x1234);
             start = 5.0f;
             self->timerB = 1;
             self->timerA = 0;
@@ -190,14 +191,14 @@ void func_00231300(cEm00 *self)
         }
         cObjBase_addNullSpeed_Rotation((cObjBase *)self, 1.0f);
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
-        if ((self->moveFlags & 0x10) && self->timerB == 0 && self->unk5F8 != 0) {
+        if ((self->seqFlags & 0x10) && self->timerB == 0 && self->unk5F8 != 0) {
             self->step = 6;
         }
         break;
     case 6:
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
-        func_002A8578((int)self, EM_RES_REC(self->resource, 0x754),
-                      EM_RES_REC(self->resource, 0x758), 3, 0.0f, sel, 0);
+        func_002A8578((int)self, EM_RES_REC(EM_RES(self), 0x754),
+                      EM_RES_REC(EM_RES(self), 0x758), 3, 0.0f, sel, 0);
         self->step++;
         /* fallthrough */
     case 7:
@@ -210,11 +211,11 @@ void func_00231300(cEm00 *self)
     case 8:
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         if (irand() & 1) {
-            motA = EM_RES_REC(self->resource, 0x75C);
-            motB = EM_RES_REC(self->resource, 0x760);
+            motA = EM_RES_REC(EM_RES(self), 0x75C);
+            motB = EM_RES_REC(EM_RES(self), 0x760);
         } else {
-            motA = EM_RES_REC(self->resource, 0x764);
-            motB = EM_RES_REC(self->resource, 0x768);
+            motA = EM_RES_REC(EM_RES(self), 0x764);
+            motB = EM_RES_REC(EM_RES(self), 0x768);
         }
         func_002A8578((int)self, motA, motB, 3, 0.0f, sel, 0);
         self->timerA = 7;
@@ -231,12 +232,12 @@ void func_00231300(cEm00 *self)
         sel = Obj0000_Get_Byte_17C3_NZ_2_276468(self);
         switch (self->emNo) {
         default:
-            motA = EM_RES_REC(self->resource, 0x76C);
-            motB = EM_RES_REC(self->resource, 0x770);
+            motA = EM_RES_REC(EM_RES(self), 0x76C);
+            motB = EM_RES_REC(EM_RES(self), 0x770);
             break;
         EM_CASE_ALT_MOTIONS:
-            motA = EM_RES_REC(self->resource, 0x1228);
-            motB = EM_RES_REC(self->resource, 0x122C);
+            motA = EM_RES_REC(EM_RES(self), 0x1228);
+            motB = EM_RES_REC(EM_RES(self), 0x122C);
             break;
         }
         func_002A8578((int)self, motA, motB, 3, 0.0f, sel, 0);

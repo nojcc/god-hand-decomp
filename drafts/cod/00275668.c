@@ -62,7 +62,7 @@ void func_00275668(cEm00 *self)
         sink = (1.0f - self->unk480.y) * rate;
         if (max < sink)
             sink = max;
-        if (self->moveFlags & 0x42C)
+        if (self->seqFlags & 0x42C)
             sink = 0.0f;
         if (self->mode == 2)
             sink = 0.0f;

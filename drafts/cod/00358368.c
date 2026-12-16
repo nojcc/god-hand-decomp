@@ -1,8 +1,9 @@
-/* NON_MATCHING func_00358368 (cygnus-2.96): only the block before the create-parameter
- * copy differs: retail computes work + 0x1F before loading the -0x20 mask and tests the source
- * alignment earlier (register / schedule order). Sofdec player create: check and clear the work
- * buffer, align the handle to 32 bytes, copy the create parameters into it and initialise the
- * sub-blocks; returns the handle or 0. */
+/* NON_MATCHING func_00358368 (cygnus-2.96): apart from SFTRN_InitHn's fourth argument (below),
+ * only the block before the create-parameter copy differs: retail computes work + 0x1F before
+ * loading the -0x20 mask and tests the source alignment earlier (register / schedule order).
+ * Sofdec player create: check and clear the work buffer, align the handle to 32 bytes, copy the
+ * create parameters into it and initialise the sub-blocks; returns the handle or 0. Retail also
+ * passes a fourth argument ($a3, s4) to SFTRN_InitHn, which main declares with three. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -37,7 +38,7 @@ extern void func_0034DD58(void *p);
 extern void MEM_Copy(void *p, void *src, int n);
 extern void SFTIM_InitHn(void *hn, void *p);
 extern int SFBUF_InitHn(void *hn, void *p, SfCprm *cprm);
-extern void SFTRN_InitHn(void *hn, void *p, SfCprm *cprm);
+extern int SFTRN_InitHn(void *hn, char *p, int **tbl);
 extern void SFSEE_InitHn(void *p);
 extern int func_003587D0(void *hn);
 
@@ -81,7 +82,8 @@ SfHn *func_00358368(SfCprm *cprm, void *a1)
     SFTIM_InitHn(hn, (char *)hn + 0xD30);
     if (SFBUF_InitHn(hn, (char *)hn + 0x1310, cprm) != 0)
         return 0;
-    SFTRN_InitHn(hn, (char *)hn + 0x1F30, cprm, a1);
+    /* (int **): main's SFTRN_InitHn reads its table pointer from the parameters' first word */
+    SFTRN_InitHn(hn, (char *)hn + 0x1F30, (int **)cprm);
     SFSEE_InitHn((char *)hn + 0x36B0);
     if (func_003587D0(hn) != 0)
         return 0;

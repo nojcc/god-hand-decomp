@@ -226,7 +226,10 @@ typedef struct cEm00 {
     float playerDist;                       /* 0x618 squared distance to the player, ground plane */
     char unk61C[0x3];
     unsigned char unk61F;                   /* 0x61F while set, the hit countdown at 0x568 also sets unk15F4 bit 0x8000 */
-    char unk620[0xC];
+    unsigned char unk620;                   /* 0x620 cleared when func_00208BE0 skips the update */
+    char unk621[0x2];
+    unsigned char unk623;                   /* 0x623 nonzero keeps objFlags bit 2 set */
+    char unk624[0x8];
     unsigned short unk62C;                  /* 0x62C */
     char unk62E[0x12];
     unsigned short entryNo;                 /* 0x640 the room table's number for it */
@@ -265,7 +268,7 @@ typedef struct cEm00 {
     char unk754[0x8];
     float unk75C;                           /* 0x75C */
     float unk760;                           /* 0x760 */
-    char unk764[0x4];
+    float unk764;                           /* 0x764 the player's signed turn toward the enemy */
     float unk768;                           /* 0x768 angle tested against pi/4 before the attack */
     float unk76C;                           /* 0x76C scale on the damage the enemy's catch moves deal the player (func_0012C0F8) */
     float unk770;                           /* 0x770 */
@@ -322,7 +325,8 @@ typedef struct cEm00 {
     cVec unk16B0;                           /* 0x16B0 the point the turn aims at when hitKind is 12 */
     float slideTime;                        /* 0x16C0 countdown of the knock-back slide, zeroed when it ends */
     int hitKind;                            /* 0x16C4 which hit this reaction answers, 0 to 16 */
-    char unk16C8[0x8];
+    char unk16C8[0x4];
+    float unk16CC;                          /* 0x16CC radius of the screen-wall test */
     int emFlags;                            /* 0x16D0 */
     unsigned int emFlags2;                  /* 0x16D4 CEM00_FLAG2_* */
     unsigned int unk16D8;                   /* 0x16D8 */
@@ -350,27 +354,31 @@ typedef struct cEm00 {
     int unk1718;                            /* 0x1718 */
     float unk171C;                          /* 0x171C countdown by speedRate; func_00262AA8 refills it with 600 below level 3, else 300 */
     float unk1720;                          /* 0x1720 */
-    char unk1724[0x4];
+    float unk1724;                          /* 0x1724 countdown by speedRate */
     float unk1728;                          /* 0x1728 func_00260438 sets it to 1800.0 on enemy 0x278 */
-    char unk172C[0x4];
+    float unk172C;                          /* 0x172C countdown by speedRate */
     float unk1730;                          /* 0x1730 */
     float unk1734;                          /* 0x1734 while positive, func_00262AA8 moves the enemy to phase 0x89 */
-    char unk1738[0x8];
+    float unk1738;                          /* 0x1738 */
+    float unk173C;                          /* 0x173C countdown by speedRate */
     float unk1740;                          /* 0x1740 */
-    char unk1744[0x8];
+    float unk1744;                          /* 0x1744 countdown by speedRate */
+    float unk1748;                          /* 0x1748 countdown by speedRate */
     float unk174C;                          /* 0x174C set by game level (1500 down to 600) when emFlags2 bit 0x04000000 clears */
     float unk1750;                          /* 0x1750 set to 450 when emFlags2 bit 0x04000000 is set */
-    char unk1754[0x10];
+    float unk1754;                          /* 0x1754 countdown, 10.0 while seqFlags & 8 */
+    char unk1758[0x8];
+    float unk1760;                          /* 0x1760 countdown by speedRate */
     float unk1764;                          /* 0x1764 */
     float unk1768;                          /* 0x1768 */
-    char unk176C[0x4];
+    float unk176C;                          /* 0x176C countdown by speedRate */
     float unk1770;                          /* 0x1770 set to 15.0 by two of enemy 0x25B's attacks (func_0021A538) */
     char unk1774[0x2C];
     int unk17A0;                            /* 0x17A0 the object this enemy turns toward, cleared when its motion ends */
     char unk17A4[4];
     int unk17A8;                            /* 0x17A8 */
     int counterVital;                       /* 0x17AC hp a counter attack restores, capped at hpMax (func_0020A178 saves hp here before kind 0x54 zeroes it); 0 or less: no counter */
-    char unk17B0[0x1];
+    unsigned char unk17B0;                  /* 0x17B0 15 when a hit lands, then counted down */
     unsigned char unk17B1;                  /* 0x17B1 index passed to func_002948C8 */
     char unk17B2[0x6];
     unsigned char counterChance;            /* 0x17B8 on game level 2 and up; func_00253DE8: 1 counters half the time, 2 two times in three; func_0020DA18: 1 gives 1 in 6, 2 gives 1 in 4 */
@@ -396,11 +404,12 @@ typedef struct cEm00 {
     unsigned char unk1865;                  /* 0x1865 */
     char unk1866[0x1];
     unsigned char hitCount;                 /* 0x1867 the hits taken in a row, counted up to 4 */
-    char unk1868[0x1];
+    unsigned char unk1868;                  /* 0x1868 nonzero: fades out past 30 from the player */
     signed char unk1869;                    /* 0x1869 picks the start point of func_0026BBD0's throw, counted down to 0 there */
     unsigned char unk186A;                  /* 0x186A */
     unsigned char unk186B;                  /* 0x186B a scalar byte */
-    char unk186C[0x4];
+    signed char unk186C;                    /* 0x186C frames to the next sound 0x1E or 0x1F */
+    char unk186D[0x3];
 } cEm00;
 
 /* Starts the hit volume of the current attack; the kind word at 0x1870 picks the setup. */

@@ -8,6 +8,7 @@
 #ifdef NON_MATCHING
 #include "godhand/Slot1.h"
 #include "godhand/CustomIDWork.h"
+#include "godhand/CustomIDPanel.h"
 #include "godhand/classFADE.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cScenario.h"
@@ -17,8 +18,23 @@
 #include "godhand/gameWork.h"
 
 extern void func_001E3388(void *self);
+extern void cSnd_BattleBgmAllPause(void *snd, float fade);
+extern void cSnd_BgmEventFade(void *snd, int bgm, float a2, float a3, float a4);
+extern void cSnd_BgmFlaggedNodeKick(void *snd, float fade);
+extern void MarkPanel_setMark(Slot1 *self, int a1, int a2, int a3);
+extern void Slot2_setMarkLayersAt464(Slot1 *self, int a1, int a2);
+extern void Slot2_setMarkLayersAt46C(Slot1 *self, int a1, int a2);
+extern void Slot2_setMarkLayers(Slot1 *self, int a1, int a2);
+extern void func_001E3D78(Slot1 *a0, int a1, int a2);
+extern void func_001E71B8(void *layer, int arg);
+extern void func_001E73C0(void *layer);
+extern void func_001E7440(void *layer);
+extern void SlotUi_release(void *layer);
+extern void Scroll_showLayerBySelector(void *a0, int a1);
+extern void func_001E32E8(Slot1 *self, float *eye, float *at);
+extern void func_001E0210(Slot1 *self);
 extern int cSceAtManager_SetEnable_2C2950(cSceAtManager *self, unsigned short id);
-extern unsigned int D_00747A78;         /* D_007474A0.flags5D8 under its own symbol */
+extern cSceAtManager D_005FEA60;
 
 #define SLOT1_BGM        0x31           /* casino music request */
 #define SLOT1_FADE_TIME  15

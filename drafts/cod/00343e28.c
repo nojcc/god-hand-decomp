@@ -89,6 +89,7 @@ extern void Obj0000_Init_Fields_B4_B8_BC_Entries(Ply343 *ply);
 extern void MWSFFRM_SetShfCbFn(Ply343 *ply);
 extern void Forward3443E0_3443C8(Ply343 *ply);
 
+__attribute__((section(".text.func_00343E28")))
 Ply343 *func_00343E28(Cprm343 *cprm)
 {
     int w[6];
@@ -104,7 +105,8 @@ Ply343 *func_00343E28(Cprm343 *cprm)
         msg = D_00457448;
         goto err;
     }
-    if (func_00344278() != 1)
+    /* (int *): main's func_00344278 takes the create parameters as an int array */
+    if (func_00344278((int *)cprm) != 1)
         return 0;
     base = GetD003EC7E0_3452B0();
     ply = (Ply343 *)(base + 0x6C);

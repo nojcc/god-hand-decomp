@@ -1,7 +1,6 @@
-/* NON_MATCHING func_0012A3C0 (sn-2.95.3-136): 101 differing words. Retail hoists all
- * four box limits other than 3.0 into f20-f23 before the loop; here 0.5 is reloaded in
- * the loop, which shifts the float registers and the prologue. Belongs after
- * cGameObj_findBurningPos in src/cod/0012a2e0.c. */
+/* NON_MATCHING func_0012A3C0 (sn-2.95.3-136): retail hoists all four box limits other than 3.0
+ * into f20-f23 before the loop; here 0.5 is reloaded in the loop, which shifts the float registers
+ * and the prologue. Belongs after cGameObj_findBurningPos in src/cod/0012a2e0.c. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -10,13 +9,11 @@
 #include "godhand/cGameObj.h"
 #include "godhand/cEmManage.h"
 #include "godhand/sceVu0.h"
+#include "godhand/mtx.h"
 
 #define FIRE_ACTOR_NUM    2
 
-extern unsigned char cOmbb_ckFire(void *actor);
-extern cVec *func_001B8720(cEmActor *actor);
-extern void cOmbb__clearFire(void *arg);
-extern void MtxInverse(void *dst, void *src);
+extern void cOmbb__clearFire(cOmbb *self);
 
 /* The fire box in this object's local space: x from -32 to 3, y within 0.5, z within 3. */
 #define FIRE_BOX_X_MIN   -32.0f
@@ -39,7 +36,7 @@ typedef struct FireBoxFrame {
 __attribute__((section(".text.func_0012A3C0")))
 void func_0012A3C0(cGameObj *self) {
     FireBoxFrame f;
-    cEmActor *actor;
+    cOmbb *actor;
     unsigned int i;
 
     for (i = 0; i < FIRE_ACTOR_NUM; i++) {

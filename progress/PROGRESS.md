@@ -892,3 +892,21 @@ cTaskWork_sleep prototyped in cTaskWork.h from retail (sleep__9cTaskWorkUs), wit
 
 ### Stopped after batch 284 (14 Dec)
 Resume at item 16's remaining rows; the list is in batch_log.md under "Stopped here".
+
+### Batch 285 (targets_2026-12-14 items 1-2)
+func_0016C730 redone in the #192 form (as sn, fdivdep, two extern jump tables): draft drafts/cod/0016c730.c, 1340 for 1337 instructions (count_diff.py), marked NM closer candidate; it waits on cRecordIndex.h (#187/#192). Exact-copy pairs F5, F8 and F14 skipped with reasons. Nothing registered.
+
+### Batch 286 (targets_2026-12-14 item 3, part 1)
+Giants: func_002022D0 waits on two cEm00.h decisions (SET_EM_DATA at 0x1620, the #166 growth). func_0020A178's draft compiles again with main's names, at 2646 for 2644 instructions, and is marked NM closer candidate. func_00260B30 waits on the #166 growth. func_001C0678 has a new SN C++ draft (drafts/cod/001c0678.cc) at 1709 for 1684 instructions; its only remaining gap with `as: "sn"` is the cross-jump that shares step 5's fade with step 12's, so it's an NM closer candidate. func_002508D8 has a new SN C++ draft (drafts/cod/002508d8.cc), now 2 words differ (of 1510): the order of two argument loads for capVu0Atan2, which only a local that renames a value fixes. It's an NM closer candidate and waits on Em_endFlinchDown moving to cEm00.h. func_00218C48 has a new plain C draft (drafts/cod/00218c48.c) at 1391 for 1395 instructions; the four missing words are the sqrt/fdivdep hazard nops, which no count_diff host has. With them it's the same length and 111 words off, nearly all in how the end-of-slide arms share their tails. It's an NM closer candidate and waits on a cVec at cEm00 0x5E0. func_00208BE0 has a new SN C++ draft (drafts/cod/00208be0.cc) at 1374 for 1381 instructions. It waits on two blockers that neither language clears on today's headers: in C++ the mode's update-method entry goes to the stack (retail keeps it in a register, as C does), and in C the final block's vectors don't reuse the earlier slots as retail's do. cEm00.h gained 16 named fields from that draft, checked by offset. All figures are from count_diff.py. Nothing registered.
+
+### Batch 287 (targets_2026-12-14 item 4, part 1)
+Drafts on the "doesn't compile" list brought back to compiling under NON_MATCHING with main's names (EM_RES, seqFlags, unk56E, pl00 catch fields, the cVec macros that left main, the Fn headers): 18 of the 77 compiled at the batch's check, then 001c3778 and 001c3988. func_00245A18 matches retail but has identical if-arms (banned), so it stays a draft. Nothing registered.
+
+### Batch 288 (targets_2026-12-14 item 4, part 2)
+F18 (ObjTrans 149 for 152, func_0030F8B0 116 for 121) and F10 (Slot2_Execute 254 for 246, func_001DFDE0 276 for 268) compile; func_001E33B0 too (165 for 160). Slot1.h names its padding (endFlag, atId, markSel, seStart, ui, debugRow, debugReel); both hashes retail; session_check 20 pass, 7 skip, dual_compiler_regress alone passes. Slot1's reel retype and three prototype/type questions went to decisions_needed.md. Nothing registered.
+
+### Batch 289 (targets_2026-12-14 item 4, part 3)
+Five "conflicting types" drafts moved onto main's prototypes and compile: func_00155800 156 for 167, func_0012A3C0 100 words differ (of 109), cEmManage_GetTargetNear 383 for 385 and sfxzmv_GetZfrmInf 29 for 32 (both NM closer candidates), func_003099D8 134 for 149. func_00291010 waits on an unnamed vtable slot. Nothing registered.
+
+### Batch 290 (targets_2026-12-14 item 4, part 4)
+The parse-error drafts compile: Sftim_setTimecode 47 words differ (of 61), func_00352AA0 64 for 62, SftimHn_recordLastFrame 13 words differ (of 81), ADXB_ExecHndl 49 words differ (of 58), func_00332178 101 for 102 (NM closer candidate, now on IopXfer.h), sceFsInit 17 words differ (of 130). Nothing registered.

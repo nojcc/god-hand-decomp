@@ -2,6 +2,7 @@
 #include "godhand/pl00.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/cSnd.h"
 #include "godhand/cHeatSys.h"
 #include "godhand/player.h"

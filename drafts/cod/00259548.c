@@ -15,12 +15,12 @@
  * A macro: several enemies pass the same pair for both. */
 #define EM_PICK_MOTION(self, on, off)                                   \
     {                                                                   \
-        if ((self)->moveFlags & EMMOVE_FACE_FLAG) {                     \
-            motA = EM_RES_REC((self)->resource, (on));                  \
-            motB = EM_RES_REC((self)->resource, (on) + 4);              \
+        if ((self)->seqFlags & EMMOVE_FACE_FLAG) {                     \
+            motA = EM_RES_REC(EM_RES((self)), (on));                  \
+            motB = EM_RES_REC(EM_RES((self)), (on) + 4);              \
         } else {                                                        \
-            motA = EM_RES_REC((self)->resource, (off));                 \
-            motB = EM_RES_REC((self)->resource, (off) + 4);             \
+            motA = EM_RES_REC(EM_RES((self)), (off));                 \
+            motB = EM_RES_REC(EM_RES((self)), (off) + 4);             \
         }                                                               \
     }
 
@@ -111,11 +111,11 @@ void func_00259548(cEm00 *self)
             EM_PICK_MOTION(self, 0x608, 0x610);
             break;
         case 0x223:
-            if (self->moveFlags & EMMOVE_DOWN_FLAG) {
+            if (self->seqFlags & EMMOVE_DOWN_FLAG) {
                 EM_PICK_MOTION(self, 0x2E74, 0x2E74);
             } else {
-                motA = EM_RES_REC(self->resource, 0x2E6C);
-                motB = EM_RES_REC(self->resource, 0x2E70);
+                motA = EM_RES_REC(EM_RES(self), 0x2E6C);
+                motB = EM_RES_REC(EM_RES(self), 0x2E70);
             }
             break;
         case 0x21A:

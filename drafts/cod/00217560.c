@@ -3,6 +3,7 @@
 #include "godhand/cOmWeapon.h"
 #include "godhand/cGameObj.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/angle.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"

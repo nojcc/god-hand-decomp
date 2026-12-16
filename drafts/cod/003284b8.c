@@ -43,7 +43,7 @@ void adxstmf_stat_exec(ADXStm *stm)
             stm->ck.len = 0;
             nsct = stm->nsct;
             if (stm->nsct2 == stm->cursct && stm->eosfn != 0)
-                stm->eosfn(stm->eosobj, stm->nsct2);
+                stm->eosfn(stm->eosobj);
             if (stm->cursct >= nsct || (stm->rdbytes >> ADXSTM_SECTOR_SHIFT >= stm->limit &&
                                         stm->limit <= ADXSTM_NO_LIMIT - 1))
                 stm->stat = ADXSTM_STAT_EOF;

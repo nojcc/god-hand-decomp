@@ -1,60 +1,35 @@
-/* NON_MATCHING func_001C3988 (sn-2.95.3-136): the never-read stack copy of the part count
- * makes retail load the count into a temp and copy it to a second register, which the plain locals
- * here do not; rest of the loop (lo kept in a register, bounds-checked part lookup) is right.
- * Clears then sets part flags 0x08/0x10
- * around cModel_calcParts. */
+/* NON_MATCHING func_001C3988 (sn-2.95.3-136): retail reads the count at 0x60C signed (lb), where
+ * cOmHitVolume.h types it unsigned char (lbu); it also keeps a second induction variable for the
+ * idx >= 0 test, which the C drops. */
 #include "include_asm.h"
 #include "godhand/cModel.h"
+#include "godhand/cModelFn.h"
+#include "godhand/cOmHitVolume.h"
 
 #ifdef NON_MATCHING
 extern void func_001B7EA8(char *p, float *src);
 
+/* Copies the vector pos into a hit volume at 0x100 (func_001B7EA8); unless flags0 bit 1 is set,
+ * it then clears the skip bits (CPARTS_NO_LOCAL, CPARTS_NO_PARENT) of children 1 up to the
+ * table count and the part count, rebuilds the parts (cModel_calcParts) and sets the bits again. */
 __attribute__((section(".text.func_001C3988")))
-void func_001C3988(char *p)
+void func_001C3988(cOmHitVolume *self, cVec *pos)
 {
-    int f[4];
-    long t;
-    int i, n, lo, b1, b2;
-    unsigned char ok1, ok2;
-    int obj1, obj2;
+    int frame[4];
+    int i;
 
-    func_001B7EA8(p);
-    t = *(unsigned int *)(p + 0x5B0);
-    if (((t >> 1) & 1) == 1)
-        return;
-    i = 1;
-    if (i < *(signed char *)(p + 0x60C) && i < (b1 = *(unsigned char *)(p + 0x2B4))) {
-        lo = 0;
-        n = 1;
-        while (1) {
-            ok1 = ((f[0] = b1), (n >= lo && i < b1));
-            if (ok1) obj1 = *(int *)(*(int *)(p + 0x278) + i * 4); else obj1 = 0;
-            *(int *)(obj1 + 0x154) &= ~8;
-            ok2 = ((f[0] = b2 = *(unsigned char *)(p + 0x2B4)), (n >= lo && i < b2));
-            if (ok2) obj2 = *(int *)(*(int *)(p + 0x278) + i * 4); else obj2 = 0;
-            *(int *)(obj2 + 0x154) &= ~0x10;
-            i++;
-            n++;
-            if (!(i < *(signed char *)(p + 0x60C) && i < (b1 = *(unsigned char *)(p + 0x2B4))))
-                break;
+    /* char *, float *: main's func_001B7EA8 takes the object and vector untyped */
+    func_001B7EA8((char *)self, (float *)pos);
+    if ((((long)(unsigned int)self->base.flags0 >> 1) & 1) == 0) {
+        for (i = 1; i < self->count && i < self->base.partNum; i++) {
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags &= ~CPARTS_NO_LOCAL;
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags &= ~CPARTS_NO_PARENT;
         }
-    }
-    cModel_calcParts(p);
-    i = 1;
-    if (i < *(signed char *)(p + 0x60C) && i < (b1 = *(unsigned char *)(p + 0x2B4))) {
-        lo = 0;
-        n = 1;
-        while (1) {
-            ok1 = ((f[0] = b1), (n >= lo && i < b1));
-            if (ok1) obj1 = *(int *)(*(int *)(p + 0x278) + i * 4); else obj1 = 0;
-            *(int *)(obj1 + 0x154) |= 8;
-            ok2 = ((f[0] = b2 = *(unsigned char *)(p + 0x2B4)), (n >= lo && i < b2));
-            if (ok2) obj2 = *(int *)(*(int *)(p + 0x278) + i * 4); else obj2 = 0;
-            *(int *)(obj2 + 0x154) |= 0x10;
-            i++;
-            n++;
-            if (!(i < *(signed char *)(p + 0x60C) && i < (b1 = *(unsigned char *)(p + 0x2B4))))
-                break;
+        /* struct cModel *: cOmBase begins with cModel's fields */
+        cModel_calcParts((struct cModel *)self);
+        for (i = 1; i < self->count && i < self->base.partNum; i++) {
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags |= CPARTS_NO_LOCAL;
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags |= CPARTS_NO_PARENT;
         }
     }
 }

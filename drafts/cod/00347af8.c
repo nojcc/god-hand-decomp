@@ -1,4 +1,6 @@
-/* Retail puts buf in s0 and hn (then hn->sj) in s1; ours gives hn/sj s0 and buf s1. */
+/* NON_MATCHING func_00347AF8 (cygnus-2.96): retail puts buf in s0 and hn (then hn->sj) in s1;
+ * ours gives hn/sj s0 and buf s1. Retail also loads buf and size into $a1/$a2 for
+ * func_003247D0, which main declares with one parameter. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -16,6 +18,7 @@ extern int ADXF_GetFnameRangeEx(int buf, int size, int type, int *a, int *b, int
 extern int func_003247D0(int buf);
 extern void func_00335638(int sj, int hdr, int a, int b, int c);
 
+__attribute__((section(".text.func_00347AF8")))
 void func_00347AF8(SfdHn *hn, int buf, int size)
 {
     int sj;
@@ -27,7 +30,7 @@ void func_00347AF8(SfdHn *hn, int buf, int size)
     }
     sj = hn->sj;
     if (ADXF_GetFnameRangeEx(buf, size, hn->type, &a, &b, &c) == 0) {
-        func_00335638(sj, func_003247D0(buf, buf, size), a, b, c);
+        func_00335638(sj, func_003247D0(buf), a, b, c);
         return;
     }
     MWSFSVM_Error(D_00459070);

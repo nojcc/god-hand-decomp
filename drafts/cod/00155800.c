@@ -1,8 +1,7 @@
-/* 156 words vs 167: loop-invariant hoisting differs.
-* Retail hoists 13
- * constants (0x01000404, 0x0FFFFFFF, 0x01000103, the four UNPACK words,
- * C0BB<<46, 0x01000000, 0x30000000 twice, 0x17000000) and leaves
- * 0x10000002, 0x412, 0x26 and the other GIF PRIM words inline. */
+/* NON_MATCHING func_00155800 (sn-2.95.3-136): 156 words vs 167, loop-invariant hoisting differs.
+ * Retail hoists 13 constants (0x01000404, 0x0FFFFFFF, 0x01000103, the four UNPACK words,
+ * C0BB<<46, 0x01000000, 0x30000000 twice, 0x17000000) and leaves 0x10000002, 0x412, 0x26 and
+ * the other GIF PRIM words inline. The fourth parameter is unused in retail too. */
 #include "include_asm.h"
 #include "godhand/mdlPkt.h"
 
@@ -10,7 +9,8 @@
 #define DMA_ADDR(p)     ((unsigned long)((unsigned int)(p) & 0x0FFFFFFF) << 32)
 
 #ifdef NON_MATCHING
-PktQw *func_00155800(MdlObj *self, PktQw *q, int idx)
+__attribute__((section(".text.func_00155800")))
+PktQw *func_00155800(MdlObj *self, PktQw *q, int idx, int buf)
 {
     PackRef r;
     char *vtx;

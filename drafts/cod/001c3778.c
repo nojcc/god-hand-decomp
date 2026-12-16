@@ -1,53 +1,34 @@
-/* func_001C3778 / func_001C3988 (SN, 528 B): clear then set the local/parent matrix-skip bits on
- * child parts 1..n around cModel_calcParts.: retail range check compares idx against a
- * register zero (no movn) and reads flags0 as lwu+dsra. These are the setPos/setRot vtable
- * slots of the cOmHitVolume objects (0x60C is cOmHitVolume.count, loaded with lb): they take
- * (self, pos) and pass pos on to func_001B7E50 / func_001B7EA8. Retail keeps the count store
- * at 0(sp) and a second induction variable for the idx >= 0 test, which the C drops. */
+/* NON_MATCHING func_001C3778 (sn-2.95.3-136): retail reads the count at 0x60C signed (lb), where
+ * cOmHitVolume.h types it unsigned char (lbu); it also keeps a second induction variable for the
+ * idx >= 0 test, which the C drops. */
 #include "include_asm.h"
+#include "godhand/cModel.h"
+#include "godhand/cModelFn.h"
+#include "godhand/cOmHitVolume.h"
 
 #ifdef NON_MATCHING
-#include "godhand/cModel.h"
-#include "godhand/cOmBase.h"
+extern void func_001B7E50(cOmBase *self, cVec *newPos);
 
-extern void func_001B7E50(void *self, cVec *newPos);
-
-typedef struct OmParts {
-    cOmBase base;
-    char unk5E0[0x2C];
-    signed char partLimit;              /* 0x60C */
-} OmParts;
-
-static __inline__ cParts *partAt(cOmBase *b, int *frame, int idx)
-{
-    unsigned char ok;
-    int n;
-
-    *frame = n = b->childNum;
-    ok = 0;
-    if (idx >= 0)
-        ok = idx < n;
-    if (ok)
-        return (cParts *)b->children[idx];
-    return 0;
-}
-
+/* The setPos slot of a hit volume: moves it to pos (func_001B7E50); unless flags0 bit 1 is set,
+ * it then clears the skip bits (CPARTS_NO_LOCAL, CPARTS_NO_PARENT) of children 1 up to the
+ * table count and the part count, rebuilds the parts (cModel_calcParts) and sets the bits again. */
 __attribute__((section(".text.func_001C3778")))
-void func_001C3778(OmParts *self)
+void func_001C3778(cOmHitVolume *self, cVec *pos)
 {
     int frame[4];
     int i;
 
-    func_001B7E50(self);
+    func_001B7E50(&self->base, pos);
     if ((((long)(unsigned int)self->base.flags0 >> 1) & 1) == 0) {
-        for (i = 1; i < self->partLimit && i < self->base.childNum; i++) {
-            partAt(&self->base, frame, i)->partFlags &= ~CPARTS_NO_LOCAL;
-            partAt(&self->base, frame, i)->partFlags &= ~CPARTS_NO_PARENT;
+        for (i = 1; i < self->count && i < self->base.partNum; i++) {
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags &= ~CPARTS_NO_LOCAL;
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags &= ~CPARTS_NO_PARENT;
         }
-        cModel_calcParts(self, i);
-        for (i = 1; i < self->partLimit && i < self->base.childNum; i++) {
-            partAt(&self->base, frame, i)->partFlags |= CPARTS_NO_LOCAL;
-            partAt(&self->base, frame, i)->partFlags |= CPARTS_NO_PARENT;
+        /* struct cModel *: cOmBase begins with cModel's fields */
+        cModel_calcParts((struct cModel *)self);
+        for (i = 1; i < self->count && i < self->base.partNum; i++) {
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags |= CPARTS_NO_LOCAL;
+            cOmBase_childAtIdx(&self->base, frame, i)->partFlags |= CPARTS_NO_PARENT;
         }
     }
 }

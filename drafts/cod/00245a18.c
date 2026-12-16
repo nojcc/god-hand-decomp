@@ -2,7 +2,9 @@
 #include "include_asm.h"
 #include "godhand/cEm00.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cObjBaseFn.h"
 #include "godhand/cGameObj.h"
+#include "godhand/cGameObjFn.h"
 #include "godhand/cCamera.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cCollisionSolid.h"
@@ -24,6 +26,9 @@
  * identical if/else arms on the difficulty, and with the difficulty switches
  * listing every level as its own case (so cc1 builds retail's tables). */
 #ifdef NON_MATCHING
+extern int irand(void);
+extern void func_00260890(unsigned char *p, int kind);
+
 __attribute__((section(".text.func_00245A18")))
 void func_00245A18(cEm00 *self)
 {
@@ -35,7 +40,8 @@ void func_00245A18(cEm00 *self)
     cVec *from;
     cVec *to;
 
-    cCollisionSolidManage_SetActive((int)D_00462FC0, (int)self, 0);
+    /* cGameObj *: cEm00 begins with cGameObj's fields */
+    cCollisionSolidManage_SetActive(&D_00462FC0, (cGameObj *)self, 0);
     switch (self->step) {
     case 0:
         self->unk1864 = 0;
@@ -81,7 +87,8 @@ void func_00245A18(cEm00 *self)
             self->stepArg = irand() % n;
             for (i = 0; i < n; i++) {
                 if (self->stepArg != i) {
-                    func_00260890(self, i);
+                    /* (unsigned char *): main's func_00260890 takes the enemy as bytes */
+                    func_00260890((unsigned char *)self, i);
                 }
             }
             self->step = 2;

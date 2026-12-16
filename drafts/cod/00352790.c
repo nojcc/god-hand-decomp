@@ -1,20 +1,22 @@
+/* NON_MATCHING Sftim_setTimecode, func_00352AA0 and SftimHn_recordLastFrame (cygnus-2.96).
+ * Sftim_setTimecode: retail loads rate straight into a1; ours goes through v1.
+ * func_00352AA0: scheduling and register allocation of the div/mod chain differ.
+ * SftimHn_recordLastFrame: retail keeps &rec[0] in a register and does not write the difference
+ * back to the stack. */
 #include "include_asm.h"
 #include "godhand/sftim.h"
 
-int sfmpv_DetectTcErr(SftimHn *hn, SftimInfo *info);
-void Sftim_setTimecode(SftimHn *hn, SftimInfo *info, int time, int update);
-
 #ifdef NON_MATCHING
-extern void sfmpv_Pts2Tc(int time, int rate, int drop, int ofs, SftimTc *tc);
 extern void func_00352AA0(SftimTc *src, SftimTc *dst);
-/* Register allocation: retail builds the result in v0 directly; ours uses a3 plus a move. */
-#else
 #endif
 
 #ifdef NON_MATCHING
-/* Register allocation: retail loads rate straight into a1; ours goes through v1 (8 insns). */
+/* Sets the handle's timecode. With update set and a time, it converts the time. Otherwise, with no
+ * recorded frame it zeroes the timecode at info's rate (unless f36B0 is set); with update set it
+ * steps the recorded frame's timecode one frame on and copies its field parity to the two field
+ * slots; without update it copies the recorded frame's timecode. */
 __attribute__((section(".text.Sftim_setTimecode")))
-void Sftim_setTimecode(SftimHn *hn, SftimInfo *info, int time, int update)
+void Sftim_setTimecode(SftimHn *hn, MpvPicAtr *info, long time, int update)
 {
     SftimWork *w = &hn->tim;
     int rate = info->rate;
@@ -52,13 +54,9 @@ INCLUDE_ASM("asm/nonmatching", Sftim_setTimecode);
 #endif
 
 #ifdef NON_MATCHING
-/* Retail computes the field parity before the shift, and allocates the non-drop h/m/s chain
- * differently (12 insns). */
-#else
-#endif
-
-#ifdef NON_MATCHING
-/* Scheduling and register allocation of the div/mod chain differ (39 insns). */
+/* Steps src one frame on (plus frameAdd and half its fields) into dst, carrying frames into
+ * seconds, minutes and hours; on a drop-frame timecode, frames 0 and 1 of each minute other than
+ * every tenth become 2. */
 __attribute__((section(".text.func_00352AA0")))
 void func_00352AA0(SftimTc *src, SftimTc *dst)
 {
@@ -92,9 +90,10 @@ INCLUDE_ASM("asm/nonmatching", func_00352AA0);
 #endif
 
 #ifdef NON_MATCHING
-/* Retail keeps &rec[0] in a register and does not write the difference back to the stack. */
+/* Records the current timecode as the last frame (rec[3]), timed from rec[0]; when that is not
+ * earlier than rec[1], it also becomes rec[1]. pic is unused. */
 __attribute__((section(".text.SftimHn_recordLastFrame")))
-void SftimHn_recordLastFrame(SftimHn *hn, int *hdr)
+void SftimHn_recordLastFrame(SftimHn *hn, MpvPicAtr *pic)
 {
     SftimTc tc = hn->tim.tc;
     int time;
