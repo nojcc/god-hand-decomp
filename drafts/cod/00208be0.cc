@@ -567,8 +567,10 @@ void func_00208BE0(cEm00 *self)
                 float floor;
 
                 CVEC_ZERO(ret_);
-                /* (int): the header types the third argument int; it's the floor normal */
-                if (func_001329C0((cGameObj *)self, &ret_, (int)&self->unk480, &ground, 10.0f)
+                /* the floor normal; ground gets the hit record, read for its first halfword
+                 * (AK_HIT_INFO has no layout yet) */
+                if (func_001329C0((cGameObj *)self, &ret_, &self->unk480,
+                                  (struct AK_HIT_INFO **)&ground, 10.0f)
                     != 0) {
                     floor = ret_.y;
                     self->groundKind = *ground;
