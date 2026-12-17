@@ -6,7 +6,7 @@
 #include "godhand/cOmBase.h"
 #include "godhand/cEm00.h"
 #include "godhand/Poker.h"
-#include "godhand/cNowLoading.h"
+#include "godhand/cCockLoading.h"
 #include "godhand/PanelObj.h"
 #include "godhand/scrollLayer.h"
 #include "godhand/cIDBase.h"
@@ -225,8 +225,8 @@ void Poker_updateResultWait(Poker *self)
  * animation, marks it playing, gives both slots their constants and the
  * values copied from display entries 0 and 1, and takes the bar position
  * from entry 2. */
-__attribute__((section(".text.cNowLoading_setup")))
-void cNowLoading_setup(cNowLoading *self)
+__attribute__((section(".text.cCockLoading_setup")))
+void cCockLoading_setup(cCockLoading *self)
 {
     cIDBaseEnt *ent[3];
     cIDBaseEnt *barEnt;
@@ -242,14 +242,14 @@ void cNowLoading_setup(cNowLoading *self)
     ent[1] = cIDBase_getIDWork(&self->base, 1);
     barEnt = cIDBase_getIDWork(&self->base, 2);
     ent[2] = cIDBase_getIDWork(&self->base, 3);
-    for (i = 0; i < NOWLOADING_SLOT_NUM; i++) {
-        self->slot[i].one = NOWLOADING_SLOT_ONE;
-        self->slot[i].two = NOWLOADING_SLOT_TWO;
+    for (i = 0; i < COCKLOADING_SLOT_NUM; i++) {
+        self->slot[i].one = COCKLOADING_SLOT_ONE;
+        self->slot[i].two = COCKLOADING_SLOT_TWO;
         self->slot[i].copyA = ent[i]->f70[1];
         self->slot[i].copyB = ent[i]->f70[3];
     }
     self->barX = barEnt->posX;
-    self->barLen = NOWLOADING_BAR_LEN;
+    self->barLen = COCKLOADING_BAR_LEN;
     self->unkB0 = 0;
     self->unkBC = 0;
 }

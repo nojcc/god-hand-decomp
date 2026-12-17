@@ -13,7 +13,6 @@ extern int ClearField5B4IfFlagUnset_1B76B0(void *self);
 extern void cModel_calcParts(void *self);
 extern int espSys_effDataRegist(void *table, int id, void *data);
 extern char D_007419A0[];
-extern void cNowLoading_setup(void *screen);
 extern void func_0013EE58(void *screen);
 extern void Forward2AAC28_13F070(void *screen);
 
@@ -144,10 +143,10 @@ extern unsigned char D_003C2555;        /* the loading is finished */
 __attribute__((section(".text.cNowLoading_taskBody")))
 void cNowLoading_taskBody(void)
 {
-    cNowLoading_setup(Cockpit->nowLoading);
+    cCockLoading_setup(&Cockpit->nowLoading);
     for (;;) {
-        func_0013EE58(Cockpit->nowLoading);
-        Forward2AAC28_13F070(Cockpit->nowLoading);
+        func_0013EE58(&Cockpit->nowLoading);
+        Forward2AAC28_13F070(&Cockpit->nowLoading);
         if (D_003C2555 != 0 && D_003C2554 != 0) {
             D_003C2554 = 0;
             D_003C2555 = 0;

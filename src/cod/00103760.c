@@ -6,8 +6,8 @@
 #include "godhand/cDamageUnit.h"
 #include "godhand/rollObj.h"
 #include "godhand/ColiseumEmDisp.h"
+#include "godhand/CustomIDPanel.h"
 
-extern void CustomIDWork_SetLocalPosY(CustomIDWork *work, int y);
 extern void StoreVecFromFieldB0_2B6160(float *out, void *obj);
 extern void cNode_setTranslationFromWorld(void *self, float *pos);
 extern void func_002FBED0(void *self);

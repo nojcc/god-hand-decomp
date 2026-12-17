@@ -1,9 +1,10 @@
 /* sn-2.95.3-136 matched TU. */
 
-#include "godhand/ScenarioCursor.h"
-#include "godhand/cCockAlert.h"
 #include "godhand/cIDBase.h"
+#include "godhand/ScenarioCursor.h"
 #include "godhand/cObj.h"
+#include "godhand/cCockAlert.h"
+#include "godhand/cCockMess.h"
 
 extern void func_002BF708(ScenarioCursor *self);
 extern void SysFlags_saveAndFreeze(ScenarioCursor *self);
@@ -63,24 +64,16 @@ void TaskPool_runAll(TaskPool *self) {
         func_002D5790(self->works + i * POOL_WORK_SIZE);
 }
 
-#define ENTRY_COUNT 3
-
-typedef struct IdScreen3 {
-    cIDBaseObj base;                    /* 0x00 */
-    char unk48[0x90 - sizeof(cIDBaseObj)];
-    cIDBaseEnt *ent[ENTRY_COUNT];       /* 0x90 */
-} IdScreen3;
-
 /* Restart the animation and refill the 3 entry pointers at 0x90 from cIDBase_getIDWork. */
-__attribute__((section(".text.IdScreen3_refillEntries")))
-void IdScreen3_refillEntries(IdScreen3 *self) {
+__attribute__((section(".text.cCockMess_refillEntries")))
+void cCockMess_refillEntries(cCockMess *self) {
     unsigned short i = 0;
     cIDBase_restartAnim(&self->base);
     self->base.playing = 1;
     do {
         self->ent[i] = cIDBase_getIDWork(&self->base, i);
         i = i + 1;
-    } while (i < ENTRY_COUNT);
+    } while (i < COCKMESS_ENT_NUM);
 }
 
 /* Restart the animation and refill the 4 entry pointers at 0x98 from

@@ -18,13 +18,16 @@ typedef struct espMemNode {
     struct espMemNode *next;    /* 0x04 */
     unsigned char used;         /* 0x08 set when func_00306F88 hands the node out */
     unsigned char unk09;        /* 0x09 */
-    short unk0A;                /* 0x0A */
+    short refs;                 /* 0x0A references: func_00306ED8 adds one, func_00306F10
+                                 * frees the node at 0 */
     char *base;                 /* 0x0C */
     unsigned short size;        /* 0x10 in 16-byte units */
-    short unk12;                /* 0x12 */
-    int unk14;                  /* 0x14 */
+    unsigned short age;         /* 0x12 frames; at 900 func_00306E38 frees the entry if
+                                 * refs is 0 */
+    char pad14[4];              /* 0x14 never read or written */
 } espMemNode;
 
+typedef char espMemNode_chk_base[(int)&((espMemNode *)0)->base == 0x0C ? 1 : -1];
 typedef char espMemNode_size_check[sizeof(espMemNode) == 0x18 ? 1 : -1];
 
 #define ESP_MEM_HEAD_OFS 0x4200
@@ -41,12 +44,15 @@ typedef struct espMemPool {
 } espMemPool;
 
 typedef char espMemPool_head_check[(int)&((espMemPool *)0)->head == ESP_MEM_HEAD_OFS ? 1 : -1];
+/* 0x4218, then 8 bytes of padding up to the next bss object, D_00747470. */
+typedef char espMemPool_size_check[sizeof(espMemPool) == 0x4218 ? 1 : -1];
 
-/* Reset the pool: every block (0, 0, 0, 1), every node and slot cleared, and
- * one node holding all the blocks linked after the head. */
-void func_00306D18(espMemPool *self);
+/* Reset the pool: each block's x, y and z set to 0 (w is left as it is), words
+ * 0x00-0x13 of every node and of the head, and the slots, cleared, and one node
+ * holding all the blocks linked after the head. */
+extern void espMemPool_reset(espMemPool *self);
 /* The first node whose used byte is 0, now marked used; 0 when all are. */
-espMemNode *func_00306F88(espMemPool *self);
+extern espMemNode *func_00306F88(espMemPool *self);
 
 extern int func_00305858(int *entry, int force);
 extern int *func_003058D8(void *sys, int kind);

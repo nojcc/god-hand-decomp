@@ -40,6 +40,9 @@ typedef struct cDvd {
     int timer;                          /* 0x1110 frames before state drops back to 0 */
 } cDvd;                                 /* 0x1114 */
 
+/* The label D_00583F20 spans 0x1118 bytes (the next one, D_00585038, is at
+ * 0x585038); the 4 bytes after the record are not read by name yet. */
+
 typedef char cDvd_chk_state[(int)&((cDvd *)0)->state == 0x110C ? 1 : -1];
 typedef char cDvd_chk_timer[(int)&((cDvd *)0)->timer == 0x1110 ? 1 : -1];
 
@@ -57,13 +60,19 @@ extern cDvd D_00583F20;                                 /* the game's read queue
  * when nonzero, replaces the file's size in bytes. */
 int cDvd_ReadAlloc(cDvd *self, const char *name, void **outBuf, struct cHeap *heap, int id,
                    unsigned int size, unsigned int arg70, unsigned int arg6C);
+/* Queue a read of file name into buf, rounded up to 64 bytes. id 0 takes the
+ * next job id; size, when nonzero, replaces the file's size in bytes. Returns
+ * the job id, 0 on failure. */
+int cDvd_ReadToBuffer(cDvd *self, char *name, unsigned int buf, int id, int size, int arg70,
+                      int arg6C);
 /* 2 if job id is running, 1 if it is queued, 0 if unknown (or id is 0). */
 int cDvd_Check(cDvd *self, int id);
 /* Sleep a frame at a time while job id is pending, then one frame more. */
 void cDvd_CheckWaitFrame(cDvd *self, int id);
 /* Step the queue until job id is no longer pending (retail CheckWait__4cDvd6eDvdId). */
 void cDvd_CheckWait(cDvd *self, int id);
-/* Cancel job id, running or queued; 1 if one was found. */
+/* Cancel job id, running or queued; 1 if one was found. With no running job
+ * it returns 0 at once, without searching the queue (beqz at 0x200F7C). */
 int cDvd_cancel(cDvd *self, int id);
 /* 1 if the disc's file table has name (retail FileExist__4cDvdPCc). */
 int cDvd_FileExist(cDvd *self, const char *name);
@@ -74,5 +83,8 @@ int GetField_110C_2019F8(cDvd *self);
 unsigned char cDvd_stepState(cDvd *self);
 /* Drop the running job, then give every queued job back. */
 void cDvd_cancelAll(cDvd *self);
+/* One step of the queue by queueNum: 1 starts the next job, 2 polls the
+ * running one, anything else idles. */
+void cDvd_step(cDvd *self);
 
 #endif

@@ -180,9 +180,13 @@ typedef struct cIDBase {
  * as the enums eIdData and eIdNo (initialize__7cIDBase7eIdData5eIdNo). */
 int cIDBase_initialize(cIDBaseObj *self, int resNo, int id);
 
-/* Bind packed message resource `resNo`, item `arg`: its font textures and
- * the cursor sprite. 0 when the resource is missing, 1 otherwise. */
-int cIDBase_setPackedMessData(cIDBaseObj *self, int resNo, int arg);
+/* Bind packed message resource `resNo`, item `id`. Font textures come from
+ * the packed resource when GameWork.language is 0, and the first of them
+ * from langData for languages 1 to 6 (none is set for any other value).
+ * Then look up the cursor sprite and reset the message-draw environment
+ * D_005E7510. 0 when the resource is missing, 1 otherwise. Retail types
+ * resNo and id as eIdData and eIdNo (setPackedMessData__7cIDBase7eIdData5eIdNo). */
+int cIDBase_setPackedMessData(cIDBaseObj *self, int resNo, int id);
 
 /* Reset every entry's animation and set `playing`. */
 void cIDBase_restartAnim(cIDBaseObj *self);

@@ -14,6 +14,8 @@
 
 #include "godhand/cIDBase.h"
 #include "godhand/cIDBaseScreen.h"
+#include "godhand/cCockGameOver.h"
+#include "godhand/cCockLoading.h"
 #include "godhand/cCockGetPoint.h"
 #include "godhand/cCockItem.h"
 #include "godhand/cCockPrintData.h"
@@ -61,8 +63,8 @@ typedef struct DispMgrKind7 {
 } DispMgrKind7;                         /* 0xF0 */
 
 typedef struct DispMgr {
-    char unk0000[0x3A0];
-    char nowLoading[0x460 - 0x3A0];     /* 0x03A0 the loading screen record (cNowLoading_setup) */
+    cCockGameOver gameOver;             /* 0x0000 the game-over panel */
+    cCockLoading nowLoading;            /* 0x03A0 the loading display (cCockLoading_setup) */
     cCockPlBar plBar;                   /* 0x0460 registered as kind 3 */
     char unk06E0[0xEA0 - 0x6E0];
     cIDBaseScreen screen;               /* 0x0EA0 registered as kind 6; the action-button prompts */

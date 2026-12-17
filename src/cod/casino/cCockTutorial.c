@@ -6,7 +6,6 @@
 #include "godhand/cIDBase.h"
 #include "godhand/cDvd.h"
 
-
 /* Prepare the tutorial display for the room: load the message pack once,
  * initialise the display and look the seven entries up by id. */
 __attribute__((section(".text.cCockTutorial_roomInit")))

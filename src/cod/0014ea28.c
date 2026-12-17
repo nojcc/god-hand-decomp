@@ -19,7 +19,6 @@ extern void ADXT_Destroy(int a0);
 extern void func_0031C900(int a0);
 extern void Obj0000_Setup_Fields_00_04_08_0C_0E_10_18_1C_20_24_28_2C_54(int a0, int a1, int a2, int a3);
 extern void func_0015EAC8(char *work);
-extern void func_002D5440(cTaskManager *self, int index);
 
 /* The cObjBase part of the destructor: put this class's vtable back, then run
  * the cObj destructor. */

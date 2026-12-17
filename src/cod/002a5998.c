@@ -3,7 +3,6 @@
 #include "godhand/cTaskManager.h"
 #include "godhand/cTaskWork.h"
 
-
 extern unsigned int D_00747A24;
 
 __attribute__((section(".text.func_002A5998")))

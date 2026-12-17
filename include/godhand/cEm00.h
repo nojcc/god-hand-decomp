@@ -3,10 +3,12 @@
  * cEm00 is one enemy class. Retail's type info gives it the base cEmBase,
  * whose base is cGameObj, and cEm63, cEm66 and the other enemies derive from
  * cEmBase as well. So they share the start of this record, but they are not
- * cEm00s (a cEm63 is only 0x15E0 bytes). The record is at least 0x1870
- * bytes. Most of an enemy's behaviour is a phase machine: an AI function
- * reads the speed rate, calls the motion code and switches on the step byte
- * (0x2F6), moving to the next step when a motion ends.
+ * cEm00s (a cEm63 is only 0x15E0 bytes). The record is 0x1980 bytes:
+ * AllocZeroedAndInit_3130E0 allocates and zeroes that much (0x313104) before
+ * the constructor func_00201FA0 runs. Most of an enemy's behaviour is a
+ * phase machine: an AI function reads the speed rate, calls the motion code
+ * and switches on the step byte (0x2F6), moving to the next step when a
+ * motion ends.
  *
  * The record starts with cGameObj's fields (CGAMEOBJ_FIELDS, 0x000..0x5AC);
  * no cEmBase field before 0x5AC is known. The method table at 0x214 is
@@ -146,8 +148,22 @@ typedef struct cEm00Give {
 /* An enemy's turn toward the player per frame at speed rate 1: pi/32. */
 #define EM_TURN_RATE         0.09817477f
 
+/* The counter attack's phase in the enemy phase table D_003BF738. */
+#define CEM00_PHASE_COUNTER     0x14
+
+/* Bits of flags1644 (0x1644). */
+#define CEM00_FLAG1644_STAY_DOWN 0x800000 /* keeps the body down: Em_endFlinchDown picks phase 3 */
+
+/* Bits of seqFlags (0x3AC) in the hit reactions func_00253DE8 and cEm00_stepKnockBack.
+ * Other units read the same bits for other things (00214de0.c, 0010d3a8.c). */
+#define CEM00_SEQ_COUNTER_FRAME 0x08    /* func_00253DE8 may start a counter attack */
+#define CEM00_SEQ_FALL_FRAME    0x10    /* an enemy with no hp dies from here; in
+                                         * cEm00_stepKnockBack the others may counter attack */
+
 /* Bits of emFlags2 (0x16D4). */
 #define CEM00_FLAG2_ATTACKING 0x400 /* set while an attack runs (func_00224A28, func_002269F0, func_0021FD50) */
+/* The enemy dies with the dark fade and its death effect (func_0025F1F0), without a fall first. */
+#define CEM00_FLAG2_DEATH_EFFECT 0x100000
 /* Set when func_002A7CA0 returns a nonzero wait byte with the stored point, cleared otherwise
  * (func_0023F028, func_0023AAD0, func_0020F3C0, func_0020FBB8, func_002112F0, func_00244CF8). */
 #define CEM00_FLAG2_STORED_WAIT 0x08000000
@@ -249,23 +265,23 @@ typedef struct cEm00 {
     struct cOmWeapon *unk6EC;               /* 0x6EC weapon released by ReleaseField6ECByTag564_26B1E8; any kind func_0026AB20 doesn't slot */
     struct cOmWeapon *weapon366;            /* 0x6F0 weapon of kind 0x366 (func_0026AB20) */
     struct cOmWeapon *weapon36D;            /* 0x6F4 weapon of kind 0x36D (func_0026AB20; 00212c08.c passes it to Obj1D00_ClearState_9) */
-    int fx2;                                /* 0x6F8 effect handle */
-    int fx3;                                /* 0x6FC effect handle */
-    int fx4;                                /* 0x700 effect handle */
+    int fx2;                                /* 0x6F8 object, released with cOmBase_dieCommon */
+    int fx3;                                /* 0x6FC object, released with cOmBase_dieCommon */
+    int fx4;                                /* 0x700 object, released with cOmBase_dieCommon */
     struct cOmWeapon *weapon375;            /* 0x704 weapon of kind 0x375, 0x377 or 0x378 (func_0026AB20) */
     int fx6;                                /* 0x708 object address: Obj1D00_ClearState_7 (0023afd8.c and others), Obj1D00_SetState_7_16 (00138240.c) */
     int unk70C;                             /* 0x70C attached object, updated with func_001C2378 */
     struct cOmWeapon *heldWeapon[EM_WEAPON_NUM]; /* 0x710 enemy 0x211's weapons, 0 = empty slot */
-    int unk730;                             /* 0x730 effect handle, released when moveFlags bit 0 is set */
+    int unk730;                             /* 0x730 object, released when moveFlags bit 0 is set */
     struct cOmWeapon *weapon369;            /* 0x734 weapon of kind 0x369 (func_0026AB20) */
     void *gotoEffect;                       /* 0x738 effect a goto drops (func_001D0408) */
-    char unk73C[0x4];
+    struct cObj *unk73C;                    /* 0x73C kind 0x103 (a pl03), for enemy 0x252 */
     int subA;                               /* 0x740 child object started with a variant number */
     void *unk744;                           /* 0x744 child enemy whose motion pairs follow this one's (a cEm66 for kind 0x264) */
     int sub0;                               /* 0x748 child object, its own state bytes follow the enemy's */
     int sub1;                               /* 0x74C */
     int sub2;                               /* 0x750 */
-    char unk754[0x8];
+    struct cObj *unk754[2];                 /* 0x754 objects cEm00_Release releases */
     float unk75C;                           /* 0x75C */
     float unk760;                           /* 0x760 */
     float unk764;                           /* 0x764 the player's signed turn toward the enemy */
@@ -314,7 +330,7 @@ typedef struct cEm00 {
     char unk1624[0x10];
     struct cOmWeapon *unk1634;              /* 0x1634 weapon of any kind but 0x369 (func_0028D138) */
     char unk1638[0xC];
-    int flags1644;                          /* 0x1644 flag word, bit 0x800000 keeps the body down */
+    int flags1644;                          /* 0x1644 flag word, CEM00_FLAG1644_* */
     struct cOmWeapon *unk1648;              /* 0x1648 weapon of kind 0x369 (func_0028D138) */
     char unk164C[0x4];
     unsigned char unk1650;                  /* 0x1650 set to 4 when a knockdown ends in a stand-up */
@@ -399,7 +415,8 @@ typedef struct cEm00 {
     float unk17CC;                          /* 0x17CC set to 150.0 by func_0026F120, tested positive by func_0026F1D8 */
     int unk17D0;                            /* 0x17D0 random; its low 3 bits pick the frames periodic checks run on (D_007476B0 & 7 for func_00272588) */
     float unk17D4;                          /* 0x17D4 set to 6.0 with unk1865 = 2 when enemy 0x222's motion flag 2 fires */
-    char unk17D8[0x8C];
+    char unk17D8[0x88];
+    struct PEN_INFO *clothPen;              /* 0x1860 cloth pendulum records (func_00271410) */
     unsigned char unk1864;                  /* 0x1864 */
     unsigned char unk1865;                  /* 0x1865 */
     char unk1866[0x1];
@@ -410,6 +427,15 @@ typedef struct cEm00 {
     unsigned char unk186B;                  /* 0x186B a scalar byte */
     signed char unk186C;                    /* 0x186C frames to the next sound 0x1E or 0x1F */
     char unk186D[0x3];
+    char unk1870[0xF4];
+    /* The companion objects func_002022D0 makes with CreateObj for five enemy
+     * kinds and cEm00_Release releases with ReleaseObj; 0 for other enemies. */
+    struct cObj *obj212;                    /* 0x1964 kind 0x212 (a cEm12), for enemy 0x211 */
+    struct cObj *obj27A;                    /* 0x1968 kind 0x27A (a cEm7a), for enemy 0x279 */
+    struct cObj *obj253;                    /* 0x196C kind 0x253 (a cEm53), for enemy 0x252 */
+    struct cObj *obj257;                    /* 0x1970 kind 0x257/0x259 (a cEm57), for enemy 0x256 */
+    struct cObj *obj27F;                    /* 0x1974 kind 0x27F (a cEm7f), for enemy 0x27E */
+    char unk1978[0x8];
 } cEm00;
 
 /* Starts the hit volume of the current attack; the kind word at 0x1870 picks the setup. */
@@ -436,6 +462,15 @@ int cEm00_ckInView(cGameObj *self);
 /* 1 when self can see the player (kept in its flags; some kinds always see). */
 int func_0026F328(cEm00 *self);
 int func_00273960(cEm00 *self, float reach);
+/* Overrides cObj's Release, which ReleaseObj calls; the destructor
+ * func_00202058 calls it too. Releases what the enemy owns: its cloth records,
+ * take and gives, weapons and other objects, companion and child objects, and
+ * collision unit. */
+void cEm00_Release(cEm00 *self);
+/* Empty in retail; self is not read. cEm00_Release calls it first. */
+void NoOp_208260(cEm00 *self);
+/* Frees the cloth's pendulum records (clothPen) and clears the word. */
+void func_002714B0(cEm00 *self);
 /* Creates the object held in hand slot no. */
 void func_0026A638(cEm00 *self, int no);
 int func_0025FE30(cEm00 *self, int flags, int force);
@@ -467,6 +502,9 @@ void EmThrower_throwHeld(cEm00 *self, int no, int keepTime);
 #define THROW_SIDE         0.02f        /* random scale, x and z */
 #define THROW_UP_RAND      0.01f        /* random scale, y */
 
+/* Phase 4 of the enemy phase table D_003BF738: the knock-back hit reaction (002508d8.cc). */
+void cEm00_stepKnockBack(cEm00 *self);
+
 /* Arms give 4 for attack kind 0 to 4 (00262750.c). */
 void cEm00_armAttackGive(cEm00 *self, unsigned int kind);
 
@@ -482,11 +520,37 @@ static __inline__ void cEm00_setState(cEm00 *self, int mode, int phase, int step
     self->stepArg = stepArg;
 }
 
-typedef char cEm00_size_check[(sizeof(cEm00) == 0x1870) ? 1 : -1];
+/* Ends the flinch of an enemy with no hit points left, in the death mode (2, table
+ * D_003BF878): phase 2 fades the body out and releases the enemy (func_0025F1F0),
+ * phase 3 keeps it down first, phase 1 falls first. Phase 2 also follows when
+ * func_0025FE30 enters another enemy in its place.
+ * func_00253DE8 and cEm00_stepKnockBack use it. */
+static __inline__ void Em_endFlinchDown(cEm00 *self)
+{
+    if (self->emFlags2 & CEM00_FLAG2_DEATH_EFFECT) {
+        cEm00_setState(self, 2, 2, 0);
+    } else if (self->flags1644 & CEM00_FLAG1644_STAY_DOWN) {
+        cEm00_setState(self, 2, 3, 0);
+    } else if (func_0025FE30(self, 0x1000000, 0) != 0) {
+        cEm00_setState(self, 2, 2, 0);
+    } else {
+        cEm00_setState(self, 2, 1, 0);
+    }
+}
+
+typedef char cEm00_size_check[(sizeof(cEm00) == 0x1980) ? 1 : -1];
 typedef char cEm00_chk_give[((int)&((cEm00 *)0)->give == 0x670) ? 1 : -1];
 typedef char cEm00_chk_take[((int)&((cEm00 *)0)->take == 0x698) ? 1 : -1];
 typedef char cEm00_chk_sphereId[((int)&((cEm00 *)0)->sphereId == 0x69C) ? 1 : -1];
 typedef char cEm00_chk_foe[((int)&((cEm00 *)0)->foe == 0x6B4) ? 1 : -1];
+typedef char cEm00_chk_unk73C[((int)&((cEm00 *)0)->unk73C == 0x73C) ? 1 : -1];
+typedef char cEm00_chk_subA[((int)&((cEm00 *)0)->subA == 0x740) ? 1 : -1];
+typedef char cEm00_chk_unk754[((int)&((cEm00 *)0)->unk754 == 0x754) ? 1 : -1];
+typedef char cEm00_chk_unk75C[((int)&((cEm00 *)0)->unk75C == 0x75C) ? 1 : -1];
+typedef char cEm00_chk_obj212[((int)&((cEm00 *)0)->obj212 == 0x1964) ? 1 : -1];
+typedef char cEm00_chk_obj27F[((int)&((cEm00 *)0)->obj27F == 0x1974) ? 1 : -1];
+typedef char cEm00_chk_clothPen[((int)&((cEm00 *)0)->clothPen == 0x1860) ? 1 : -1];
+typedef char cEm00_chk_unk1864[((int)&((cEm00 *)0)->unk1864 == 0x1864) ? 1 : -1];
 
 /* Nonzero holds back the enemies' catch moves. */
 extern unsigned char D_005CB010;

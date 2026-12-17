@@ -73,9 +73,8 @@ extern void func_00342E50(MwsfdCrePrm *prm, int *a1, int *a2, int *a3);
 extern int func_00342E80(void);
 extern int mwsfcre_MallocRfb(MwsfdHn *hn, MwsfdCrePrm *prm, int *rfb);
 extern int mwsfcre_IsPlayAudio(int ftype);
-extern void mwsfcre_AllFree(MwsfdHn *hn);
+extern void mwsfcre_AllFree(void *a0);
 extern void mwsfcre_CalcFrmRes(MwsfdCrePrm *prm, int *w, int *h, int *dw, int *dh);
-extern int mwsfcre_ConvBufFmtFromMwsfd(int fmt);
 extern void SFD_SetMpvParaTbl(SfdMpvPara *mpv, int *rfb, void **tab);
 extern void SFD_SetAdxtPara(SfdAdxtPara *adxt);
 extern void Obj0000_Set_D_003EE2F4_356348(int v);
@@ -108,27 +107,27 @@ void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
     void *bufAudio1;
     void *bufAudio2;
     int ftype;
-    int f10;
-    int f08;
-    int f0C;
+    int nfrm;
+    int w;
+    int h;
     void *bufA0;
     void *bufA4;
     void *bufA8;
-    int sz2E80;
-    void *buf2E80;
+    int fnameSize;
+    void *fname;
     void *buf800;
     int bufFmt;
     void *sfd;
 
-    f10 = prm->nfrm;
+    nfrm = prm->nfrm;
     ftype = prm->ftype;
-    f08 = prm->w;
-    f0C = prm->h;
+    w = prm->w;
+    h = prm->h;
 
     mwsfcre_CalcWorkStmBuf(prm, &D_00758A0C, &D_00758A10, &D_00758A14, &D_00758A18, &D_00758A28, &D_00758A24);
     mwsfcre_CalcWorkFrmBuf(prm, &D_00758A1C, &D_00758A20);
     func_00342E50(prm, &szA0, &szA4, &szA8);
-    sz2E80 = func_00342E80();
+    fnameSize = func_00342E80();
 
     buf1 = func_00344568(hn, D_00758A10 + (D_00758A14 + D_00758A18 + 0x40));
     buf2 = func_00344568(hn, D_00758A0C + 0x40);
@@ -147,10 +146,10 @@ void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
     bufA0 = func_00344568(hn, szA0);
     bufA4 = func_00344568(hn, szA4);
     bufA8 = func_00344568(hn, szA8);
-    buf2E80 = func_00344568(hn, sz2E80);
+    fname = func_00344568(hn, fnameSize);
 
     if (buf1 == 0 || buf2 == 0 || rfbRet != 0 || tabRet != 0 ||
-        bufA0 == 0 || bufA4 == 0 || buf800 == 0 || buf2E80 == 0 || bufA8 == 0) {
+        bufA0 == 0 || bufA4 == 0 || buf800 == 0 || fname == 0 || bufA8 == 0) {
         MWSFSVM_Error(D_00457230);
         mwsfcre_AllFree(hn);
         return 0;
@@ -174,7 +173,7 @@ void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
     D_003EC788.f10 = 0;
     D_003EC788.f14 = frmW;
     D_003EC788.f18 = frmH;
-    D_003EC788.f1C = f10;
+    D_003EC788.f1C = nfrm;
     D_003EC788.f20 = 0;
     D_003EC7B0.f08 = bufAudio1;
     D_003EC7B0.f18 = bufAudio2;
@@ -184,19 +183,19 @@ void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
         sfdPrm = D_003EC6B0;
         hn->stmBuf = D_00758A08;
         hn->stmBufSize = D_00758A0C - D_003EC7CC;
-        hn->stmHdr = D_003EC7CC;
+        hn->stmExtra = D_003EC7CC;
         break;
     case 2:
         sfdPrm = D_003EC6F8;
         hn->stmBuf = D_00758A08;
         hn->stmBufSize = D_00758A0C - 0x800;
-        hn->stmHdr = 0x800;
+        hn->stmExtra = 0x800;
         break;
     case 3:
         sfdPrm = D_003EC740;
         hn->stmBuf = D_00758A08;
         hn->stmBufSize = D_00758A0C - D_003EC7CC;
-        hn->stmHdr = D_003EC7CC;
+        hn->stmExtra = D_003EC7CC;
         break;
     }
 
@@ -210,9 +209,9 @@ void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
     sfdPrm.f08 = D_00758A10;
     sfdPrm.f0C = D_00758A14;
     sfdPrm.f10 = D_00758A18;
-    sfdPrm.f2C = f10;
-    sfdPrm.f30 = f08;
-    sfdPrm.f34 = f0C;
+    sfdPrm.f2C = nfrm;
+    sfdPrm.f30 = w;
+    sfdPrm.f34 = h;
     sfdPrm.f38 = bufFmt;
     sfdPrm.f3C = bufA0;
     sfdPrm.f40 = szA0;
@@ -242,8 +241,8 @@ void *func_00343340(MwsfdHn *hn, MwsfdCrePrm *prm)
         return 0;
     }
 
-    hn->picBuf = buf2E80;
-    hn->picBufSize = sz2E80;
+    hn->fname = fname;
+    hn->fnameSize = fnameSize;
     mwsfcre_SetupInnerPicUsrBuf(hn, buf800, 0x800, 0x40);
     hn->latch = 0;
 

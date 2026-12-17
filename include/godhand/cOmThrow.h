@@ -10,26 +10,32 @@
 #include "godhand/cOmBase.h"
 #include "godhand/cDamageGive.h"
 
+struct cGameObj;
+
 typedef struct cOmThrow {
     cOmBase base;                       /* 0x000 */
     char unk5E0[0x600 - 0x5E0];
     cDamageGive *give;                  /* 0x600 released by func_001C8DD8 */
-    int unk604;                         /* 0x604 -1 once give is released */
+    int sphereId;                       /* 0x604 SetParent's collision sphere; -1 once give
+                                         * is released */
     char unk608[0x610 - 0x608];
     cVec vel;                           /* 0x610 x, y, z: throw velocity; (0, 0.065, 0) to fall */
     float life;                         /* 0x620 frames left: 90 or 15 */
     char unk624[0x630 - 0x624];
     cVec bodyAnchor;                    /* 0x630 x, y, z copied to the body's anchor */
-    unsigned char unk640;               /* 0x640 cleared by SetThrow */
+    unsigned char unk640;               /* 0x640 1 once LineObjB_checkWaterHit finds water;
+                                         * cleared by SetParent and SetThrow */
     char unk641[3];
-    int unk644;                         /* 0x644 cleared by SetThrow and SetFall */
+    struct cGameObj *parent;            /* 0x644 SetParent's parent; cleared by SetThrow and
+                                         * SetFall */
 } cOmThrow;
 
 typedef char cOmThrow_chk_give[((int)&((cOmThrow *)0)->give == 0x600) ? 1 : -1];
+typedef char cOmThrow_chk_sphere[((int)&((cOmThrow *)0)->sphereId == 0x604) ? 1 : -1];
 typedef char cOmThrow_chk_vel[((int)&((cOmThrow *)0)->vel == 0x610) ? 1 : -1];
 typedef char cOmThrow_chk_life[((int)&((cOmThrow *)0)->life == 0x620) ? 1 : -1];
 typedef char cOmThrow_chk_anchor[((int)&((cOmThrow *)0)->bodyAnchor == 0x630) ? 1 : -1];
-typedef char cOmThrow_chk_644[((int)&((cOmThrow *)0)->unk644 == 0x644) ? 1 : -1];
+typedef char cOmThrow_chk_parent[((int)&((cOmThrow *)0)->parent == 0x644) ? 1 : -1];
 
 /* Throw it with velocity v: enter phase 1, put the body back at bodyAnchor
  * with no rotation but a random 0 to 60 degree z spin. */
@@ -39,9 +45,9 @@ void cOmThrow_SetThrow(cOmThrow *self, const cVec *v);
  * back at bodyAnchor with no rotation. */
 void cOmThrow_SetFall(cOmThrow *self);
 
-/* End a throw (func_001C86E8 and func_001C8930 call it): release give, then die through
- * cOmBase_dieCommon when unk640 is set, or call vtable entry 20 (func_0031DE70
- * in cOmThrow's table) otherwise. */
+/* End a throw (func_001C8288, func_001C86E8 and func_001C8930 call it): release give, then
+ * die through cOmBase_dieCommon when unk640 is set, or call vtable entry 20 otherwise.
+ * cOmThrow's own table holds the pure-virtual stub func_0031DE70 there. */
 void func_001C8DD8(cOmThrow *self);
 
 #endif /* GODHAND_COMTHROW_H */

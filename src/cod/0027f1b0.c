@@ -58,6 +58,7 @@ void func_0027F1B0(cEm00 *self)
     scroll *= self->speedRate;
     EM_WOBBLE(self) += self->speedRate * 10.0f * DEG_TO_RAD;
     EM_WOBBLE(self) = Adjust_theta(EM_WOBBLE(self));
+    /* (cModel *): cEm00 starts with the cGameObj fields, which start with cModel's */
     cModel_ScrollTexture((cModel *)self, scroll);
     vec3_copy(&self->posA.x, &self->pos->x);
 }

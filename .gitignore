@@ -220,6 +220,7 @@
 !src/cod/0012ce20.c
 !src/cod/0012cf.c
 !src/cod/0012e5c8.c
+!src/cod/001329c0.c
 !src/cod/001337e0.c
 !src/cod/00133810.c
 !src/cod/00133888.c
@@ -288,6 +289,7 @@
 !src/cod/0015f0.c
 !src/cod/0015f0b8.c
 !src/cod/0015fba8.c
+!src/cod/00164f30.c
 !src/cod/001684d8.c
 !src/cod/00168560.c
 !src/cod/0016f3b0.c
@@ -418,6 +420,7 @@
 !src/cod/001bfac8.c
 !src/cod/001c25f0.c
 !src/cod/001c2c00.c
+!src/cod/001c8930.c
 !src/cod/001c8f30.c
 !src/cod/001cb828.c
 !src/cod/001cb8c0.c
@@ -697,6 +700,7 @@
 !src/cod/00305c18.c
 !src/cod/00306200.c
 !src/cod/00306d10.c
+!src/cod/00306d18.c
 !src/cod/00308ee8.c
 !src/cod/0030a2b0.c
 !src/cod/0030a328.c
@@ -810,6 +814,7 @@
 !src/cod/00327968.c
 !src/cod/003279a0.c
 !src/cod/00327a00.c
+!src/cod/00327a50.c
 !src/cod/00327c30.c
 !src/cod/00327e18.c
 !src/cod/003280d0.c
@@ -902,6 +907,7 @@
 !src/cod/00342b98.c
 !src/cod/00342cb0.c
 !src/cod/00342e80.c
+!src/cod/003431d8.c
 !src/cod/003446d0.c
 !src/cod/00344770.c
 !src/cod/00344780.c
@@ -912,6 +918,7 @@
 !src/cod/00346c48.c
 !src/cod/00346fb0.c
 !src/cod/003472d8.c
+!src/cod/00347498.c
 !src/cod/00348968.c
 !src/cod/00348be0.c
 !src/cod/00349718.c
@@ -1791,6 +1798,7 @@
 !src/cod/0025ed00.c
 !src/cod/0025f1f0.c
 !src/cod/00208268.c
+!src/cod/00208858.c
 !src/cod/00246698.c
 !src/cod/002705d8.c
 !src/cod/002557f8.c
@@ -2256,6 +2264,7 @@
 !src/cod/00239240.c
 !src/cod/00243fa0.c
 !src/cod/0024f050.c
+!src/cod/002508d8.cc
 !src/cod/00298460.c
 !src/cod/002b1300.c
 !src/cod/002c6d48.c
@@ -3130,11 +3139,12 @@
 !include/godhand/cOl40.h
 !include/godhand/cOmBreak.h
 !include/godhand/ColiseumBattle.h
-!include/godhand/ColiseumEmDisp.h
 !include/godhand/ColiseumEmSelect.h
+!include/godhand/ColiseumEmDisp.h
 !include/godhand/cOm4f.h
 !include/godhand/cOmb0.h
 !include/godhand/cOmBase.h
+!include/godhand/cOmThrow.h
 !include/godhand/cOmbb.h
 !include/godhand/cOmWeapon.h
 !include/godhand/cSaveLoad.h
@@ -3270,7 +3280,6 @@
 !include/godhand/ADXStm.h
 !include/godhand/pl00.h
 !include/godhand/cOl0e.h
-!include/godhand/cNowLoading.h
 !include/godhand/cIDScreen3.h
 !include/godhand/cFontTex.h
 !include/godhand/cFlagList.h
@@ -4660,6 +4669,7 @@
 !include/godhand/cCockAlert.h
 !include/godhand/cCockPrintData.h
 !include/godhand/cCockGameOver.h
+!include/godhand/cCockLoading.h
 !include/godhand/cCockMess.h
 !include/godhand/cCockEmBar.h
 !include/godhand/cOmb3.h
@@ -4746,8 +4756,20 @@
 !src/cod/001cc668.c
 !src/cod/0022e6a0.c
 !src/cod/0010d3a8.c
+!src/cod/00329490.c
+!src/cod/002c45a8.c
+!src/cod/0020da18.c
+!src/cod/00283688.c
+!src/cod/0027a320.c
+!src/cod/002769a8.c
+!src/cod/001d8b98.c
+!src/cod/00242b68.c
+!src/cod/00248738.c
+!src/cod/00259548.c
+!src/cod/00100530.c
+!src/cod/002a0940.c
+!src/cod/0029f7d8.c
 !src/cod/0012b618.cc
-!include/godhand/cOmThrow.h
 # NON_MATCHING drafts, work-only tooling and progress notes (fork only)
 !progress/nm_solved/
 !drafts/
@@ -4755,7 +4777,6 @@
 !scripts/sa/
 !include/godhand/shadowPacket.h
 !src/cod/001842b0.c
-!src/cod/00164f30.c
 !src/cod/002873b8.c
 !src/cod/002fd078.c
 !src/cod/00304f80.c
@@ -4832,26 +4853,5 @@
 !scripts/sa_reseed.sh
 !scripts/sa_try.py
 !src/cod/002a67d0.c
-!include/godhand/cCockLoading.h
 !src/cod/0030d358.c
-!src/cod/001c8930.c
-!src/cod/00327a50.c
 !src/cod/002e64b0.c
-!src/cod/00208858.c
-!src/cod/00306d18.c
-!src/cod/003431d8.c
-!src/cod/00347498.c
-!src/cod/001329c0.c
-!src/cod/00329490.c
-!src/cod/002c45a8.c
-!src/cod/0020da18.c
-!src/cod/00283688.c
-!src/cod/0027a320.c
-!src/cod/002769a8.c
-!src/cod/001d8b98.c
-!src/cod/00242b68.c
-!src/cod/00248738.c
-!src/cod/00259548.c
-!src/cod/00100530.c
-!src/cod/002a0940.c
-!src/cod/0029f7d8.c

@@ -12,7 +12,6 @@
 extern void sceVu0ApplyMatrix(void *out, void *mtx, void *vec);
 extern void cCamManager_setSubScrCamera(void *cam, int mode);
 
-
 /* Frees the held block, reads the named file into it again and waits for the read. */
 __attribute__((section(".text.FileHolder_reload")))
 void FileHolder_reload(cSubScrMenu *self, const char *name) {

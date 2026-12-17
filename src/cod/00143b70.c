@@ -116,7 +116,7 @@ void PhaseJob_step(PhaseJob *job)
 #define SCREEN_PART_ID_D 0xD
 #define SCREEN_TEX_ID    0x36
 
-/* Initialise the four id parts and fetch the screen texture. */
+/* Clear f90, initialise the four id parts and fetch the screen texture. */
 __attribute__((section(".text.IdScreen_init")))
 void IdScreen_init(cIDScreen3 *self)
 {

@@ -52,7 +52,7 @@ void cOmBase_setMeshDispFromLayer(void *model, int layer, int show);
  * either an explicit item or one of the actor types that drop one by default. */
 long cOmBase_canItemDrop(cOmBase *self);
 /* Release the object through ReleaseObj (retail dieCommon__7cOmBase). The
- * Tramp_func_001B79B0_* functions jump straight here with their self. */
+ * Tramp_func_001B79B0_* functions call it with their self. */
 void cOmBase_dieCommon(cOmBase *self);
 /* cOmBase's initial method (slot 0x44 of its vtable at 0x428A20), which the
  * derived classes' own initial methods call first. It builds the model from

@@ -2,9 +2,10 @@
  *
  * The screen is a large object (more than 0x37E0 bytes). The fields below
  * are the ones the recovered methods touch; the rest stays unkNNN.
- * func_001F46E0 releases the sub-object at 0x60 (a cIDBase). cardNode at
- * 0x37D8 is a heap node owned by the screen; the node's word at -0x20 is its
- * heap. Offsets are exact.
+ * idBase at 0x60 is the display (ColiseumEmDisp.h); func_001F46E0 releases
+ * the cIDBase at display+0x10 (it passes a0 + 0x10 to cIDBase_release,
+ * 0x1F46EC). cardNode at 0x37D8 is a heap node owned by the screen; the
+ * node's word at -0x20 is its heap. Offsets are exact.
  */
 #ifndef GODHAND_COLISEUMEMSELECT_H
 #define GODHAND_COLISEUMEMSELECT_H
@@ -32,6 +33,13 @@ void func_001F4758(void *a0);
 void SetCustomIDDispOneOrAll_1F4778(ColiseumEmDisp *self, int id, int on);
 /* Hide the gauge block 0x50..0x60, then show it again when on != 0. */
 void func_001F4928(ColiseumEmDisp *self, int on);
+/* Set item box idx (0..6, element 0x1F + idx): its texture rectangle, value and X by mode and
+ * D_00747A0C, then show or hide it. Nothing when idx >= 7. */
+void func_001F4CA8(ColiseumEmDisp *self, unsigned short idx, int mode, int on);
+/* Hide the status panel, then by mode: 1 shows only the frame, 2 sets the four gauges (percent)
+ * and lights the first lit of num pips, any other leaves it hidden. */
+void func_001F5650(ColiseumEmDisp *self, unsigned char mode, short gauge0, short gauge1,
+                   short gauge2, short gauge3, short num, short lit);
 /* Hide everything, show elements 0..9, elements 0x61..0x67 and the gauge block 0x50..0x60. */
 void DispMenu_open(void *self);
 /* Hide both marks of slot no and, if lit, show the left (right 0) or the right one. */

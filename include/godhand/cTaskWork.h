@@ -19,7 +19,9 @@ typedef struct cTaskWork {
     unsigned short running;     /* 0x0C nonzero while the task is alive */
     unsigned short sleep;       /* 0x0E frames to sleep, set by cTaskWork_sleep */
     char unk10[4];
-    void (*fn)();               /* 0x14 the task's body */
+    /* 0x14 the task's body. No parameter list: by kind it is called with arg
+     * or with no argument. */
+    void (*fn)();
     int arg;                    /* 0x18 passed to fn when kind is TASKFN_ARG1 */
     char unk1C[2];
     unsigned short kind;        /* 0x1E TASKFN_ARG1, anything else: fn takes no argument */
@@ -30,17 +32,20 @@ typedef struct cTaskWork {
 
 typedef char cTaskWork_chk_sleep[(int)&((cTaskWork *)0)->sleep == 0x0E ? 1 : -1];
 typedef char cTaskWork_chk_fn[(int)&((cTaskWork *)0)->fn == 0x14 ? 1 : -1];
+typedef char cTaskWork_chk_arg[(int)&((cTaskWork *)0)->arg == 0x18 ? 1 : -1];
 typedef char cTaskWork_chk_kind[(int)&((cTaskWork *)0)->kind == 0x1E ? 1 : -1];
 typedef char cTaskWork_chk_attr[(int)&((cTaskWork *)0)->attr == 0x50 ? 1 : -1];
-
-extern cTaskWork*D_00752C04; /* the main task, used when no script task runs */
 
 /* Called by the task itself: sleep for frames frames, waking the manager first
  * (retail sleep__9cTaskWorkUs). */
 void cTaskWork_sleep(cTaskWork *self, unsigned short frames);
-/* Called by the task itself: mark it stopped, wake the manager and leave the thread. */
+/* Called by the task itself: mark it stopped; when it has a thread, also
+ * wake the manager and leave the thread. With tid -1 it only clears running. */
 void cTaskWork_exit(cTaskWork *self);
-/* Set self's body to fn, called with no argument, and start it. */
+/* Set self's body to fn, called with no argument, and mark it ready (running = 2);
+ * the manager's next cTaskWork_step creates its thread. */
 void func_002D5890(cTaskWork *self, void (*fn)(void));
+/* Task body: call fn (with arg when kind is TASKFN_ARG1), then end the task. */
+void TaskFnWork_runAndExit(cTaskWork *self);
 
 #endif

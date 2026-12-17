@@ -57,6 +57,7 @@ typedef char cRecordIndex_size_check[sizeof(cRecordIndex) == 0x16C ? 1 : -1];
  * first record's unk18 to unk14 when unk08 is 1, rebuild the index
  * in mode 0, sort it and return 1. Otherwise clear the index and return 0. */
 int func_002C8EF8(cRecordIndex *self);
+
 /* Rebuild the index of the skills list mode `mode` (0 to 16) shows and set
  * limit to their count; modes 3 and 4 also copy the combos from and back to
  * the save record. With no table loaded it only clears the index. Mode 3 also

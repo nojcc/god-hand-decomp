@@ -5,18 +5,18 @@
 
 extern void func_00352AA0(SftimTc *src, SftimTc *dst);
 
-/* With the lock held, run every queued pool entry, then release the lock. */
+/* If the pool lock is free, take it, step every stream in use, then release it. */
 __attribute__((section(".text.func_00328BB0")))
 void func_00328BB0(void) {
     int i;
-    int queued;
+    int inuse;
     ADXStm *ent;
 
     if (Obj3290_Tramp_0033BF18_9058(&D_003D04C4) != 0) {
-        queued = OBJ3290_STATE_QUEUED;
+        inuse = ADXSTM_USED;
         ent = D_003D04D0;
         for (i = ADXSTM_POOL_NUM - 1; i >= 0; i--) {
-            if (ent->used == queued)
+            if (ent->used == inuse)
                 func_003288E0(ent);
             ent++;
         }

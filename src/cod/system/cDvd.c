@@ -53,7 +53,6 @@ int cDvd_ReadAlloc(cDvd *self, const char *name, void **outBuf, cHeap *heap, int
         func_00201290(self);
     return job->id;
 }
-extern void cDvd_step(cDvd *self);
 /* Wait until the job with the given id is no longer pending. */
 __attribute__((section(".text.cDvd_CheckWait")))
 void cDvd_CheckWait(cDvd *self, int id)

@@ -2,34 +2,39 @@
 
 #include "godhand/CustomIDWork.h"
 #include "godhand/ColiseumEmDisp.h"
-#include "godhand/Poker.h"
 
 extern void CustomIDWork_SetDisp(CustomIDWork *self, int show);
 extern struct T32 D_0042B5B0;
 extern int CustomIDWork_SetNumber(int a0, int a1);
 
+/* a0 is the poker table, which Poker.h types (Poker, with CustomIDWork elem[POKER_ELEM_NUM] at
+ * 0x60). It stays char * because its callers hold the table as char *, void * or int. */
 __attribute__((section(".text.SetCustomIDDispOneOrAll_1DD258")))
-void SetCustomIDDispOneOrAll_1DD258(Poker *self, int id, int on)
+void SetCustomIDDispOneOrAll_1DD258(char *a0, int a1, int a2)
 {
     int i;
 
-    if (on != 0) {
-        if (id == POKER_ELEM_NUM) {
-            for (i = 0; i < POKER_ELEM_NUM; i++) {
+    if (a2 != 0) {
+        if (a1 == 0x4D) {
+            for (i = 0; i < 0x4D; i++) {
                 if (i != 0)
-                    CustomIDWork_SetDisp(&self->elem[i], 1);
+                    /* (CustomIDWork *): a0 is char *; this is the table's elem[i] */
+                    CustomIDWork_SetDisp((CustomIDWork *)(a0 + 0x60 + i * 0x7C), 1);
             }
-        } else if (id != 0) {
-            CustomIDWork_SetDisp(&self->elem[id], 1);
+        } else if (a1 != 0) {
+            /* (CustomIDWork *): a0 is char *; this is the table's elem[a1] */
+            CustomIDWork_SetDisp((CustomIDWork *)(a0 + (a1 * 0x7C + 0x60)), 1);
         }
     } else {
-        if (id == POKER_ELEM_NUM) {
-            for (i = 0; i < POKER_ELEM_NUM; i++) {
+        if (a1 == 0x4D) {
+            for (i = 0; i < 0x4D; i++) {
                 if (i != 0)
-                    CustomIDWork_SetDisp(&self->elem[i], 0);
+                    /* (CustomIDWork *): a0 is char *; this is the table's elem[i] */
+                    CustomIDWork_SetDisp((CustomIDWork *)(a0 + 0x60 + i * 0x7C), 0);
             }
-        } else if (id != 0) {
-            CustomIDWork_SetDisp(&self->elem[id], 0);
+        } else if (a1 != 0) {
+            /* (CustomIDWork *): a0 is char *; this is the table's elem[a1] */
+            CustomIDWork_SetDisp((CustomIDWork *)(a0 + (a1 * 0x7C + 0x60)), 0);
         }
     }
 }

@@ -55,11 +55,11 @@ void func_002D9F30(void *a0, int a1) {
     }
 }
 
-/* Load the display (id resource 1, item 0x11), then set unk9C to 0xFFFF. */
+/* Load the display (id resource 1, item 0x11), then set messNo to COCKMESS_MESS_NONE. */
 __attribute__((section(".text.func_0013F118")))
 void func_0013F118(cCockMess *self) {
     cIDBase_initialize(&self->base, 1, 0x11);
-    self->unk9C = 0xFFFF;
+    self->messNo = COCKMESS_MESS_NONE;
 }
 
 /* Load both displays from id resource 1: the main one (item 0x13) and base2 (0x18). */

@@ -4,7 +4,7 @@
 
 extern void SFTIM_Tc2Time(int, int *, int *);
 
-/* Take the first free stream of the D_003D04C0 from D_003D04BC on and set it
+/* Take the first free stream of the D_003D04C0 entries from D_003D04BC on and set it
  * up on fd, not rt; 0 when none is free. */
 __attribute__((section(".text.ADXSTMF_CreateCvfs")))
 ADXStm *ADXSTMF_CreateCvfs(int *fd, int ofst, int size, SjObj *sj) {
@@ -12,7 +12,7 @@ ADXStm *ADXSTMF_CreateCvfs(int *fd, int ofst, int size, SjObj *sj) {
     ADXStm *e = 0;
     for (i = 0; i < D_003D04C0; i++) {
         e = &D_003D04D0[D_003D04BC + i];
-        if (e->used == 0) break;
+        if (e->used == ADXSTM_FREE) break;
     }
     if (i == D_003D04C0) return 0;
     ADXSTMF_SetupHandleMember(e, fd, ofst, size, sj);

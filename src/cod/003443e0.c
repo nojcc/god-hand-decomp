@@ -11,7 +11,7 @@ extern int Forward327D90_349AB8(void *p);
 extern void func_00342B98(void *p);
 extern void MWSFCRE_DestroySfd(void *sfd);
 extern void MWSST_Destroy(MwsfdSlot *slot);
-extern void mwsfcre_AllFree(MwsfdHn *self);
+extern void mwsfcre_AllFree(void *a0);
 extern int func_00344790(MwsfdHn *self);
 extern void *func_003A52F0(void *p, int c, int n);
 

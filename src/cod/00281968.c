@@ -55,6 +55,7 @@ void func_00281968(cEm00 *self)
     scroll *= self->speedRate;
     self->stepVar.angle += self->speedRate * 10.0f * DEG_TO_RAD;
     self->stepVar.angle = Adjust_theta(self->stepVar.angle);
+    /* (cModel *): cEm00 starts with the cGameObj fields, which start with cModel's */
     cModel_ScrollTexture((cModel *)self, scroll);
     vec3_copy(&self->posA.x, &self->pos->x);
 }

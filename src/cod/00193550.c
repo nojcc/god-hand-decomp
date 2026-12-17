@@ -25,11 +25,11 @@ int func_00193550(cOmHitVolume *self) {
     sizeVec.x = 1.18f;
     sizeVec.y = 1.61f;
     sizeVec.z = 0.67f;
-    t->w = 1.0f;
+    t->w = 1.0f; /* through t: retail stores it through $s2 (0x1935D0) */
     originVec.x = 0.0f;
     originVec.y = 0.0f;
     originVec.z = v[0].z * 0.5f;
-    m->w = 1.0f;
+    m->w = 1.0f; /* through m: $s1 (0x1935F4) */
     slot = cDamageManage_CreateDamageTake(&D_00574380, (cGameObj *)self, 2);
     self->damageTake = slot;
     if (slot != 0) {
@@ -37,7 +37,7 @@ int func_00193550(cOmHitVolume *self) {
         origin2Vec.x = 0.0f;
         origin2Vec.y = 0.0f;
         origin2Vec.z = 0.0f;
-        nv->w = 1.0f;
+        nv->w = 1.0f; /* through nv: $a3 (0x193618) */
         func_001FD9D8(slot, (const struct cMatrix *)self->base.mtx, m, nv, t);
         if (self->damageTake != 0)
             *(int *)self->damageTake |= 1;

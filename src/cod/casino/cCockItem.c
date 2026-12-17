@@ -6,7 +6,6 @@
 #include "godhand/cCockItem.h"
 #include "godhand/cDvd.h"
 
-
 /* Load the ticket's message pack, unless ticket already holds one: read the
  * file cIDManager_getLocalFileName names from D_0041E030 into ticket, wait for
  * the read, register it as id resource 0x19, build the ticket display from it

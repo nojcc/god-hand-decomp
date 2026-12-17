@@ -59,7 +59,7 @@ void func_001C8DD8(cOmThrow *self) {
     if (self->give != 0) {
         if (cDamageManage_ReleaseDamageGive(&D_00574380, self->give) != 0) {
             self->give = 0;
-            self->unk604 = -1;
+            self->sphereId = -1;
         }
     }
     if (self->unk640 != 0) {

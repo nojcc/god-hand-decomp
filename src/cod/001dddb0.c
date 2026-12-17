@@ -25,7 +25,6 @@ typedef struct { char b[0x28]; } Blob28;
 
 extern Blob28 D_003BE8B0[];
 
-
 /* Loads the ring's rules record and the result UI data, then sets up the
 * player and the clock for the fight. */
 __attribute__((section(".text.ColiseumBattle_Initialize")))

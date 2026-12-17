@@ -5,7 +5,6 @@
 #include "godhand/cIDBase.h"
 #include "godhand/cDvd.h"
 
-
 /* Prepare the boss bar for the room: load the message pack once, initialise the display and look the five entries up by id. */
 __attribute__((section(".text.cCockBossBar_roomInit")))
 void cCockBossBar_roomInit(cCockBossBar *self)

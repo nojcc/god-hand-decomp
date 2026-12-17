@@ -2,10 +2,9 @@
 #include "godhand/ADXStm.h"
 #include "godhand/criAix.h"
 #include "godhand/globals.h"
+#include "godhand/Obj3290Pool.h"
 
 extern int func_00330CF0(int *fp);
-extern void Obj3290_Tramp_0033E678_9028(void);
-extern void Obj3290_Tramp_0033E690_9040(void);
 extern int func_00330BB0(int *fp, int sct, int mode);
 extern int func_00330C18(int *fp, int nsct, Sint8 *buf);
 

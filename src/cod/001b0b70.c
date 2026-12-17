@@ -153,6 +153,7 @@ void ColiseumEmSelect__Initialize(char *a0)
     *(short *)(a0 + 0x37D2) = a - b;
     *(EmEntry *)(a0 + 0x37A8) = D_003BE8B0[a];
     cIDManager_getLocalFileName(D_003C2388, buf, D_0042BF40, -1);
+    /* (void **): ReadAlloc's out-parameter is void ** (retail PPv); a0 is untyped bytes */
     r = cDvd_ReadAlloc(&D_00583F20, buf, (void **)(a0 + 0x37D8), &D_00754220, 0, 0, 0, 0);
     cDvd_CheckWait(&D_00583F20, r);
     cIDManager_setIDData(*D_003C2384, 0x15, *(void **)(a0 + 0x37D8));
