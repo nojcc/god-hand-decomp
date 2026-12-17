@@ -142,7 +142,7 @@ void cOmThrow_SetThrow(cOmThrow *self, const cVec *v)
         d->y = s->y;
         d->z = s->z;
     }
-    self->unk644 = 0;
+    self->parent = 0;
     cnt = self->base.partNum;
     *((int *) hold) = cnt;
     if (cnt != 0) {

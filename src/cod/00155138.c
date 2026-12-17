@@ -342,7 +342,7 @@ void cOmThrow_SetFall(cOmThrow *self)
     self->vel.x = 0.0f;
     self->vel.y = 0.065f;
     self->vel.z = 0.0f;
-    self->unk644 = 0;
+    self->parent = 0;
     cnt = self->base.partNum;
     *((int *) hold) = cnt;
     if (cnt != 0) {
