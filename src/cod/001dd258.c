@@ -2,39 +2,37 @@
 
 #include "godhand/CustomIDWork.h"
 #include "godhand/ColiseumEmDisp.h"
+#include "godhand/Poker.h"
 
 extern void CustomIDWork_SetDisp(CustomIDWork *self, int show);
 extern struct T32 D_0042B5B0;
 extern int CustomIDWork_SetNumber(int a0, int a1);
 
-/* a0 is the poker table, which Poker.h types (Poker, with CustomIDWork elem[POKER_ELEM_NUM] at
- * 0x60). It stays char * because its callers hold the table as char *, void * or int. */
+/* Show (disp nonzero) or hide element id of the poker table's display, or all of them when id is
+ * POKER_ELEM_NUM (0x1DD278, 0x1DD2D8). Element 0 is always skipped (0x1DD288, 0x1DD2B0,
+ * 0x1DD2E8, 0x1DD310). */
 __attribute__((section(".text.SetCustomIDDispOneOrAll_1DD258")))
-void SetCustomIDDispOneOrAll_1DD258(char *a0, int a1, int a2)
+void SetCustomIDDispOneOrAll_1DD258(Poker *self, int id, int disp)
 {
     int i;
 
-    if (a2 != 0) {
-        if (a1 == 0x4D) {
-            for (i = 0; i < 0x4D; i++) {
+    if (disp != 0) {
+        if (id == POKER_ELEM_NUM) {
+            for (i = 0; i < POKER_ELEM_NUM; i++) {
                 if (i != 0)
-                    /* (CustomIDWork *): a0 is char *; this is the table's elem[i] */
-                    CustomIDWork_SetDisp((CustomIDWork *)(a0 + 0x60 + i * 0x7C), 1);
+                    CustomIDWork_SetDisp(&self->elem[i], 1);
             }
-        } else if (a1 != 0) {
-            /* (CustomIDWork *): a0 is char *; this is the table's elem[a1] */
-            CustomIDWork_SetDisp((CustomIDWork *)(a0 + (a1 * 0x7C + 0x60)), 1);
+        } else if (id != 0) {
+            CustomIDWork_SetDisp(&self->elem[id], 1);
         }
     } else {
-        if (a1 == 0x4D) {
-            for (i = 0; i < 0x4D; i++) {
+        if (id == POKER_ELEM_NUM) {
+            for (i = 0; i < POKER_ELEM_NUM; i++) {
                 if (i != 0)
-                    /* (CustomIDWork *): a0 is char *; this is the table's elem[i] */
-                    CustomIDWork_SetDisp((CustomIDWork *)(a0 + 0x60 + i * 0x7C), 0);
+                    CustomIDWork_SetDisp(&self->elem[i], 0);
             }
-        } else if (a1 != 0) {
-            /* (CustomIDWork *): a0 is char *; this is the table's elem[a1] */
-            CustomIDWork_SetDisp((CustomIDWork *)(a0 + (a1 * 0x7C + 0x60)), 0);
+        } else if (id != 0) {
+            CustomIDWork_SetDisp(&self->elem[id], 0);
         }
     }
 }

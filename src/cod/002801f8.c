@@ -61,12 +61,12 @@ __attribute__((section(".text.func_00288178"))) void func_00288178(cEm00 *self)
  * cSnd_SeCall_2CBA48, GetSeqSEBase, moveMotion. */
 __attribute__((section(".text.func_002801F8"))) void func_002801F8(cEm00 *self)
 {
-    int s2 = (int)self->target;
+    cEm00 *target = self->target;
     int res;
 
     switch (self->step) {
         case 0:
-            if (func_0026F1D8(s2) != 0) {
+            if (func_0026F1D8(target) != 0) {
                 switch (irand() & 1) {
                     default:
                     case 0:
@@ -104,7 +104,7 @@ __attribute__((section(".text.func_002801F8"))) void func_002801F8(cEm00 *self)
             self->step++;
         case 1:
             if (moveMotion(self) != 0) {
-                if (func_0026F1D8(s2) != 0) {
+                if (func_0026F1D8(target) != 0) {
                     self->phase = 0x10;
                     self->step = 2;
                     self->mode = 0;

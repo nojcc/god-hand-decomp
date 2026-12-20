@@ -13,7 +13,7 @@ extern void func_001DDDB0(Poker *a0, unsigned char a1, unsigned char a2);
 extern void CustomIDOwner_placeCardKind(void *self, unsigned char kind, int on);
 extern void func_001DE050(char *self, int enabled);
 extern void func_001DEBF0(char *a0, unsigned char a1, int a2, int a3);
-extern void func_001DE858(char *self, unsigned char sel);
+extern void func_001DE858(Poker *self, unsigned char sel);
 extern int D_007474A0;
 
 /* GameWork's pad words: 0x1B0 holds the buttons pressed this frame, 0x1A0 the repeat edges. */
@@ -117,7 +117,7 @@ void Poker_updateHold(Poker *self)
         func_001DE050((char *)self, 1);
         Poker_liftCursor(self);
         if (self->unk3048 < 8) {
-            func_001DE858((char *)self, self->unk3048);
+            func_001DE858(self, self->unk3048);
         }
         self->phase++;
         break;
@@ -184,7 +184,7 @@ void Poker_updateHold(Poker *self)
                     self->hand[i]->obj->pos[1] = row->y;
                 }
             }
-            func_001DE858((char *)self, 0xFF);
+            func_001DE858(self, 0xFF);
             SetBlendField4BCColor_1DDC60(self, 0);
             self->unk303C = 0;
             CustomIDOwner_placeCardKind(self, self->unk303C, 0);

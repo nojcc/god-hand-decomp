@@ -82,7 +82,7 @@ void func_002873B8(cEm00 *self)
         moveMotion(self);
         cModel_calcNullPart((cModel *)self);
         Add_nullspeed((cGameObj *)self);
-        if (capVu0MagnitudeSqXZ(&self->gotoPos, self->pos) < 1.0f) {
+        if (capVu0MagnitudeSqXZ(&self->gotoPos.x, &self->pos->x) < 1.0f) {
             dy = self->unk1590.y - self->pos->y;
             dy = absf(dy);
             if (dy < 1.0f) {
