@@ -4873,7 +4873,6 @@
 !scripts/sa_reseed.sh
 !scripts/sa_try.py
 !src/cod/002a67d0.c
-!src/cod/0030d358.c
 !src/cod/002e64b0.c
 !src/cod/001eb7b8.cc
 !src/cod/0011e1e0.c

@@ -6,7 +6,6 @@
 #include "godhand/vecInline.h"
 #include "godhand/vu0.h"
 
-extern void *func_00306030(void *sys, int kind, int idx);
 extern void *StoreVecFromFieldB0_2B6160(void *a0, void *a1);
 extern void *CopyVec16From20_B62E0(void *a0, char *a1);
 extern void cObj_setMeshValue(cModel *self, long value);
