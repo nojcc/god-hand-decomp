@@ -158,6 +158,7 @@ extern unsigned D_003C3B60[8]; /* the debug text colours */
 extern unsigned char D_003C3BB0;
 extern int D_003C3BB4;
 extern int D_003C3BB8;
+extern int D_003C3BBC;
 extern int D_003C3BC0;
 /* Data file names: [0] null, [1] etc/core.dat, [2] etc/core.bin (system),
  * [3..9] one per language, [10] etc/debugres/RoomJmpTbl.dat,

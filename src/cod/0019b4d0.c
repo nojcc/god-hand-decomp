@@ -146,7 +146,7 @@ void cOmTimed_tick(cOmTimed *self)
 init:
     VU0_SQC2_VF0(&pos, 0);
     vt = cGameObj_vt(&self->base);
-    src = ((cVec *(*)(void *))vt->lockOn)((char *)self + vt->lockOnDelta);
+    src = vt->lockOn((char *)self + vt->lockOnDelta);
     cVec_copy3(&pos, src);
     self->timer = OMTIMED_FRAMES;
     self->base.phase = 1;

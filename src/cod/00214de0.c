@@ -6,11 +6,11 @@
 #include "godhand/cOmWeapon.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
+#include "godhand/rand.h"
 
 extern int Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08(cOmBase *self);
 extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
 extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
-extern int func_0026F1D8(void *a0);
 extern int irand(void);
 
 #define EMMOVE_HIT_FRAME    0x10        /* the motion reached its hit frame */
@@ -21,7 +21,6 @@ extern int irand(void);
 #define SET_ACTION(ph, arg) { self->mode = 0; self->phase = (ph); self->step = 0; self->stepArg = (arg); }
 
 extern unsigned short D_00747A50;
-extern int Rnd(void);
 
 /* The enemy's step after a guard or a dodge: start the recovery motion for
  * its number, then, once it ends, pick the next attack from the distance to

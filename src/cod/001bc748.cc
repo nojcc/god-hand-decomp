@@ -15,7 +15,6 @@ extern "C" {
 #include "godhand/mtx.h"
 
 extern void MtxCopy(void *dst, void *src);
-extern void MtxInitRotVec(void *a0, float *a1, unsigned char order);
 extern void MtxMulScaleVec(int a0, int a1, int a2);
 
 /* rot through an offset and a separate cVec *: vec_add_ip(&rec->rot, ...) then

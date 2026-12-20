@@ -8,7 +8,6 @@
 
 extern unsigned int irand(void);
 extern int moveMotion(void *a0);
-extern void func_00274FE8(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
 extern void cObjBase_addNullSpeed(void *a0, float f);
 extern void func_002376C0(void);

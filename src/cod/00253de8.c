@@ -11,8 +11,6 @@ extern void InitRenderStruct_2A8608(cGameObj *a0, int a1, int a2, int a3, int t0
 extern int cEm00_startHitUnitAim(cEm00 *self);
 extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
 extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
-extern int func_0026F1D8(void *a0);
-extern void func_00274FE8(void *a0);
 extern int irand(void);
 
 /* Flinch phase machine: now and then release the unk6EC handle, face the attacker,

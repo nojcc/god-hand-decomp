@@ -19,8 +19,10 @@ extern void func_00126770(char *a0);
 /* The player is caught by an enemy: pick the caught state for the hold kind, flash, stop the held
  * sound effect and tell the enemy manager the player is caught. */
 __attribute__((section(".text.func_00129718")))
-void func_00129718(pl00 *self, void *catcher, unsigned int kind)
+void func_00129718(void *obj, void *catcher, unsigned int kind)
 {
+    pl00 *self = obj;
+
     switch (kind) {
     default:
         return;

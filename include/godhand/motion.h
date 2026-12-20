@@ -41,4 +41,7 @@ void func_002A8578(void *obj, int motA, int motB, int mode, float start, int sel
  * obj+0x738, then write the next state to the bytes at obj+0x2F4..0x2F7. */
 void func_002705D8(void *obj);
 
+/* Not matched yet; its draft's definition is drafts/cod/00274fe8.c:22. */
+void func_00274FE8(void *obj);
+
 #endif

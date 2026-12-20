@@ -19,9 +19,7 @@ extern char D_005864F0[];
 #include "godhand/cSnd.h"
 #include "godhand/motion.h"
 #include "godhand/player.h"
-extern void func_00274FE8(void *a0);
 extern int irand(void);
-extern void func_00129718(void *a0, void *a1, int a2);
 
 /* sn-2.95.3-136 matched TU. */
 

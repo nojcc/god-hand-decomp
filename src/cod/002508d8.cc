@@ -31,9 +31,7 @@ extern void KillEffect(int a0, int a1, int a2);
 extern void func_002717D0(void *a0);
 extern unsigned int func_00271EB0(cEm00 *self);
 extern int func_002740D8(char *a0);
-extern void func_00274FE8(void *a0);
 extern void func_0027DB50(char *obj, unsigned int mode);
-extern int func_0026F1D8(void *a0);
 extern int irand(void);
 
 /* The frame: home * speedRate is built in tmp and returned in ret, as the

@@ -57,7 +57,7 @@ void func_001CE6C8(cEmSink *self)
     case 1:
         self->base.rot.x += rate * SINK_SPIN;
         self->base.rot.x = Adjust_theta(self->base.rot.x);
-        MtxInitRotVec(mtx, &self->base.rot, 0);
+        MtxInitRotVec(mtx, &self->base.rot.x, 0);
         drop.x = 0;
         drop.y = SINK_DROP;
         drop.z = 0;

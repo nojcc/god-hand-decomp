@@ -5,8 +5,8 @@
 #include "godhand/cEm00.h"
 #include "godhand/vu0.h"
 #include "godhand/Poker.h"
+#include "godhand/cOmWeapon.h"
 
-extern void func_001CFE88(void *weapon, int arg);
 extern unsigned short D_00747A50;
 extern char D_005FEA60[];
 extern int FindEntityAtPosition_2C2638(void *mgr, cVec *pos, cVec *center, float *extent);

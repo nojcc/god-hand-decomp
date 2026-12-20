@@ -8,8 +8,22 @@
 
 #include "godhand/cOmBase.h"
 
+/* One grid cell: its triangles are index[first..] in three runs of count[0], count[1] and
+ * count[2] entries, tested for the mask bits 1, 2 and 4 (func_0012ED60 at 0x12F01C..0x12F110). */
+typedef struct cGridCell {
+    unsigned int first;                 /* 0x0 0xFFFFFFFF when the cell is empty (0x12F01C) */
+    unsigned char count[3];             /* 0x4 */
+    char unk7;
+} cGridCell;
+
+typedef char cGridCell_size_check[(sizeof(cGridCell) == 8) ? 1 : -1];
+
 typedef struct cGrid {
-    char unk00[0x30];
+    char unk00[0x18];
+    cGridCell *cells;                   /* 0x18 cell (y, z, x) is cells[(y * num[1] + z) * num[2]
+                                         * + x] (0x12EFB0..0x12F014) */
+    unsigned short *index;              /* 0x1C entries passed to func_0012F750 (0x12F024) */
+    char unk20[0x10];
     cVec min;                           /* 0x30 */
     cVec max;                           /* 0x40 */
     cVec cell;                          /* 0x50 cell size */
@@ -19,7 +33,39 @@ typedef struct cGrid {
     char unk84[0xC];
     cVec boxMin;                        /* 0x90 query box */
     cVec boxMax;                        /* 0xA0 */
+    cVec segFrom;                       /* 0xB0 copies of from and to, func_0012F288's box
+                                         * (0x12EF58) */
+    cVec segTo;                         /* 0xC0 */
+    cVec dir;                           /* 0xD0 unit vector from segFrom to segTo (0x12EEE0) */
+    cVec from;                          /* 0xE0 segment start (0x12EDC8) */
+    cVec to;                            /* 0xF0 segment end (0x12EE0C) */
+    char unk100[4];
+    float unk104;                       /* 0x104 func_001311A0 puts it in the hit point's y
+                                         * (0x131714) */
+    char unk108[8];
+    float radius;                       /* 0x110 func_001311A0's sphere around hitPos: the
+                                         * query box is hitPos -/+ radius (0x13121C..0x13128C) */
+    char unk114[0xC];
+    cVec hitPos;                        /* 0x120 copied to hit (0x12F184) */
+    cVec hitNormal;                     /* 0x130 its unit vector goes to normal (0x12F1A4) */
+    int room;                           /* 0x140 entries hitFaces can take (00308da8.c:26, 33) */
+    char unk144[0x30];
+    int mask;                           /* 0x174 triangle runs tested (0x12F030..0x12F0C4) */
+    int exclude;                        /* 0x178 */
+    unsigned int hitCount;              /* 0x17C copied to *count (0x12F248) */
+    unsigned char hit;                  /* 0x180 nonzero after a hit (0x12F168) */
+    unsigned char single;               /* 0x181 */
+    char unk182[2];
+    float dist;                         /* 0x184 */
+    float best;                         /* 0x188 */
+    void *hitFaces;                     /* 0x18C */
+    struct cCollisionScrollSolid *bodies; /* 0x190 the body list func_0012EAD8 appends to;
+                                         * func_001311A0 walks it (0x1311E4) */
 } cGrid;
+
+typedef char cGrid_chk_radius[((int)&((cGrid *)0)->radius == 0x110) ? 1 : -1];
+typedef char cGrid_chk_hitPos[((int)&((cGrid *)0)->hitPos == 0x120) ? 1 : -1];
+typedef char cGrid_chk_bodies[((int)&((cGrid *)0)->bodies == 0x190) ? 1 : -1];
 
 /* One face of a collision body. */
 typedef struct cCollFace {
@@ -54,8 +100,10 @@ typedef struct cCollisionScrollSolid {
     cVec min;                           /* 0x10 bounds */
     cVec max;                           /* 0x20 */
     void *owner;                        /* 0x30 the object the body follows */
-    char unk34[0x20];                   /* 0x34 cleared */
-    int unk54;                          /* 0x54 cleared */
+    int ids[8];                         /* 0x34 cleared; func_001311A0 adds its id argument
+                                         * once (0x1317CC..0x13180C) */
+    unsigned int idNum;                 /* 0x54 cleared; entries in ids, added below 8
+                                         * (0x1317B8) */
     float *mtx;                         /* 0x58 the owner's matrix */
     const void *vt;                     /* 0x5C vtable; D_0041D5A8 for the base */
     cVec pos;                           /* 0x60 */
@@ -77,6 +125,10 @@ typedef struct cCollisionScrollSolid {
     } u;                                /* 0xA0 */
 } cCollisionScrollSolid;
 
+typedef char cCollisionScrollSolid_chk_idNum[
+    ((int)&((cCollisionScrollSolid *)0)->idNum == 0x54) ? 1 : -1];
+typedef char cCollisionScrollSolid_chk_mtx[
+    ((int)&((cCollisionScrollSolid *)0)->mtx == 0x58) ? 1 : -1];
 typedef char cCollisionScrollSolid_size_check[(sizeof(cCollisionScrollSolid) == 0x190) ? 1 : -1];
 typedef char cCollisionScrollSolid_board_size_check[(sizeof(((cCollisionScrollSolid *)0)->u.board) == 0x100 - 0xA0) ? 1 : -1];
 
@@ -99,5 +151,18 @@ cCollisionScrollSolid *func_0012EAD8(char *self, void *obj, void *mtx, void *v70
 extern void func_00133948(void *self, void *boxMin, void *boxMax);
 /* Nonzero when the bounds amin..amax and bmin..bmax overlap; self isn't read. */
 int func_00133408(cGrid *self, float *amin, float *amax, float *bmin, float *bmax);
+
+/* Set the query box and find the range of cells it covers; 0 if none (src/cod/0012f288.c:6). */
+int func_0012F288(cGrid *self, cVec *boxMin, cVec *boxMax);
+/* Defined at src/cod/0012f4c8.c:125, which reads self through raw offsets. */
+void func_0012F4C8(char *self, unsigned int y0, unsigned int y1, unsigned int z0,
+                   unsigned int z1, unsigned int x0, unsigned int x1, int arg);
+/* Assembly; reads a0 and a1. func_0012ED60 passes each index entry of a cell's run
+ * (0x12F054..0x12F068). */
+void func_0012F750(cGrid *self, unsigned short tri);
+/* Assembly; reads a0..a3. */
+void func_00130700(cGrid *self, int *ids, unsigned int max, unsigned int *count);
+/* Assembly; reads a0 and a1, which it keeps at sp+0xA0 (0x1311DC) and adds to ids. */
+void func_001311A0(cGrid *self, int id);
 
 #endif /* GODHAND_CGRID_H */

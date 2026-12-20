@@ -6,6 +6,7 @@
 #include "godhand/motion.h"
 #include "godhand/cDamageManage.h"
 #include "godhand/globals.h"
+#include "godhand/rand.h"
 
 extern int func_0028AC58(cEma5 *self);
 extern cModelNode *cModel_getMeshPtr_14B730(void *model, char *name);
@@ -22,7 +23,6 @@ extern void cParts_setRotationOrder(void *a0, int a1);
 extern void cObjBase_KageInit(void *a, void *b, void *c);
 extern float fRand0_1(void);
 
-extern int Rnd(void);
 struct sph { int a; float b; int c; float d; };
 /* Sets up the enemy from its room entry: copies the entry, clears the state
  * bytes, picks the motion set, builds the damage spheres and the solid

@@ -11,7 +11,6 @@ extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
 extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
 extern unsigned int func_00271EB0(cEm00 *self);
 extern int func_002740D8(char *a0);
-extern void func_00274FE8(void *a0);
 extern int irand(void);
 
 /* The frame: home * speedRate is built in tmp and returned in ret, as the

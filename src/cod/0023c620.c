@@ -3,11 +3,10 @@
 #include "godhand/cSnd.h"
 #include "godhand/cOmWeapon.h"
 #include "godhand/motion.h"
+#include "godhand/rand.h"
 
 /* sn-2.95.3-136 matched TU. */
 
-extern unsigned int irand(void);
-extern unsigned int Rnd(void);
 extern int Getplayer(void);
 extern int moveMotion(void *a0);
 extern void Obj0000_Set_Bytes_2F4_2F5_2F6_2F7_27DAF0(int a0);
@@ -62,7 +61,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
             switch (*(int *)(s3 + 0x564)) {
                 default:
                 case 0x202:
-                    switch (irand() % 6) {
+                    /* (unsigned int): retail divides unsigned (divu at 0x23C6B0). */
+                    switch ((unsigned int)irand() % 6) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -103,7 +103,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     break;
                 case 0x204:
                     if ((irand() & 1) != 0) {
-                        switch (irand() % 6) {
+                        /* (unsigned int): retail divides unsigned (divu at 0x23C798). */
+                        switch ((unsigned int)irand() % 6) {
                             case 0:
                             default: {
                                 int b = *(int *)(s3 + 0x304);
@@ -172,7 +173,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     s1 = EM_RES_REC(b, 0x36C0);
                 } break;
                 case 0x256:
-                    switch (irand() % 3) {
+                    /* (unsigned int): retail divides unsigned (divu at 0x23C8A4). */
+                    switch ((unsigned int)irand() % 3) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -258,7 +260,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                 case 0x20D:
                 case 0x245:
                 case 0x247:
-                    switch (irand() % 6) {
+                    /* (unsigned int): retail divides unsigned (divu at 0x23CA04). */
+                    switch ((unsigned int)irand() % 6) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -314,7 +317,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     }
                     break;
                 case 0x278:
-                    switch (irand() & 3) {
+                    /* (unsigned int): retail's case tree has no signed compare (0x23CB14). */
+                    switch ((unsigned int)irand() & 3) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -344,7 +348,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     }
                     break;
                 case 0x279:
-                    switch (irand() & 3) {
+                    /* (unsigned int): retail's case tree has no signed compare (0x23CBA8). */
+                    switch ((unsigned int)irand() & 3) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -400,7 +405,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     }
                     break;
                 case 0x20E:
-                    switch (irand() % 3) {
+                    /* (unsigned int): retail divides unsigned (divu at 0x23CC80). */
+                    switch ((unsigned int)irand() % 3) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -481,7 +487,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     break;
                 case 0x250:
                 case 0x251:
-                    switch (irand() % 3) {
+                    /* (unsigned int): retail divides unsigned (divu at 0x23CDC0). */
+                    switch ((unsigned int)irand() % 3) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);
@@ -506,7 +513,8 @@ __attribute__((section(".text.func_0023C620"))) void func_0023C620(cEm00 *self)
                     }
                     break;
                 case 0x260:
-                    switch (irand() & 3) {
+                    /* (unsigned int): retail's case tree has no signed compare (0x23CE48). */
+                    switch ((unsigned int)irand() & 3) {
                         case 0:
                         default: {
                             int b = *(int *)(s3 + 0x304);

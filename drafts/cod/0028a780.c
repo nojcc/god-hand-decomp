@@ -7,9 +7,9 @@
 #include "godhand/cGameObj.h"
 #include "godhand/cModel.h"
 #include "godhand/cSnd.h"
+#include "godhand/rand.h"
 
 #ifdef NON_MATCHING
-extern int Rnd(void);
 extern void func_002A8578(char *p, int a, int b, float z, int k, int c, int d);
 extern int moveMotion(char *p);
 

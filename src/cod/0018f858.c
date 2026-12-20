@@ -10,7 +10,6 @@
 #include "godhand/mtx.h"
 
 extern void MtxCopy(void *dst, void *src);
-extern void MtxInitRotVec(void *a0, float *a1, unsigned char order);
 extern void MtxMulScaleVec(int a0, int a1, int a2);
 extern void cDamageUnit_SetDamageCollFlashActive(char *self, int active, short val);
 

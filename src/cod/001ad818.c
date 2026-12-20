@@ -277,9 +277,9 @@ void func_001CFD60(cOmWeapon *self, int target)
         body->rot.z = 0.0f;
         cModel_calcParts(self);
         self->target = target;
-        self->unk6A0 = 0;
-        self->unk6A4 = fRand0_1() * 2.0f + 2.0f;
-        self->unk6A8 = fRand0_1() * 2.0f + 7.0f;
+        self->orbit.x = 0.0f;
+        self->orbit.y = fRand0_1() * 2.0f + 2.0f;
+        self->orbit.z = fRand0_1() * 2.0f + 7.0f;
         f = fRand1_1();
         self->base.phase = 0xC;
         self->base.stepArg = 0;

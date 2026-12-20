@@ -35,6 +35,7 @@
 #include "godhand/cEm00.h"
 #include "godhand/motion.h"
 #include "godhand/pl00.h"
+#include "godhand/rand.h"
 
 /* The game level, 1..CORESAVE_LEVEL_NUM; the top level swaps in a harder second motion. */
 #define GAME_LEVEL()   cCoreSave_getGameLevel(&D_00569B70)
@@ -43,7 +44,6 @@
 extern void InitRenderStruct_2A8608(void *a0, int a1, int a2, int a3, int t0, int t1);
 extern void *Getplayer(void);
 extern int irand(void);
-extern int Rnd(void);
 extern int func_0012C4F0(void *a0);
 extern void Obj1D00_SetState_7_C_a1(void *self, int arg);
 extern int Obj1D00_IsSet_Byte_2F4_EqFour_Byte_2F5_1D0B08(void *a0);

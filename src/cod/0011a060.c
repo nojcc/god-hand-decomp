@@ -5,8 +5,8 @@
 #include "godhand/motion.h"
 #include "godhand/pl00.h"
 #include "godhand/cObj.h"
+#include "godhand/rand.h"
 
-extern unsigned int Rnd(void);
 extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
 extern void cObjBase_addNullSpeed(void *a0, float f);
@@ -34,7 +34,8 @@ void func_00278690(void *a0)
         float r = 0.0f;
         char *b;
         if (s0->stepArg == 0) {
-            r = (float)(int)(Rnd() % 0xF0);
+            /* (unsigned int): retail divides unsigned (divu at 0x278700). */
+            r = (float)(int)((unsigned int)Rnd() % 0xF0);
         }
         b = s0->pack;
         s0->stepArg = 1;

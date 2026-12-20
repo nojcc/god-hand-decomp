@@ -12,7 +12,6 @@
 
 extern void cObjBase_addNullSpeed(cObjBase *self, float scale);
 extern void cObjBase_addNullSpeed_Rotation(cObjBase *self, float scale);
-extern int func_0026F1D8(void *a0);
 extern int irand(void);
 
 /* Magnitude of a signed angle. */

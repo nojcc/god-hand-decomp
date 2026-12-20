@@ -1,6 +1,6 @@
-/* NON_MATCHING func_001321D8 (sn-2.95.3-136): collision grid sphere probe. Retail keeps the
- * &result pointer at 0x38 and y + 1 at 0x40 where ours swaps them, adds list + count with the
- * operands the other way round, and loads &pos before the colour select in the debug draw. */
+/* NON_MATCHING func_001321D8 (sn-2.95.3-136): collision grid sphere probe. 87 words differ
+ * (of 241): retail keeps the two row offsets in stack slots 0x20 and 0x24 (0x13234C, 0x132370)
+ * and allocates the loop registers around them; here they stay in registers. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -71,16 +71,19 @@ static __inline__ void cCollGrid_testList(cCollGrid *self, unsigned short *list,
 
 /* Probe the grid with a sphere at pos; the pushed-out centre and hit info go to outPos and outInfo.
  */
+__attribute__((section(".text.func_001321D8")))
 int func_001321D8(cCollGrid *self, void *arg, cVec *pos, cVec *outPos, int mask, int a5, int a6,
                   int a7, float radius, int *outInfo)
 {
     cVec lo;
     cVec hi;
+    /* Kept pointer: without it, 124 words differ (of 241) instead of 87. */
     cVec *top;
     unsigned int y;
     unsigned int z;
     unsigned int x;
-    unsigned int row[2];
+    unsigned int ry;
+    unsigned int rz;
     cCollCell *cell;
     unsigned short *list;
 
@@ -110,11 +113,11 @@ int func_001321D8(cCollGrid *self, void *arg, cVec *pos, cVec *outPos, int mask,
     }
     func_0012F4C8(self, self->y0, self->y1, self->z0, self->z1, self->x0, self->x1, self->mask);
     for (y = self->y0; y <= self->y1; y++) {
-        row[0] = y * self->dimX * self->dimZ;
+        ry = y * self->dimX * self->dimZ;
         for (z = self->z0; z <= self->z1; z++) {
-            row[1] = z * self->dimZ;
+            rz = z * self->dimZ;
             for (x = self->x0; x <= self->x1; x++) {
-                cell = &self->cells[row[0] + row[1] + x];
+                cell = &self->cells[ry + rz + x];
                 if (cell->first == 0xFFFFFFFF) {
                     continue;
                 }

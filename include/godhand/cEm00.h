@@ -407,7 +407,7 @@ typedef struct cEm00 {
     unsigned char unk17BF;                  /* 0x17BF counted up to 100 by func_0020D140, which acts once it passes a random limit and then sets it to 0..2 */
     unsigned char unk17C0;                  /* 0x17C0 */
     unsigned char slowFlinch;               /* 0x17C1 nonzero keeps the slow flinch speed of stepArg 3 */
-    char unk17C2[0x1];
+    unsigned char unk17C2;                  /* 0x17C2 */
     unsigned char unk17C3;                  /* 0x17C3 */
     int hitSeSlot;                          /* 0x17C4 sound-effect slot func_00208BE0 plays when a hit lands, -1 for none */
     short hitSeKey;                         /* 0x17C8 its key */
@@ -475,7 +475,7 @@ void func_002714B0(cEm00 *self);
 void func_0026A638(cEm00 *self, int no);
 int func_0025FE30(cEm00 *self, int flags, int force);
 void func_0026B600(cEm00 *self);
-void func_0026BEF0(cEm00 *self, int kind, int arg);
+void func_0026BEF0(cEm00 *self, int kind, unsigned int arg);
 /* 1 when it switched the enemy to another action, else 0. */
 int func_00262AA8(cEm00 *self);
 /* Clears the 0x5B4 counter and sets unk17CC once it reaches 200; 0 before that. */
@@ -549,6 +549,8 @@ typedef char cEm00_chk_unk754[((int)&((cEm00 *)0)->unk754 == 0x754) ? 1 : -1];
 typedef char cEm00_chk_unk75C[((int)&((cEm00 *)0)->unk75C == 0x75C) ? 1 : -1];
 typedef char cEm00_chk_obj212[((int)&((cEm00 *)0)->obj212 == 0x1964) ? 1 : -1];
 typedef char cEm00_chk_obj27F[((int)&((cEm00 *)0)->obj27F == 0x1974) ? 1 : -1];
+typedef char cEm00_chk_unk17C2[((int)&((cEm00 *)0)->unk17C2 == 0x17C2) ? 1 : -1];
+typedef char cEm00_chk_hitSeSlot[((int)&((cEm00 *)0)->hitSeSlot == 0x17C4) ? 1 : -1];
 typedef char cEm00_chk_clothPen[((int)&((cEm00 *)0)->clothPen == 0x1860) ? 1 : -1];
 typedef char cEm00_chk_unk1864[((int)&((cEm00 *)0)->unk1864 == 0x1864) ? 1 : -1];
 
@@ -567,6 +569,10 @@ void func_0026BBD0(cEm00 *self, struct cOmWeapon *w);
 void func_0028D138(cEm00 *self, struct cOmWeapon *weapon, int kind);
 /* Offer the player's action button on the enemy when it stands close behind the player. */
 void func_00271148(cEm00 *self);
+/* Defined in src/cod/0017aeb0.c:259. */
+void func_00271298(char *p);
+/* 1 when the float at 0x17CC is positive (src/cod/0026f1d8.c:3). */
+int func_0026F1D8(void *a0);
 
 /* 1 after putting the enemy in phase 0x46, else 0; a1 == 1 skips the
  * game-level dice. */

@@ -15,7 +15,6 @@ extern void sceVu0ApplyMatrix(void *a0, void *a1, void *a2);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
 extern void cObjBase_addNullSpeed(void *a0, float f);
 extern int cCoreSave_getGameLevel(void *a0);
-extern void func_00274FE8(void *a0);
 extern unsigned char D_00462FC0[];
 extern char D_00569B70[];
 

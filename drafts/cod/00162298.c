@@ -1,25 +1,16 @@
 /* sn-2.95.3-136 */
 /* func_00162298 (as: sn). Two instructions differ: when the reel list
- * scrolls left past the top, retail builds the 5 it stores in sel in $a0
+ * scrolls up past the top, retail builds the 5 it stores in sel in $a0
  * where this builds it in $v1. */
 #include "include_asm.h"
 #include "godhand/gameWork.h"
 #include "godhand/cSnd.h"
 #include "godhand/cCoreSave.h"
 #include "godhand/cIDBase.h"
+#include "godhand/menuKey.h"
 
 #ifdef NON_MATCHING
-#define MENU_KEY_LEFT    0x0001000001000000L  /* (pad and stick) */
-#define MENU_KEY_RIGHT   0x0002000002000000L
-#define MENU_KEY_UPDOWN  0x000C00000C000000L
-#define MENU_KEY_OK      0x10000000L
-#define MENU_KEY_BACK    0x20000000L
-#define MENU_KEY_CLOSE   0x200000L
-
-#define MENU_SE_MOVE     0x15F
-#define MENU_SE_OK       0x15E
-#define MENU_SE_NG       0x160
-#define MENU_SE_BACK     0x161
+#define MENU_SE_NG       0x160          /* the picked entry can't be set */
 
 #define REEL_ROWS        5              /* slots per reel row */
 #define REEL_LIST_SHOWN  6              /* reel entries visible at once */
@@ -45,6 +36,7 @@ typedef struct ReelPanel {
 } ReelPanel;
 
 extern unsigned int D_003BD938[];
+/* Both calls pass self cast to int: 00161b30.c:111 defines it with an int parameter. */
 extern int func_00162720(int a0);
 
 /* Input step of the reel setting panel. */
@@ -53,15 +45,15 @@ void func_00162298(ReelPanel *self)
 {
     switch (self->state) {
     case 0:
-        if (D_007474A0.rep & MENU_KEY_LEFT) {
+        if (D_007474A0.rep & MENU_KEY_UP) {
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             self->col--;
         }
-        if (D_007474A0.rep & MENU_KEY_RIGHT) {
+        if (D_007474A0.rep & MENU_KEY_DOWN) {
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             self->col++;
         }
-        if ((D_007474A0.rep & MENU_KEY_UPDOWN) && self->col != -1) {
+        if ((D_007474A0.rep & MENU_KEY_LEFTRIGHT) && self->col != -1) {
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             self->row ^= 1;
         }
@@ -79,7 +71,7 @@ void func_00162298(ReelPanel *self)
         }
         break;
     case 1:
-        if (D_007474A0.rep & MENU_KEY_LEFT) {
+        if (D_007474A0.rep & MENU_KEY_UP) {
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             self->sel--;
             if (self->sel < 0) {
@@ -93,7 +85,7 @@ void func_00162298(ReelPanel *self)
                 }
             }
         }
-        if (D_007474A0.rep & MENU_KEY_RIGHT) {
+        if (D_007474A0.rep & MENU_KEY_DOWN) {
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
             self->sel++;
             if (self->sel >= REEL_LIST_SHOWN) {

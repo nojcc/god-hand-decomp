@@ -14,10 +14,10 @@
 #include "godhand/player.h"
 #include "godhand/rand.h"
 #include "godhand/cVec.h"
+#include "godhand/pl00.h"
 
 extern int irand(void);
 extern int cEma2_startHitCooldown(cEma2 *self);
-extern void func_00129718(void *player, void *other, int kind);
 
 /* The step machine of an enemy sent by a goto: it waits for the goto bit,
  * walks to gotoPos (steps 16 to 19 hold it while the kind 4 search finds

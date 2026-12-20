@@ -125,7 +125,8 @@ typedef struct cEmManage {
     cEmActor *unk560[5];            /* 0x560 */
     cEmActor *specialEm[EM_SPECIAL_NUM];  /* 0x574 emNo 0x274, then 0x270..0x273 */
     cEmActor *unk588[4];            /* 0x588 */
-    char unk598[8];
+    char unk598[4];
+    float unk59C;                   /* 0x59C a yaw: func_0022CBC8 reads it (0x22D4B8) into rot.y */
     unsigned char unk5A0;           /* 0x5A0 Main: unk5A3 == 3 */
     unsigned char unk5A1;           /* 0x5A1 Main: unk5A4 == 3 */
     unsigned char unk5A2;           /* 0x5A2 Main: unk5A5 != 0 */
@@ -150,6 +151,7 @@ typedef char cEmManage_chk_rate[EMMANAGE_OFFSET(speedRate) == 0x548 ? 1 : -1];
 typedef char cEmManage_chk_turn[EMMANAGE_OFFSET(turnBehind) == 0x550 ? 1 : -1];
 typedef char cEmManage_chk_no[EMMANAGE_OFFSET(nextNo) == 0x55C ? 1 : -1];
 typedef char cEmManage_chk_special[EMMANAGE_OFFSET(specialEm) == 0x574 ? 1 : -1];
+typedef char cEmManage_chk_59c[EMMANAGE_OFFSET(unk59C) == 0x59C ? 1 : -1];
 typedef char cEmManage_chk_flags[EMMANAGE_OFFSET(unk5A0) == 0x5A0 ? 1 : -1];
 typedef char cEmManage_chk_5ac[EMMANAGE_OFFSET(unk5AC) == 0x5AC ? 1 : -1];
 typedef char cEmManage_chk_5b5[EMMANAGE_OFFSET(unk5B5) == 0x5B5 ? 1 : -1];

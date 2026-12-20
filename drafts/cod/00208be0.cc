@@ -61,7 +61,6 @@ extern void func_00269B50(cEm00 *self);
 extern void func_0026A200(char *p);
 extern void func_0026A3D8(cEm00 *self);
 extern void func_0026EB20(cEm00 *self);
-extern int func_0026F1D8(void *a0);
 extern void func_0026F478(cEm00 *self);
 extern void func_00270338(cEm00 *self);
 extern void func_002714E8(char *self);

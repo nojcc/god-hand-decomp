@@ -72,13 +72,13 @@ void func_0013B5F0(struct cPlCamera *self)
         }
         f.v.y += capVu0Sin(self->swing) * 0.05f;
         cVec_copy3(&self->goal, &f.v);
-        MtxInitRotVec(f.mtx, (cVec *)self->target->rot, 0);
+        MtxInitRotVec(f.mtx, &self->target->rot.x, 0);
         f.mtx[3][0] = f.v.x;
         f.mtx[3][1] = f.v.y;
         f.mtx[3][2] = f.v.z;
         sceVu0ApplyMatrix(&self->base.target, f.mtx, &self->offset);
     } else {
-        MtxInitRotVec(f.mtx, (cVec *)self->target->rot, 0);
+        MtxInitRotVec(f.mtx, &self->target->rot.x, 0);
         f.mtx[3][0] = self->goal.x;
         f.mtx[3][1] = self->goal.y;
         f.mtx[3][2] = self->goal.z;
@@ -122,8 +122,8 @@ void func_0013B5F0(struct cPlCamera *self)
     }
     VU0_LQC2(4, &self->rotOfs, 0);
     VU0_SQC2(4, &f, 0x40);
-    f.v.y = Adjust_theta(f.v.y + self->target->rot[1]);
-    MtxInitRotVec(f.mtx, &f.v, 0);
+    f.v.y = Adjust_theta(f.v.y + self->target->rot.y);
+    MtxInitRotVec(f.mtx, &f.v.x, 0);
     self->base.eye.x = f.mtx[2][0] + self->base.target.x;
     self->base.eye.y = f.mtx[2][1] + self->base.target.y;
     self->base.eye.z = f.mtx[2][2] + self->base.target.z;

@@ -5,7 +5,6 @@
 #include "godhand/player.h"
 
 extern int Obj0000_Get_Field_5FC_NE_Zero_12C748(char *a0);
-extern int func_0026F1D8(void *a0);
 extern int irand(void);
 
 #define EMFLAG2_ALWAYS_COUNTER  0x4000000

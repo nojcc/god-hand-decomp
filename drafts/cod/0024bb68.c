@@ -1,25 +1,18 @@
 /* sn-2.95.3-136 */
-/* func_0024BB68. Three instructions differ: retail negates the Turn_dest
- * result itself (neg.s $f1, $f0) where this negates the copy, and it
- * addresses the vadd at 0xB0($sp) while still building &ofs in $v1 before
- * it; through cVec_add the vadd goes through $v1. */
+/* func_0024BB68. Three words differ: retail negates the Turn_dest result itself
+ * (neg.s $f1, $f0 at 0x24BBEC) where this negates the copy, and it addresses the vadd at
+ * 0xB0($sp) (0x24BD28, 0x24BD34) while still building &ofs in $v1 before it (0x24BD24);
+ * through cVec_add the vadd goes through $v1. */
 #include "include_asm.h"
 #include "godhand/cEm00.h"
+#include "godhand/cCamera.h"
+#include "godhand/cCollisionSolid.h"
+#include "godhand/capVu0.h"
 #include "godhand/mtx.h"
 #include "godhand/gameWork.h"
 #include "godhand/sceVu0.h"
 
 #ifdef NON_MATCHING
-
-typedef struct HitPoly {
-    int unk0;
-    unsigned int surface;               /* 0x4 */
-} HitPoly;
-
-extern float Turn_dest(float *from, float *to, float cur, float max);
-extern int ChkLine(void *a0, void *a1, void *a2, void *a3, int a4, int a5, void *a6,
-                   int a7, int a8, int a9, int a10, int a11, int a12);
-extern float capVu0Atan2(float y, float x);
 
 /* d.xyz += s.xyz, in place. */
 static __inline__ void cVec_add(cVec *d, cVec *s)
@@ -27,9 +20,11 @@ static __inline__ void cVec_add(cVec *d, cVec *s)
     VU0_VADD_XYZ_IP(d, 0, s);
 }
 
-/* Facing the target, probe 0.8 ahead for a wall (surface bit 0x20); on a hit
- * keep a point 0.5 off the wall and the angle facing it, go to phase 0x75
- * and return 1. */
+/* For emNo other than 0x220-0x222, return 0 on frames where (frame & 7) differs from
+ * unk17D0's low bits (0x24BB98). Return 0 also when the turn toward unk16A0 is more than pi/6
+ * (0x24BC08), or when the 0.8 probe ahead hits nothing or a surface without bit 0x20 (0x24BCB4,
+ * 0x24BCC0). Otherwise keep a point 0.5 off the wall at pos's y and the angle facing it in
+ * unk6D0 and unk6E0, go to phase 0x75 and return 1. */
 __attribute__((section(".text.func_0024BB68")))
 int func_0024BB68(cEm00 *self)
 {
@@ -39,7 +34,7 @@ int func_0024BB68(cEm00 *self)
     cVec normal;
     float mtx[16];
     cVec ofs;
-    HitPoly *poly;
+    struct AK_HIT_INFO *info;
     float turn;
     float dist;
     float angle;
@@ -54,7 +49,7 @@ int func_0024BB68(cEm00 *self)
             return 0;
         break;
     }
-    turn = Turn_dest((float *)&self->posA, (float *)&self->unk16A0, self->rot.y, 3.1415927f);
+    turn = Turn_dest(&self->posA.x, self->rot.y, &self->unk16A0.x, 3.1415927f);
     if (turn < 0.0f)
         dist = -turn;
     else
@@ -73,8 +68,10 @@ int func_0024BB68(cEm00 *self)
     to.z = 0.8f;
     cVec_applyMatrix(&from, self->mtx);
     cVec_applyMatrix(&to, self->mtx);
-    if (ChkLine(&from, &to, &hit, &normal, 1, 0, &poly, 1, 0, 0, 0, 0, 1) == 0
-        || (poly->surface & 0x20) == 0)
+    if (ChkLine(&from, &to, &hit, &normal, 1, 0, &info, 1, 0, 0, 0, 0, 1) == 0
+        /* (unsigned int *): AK_HIT_INFO's layout isn't known; retail reads its second word
+         * (lw at 0x24BCBC). */
+        || (((unsigned int *)info)[1] & 0x20) == 0)
         return 0;
     cVec_zero(&ofs);
     angle = capVu0Atan2(-normal.x, -normal.z);

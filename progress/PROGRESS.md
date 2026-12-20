@@ -910,3 +910,34 @@ Five "conflicting types" drafts moved onto main's prototypes and compile: func_0
 
 ### Batch 290 (targets_2026-12-14 item 4, part 4)
 The parse-error drafts compile: Sftim_setTimecode 47 words differ (of 61), func_00352AA0 64 for 62, SftimHn_recordLastFrame 13 words differ (of 81), ADXB_ExecHndl 49 words differ (of 58), func_00332178 101 for 102 (NM closer candidate, now on IopXfer.h), sceFsInit 17 words differ (of 130). Nothing registered.
+
+### Batch 291 (work order list 1, D-021 skips under 1 KB)
+func_001CFE88 matched and registered as a C unit (src/cod/001cfe88.c, fp_hazard_rules fdiv; the same source as .cc gave the same figures, so no C++). Prototype in cOmWeapon.h. Both hashes retail; session_check 20 pass, 7 skip, dual_compiler_regress passes alone. NM closer candidates with count_diff figures: func_0017C028 220 for 221, func_002BC0F8 51 words differ (of 222), func_002FDE60 94 words differ (of 157). func_001A9210 waits on func_0017C028. Next: func_0015C928.
+
+### Batch 292 (work order list 1, D-021 skips under 1 KB, continued)
+func_0015C928 matched and registered as a C unit (src/cod/0015c928.c, fp_hazard_rules fdiv); prototype in drawPrim.h. MtxInitRotVec's prototype added to mtx.h and seven units' local externs dropped (two drafts fixed for it); 001169d8.c's local func_001CFE88 extern dropped for cOmWeapon.h and still matches. Both hashes retail; session_check 20 pass, 7 skip, dual_compiler_regress passes alone. NM closer candidate: func_001EC540, 10 words differ (of 184). The closer took the other under-1 KB functions; func_001F00E8 is next.
+
+### Batch 293 (closer handoff func_001CCA08; cGameObjVt lockOn typed)
+func_001CCA08 registered as an SN C++ unit (src/cod/001cca08.cc) from the closer's match, with cOmWeapon.h's speed and orbit fields; cGameObj.h's lockOn slot returns cVec *. Both hashes retail; checks on batch 294's tree, which holds every batch 293 change.
+
+### Batch 294 (work order list b: func_0026BEF0)
+NM closer candidate: func_0026BEF0 (drafts/cod/0026bef0.cc, SN C++), same size as retail with 38 instructions different; count_diff via borrowed units gives 1795 for 1796 (C++, no `as: sn`) and 1790 for 1796 as C. cEm00.h's func_0026BEF0 takes `unsigned int arg`; rand.h declares irand. Both hashes retail; session_check 20 pass, 7 skip, dual_compiler_regress passes alone. Next: func_00300EF8.
+
+
+### Batch 295 (work order list b: func_00300EF8)
+NM closer candidate: func_00300EF8 (drafts/cod/00300ef8.cc, SN C++), 1566 words against retail's 1574; count_diff via 001cca08.cc's settings gives 1559 for 1574. func_002E4E70 waits on the div.s pair. Both hashes retail.
+
+### Batch 296 (work order list b: func_00234D30)
+func_00234D30 matches in src/cod/00234d30.c (SN C, fdiv, three extern jump tables). Rnd, func_00274FE8, func_00129718, func_0026F1D8 and func_00271298 are prototyped in rand.h, motion.h, pl00.h and cEm00.h, with every local declaration removed; the unsigned-divide and unsigned-switch sites cast to unsigned int. Both hashes retail; session_check 20 pass, 7 skip, dual_compiler_regress passes alone. Next: func_00307B28.
+
+### Batch 297 (work order list b: func_00307B28, func_00108AB0)
+func_00307B28 (945 for 946 instructions) and func_00108AB0 (14 words differ of 925) are NON_MATCHING drafts for the NM closer. pl00.h, gameWork.h and cScenario.h name the fields func_00108AB0 reads, with offset checks; both hashes retail after the full build.
+
+### Batch 298 (1 KB+ list: func_002F8F30)
+func_002F8F30, the esp ring's draw, is an SN C++ NON_MATCHING draft (858 for 874 instructions); C can't give retail's shared slot at 0x70. Next: func_00253048.
+
+### Batch 299 (1 KB+ list: func_00253048, func_001B27A8, func_00139FF8, func_0022CBC8, func_0026F478, func_0022E9E8)
+Six NON_MATCHING drafts for the NM closer: func_00253048 6 words differ (of 872), func_001B27A8 868 for 871, func_00139FF8 863 for 867, func_0022CBC8 860 for 859, func_0026F478 817 for 825, func_0022E9E8 826 for 812 (count_diff on borrowed units). cEm00.h names unk17C2, cEmManage.h unk59C; new cOm81.h. Both hashes retail; session_check 20 pass, 7 skip, dual_compiler_regress passes alone.
+
+### Batch 300 (1 KB+ list: func_001311A0)
+func_001311A0 is an SN C++ NON_MATCHING draft (785 for 795 instructions); C's frame is 0x230 against retail's 0x180. cGrid.h names radius, unk104, bodies, and cCollisionScrollSolid's ids and idNum, with offset checks. Both hashes retail; session_check 20 pass, 7 skip; dual_compiler_regress not run alone for this batch. Stopped here; next: func_001CBA28.

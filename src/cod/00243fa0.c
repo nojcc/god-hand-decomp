@@ -3,11 +3,11 @@
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cGameObj.h"
 #include "godhand/motion.h"
+#include "godhand/pl00.h"
 extern char *Getplayer(void);
 extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float s);
 extern void cObjBase_addNullSpeed(void *a0, float s);
-extern void func_00129718(void *a0, void *a1, int a2);
 
 /* sn-2.95.3-136 matched TU. */
 

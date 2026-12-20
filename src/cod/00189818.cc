@@ -16,7 +16,6 @@ extern "C" {
 #include "godhand/mtx.h"
 
 extern void MtxCopy(void *dst, void *src);
-extern void MtxInitRotVec(void *a0, float *a1, unsigned char order);
 extern void MtxMulScaleVec(int a0, int a1, int a2);
 
 extern void SetField5B0Bit2ClearBit8_1B7908(cOmBase *self);

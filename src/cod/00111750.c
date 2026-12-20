@@ -28,7 +28,6 @@ extern void pl00_clearMotionCam(void *a0, int a1, int a2);
 extern void func_0010A438(void *a0);
 extern void cSnd_SeStop(void *a0, int a1);
 extern char D_005864F0[];
-extern void func_00274FE8(void *a0);
 
 /* sn-2.95.3-136 matched TU. */
 

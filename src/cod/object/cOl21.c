@@ -1,8 +1,8 @@
 /* TU: cOl21 [object] - recovered C++ class. */
 #include "godhand/vu0.h"
 #include "godhand/cOl21.h"
+#include "godhand/rand.h"
 extern float fRand0_1(void);
-extern unsigned int Rnd(void);
 
 
 static __inline__ void cpy3(float *d, float *s) {

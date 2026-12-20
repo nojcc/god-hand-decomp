@@ -2,6 +2,7 @@
 #include "godhand/cCollisionSolid.h"
 #include "godhand/globals.h"
 #include "godhand/cGameObj.h"
+#include "godhand/pl00.h"
 
 extern void Obj0000_Set_Field_424_1595E8(void *a, int b);
 extern void *SearchData(void *a, void *b, int c);
@@ -10,7 +11,6 @@ extern char D_005864F0[];
 extern char *Getplayer();
 extern int Obj0000_IsSet_Field_15F4_Bit_400000_10B698(void *p);
 extern int cEmManage_CkPlCatched(void *p);
-extern void func_00129718(void *a, void *b, int c);
 
 __attribute__((section(".text.func_00282EC0")))
 int func_00282EC0(char *a0) {

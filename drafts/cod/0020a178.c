@@ -53,8 +53,6 @@ static __inline__ int cDamageTake_getKind(cDamageTake *t)
 }
 
 /* Declared locally like 0020da18.c, 00214de0.c and 0020d140.c do; no header owns them yet. */
-extern unsigned int irand(void);
-extern int func_0026F1D8(void *a0);
 extern int Obj0000_Get_Field_5FC_NE_Zero_12C748(void *a0);
 extern cEm00 *D_00586A80;
 extern unsigned short D_00747A50;

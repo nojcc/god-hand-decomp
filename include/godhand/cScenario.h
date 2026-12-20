@@ -52,7 +52,9 @@ typedef struct cScenarioScript {
 } cScenarioScript;
 
 typedef struct cScenario {
-    char unk00[0x1C];
+    char unk00[0x14];
+    unsigned char unk14;          /* 0x14 tested as a byte (lbu at 0x108E4C) */
+    char unk15[0x1C - 0x15];
     cTaskManager task;            /* 0x1C script steps; flags holds SCENARIO_F_* */
     char unk50[4];
     cScenarioTaskData taskData[16]; /* 0x54 one per task slot, cleared at start */
@@ -83,6 +85,7 @@ typedef struct cScenario {
 } cScenario;
 
 #define SCENARIO_OFFSET(field) ((int)&((cScenario *)0)->field)
+typedef char cScenario_chk_14[SCENARIO_OFFSET(unk14) == 0x14 ? 1 : -1];
 typedef char cScenario_chk_task[SCENARIO_OFFSET(task) == 0x1C ? 1 : -1];
 typedef char cScenario_chk_flags[SCENARIO_OFFSET(task.flags) == 0x48 ? 1 : -1];
 typedef char cScenario_chk_script[SCENARIO_OFFSET(script) == 0xD4 ? 1 : -1];

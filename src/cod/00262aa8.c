@@ -89,7 +89,6 @@ extern s32 func_002937C0(void *self, void *a1);
 extern s32 func_00293138(void *self);
 extern s32 func_00274150(void *a0);
 extern s32 func_00272588(void *a0);
-extern s32 func_0026F1D8(void *a0);
 extern s32 func_0026E7D8(void *a0);
 extern s32 func_0026E588(void *a0);
 extern s32 func_00268408(void *a0);

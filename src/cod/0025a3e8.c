@@ -8,7 +8,6 @@ extern int irand(void);
 extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float a1);
 extern void cObjBase_addNullSpeed(void *a0, float a1);
-extern void func_00274FE8(void *a0);
 
 /* sn-2.95.3-136 matched TU. */
 

@@ -37,14 +37,32 @@ typedef struct pl00 {
     unsigned short comboStage;          /* 0x5E6 cleared when a combo starts */
     char unk5E8[0x5F2 - 0x5E8];
     unsigned short unk5F2;              /* 0x5F2 style: func_001269E0 picks each motion's records by it */
-    char unk5F4[0x600 - 0x5F4];
+    int unk5F4;                         /* 0x5F4 cleared once unk5F8 has run out (0x108D1C) */
+    int unk5F8;                         /* 0x5F8 frames left, counted down (0x108D08) */
+    int unk5FC;                         /* 0x5FC frames left; at 0, KillEffect kind 5 (0x108E18) */
     float unk600;                       /* 0x600 */
     float unk604;                       /* 0x604 its sign picks the side the run step turns to */
     float unk608;                       /* 0x608 how far the run step turns (past pi/6); past pi/2 the rush punch takes its 0x254 motions */
     float unk60C;                       /* 0x60C at 10000 or more the run step sets unk1602 to 2 */
-    char unk610[0x61F - 0x610];
+    float unk610;                       /* 0x610 the second stick's angle (0x108C98) */
+    float unk614;                       /* 0x614 |unk610| (0x108CB8) */
+    float unk618;                       /* 0x618 the second stick's squared length (0x108C54) */
+    unsigned char unk61C;               /* 0x61C 1 the frame unk60C passes 100 (0x108BB0) */
+    unsigned char unk61D;               /* 0x61D 1 the frame unk60C passes 10000 (0x108BF0) */
+    unsigned char unk61E;               /* 0x61E 1 the frame unk618 passes 100 (0x108CD4) */
     unsigned char unk61F;               /* 0x61F while set, the hit countdown at 0x568 also sets unk15F4 bit 0x8000 */
-    char unk620[0x630 - 0x620];
+    unsigned char unk620;               /* 0x620 1 while unk618 is past 100 (0x108D00) */
+    /* 0x621..0x628: frame counts func_00108AB0 counts down to 0 (0x108D20..0x108DBC); a pad
+     * button sets 0x621, 0x622, 0x625, 0x623 and 0x624 to 3 (0x108F24..0x108F88). */
+    signed char unk621;                 /* 0x621 */
+    signed char unk622;                 /* 0x622 */
+    signed char unk623;                 /* 0x623 */
+    signed char unk624;                 /* 0x624 */
+    signed char unk625;                 /* 0x625 */
+    signed char unk626;                 /* 0x626 */
+    signed char unk627;                 /* 0x627 */
+    signed char unk628;                 /* 0x628 */
+    char unk629[0x630 - 0x629];
     cVec unk630;                        /* 0x630 func_0012A578 scales the player's offset from this point */
     cGameObj *held;                     /* 0x640 the object the player holds, 0 while none */
     char unk644[4];
@@ -52,7 +70,9 @@ typedef struct pl00 {
     unsigned char unk649;               /* 0x649 */
     char unk64A[0x674 - 0x64A];
     float unk674;                       /* 0x674 */
-    char unk678[0x690 - 0x678];
+    char *unk678;                       /* 0x678 a damage unit (0x1093CC) */
+    int unk67C[3];                      /* 0x67C its three collision ids (0x1093C8) */
+    char unk688[0x690 - 0x688];
     struct cEm00 *unk690;               /* 0x690 an enemy; func_00262AA8 compares it with the enemy it runs for */
     struct cEm00 *unk694;               /* 0x694 the enemy that has caught the player (cEmManage_SetPlCatched) */
     cGameObj *sub698;                   /* 0x698 */
@@ -72,15 +92,21 @@ typedef struct pl00 {
     int unk15BC;                        /* 0x15BC frames to the rush punch's shout, 0 while none */
     float stepScale;                    /* 0x15C0 scale on nullSpeed x and z while a knockdown motion runs */
     float unk15C4;                      /* 0x15C4 */
-    char unk15C8[0x15F0 - 0x15C8];
+    char unk15C8[0x15D0 - 0x15C8];
+    float unk15D0;                      /* 0x15D0 counted down by 1 while nonzero (0x108DE8) */
+    char unk15D4[0x15F0 - 0x15D4];
     float unk15F0;                      /* 0x15F0 the run step sets it from D_003BD484 */
     int unk15F4;                        /* 0x15F4 flag word */
-    char unk15F8[0x15FC - 0x15F8];
+    float unk15F8;                      /* 0x15F8 the camera's heading, capVu0Atan2 at 0x109068 */
     float unk15FC;                      /* 0x15FC heading turned toward while unk5D8 is 4 */
-    char unk1600[2];
+    signed char unk1600;                /* 0x1600 counted down to 0 (0x109108) */
+    signed char unk1601;                /* 0x1601 counted down to 0 (0x10911C) */
     char unk1602;                       /* 0x1602 set to 2 by the run step (see unk60C) */
     char unk1603;                       /* 0x1603 */
-    char unk1604[0x1614 - 0x1604];
+    float unk1604;                      /* 0x1604 taken off unk1608 each frame (0x10959C) */
+    float unk1608;                      /* 0x1608 added to pos.y each frame (0x1095A0) */
+    char unk160C[0x1610 - 0x160C];
+    float unk1610;                      /* 0x1610 set to 1 each frame (0x109314) */
     unsigned char unk1614;              /* 0x1614 which of three counter motions runs next, 0 to 2 */
     signed char comboCount;             /* 0x1615 hits in the current combo */
     short comboTimer;                   /* 0x1616 frames left before the combo ends */
@@ -111,6 +137,22 @@ typedef char pl00_chk_694[((int)&((pl00 *)0)->unk694 == 0x694) ? 1 : -1];
 typedef char pl00_chk_15C4[((int)&((pl00 *)0)->unk15C4 == 0x15C4) ? 1 : -1];
 typedef char pl00_chk_161C[((int)&((pl00 *)0)->unk161C == 0x161C) ? 1 : -1];
 typedef char pl00_chk_1684[((int)&((pl00 *)0)->unk1684 == 0x1684) ? 1 : -1];
+typedef char pl00_chk_5F4[((int)&((pl00 *)0)->unk5F4 == 0x5F4) ? 1 : -1];
+typedef char pl00_chk_600[((int)&((pl00 *)0)->unk600 == 0x600) ? 1 : -1];
+typedef char pl00_chk_610[((int)&((pl00 *)0)->unk610 == 0x610) ? 1 : -1];
+typedef char pl00_chk_61F[((int)&((pl00 *)0)->unk61F == 0x61F) ? 1 : -1];
+typedef char pl00_chk_628[((int)&((pl00 *)0)->unk628 == 0x628) ? 1 : -1];
+typedef char pl00_chk_630[((int)&((pl00 *)0)->unk630 == 0x630) ? 1 : -1];
+typedef char pl00_chk_67C[((int)&((pl00 *)0)->unk67C == 0x67C) ? 1 : -1];
+typedef char pl00_chk_690[((int)&((pl00 *)0)->unk690 == 0x690) ? 1 : -1];
+typedef char pl00_chk_15D0[((int)&((pl00 *)0)->unk15D0 == 0x15D0) ? 1 : -1];
+typedef char pl00_chk_15F0[((int)&((pl00 *)0)->unk15F0 == 0x15F0) ? 1 : -1];
+typedef char pl00_chk_15F8[((int)&((pl00 *)0)->unk15F8 == 0x15F8) ? 1 : -1];
+typedef char pl00_chk_15FC[((int)&((pl00 *)0)->unk15FC == 0x15FC) ? 1 : -1];
+typedef char pl00_chk_1601[((int)&((pl00 *)0)->unk1601 == 0x1601) ? 1 : -1];
+typedef char pl00_chk_1602[((int)&((pl00 *)0)->unk1602 == 0x1602) ? 1 : -1];
+typedef char pl00_chk_1610[((int)&((pl00 *)0)->unk1610 == 0x1610) ? 1 : -1];
+typedef char pl00_chk_1614[((int)&((pl00 *)0)->unk1614 == 0x1614) ? 1 : -1];
 
 /* Release the object the player holds (held, 0x640) when the hold count at
  * 0x648 has run out, or by the object's actorId (0x2FE): for ids 0x200..0x2FF
@@ -165,5 +207,9 @@ void pl00_throwHeldWeapon(pl00 *self);
 /* Throw sub6A0 at the held object, or along the player's matrix when it holds
  * nothing, then clear sub6A0 (0012b618.cc). */
 void pl00_throwObj(pl00 *self);
+/* The player (obj) is caught by catcher with hold kind kind (its draft:
+ * drafts/cod/00129718.c). obj stays void * for the same callers as
+ * pl00_catchTarget's. */
+void func_00129718(void *obj, void *catcher, unsigned int kind);
 
 #endif

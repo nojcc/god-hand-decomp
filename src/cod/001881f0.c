@@ -3,7 +3,6 @@
 #include "godhand/effectPos.h"
 #include "godhand/globals.h"
 
-extern unsigned int Rnd(void);
 #include "godhand/motion.h"
 extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float s);
@@ -20,6 +19,7 @@ extern void MtxMulScaleVec(void *a0, void *a1, void *a2);
 extern int MtxCopy();
 #include "godhand/objField.h"
 #include "godhand/cObj.h"
+#include "godhand/rand.h"
 extern char D_005864F0[];
 
 __attribute__((section(".text.func_00278C30")))
@@ -34,7 +34,8 @@ void func_00278C30(void *a0)
         float f = 0.0f;
         char *v0;
         if (s0->stepArg == 0) {
-            f = (float)(int)(Rnd() % 0xF0);
+            /* (unsigned int): retail divides unsigned (divu at 0x278CAC). */
+            f = (float)(int)((unsigned int)Rnd() % 0xF0);
         }
         v0 = s0->pack;
         s0->stepArg = 1;

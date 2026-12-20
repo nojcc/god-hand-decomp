@@ -40,7 +40,9 @@ typedef struct GameWork {
     long trg;                   /* 0x1A0 pad trigger bits */
     long unk1A8;                /* 0x1A8 */
     long rep;                   /* 0x1B0 pad repeat bits */
-    char pad1B8[0x210 - 0x1B8];
+    char pad1B8[0x1F0 - 0x1B8];
+    signed char axis[4];        /* 0x1F0 two sticks' x and y, squared at 0x108B10 */
+    char pad1F4[0x210 - 0x1F4];
     int frame;                  /* 0x210 bit 0 picks the packet buffer */
     int field;                  /* 0x214 GS CSR FIELD bit, latched at each vblank */
     char pad218[0x270 - 0x218];
@@ -128,6 +130,8 @@ typedef struct GameFlagWords {
     char pad5DC[4];
     unsigned int flags5E0;      /* 0x5E0 */
 } GameFlagWords;
+typedef char GameWork_chk_axis[(int)&((GameWork *)0)->axis == 0x1F0 ? 1 : -1];
+typedef char GameWork_chk_frame[(int)&((GameWork *)0)->frame == 0x210 ? 1 : -1];
 typedef char GameFlagWords_size_check[sizeof(GameFlagWords) == 0xC ? 1 : -1];
 
 #define GAME_FLAG_WORDS (*(GameFlagWords *)&D_00747A78)

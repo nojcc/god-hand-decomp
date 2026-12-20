@@ -6,9 +6,9 @@
 #include "godhand/cVec.h"
 #include "godhand/cNode.h"
 #include "godhand/scrollLayer.h"
+#include "godhand/rand.h"
 
 extern void cIDBase_trans(void *p);
-extern int Rnd(void);
 extern void func_001F7820(void *mgr, void *ent);
 extern void cNode_clearActiveRecursive(void *self);
 extern void func_002B6230(void *self, void *v);

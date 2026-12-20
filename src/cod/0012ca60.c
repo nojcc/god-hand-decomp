@@ -3,6 +3,7 @@
 #include "godhand/cOmbb.h"
 #include "godhand/cSceAtManager.h"
 #include "godhand/cCamera.h"
+#include "godhand/pl00.h"
 
 /* sn-2.95.3-136 matched TU. */
 
@@ -12,7 +13,6 @@ extern char *Getplayer(void);
 extern int Obj0000_IsSet_Field_15F4_Bit_400000_10B698(void *p);
 extern int cEmManage_CkPlCatched(void *p);
 extern int D_005864F0;
-extern void func_00129718(void *a, void *b, int c);
 extern cSceAtManager D_005FEA60;
 extern int D_00568288;
 extern void func_002DCA58(void);

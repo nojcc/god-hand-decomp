@@ -9,7 +9,6 @@
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 
-extern void MtxInitRotVec(void *mtx, cVec *rot, unsigned char order);
 extern void MtxMulScaleVec(void *dst, void *src, cVec *scale);
 extern void MtxCopy(void *dst, void *src);
 
@@ -68,7 +67,7 @@ static __inline__ void debris_update(cOl40Debris *rec)
         {
             float mtx[16] __attribute__((aligned(16)));
 
-            MtxInitRotVec(mtx, &rec->rot, 0);
+            MtxInitRotVec(mtx, &rec->rot.x, 0);
             CopyVec3ToField30_147C40(mtx, &rec->pos.x);
             MtxMulScaleVec(mtx, mtx, &rec->scale);
             MtxCopy(rec->mtx, mtx);

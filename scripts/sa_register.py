@@ -19,6 +19,7 @@ points at it.
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import subprocess
@@ -42,12 +43,17 @@ def listing_info(name: str, text: str) -> tuple[str, int]:
 
 
 def supported_flag_sets() -> tuple[set[str], set[str]]:
-    text = (ROOT / "compile.py").read_text()
-    sets = []
-    for name in ("SUPPORTED_C_FLAG_ADDS", "SUPPORTED_C_FLAG_DROPS"):
-        m = re.search(rf"^{name} = frozenset\(\{{(.*?)\}}\)", text, re.M | re.S)
-        sets.append(set(re.findall(r'"([^"]+)"', m.group(1))) if m else set())
-    return sets[0], sets[1]
+    """compile.py's per-file flag vocabularies, read from its module-level frozenset({...}) literals
+    whatever their line breaks."""
+    sets = {}
+    for node in ast.parse((ROOT / "compile.py").read_text()).body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in ("SUPPORTED_C_FLAG_ADDS", "SUPPORTED_C_FLAG_DROPS")
+                and isinstance(node.value, ast.Call) and len(node.value.args) == 1):
+            sets[node.targets[0].id] = set(ast.literal_eval(node.value.args[0]))
+    if len(sets) != 2:
+        raise SystemExit("sa_register: cannot read SUPPORTED_C_FLAG_ADDS/DROPS from compile.py")
+    return sets["SUPPORTED_C_FLAG_ADDS"], sets["SUPPORTED_C_FLAG_DROPS"]
 
 
 def main() -> int:

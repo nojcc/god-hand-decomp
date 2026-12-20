@@ -10,10 +10,10 @@ extern int moveMotion(void *a0);
 extern void cObjBase_addNullSpeed_Rotation(void *a0, float f);
 extern void cObjBase_addNullSpeed(void *a0, float f);
 extern float fRand1_1(void);
-extern unsigned int Rnd(void);
 
 #include "godhand/vu0.h"
 #include "godhand/capVu0.h"
+#include "godhand/rand.h"
 
 /* Phase machine of the enemy that circles the player: it turns toward the player, drifts its height
  * toward the player's, and steps along the 0x580 vector scaled by speedRate until the countdown
@@ -165,7 +165,8 @@ __attribute__((section(".text.cEm00_stepCirclePlayer"))) void cEm00_stepCirclePl
         self->timer3 = x;
         if (x <= 0.0f) {
             self->timer3 = fRand1_1() * 150.0f + 150.0f;
-            switch ((unsigned char)(Rnd() % 6)) {
+            /* (unsigned int): retail divides unsigned (divu at 0x279280). */
+            switch ((unsigned char)((unsigned int)Rnd() % 6)) {
                 default:
                 case 0:
                     cSnd_SeCall_2CBA48(&D_005FEE00, 1, 0, (cObj *)self, 0, 0, 0, 0);
