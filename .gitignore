@@ -30,6 +30,7 @@
 !progress/
 !scripts/
 !scripts/checks/
+!scripts/code_views_html/
 !scripts/hooks/
 !scripts/recon/
 !scripts/recon/cc_roundtrip/
@@ -56,6 +57,7 @@
 !/.gitattributes
 !.github/workflows/pr.yml
 !.github/workflows/progress.yml
+!.github/workflows/pages.yml
 !.github/workflows/assign-owner.yml
 !.github/CODEOWNERS
 !/.gitignore
@@ -111,6 +113,7 @@
 # Nothing reads a committed copy, and committing it drifted stale on every
 # match/rename commit (turned CI red for no functional reason).
 !progress/unit_part_funcs.json
+!progress/code_views.json
 !progress/unit_subsystems.json
 !scripts/afs.py
 !scripts/afs_extract.py
@@ -120,6 +123,16 @@
 !scripts/check_forced_regs.py
 !scripts/check_naming_sync.py
 !scripts/check_tu_complete.py
+!scripts/code_views.py
+!scripts/code_views_html/blockers.html
+!scripts/code_views_html/common.css
+!scripts/code_views_html/common.js
+!scripts/code_views_html/distance.html
+!scripts/code_views_html/explorer.html
+!scripts/code_views_html/headers.html
+!scripts/code_views_html/pyramid.html
+!scripts/code_views_html/scatter.html
+!scripts/code_views_html/treemap.html
 !scripts/count_diff.py
 !scripts/checks/build.sh
 !scripts/checks/ci_no_game_data.sh
@@ -720,6 +733,7 @@
 !src/cod/0030aba0.c
 !src/cod/0030ac38.c
 !src/cod/0030b148.c
+!src/cod/0030d358.c
 !src/cod/0030e0.c
 !src/cod/0030e598.c
 !src/cod/00313510.c
@@ -1258,6 +1272,7 @@
 !tests/test_carver.py
 !tests/test_check_forced_regs.py
 !tests/test_check_tu_complete.py
+!tests/test_code_views.py
 !tests/test_column_limit.py
 !tests/test_compile.py
 !tests/test_compiler_for_function.py
@@ -4348,6 +4363,7 @@
 !src/cod/002e6868.c
 !src/cod/00305c20.c
 !src/cod/00305e88.c
+!src/cod/00306528.c
 !src/cod/00306838.c
 !src/cod/00306900.c
 !src/cod/00312b00.c

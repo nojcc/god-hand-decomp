@@ -259,9 +259,9 @@ int ChkLine(void *a0, void *a1, void *a2, cVec *normal, int a4, int a5, struct A
 /* The segment search from `from` to `to` in the collision set db (D_005CAE50): 0 when db->data
  * is 0 (0x12EDB0) or the segment's box covers no cell (0x12EF60). Otherwise each covered cell
  * that isn't empty (0x12F01C) has the triangle runs mask picks tested (0x12F030..0x12F110), and
- * func_00130700 gets ids, idMax and idCount (0x12F160). On a hit, hit gets the hit point, normal the unit surface normal and
- * *count the number of hitFaces entries, each skipped when its pointer is 0
- * (0x12F174..0x12F24C). Returns the hit flag (0x12F250). */
+ * func_00130700 gets ids, idMax and idCount (0x12F160). On a hit, hit gets the hit point,
+ * normal the unit surface normal and *count the number of hitFaces entries, each skipped
+ * when its pointer is 0 (0x12F174..0x12F24C). Returns the hit flag (0x12F250). */
 int func_0012ED60(struct cCollisionScroll *db, cVec *from, cVec *to, cVec *hit, cVec *normal,
                   int mask, int exclude, void *hitFaces, int room, unsigned int *count, int *ids,
                   unsigned int idMax, unsigned int *idCount, unsigned char single);

@@ -1,6 +1,6 @@
 /* include/godhand/espSpawn.h - the effect spawn request table (0x3066D0).
  *
- * SetEffect fills a request and func_003066D0 walks the table of spawn
+ * SetEffect finds an effect's table and func_003066D0 walks its spawn
  * records, 0x2F0 bytes each, for the ones that match the caller. For each
  * match it takes an emitter from the pool (func_00300458), lets
  * func_00303A30 set it up and runs the emitter's start method. A failed
@@ -17,11 +17,11 @@
 #include "godhand/cGameObj.h"
 #include "godhand/cFxTrail.h"         /* FxTrailColor */
 #include "godhand/espSys.h"           /* espScaleKey */
+#include "godhand/cObjBase.h"         /* cObj, cEffectParam */
 
 #define ESP_SPAWN_STRIDE      0x2F0
 #define ESP_SPAWN_NO_OWNER    -1      /* lock: no owner needed */
 #define ESP_SPAWN_LOCK_OWNER  -4      /* lock: the owner must be gone */
-#define ESP_OWNER_HAS_ID      0x8     /* espOwner.flags: slot carries a packed event id */
 
 /* Six floats of a spawn record's colour table. */
 typedef struct espSpawnColKey {
@@ -89,7 +89,7 @@ typedef struct espSpawn {
     char unk131[3];
     unsigned char unk134;
     unsigned char unk135;
-    unsigned char group;                /* 0x136 matches espOwner.group */
+    unsigned char group;                /* 0x136 matches cEffectParam.unk74 */
     char unk137;
     float unk138;
     char unk13C[0x28C - 0x13C];
@@ -123,13 +123,13 @@ typedef char espSpawn_col_check[((int)&((espSpawn *)0)->colorT == 0x124) ? 1 : -
 typedef char espSpawn_t32_check[((int)&((espSpawn *)0)->t32Kind == 0x28C) ? 1 : -1];
 typedef char espSpawn_ev_check[((int)&((espSpawn *)0)->eventId == 0x2A0) ? 1 : -1];
 
-/* The object that asked for the effect. */
-typedef struct espOwner {
-    char unk00[0x48];
-    unsigned int flags;                 /* 0x48 */
-    char unk4C[0x74 - 0x4C];
-    unsigned char group;                /* 0x74 */
-} espOwner;
+/* The head of an effect's EST data (func_00306030); its spawn records follow. */
+typedef struct estHeader {
+    int magic;                          /* 0x00 EST_MAGIC */
+    int num;                            /* 0x04 number of records */
+    char unk08[8];
+} estHeader;
+typedef char estHeader_size_check[sizeof(estHeader) == 0x10 ? 1 : -1];
 
 /* A pooled emitter as func_003066D0 sees it: only the start method. */
 typedef struct espSpawnVt {
@@ -252,5 +252,12 @@ typedef char espSpawnNode_frame_check[((int)&((espSpawnNode *)0)->frameNum == 0x
 void func_00300EF8(espSpawnNode *self, void *emitter, espSpawn *rec, espSpawnReq *req,
                    unsigned short a4, cGameObj *owner, int a6, int a7, int parent, int a9,
                    unsigned int emitFlags, unsigned int seed, unsigned short span);
+
+/* Start the records of recs[0..num-1] whose group is param's unk74 (0 without
+ * param). With EFFECT_PARAM_EVENT_OWNER in param's flags, each record's event
+ * object stands in for owner. Returns 0 at the first record that has no owner
+ * and needs one, finds no free emitter or fails to start; otherwise 1. */
+int func_003066D0(int num, espSpawn *recs, cObj *owner, cObj *follow, cEffectParam *param,
+                  int kind, int handle, unsigned short id);
 
 #endif
