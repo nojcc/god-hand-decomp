@@ -9,6 +9,7 @@ extern "C" {
 #include "godhand/cOmBreak.h"
 #include "godhand/cEmManage.h"
 #include "godhand/cSnd.h"
+#include "godhand/mtx.h"
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 #include "godhand/angle.h"
@@ -67,7 +68,7 @@ static __inline__ void debris_update(cOmBreakDebris *rec, float minVelY)
         {
             float mtx[16] __attribute__((aligned(16)));
 
-            MtxInitRotVec(mtx, &rec->rot.x, 0);
+            MtxInitRotVec(mtx, &rec->rot, 0);
             CopyVec3ToField30_147C40(mtx, &rec->pos.x);
             MtxMulScaleVec((int)mtx, (int)mtx, (int)&rec->scale);
             MtxCopy(rec->mtx, mtx);

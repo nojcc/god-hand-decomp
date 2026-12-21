@@ -1,4 +1,5 @@
 /* sn-2.95.3-136 matched TU. */
+/* SN C++: compiled as plain C, 110 of retail's 144 words differ. */
 extern "C" {
 
 #include "godhand/DogRace.h"
@@ -12,7 +13,7 @@ extern "C" {
 #define DOGRACE_CAM_EYE_EASE    0.001f
 #define DOGRACE_CAM_LEAD        1.5f    /* how far ahead of the leader the target aims, past -35 */
 
-/* Copy the position of dog's object into pos, or the origin (0, 0, 0, 1) when the dog has no
+/* Copy the x, y and z of dog's object into pos, or the origin's when the dog has no
  * object. func_001EC388 inlines the same copy (0x1EC428-0x1EC480). */
 static __inline__ void DogRaceDog_getPos(DogRaceDog *dog, cVec *pos)
 {
@@ -28,11 +29,12 @@ static __inline__ void DogRaceDog_getPos(DogRaceDog *dog, cVec *pos)
 
 /* Move the race camera after the leading dog (func_001EC388's first, the smallest z). ofs is
  * the camera's start target minus its start eye (D_00568230 - D_00568220, the pair the race
- * passes to func_001EB718 at 0x1EAA08). While the target's z is above -35: returns when there
- * is no leading dog; when the dog's z is below the target's, the target moves a tenth of the way
- * to it and the eye is put ofs.z behind it. From -35 on: returns when there is no leading dog;
- * the target moves a tenth of the way to 1.5 below the dog's z when that is below it, then the
- * eye moves 0.001 of the way to the target and never past it. */
+ * passes to func_001EB718 at 0x1EAA08). While the target's z is above -35: when the dog's z is
+ * below the target's, the target moves a tenth of the way to it and the eye's z is set to the
+ * target's minus ofs.z. From -35 on: the target moves a tenth of the way to 1.5 below the dog's z
+ * when that is below it, then the eye moves 0.001 of the way to the target, and is set to the
+ * target's z when the target's is below it. func_001EC388 gives 0 only for 5 or more (0x1EC38C),
+ * so neither return is taken. */
 __attribute__((section(".text.func_001EB7B8")))
 void func_001EB7B8(DogRace *self)
 {

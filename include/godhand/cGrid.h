@@ -48,7 +48,9 @@ typedef struct cGrid {
     char unk114[0xC];
     cVec hitPos;                        /* 0x120 copied to hit (0x12F184) */
     cVec hitNormal;                     /* 0x130 its unit vector goes to normal (0x12F1A4) */
-    int room;                           /* 0x140 entries hitFaces can take (00308da8.c:26, 33) */
+    int room;                           /* 0x140 entries hitFaces can still take, counted
+                                         * down (0x12FB20); the caller passes its array's
+                                         * size (00308da8.c:27, 33) */
     char unk144[0x30];
     int mask;                           /* 0x174 triangle runs tested (0x12F030..0x12F0C4) */
     int exclude;                        /* 0x178 */
@@ -63,8 +65,27 @@ typedef struct cGrid {
                                          * func_001311A0 walks it (0x1311E4) */
 } cGrid;
 
+typedef char cGrid_chk_cells[((int)&((cGrid *)0)->cells == 0x18) ? 1 : -1];
+typedef char cGrid_chk_index[((int)&((cGrid *)0)->index == 0x1C) ? 1 : -1];
+typedef char cGrid_chk_min[((int)&((cGrid *)0)->min == 0x30) ? 1 : -1];
+typedef char cGrid_chk_segFrom[((int)&((cGrid *)0)->segFrom == 0xB0) ? 1 : -1];
+typedef char cGrid_chk_segTo[((int)&((cGrid *)0)->segTo == 0xC0) ? 1 : -1];
+typedef char cGrid_chk_dir[((int)&((cGrid *)0)->dir == 0xD0) ? 1 : -1];
+typedef char cGrid_chk_from[((int)&((cGrid *)0)->from == 0xE0) ? 1 : -1];
+typedef char cGrid_chk_to[((int)&((cGrid *)0)->to == 0xF0) ? 1 : -1];
+typedef char cGrid_chk_unk104[((int)&((cGrid *)0)->unk104 == 0x104) ? 1 : -1];
 typedef char cGrid_chk_radius[((int)&((cGrid *)0)->radius == 0x110) ? 1 : -1];
 typedef char cGrid_chk_hitPos[((int)&((cGrid *)0)->hitPos == 0x120) ? 1 : -1];
+typedef char cGrid_chk_hitNormal[((int)&((cGrid *)0)->hitNormal == 0x130) ? 1 : -1];
+typedef char cGrid_chk_room[((int)&((cGrid *)0)->room == 0x140) ? 1 : -1];
+typedef char cGrid_chk_mask[((int)&((cGrid *)0)->mask == 0x174) ? 1 : -1];
+typedef char cGrid_chk_exclude[((int)&((cGrid *)0)->exclude == 0x178) ? 1 : -1];
+typedef char cGrid_chk_hitCount[((int)&((cGrid *)0)->hitCount == 0x17C) ? 1 : -1];
+typedef char cGrid_chk_hit[((int)&((cGrid *)0)->hit == 0x180) ? 1 : -1];
+typedef char cGrid_chk_single[((int)&((cGrid *)0)->single == 0x181) ? 1 : -1];
+typedef char cGrid_chk_dist[((int)&((cGrid *)0)->dist == 0x184) ? 1 : -1];
+typedef char cGrid_chk_best[((int)&((cGrid *)0)->best == 0x188) ? 1 : -1];
+typedef char cGrid_chk_hitFaces[((int)&((cGrid *)0)->hitFaces == 0x18C) ? 1 : -1];
 typedef char cGrid_chk_bodies[((int)&((cGrid *)0)->bodies == 0x190) ? 1 : -1];
 
 /* One face of a collision body. */

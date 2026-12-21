@@ -1,4 +1,6 @@
 /* sn-2.95.3-136 matched TU. */
+/* SN C++: compiled as plain C, the body is 331 instructions against retail's 329, also with each
+ * loop counter scoped to its own block. */
 extern "C" {
 
 #include "godhand/cVec.h"
@@ -9,7 +11,7 @@ extern "C" {
 #include "godhand/sceVu0.h"
 #include "godhand/vu0.h"
 
-/* The run that starts n entries after list. */
+/* The run that starts n entries after list. Written out at its call, 1 word differs (of 329). */
 static __inline__ unsigned short *cGrid_runAt(unsigned short *list, unsigned int n)
 {
     return list + n;
@@ -65,8 +67,8 @@ int func_0012ED60(struct cCollisionScroll *db, cVec *from, cVec *to, cVec *hit, 
         cVec_copy3(&self->dir, &ret);
     }
     self->mask = mask;
-    /* The length is computed before the stores below it: with it after them, 44 words differ
-     * (of 329). */
+    /* The squared length is computed before the stores below it: with it after them, 44 words
+     * differ (of 329). */
     {
         float dx = from->x - to->x;
         float dy = from->y - to->y;
