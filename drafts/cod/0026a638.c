@@ -12,9 +12,11 @@ extern void func_001B15C8(void *a0, int a1, int a2, float *a3, float *t0);
 
 /* Create a held object (kind 0x364) in hand slot no: slot 1 in part 16,
  * slot 0 in part 10, at a small offset from the part.
- * Still differs from retail: retail tests no >= 2 as a set-flag value
- * (slti, xori, bnez), copies self and no to saved registers first and
- * gives each early return its own epilogue entry. */
+ * Still differs from retail: retail keeps no in s2 from entry (0x26A644) and
+ * forms no * 4 again for the store (0x26A738), where this keeps no * 4 in a
+ * saved register; the held[no] test's early return enters the epilogue at
+ * 0x26A818 with lq s1 in its slot; cOmBase_childAtIdx's idx >= 0 test is
+ * slti + bnez in retail (0x26A6F0), bltz here. */
 #ifdef NON_MATCHING
 __attribute__((section(".text.func_0026A638")))
 void func_0026A638(cEm00 *self, int no)
@@ -25,13 +27,20 @@ void func_0026A638(cEm00 *self, int no)
     int part;
     cOmBase *hand;
     cOm60 *obj;
+    cOm60 **held;
 
     CVEC_ZERO(ofs);
     CVEC_ZERO(rot);
-    if (no >= 2) {
-        return;
+    {
+        /* in its own int: retail's slti + xori + bnez (0x26A668) */
+        int bad = no >= 2;
+
+        if (bad) {
+            return;
+        }
     }
-    if (self->held[no] != 0) {
+    held = self->held;
+    if (held[no] != 0) {
         return;
     }
     switch (no) {
@@ -52,11 +61,11 @@ void func_0026A638(cEm00 *self, int no)
         return;
     }
     obj = (cOm60 *)CreateObj(0x364, 0xFFFF);
-    self->held[no] = obj;
+    held[no] = obj;
     if (obj == 0) {
         return;
     }
-    cGameObj_vt(&obj->base)->unk44((char *)obj + cGameObj_vt(&obj->base)->unk40Delta);
+    cGameObj_vt(&obj->base)->initial((char *)obj + cGameObj_vt(&obj->base)->initialDelta);
     cVec_copy3(obj->base.pos, hand->pos);
     cVec_copy3(&obj->base.posA, obj->base.pos);
     vec3_set(&obj->base.rot.x, 0.0f, 0.0f, 0.0f);

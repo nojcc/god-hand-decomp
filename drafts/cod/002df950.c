@@ -10,6 +10,17 @@
 #ifdef NON_MATCHING
 #include "godhand/cloth.h"
 
+extern ClothSphere D_0061A9A0[];
+extern ClothSphere D_0061AA00[];
+extern ClothSphere D_0061AAC0[];
+extern ClothSphere D_0061ABB0[];
+extern ClothSphere D_0061AC10[];
+extern ClothSphere D_0061ACD0[];
+extern ClothSphere D_0061AD90[];
+extern ClothSphere D_0061AF10[];
+extern ClothSphere D_0061B030[];
+extern ClothSphere D_0061B150[];
+
 /* Static initialisation of the enemy cloth sphere tables. */
 __attribute__((section(".text.func_002DF950")))
 void func_002DF950(int init, int priority)

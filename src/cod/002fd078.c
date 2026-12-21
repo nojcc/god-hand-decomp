@@ -1,126 +1,124 @@
 /* sn-2.95.3-136 matched TU. */
 #include "godhand/espSys.h"
+#include "godhand/espSpawn.h"
 #include "godhand/cObjBase.h"
+#include "godhand/cNodeFn.h"
+#include "godhand/capVu0.h"
+#include "godhand/gameWork.h"
+#include "godhand/globals.h"
 
 extern void CopyVec16From20_B62E0(void *dst, void *self);
-extern void cNode_setLocalScale(int a0, int a1);
-extern float capVu0Sin(float f12);
-extern float D_00741DC0;
-extern unsigned int D_00747A84;
-extern float D_00747A14;
 
 /* Whether y follows x: bit 7 of the record's second byte. */
-static __inline__ unsigned long espScaleRec_uniform(const espScaleRec *rec)
+static __inline__ unsigned long espSpawn_uniform(const espSpawn *rec)
 {
     /* unsigned long gives retail's lbu + dsrl 7; unsigned int is 3 words off. */
-    unsigned long bits = rec->flags1;
+    unsigned long bits = rec->u.flagByte[1];
 
     return bits >> 7;
 }
 
 /* The scale factor the keyframes give at the node's current age, 1.0 past the last key. */
-static __inline__ float espScaleNode_keyScale(espScaleNode *self)
+static __inline__ float espSpawnNode_keyScale(espSpawnNode *self)
 {
-    espScaleKeyNode *keys = (espScaleKeyNode *)self;
     float t = self->time;
     int frame = (int)t;
     float life = (float)self->life;
     unsigned int i;
 
     for (i = 0; i < 3; i++) {
-        if (!((int)(keys->key[i + 1].t * life) < frame)) {
-            float f = (t / life - keys->key[i].t) / (keys->key[i + 1].t - keys->key[i].t);
+        if (!((int)(self->s.keys.key[i + 1].t * life) < frame)) {
+            float f = (t / life - self->s.keys.key[i].t)
+                      / (self->s.keys.key[i + 1].t - self->s.keys.key[i].t);
 
-            return keys->key[i].v * (1.0f - f) + keys->key[i + 1].v * f;
+            return self->s.keys.key[i].v * (1.0f - f) + self->s.keys.key[i + 1].v * f;
         }
     }
     return 1.0f;
 }
 
-/* Update an effect node's scale: by keyframes over its life, by a capped
- * speed, or by a damped speed plus a sine wave. Leaves scale unchanged and
- * returns early in wave mode when paused on the same frame. */
+/* Step an effect node's scale. scaleMode 1 or ESP_ANIM_KEYSCALE: the keyframes at the node's
+ * age (0x2FD0A0..0x2FD150). scaleMode 0: add the speed, times the clock when the node runs on
+ * it or the game is slowed, and stop at each nonzero maximum (0x2FD1BC..0x2FD2C8). scaleMode 2:
+ * a damped speed plus a sine wave per axis; on the clock it returns without a change while
+ * key == keyPrev (0x2FD334..0x2FD368). Any other mode keeps the scale. y follows x when the
+ * record says so (espSpawn_uniform). */
 __attribute__((section(".text.func_002FD078")))
-void func_002FD078(espScaleNode *self)
+void func_002FD078(espSpawnNode *self)
 {
     cVec sc;
 
     CopyVec16From20_B62E0(&sc, self);
-    if (self->head.scaleMode == 1 || (self->head.flags & 0x400000)) {
-        espScaleKeyNode *keys = (espScaleKeyNode *)self;
-        float s = espScaleNode_keyScale(self);
+    if (self->scaleMode == 1 || (self->flags & ESP_ANIM_KEYSCALE)) {
+        float s = espSpawnNode_keyScale(self);
 
-        sc.x = keys->x * s;
-        sc.y = keys->y * s;
-        if (espScaleRec_uniform(self->head.rec))
+        sc.x = self->s.keys.x * s;
+        sc.y = self->s.keys.y * s;
+        if (espSpawn_uniform(self->rec))
             sc.y = sc.x;
-    } else if (self->head.scaleMode == 0) {
-        espScaleSpeedNode *speed = (espScaleSpeedNode *)self;
-
-        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) ||
-            (D_00747A84 & 0x20000)) {
+    } else if (self->scaleMode == 0) {
+        if (((self->rec->flags & ESP_DATA_PAUSE) == 0 && (self->flags & ESP_ANIM_CLOCK)) ||
+            (GAMEWORK_AT(flags5E4) & SYSFLAG_SLOWMO)) {
             float k = D_00741DC0 * D_00747A14;
 
-            sc.x += speed->vx * k;
-            sc.y += speed->vy * k;
+            sc.x += self->s.speed.vx * k;
+            sc.y += self->s.speed.vy * k;
         } else {
-            sc.x += speed->vx;
-            sc.y += speed->vy;
+            sc.x += self->s.speed.vx;
+            sc.y += self->s.speed.vy;
         }
-        if (speed->maxX != 0.0f) {
-            if (speed->vx > 0.0f) {
-                if (speed->maxX < sc.x)
-                    sc.x = speed->maxX;
-            } else if (speed->vx < 0.0f) {
-                if (sc.x < speed->maxX)
-                    sc.x = speed->maxX;
+        if (self->s.speed.maxX != 0.0f) {
+            if (self->s.speed.vx > 0.0f) {
+                if (self->s.speed.maxX < sc.x)
+                    sc.x = self->s.speed.maxX;
+            } else if (self->s.speed.vx < 0.0f) {
+                if (sc.x < self->s.speed.maxX)
+                    sc.x = self->s.speed.maxX;
             }
         }
-        if (speed->maxY != 0.0f) {
-            if (speed->vy > 0.0f) {
-                if (speed->maxY < sc.y)
-                    sc.y = speed->maxY;
-            } else if (speed->vy < 0.0f) {
-                if (sc.y < speed->maxY)
-                    sc.y = speed->maxY;
+        if (self->s.speed.maxY != 0.0f) {
+            if (self->s.speed.vy > 0.0f) {
+                if (self->s.speed.maxY < sc.y)
+                    sc.y = self->s.speed.maxY;
+            } else if (self->s.speed.vy < 0.0f) {
+                if (sc.y < self->s.speed.maxY)
+                    sc.y = self->s.speed.maxY;
             }
         }
-        if (espScaleRec_uniform(self->head.rec))
+        if (espSpawn_uniform(self->rec))
             sc.y = sc.x;
-    } else if (self->head.scaleMode == 2) {
-        espScaleWaveNode *wave = (espScaleWaveNode *)self;
-
-        if (((self->head.rec->flags & 0x2000) == 0 && (self->head.flags & 0x100)) ||
-            (D_00747A84 & 0x20000)) {
-            if (self->frame == self->prevFrame)
+    } else if (self->scaleMode == 2) {
+        if (((self->rec->flags & ESP_DATA_PAUSE) == 0 && (self->flags & ESP_ANIM_CLOCK)) ||
+            (GAMEWORK_AT(flags5E4) & SYSFLAG_SLOWMO)) {
+            if (self->key == self->keyPrev)
                 return;
         }
-        wave->x += wave->vx;
-        sc.y = wave->y;
-        sc.x = wave->x;
-        wave->vx *= wave->dampX;
-        if (wave->speedX != 0) {
-            wave->phaseX += wave->speedX;
-            if (wave->phaseX > 0x400)
-                wave->phaseX -= 0x800;
-            if (wave->phaseX < -0x400)
-                wave->phaseX += 0x800;
-            sc.x += wave->ampX * 0.01f * capVu0Sin(wave->phaseX * 0.0030679617f);
+        self->s.wave.x += self->s.wave.vx;
+        sc.y = self->s.wave.y;
+        sc.x = self->s.wave.x;
+        self->s.wave.vx *= self->s.wave.dampX;
+        if (self->s.wave.speedX != 0) {
+            self->s.wave.phaseX += self->s.wave.speedX;
+            if (self->s.wave.phaseX > 0x400)
+                self->s.wave.phaseX -= 0x800;
+            if (self->s.wave.phaseX < -0x400)
+                self->s.wave.phaseX += 0x800;
+            sc.x += self->s.wave.ampX * 0.01f * capVu0Sin(self->s.wave.phaseX * 0.0030679617f);
         }
-        if (espScaleRec_uniform(self->head.rec)) {
+        if (espSpawn_uniform(self->rec)) {
             sc.y = sc.x;
         } else {
-            wave->y += wave->vy;
-            wave->vy *= wave->dampY;
-            if (wave->speedY != 0) {
-                wave->phaseY += wave->speedY;
-                if (wave->phaseY > 0x400)
-                    wave->phaseY -= 0x800;
-                if (wave->phaseY < -0x400)
-                    wave->phaseY += 0x800;
-                sc.y += wave->ampY * 0.01f * capVu0Sin(wave->phaseY * 0.0030679617f);
+            self->s.wave.y += self->s.wave.vy;
+            self->s.wave.vy *= self->s.wave.dampY;
+            if (self->s.wave.speedY != 0) {
+                self->s.wave.phaseY += self->s.wave.speedY;
+                if (self->s.wave.phaseY > 0x400)
+                    self->s.wave.phaseY -= 0x800;
+                if (self->s.wave.phaseY < -0x400)
+                    self->s.wave.phaseY += 0x800;
+                sc.y += self->s.wave.ampY * 0.01f * capVu0Sin(self->s.wave.phaseY * 0.0030679617f);
             }
         }
     }
-    cNode_setLocalScale((int)self, (int)&sc);
+    cNode_setLocalScale(&self->base, &sc);
 }

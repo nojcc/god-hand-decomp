@@ -90,6 +90,8 @@ extern void func_00306FC0(char *self, espMemNode *node);
 /* EspAnim word at 0x11C (lockFlags bit 0): advance by the clock function */
 #define ESP_ANIM_CLOCK 0x100
 #define ESP_ANIM_HIDE    0x800000       /* EspAnim word at 0x11C: not drawn */
+/* EspAnim word at 0x11C: func_002FD078 scales by the keyframes in any scaleMode (0x2FD0A0) */
+#define ESP_ANIM_KEYSCALE 0x400000
 /* EspAnim word at 0x11C: func_002FBE88 does not call virtual method 2 */
 #define ESP_ANIM_SKIP_METHOD2 0x10000
 /* EspAnim word at 0x11C, bit 7: the hook still runs when the owner has CMODEL_F_SHOWN */
@@ -129,25 +131,19 @@ typedef struct EspAnim {
     float frame;                        /* 0x250 */
 } EspAnim;
 
-/* An emitter: one of the 0x100 slots MoveEmitter moves, spawning particles of kind rec->espNo. */
-typedef struct espEmitRec {
-    unsigned char flags0;               /* 0x00 bit 7: the emitter follows nothing */
-    char unk01[3];
-    unsigned int flags;                 /* 0x04 */
-    char unk08[0x133 - 0x8];
-    unsigned char espNo;                /* 0x133 the particle kind it emits */
-} espEmitRec;
-
 /* The node an emitter rides on. */
 typedef struct espAnchor {
     char unk00[0x80];
     float mtx[4][4];                    /* 0x80 world matrix, translation in row 3 */
 } espAnchor;
 
+struct espSpawn;
+
+/* An emitter: one of the 0x100 slots MoveEmitter moves, spawning particles of kind rec->espNo. */
 typedef struct espEmitter {
     cNode base;                         /* 0x000 */
     char unk0F4[0x100 - 0xF4];
-    espEmitRec *rec;                    /* 0x100 */
+    struct espSpawn *rec;               /* 0x100 its spawn record (func_00302988, 0x302988) */
     espAnchor *parent;                  /* 0x104 */
     cGameObj *owner;                    /* 0x108 */
     char unk10C[0x114 - 0x10C];
@@ -206,59 +202,11 @@ typedef struct LinkObj {
 #define LINKPARTNER_F_HIDE    0x2       /* partner objFlags bit 1 */
 #define LINKVT_HOOK           16        /* vtable entry 16, byte offset 0x80 */
 
-typedef struct espScaleRec {
-    char unk00;
-    unsigned char flags1;               /* 0x01 bit 7: y follows x */
-    char unk02[2];
-    unsigned int flags;                 /* 0x04 bit 0x2000: runs on its own clock */
-} espScaleRec;
-
 typedef struct espScaleKey {
     float t;                            /* share of the node's life, 0 to 1 */
     float v;                            /* scale factor at t */
 } espScaleKey;
 
-typedef struct espScaleHead {
-    char unk000[0x110];
-    espScaleRec *rec;                   /* 0x110 */
-    char unk114[8];
-    unsigned int flags;                 /* 0x11C bit 0x100: held, 0x400000: keyframed */
-    char unk120[0x140 - 0x120];
-    unsigned char scaleMode;            /* 0x140 0 speed, 1 keyframes, 2 wave */
-    char unk141[3];
-} espScaleHead;
-
-typedef struct espScaleNode {
-    espScaleHead head;                  /* 0x000 */
-    char unk144[0x22E - 0x144];
-    short frame;                        /* 0x22E */
-    short prevFrame;                    /* 0x230 */
-    char unk232[2];
-    float time;                         /* 0x234 */
-    short life;                         /* 0x238 */
-} espScaleNode;
-
-typedef struct espScaleSpeedNode {
-    espScaleHead head;                  /* 0x000 */
-    float vx, maxX, vy, maxY;           /* 0x144 */
-} espScaleSpeedNode;
-
-typedef struct espScaleKeyNode {
-    espScaleHead head;                  /* 0x000 */
-    float x, y;                         /* 0x144 */
-    espScaleKey key[4];                 /* 0x14C */
-} espScaleKeyNode;
-
-typedef struct espScaleWaveNode {
-    espScaleHead head;                  /* 0x000 */
-    float x, y, vx, vy, dampX, dampY;   /* 0x144 */
-    short ampX, ampY;                   /* 0x15C in hundredths */
-    short speedX, speedY;               /* 0x160 */
-    short phaseX, phaseY;               /* 0x164 0x800 is a full turn */
-} espScaleWaveNode;
-
-void func_002FD078(espScaleNode *self);
-void func_00304F80(void *self, cNode *node);
 
 /* *dst = half the vector from the partner part rec->part names to the partner part
  * self->part names (world positions); returns dst. */

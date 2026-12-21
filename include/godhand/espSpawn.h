@@ -86,13 +86,17 @@ typedef struct espSpawn {
     unsigned char t32Idx;               /* 0x12E */
     signed char frame;                  /* 0x12F */
     unsigned char unk130;
-    char unk131[3];
+    char unk131[2];
+    unsigned char espNo;                /* 0x133 the particle kind an emitter emits (0x302DD0) */
     unsigned char unk134;
     unsigned char unk135;
     unsigned char group;                /* 0x136 matches cEffectParam.unk74 */
     char unk137;
     float unk138;
-    char unk13C[0x28C - 0x13C];
+    char unk13C[0x248 - 0x13C];
+    float radius;                       /* 0x248 func_00304F80's spawn circle (0x304FC0) */
+    float speedScale;                   /* 0x24C func_00304F80's second speed factor (0x3050E0) */
+    char unk250[0x28C - 0x250];
     short t32Kind;                      /* 0x28C */
     char unk28E;
     unsigned char moveMode;             /* 0x28F */
@@ -120,6 +124,10 @@ typedef struct espSpawn {
 } espSpawn;
 typedef char espSpawn_size_check[sizeof(espSpawn) == ESP_SPAWN_STRIDE ? 1 : -1];
 typedef char espSpawn_col_check[((int)&((espSpawn *)0)->colorT == 0x124) ? 1 : -1];
+typedef char espSpawn_espNo_check[((int)&((espSpawn *)0)->espNo == 0x133) ? 1 : -1];
+typedef char espSpawn_group_check[((int)&((espSpawn *)0)->group == 0x136) ? 1 : -1];
+typedef char espSpawn_radius_check[((int)&((espSpawn *)0)->radius == 0x248) ? 1 : -1];
+typedef char espSpawn_speedScale_check[((int)&((espSpawn *)0)->speedScale == 0x24C) ? 1 : -1];
 typedef char espSpawn_t32_check[((int)&((espSpawn *)0)->t32Kind == 0x28C) ? 1 : -1];
 typedef char espSpawn_ev_check[((int)&((espSpawn *)0)->eventId == 0x2A0) ? 1 : -1];
 
@@ -212,7 +220,10 @@ typedef struct espSpawnNode {
     unsigned int seed;                  /* 0x220 */
     char unk224[8];
     unsigned short span;                /* 0x22C */
-    char unk22E[0x238 - 0x22E];
+    short key;                          /* 0x22E */
+    short keyPrev;                      /* 0x230 wave scale: no step while key == it (0x2FD368) */
+    char unk232[2];
+    float time;                         /* 0x234 age in frames (0x2FD0B4) */
     short life;                         /* 0x238 */
     short unk23A;
     unsigned short unk23C;
@@ -244,6 +255,9 @@ typedef struct espSpawnNode {
 typedef char espSpawnNode_rec_check[((int)&((espSpawnNode *)0)->rec == 0x110) ? 1 : -1];
 typedef char espSpawnNode_rot_check[((int)&((espSpawnNode *)0)->rot == 0x178) ? 1 : -1];
 typedef char espSpawnNode_seed_check[((int)&((espSpawnNode *)0)->seed == 0x220) ? 1 : -1];
+typedef char espSpawnNode_key_check[((int)&((espSpawnNode *)0)->key == 0x22E) ? 1 : -1];
+typedef char espSpawnNode_time_check[((int)&((espSpawnNode *)0)->time == 0x234) ? 1 : -1];
+typedef char espSpawnNode_life_check[((int)&((espSpawnNode *)0)->life == 0x238) ? 1 : -1];
 typedef char espSpawnNode_frame_check[((int)&((espSpawnNode *)0)->frameNum == 0x2A0) ? 1 : -1];
 
 /* Set up node self from spawn record rec and the emitter's request req. Self is
@@ -252,6 +266,13 @@ typedef char espSpawnNode_frame_check[((int)&((espSpawnNode *)0)->frameNum == 0x
 void func_00300EF8(espSpawnNode *self, void *emitter, espSpawn *rec, espSpawnReq *req,
                    unsigned short a4, cGameObj *owner, int a6, int a7, int parent, int a9,
                    unsigned int emitFlags, unsigned int seed, unsigned short span);
+
+/* Node method (the word at 0x44E0F4, 0x44E29C and 0x44E364): step self's scale by scaleMode. */
+void func_002FD078(espSpawnNode *self);
+
+/* Emitter method (D_0044FCF8 slot at 0x44FD2C): set node up from self's record, then place it
+ * on a circle of radius rec->radius around func_002B6310's point and aim its velocity. */
+void func_00304F80(espEmitter *self, espSpawnNode *node);
 
 /* Start the records of recs[0..num-1] whose group is param's unk74 (0 without
  * param). With EFFECT_PARAM_EVENT_OWNER in param's flags, each record's event

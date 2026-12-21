@@ -18,7 +18,7 @@
  * from 0x108C2C, where ours loads the high half again (0x108E24); the two capVu0Atan2 argument
  * loads come in the other order (0x109064..0x10906C); the lui of D_00462FC0 sits on the other
  * side of the call to func_00123460 (0x1092A4..0x1092B8); and the vel copy loads and stores in
- * another order (0x10980C..0x109824). */
+ * another order (0x10980C..0x10981C). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -60,11 +60,12 @@ extern void cObjBase_SetSeqEffect(void *a0);
 extern void func_00123160(pl00 *self);
 extern void ClearLinkedTarget_12CC00(pl00 *self);
 
-/* d = *s; (operator= with this and the argument both bound to pointers, xyz only) */
+/* d = *s; (operator= with this bound first, then the argument, xyz only: retail sets up
+ * &unk630 before &posA, 0x109820..0x109824) */
 #define CVEC_ASSIGN_PP(d, s)                                    \
     {                                                           \
-        cVec *s_ = (s);                                         \
         cVec *d_ = &(d);                                        \
+        cVec *s_ = (s);                                         \
                                                                 \
         if (d_ != s_) {                                         \
             d_->x = s_->x;                                      \
@@ -84,7 +85,6 @@ void func_00108AB0(pl00 *self)
     float prev;
     int ok;
     float b;
-    float d;
     int btn;
     float y;
     float k;

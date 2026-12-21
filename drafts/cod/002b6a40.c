@@ -1,6 +1,7 @@
 /* sn-2.95.3-136 */
 #include "include_asm.h"
 #include "godhand/cObjSimple.h"
+#include "godhand/cOmBase.h"
 #include "godhand/mtx.h"
 #include "godhand/capVu0.h"
 #include "godhand/cutCmd.h"
@@ -14,6 +15,19 @@ extern char D_00586AF0[];               /* cEvent */
 #define BUST_MAX_TILT  0.5235988f
 
 #ifdef NON_MATCHING
+
+/* Child number idx of the prop, or 0 when idx is out of range; writes the child count to *frame
+ * (cGameObj_childAt's shape, on the prop's own children). */
+static __inline__ cOmBase *cObjSimple_childAt(cObjSimple *self, int *frame, int idx)
+{
+    int n;
+
+    *frame = n = self->partNum;
+    if (idx >= 0 && idx < n) {
+        return self->children[idx];
+    }
+    return 0;
+}
 /* Swing child 29 (the bust) of the prop: the anchor's motion since last frame,
  * taken into the bust's frame, tilts it about x (up to 30 degrees either way)
  * and a damped spring pulls the tilt back. A cut at frame 0, or flags bit 0,
@@ -24,11 +38,11 @@ __attribute__((section(".text.cObjSimple_MoveBust")))
 void cObjSimple_MoveBust(cObjSimple *self)
 {
     int frame[3];
-    sceVu0FMATRIX inv;
+    float inv[16];
     cVec v;
     CVEC_TEMPS;
-    cObjSimpleChild *root;
-    cObjSimpleChild *bust;
+    cOmBase *root;
+    cOmBase *bust;
     float tilt;
 
     root = cObjSimple_childAt(self, frame, 0);
@@ -37,7 +51,7 @@ void cObjSimple_MoveBust(cObjSimple *self)
         return;
     }
     CVEC_ZERO(v);
-    vec4_set_point(&ret_.x, root->worldPos.x, root->worldPos.y, root->worldPos.z);
+    vec4_set_point(&ret_.x, root->mtx[12], root->mtx[13], root->mtx[14]);
     CVEC_FROM_RET(self->bustPos);
     CVEC_SUB(&self->bustPos, &self->bustPrevPos);
     v.x = ret_.x;
@@ -45,10 +59,7 @@ void cObjSimple_MoveBust(cObjSimple *self)
     v.y = 0.0f;
     CVEC_ADD_TO(self->bustVel, &v);
     MtxInverse(inv, bust->mtx);
-    CVEC_APPLY(inv, &self->bustVel);
-    v.x = ret_.x;
-    v.y = ret_.y;
-    v.z = ret_.z;
+    CVEC_SET_APPLY(v, inv, &self->bustVel);
     tilt = -capVu0Atan2(v.y, __builtin_sqrtf(v.x * v.x + v.z * v.z));
     if (tilt > BUST_MAX_TILT) {
         tilt = BUST_MAX_TILT;
@@ -58,7 +69,7 @@ void cObjSimple_MoveBust(cObjSimple *self)
     }
     bust->rot.x += tilt * 0.5f;
     bust->rot.x += self->bustSwing;
-    if (cEvent_getCutFrame(D_00586AF0) == 0.0f || (self->flags & 1)) {
+    if (cEvent_getCutFrame(D_00586AF0) == 0.0f || (self->unk2F0 & 1)) {
         bust->rot.x = 0.0f;
         self->bustSwing = 0.0f;
     }

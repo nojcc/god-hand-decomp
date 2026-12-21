@@ -1,4 +1,4 @@
-/* sn-2.95.3-136 matched TU. */
+/* sn-2.95.3-136 */
 /* C++ unit (-fno-exceptions, fp_hazard_rules fdiv) so the per-case blocks share stack slots:
  * retail's frame is 0x160 (0x26BEF0); as C the same body needs 0x280.
  * Not matching yet: same size as retail (1796 words), 38 instructions differ. Retail computes

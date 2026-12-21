@@ -27,7 +27,6 @@ extern int ChkLine(void *a0, void *a1, void *a2, int a3, int a4, int a5, int a6,
 #define EM_FLAGS1644_OFFSET 0x1644  /* int flag word, bit 0x800000 keeps the body down */
 #define EM_SUBA_OFFSET 0x740        /* child object started with a variant number */
 #define EM_TURNTO_OFFSET 0x5D0      /* cVec: where the body is thrown from */
-#define EM_STEPVEC_OFFSET 0x5E0     /* cVec: per-frame step of the throw */
 #define EM_VEC(self, off) ((cVec *)((char *)(self) + (off)))
 
 
@@ -480,14 +479,14 @@ void func_00252070(void *a0)
         VU0_ZERO_VSUB_XYZ_MEM(FRAME, 0x40, EM_VEC(self, EM_TURNTO_OFFSET), self->pos);
         VU0_LQC2(4, &vecB, 0);
         VU0_SQC2(4, FRAME, 0x30);
-        cVec_copy3(EM_VEC(self, EM_STEPVEC_OFFSET), &vecA);
+        cVec_copy3(&self->unk5E0, &vecA);
         VU0_VSCALE_XYZ_MEM(self, 0x5E0, 1.0f / self->timer);
         self->step++;
     case 3:
         self->emFlags |= 0x20000;
         self->emFlags |= 0x10000;
         self->hitFlash = 3.0f;
-        VU0_VADD_XYZ_PTR(self->pos, self->pos, EM_VEC(self, EM_STEPVEC_OFFSET));
+        VU0_VADD_XYZ_PTR(self->pos, self->pos, &self->unk5E0);
         pA = &vecA;
         VU0_SQC2_VF0(FRAME, 0x30);
         VU0_SQC2_VF0(FRAME, 0x40);

@@ -37,6 +37,16 @@ typedef struct cEm00Give {
     int colIdx;
 } cEm00Give;
 
+/* One attack's settings for the give volumes (func_00260B30, 0x260B78..0x260BA8). */
+typedef struct cEmAtkParam {
+    int setup;                              /* 0x00 the volume setup switched on (0x260D34) */
+    int power;                              /* 0x04 scaled, then each give's power (0x260E04) */
+    int kind;                               /* 0x08 each give's kind (0x260DFC) */
+    int unk0C;                              /* 0x0C each give's unk40 (0x260D08) */
+    short unk10;                            /* 0x10 each give's unk44 (0x260D04) */
+} cEmAtkParam;
+typedef char cEmAtkParam_size_check[(sizeof(cEmAtkParam) == 0x14) ? 1 : -1];
+
 #define EM_NO_WEAPON_HOLDER  0x211    /* emNo of the enemy that holds heldWeapon[] */
 #define EM_WEAPON_NUM        8
 
@@ -225,9 +235,9 @@ typedef struct cEm00 {
     char unk5B8[0x8];
     cVec home;                              /* 0x5C0 the point the position is eased toward */
     cVec posB;                              /* 0x5D0 the point the turn aims at (cOmBase posB) */
-    short unk5E0;                           /* 0x5E0 cleared with unk5E2 when a motion starts */
-    short unk5E2;                           /* 0x5E2 cleared every frame while stepVar.count runs */
-    char unk5E4[0xC];
+    /* 0x5E0 the throw's step per frame (00252070.c:482, :489); the slide copies its target
+     * here (0x2194EC..0x219508) */
+    cVec unk5E0;
     int timerA;                             /* 0x5F0 countdown of the turn toward the target, one per frame */
     int timerB;                             /* 0x5F4 second counter */
     int unk5F8;                             /* 0x5F8 set again when moveFlags bit 0 is clear; the first set bit calls the effect once */
@@ -299,7 +309,7 @@ typedef struct cEm00 {
     cVec unk1570;                           /* 0x1570 */
     struct cEm00 *target;                   /* 0x1580 the enemy this one watches */
     int watchArg;                           /* 0x1584 */
-    float unk1588;                          /* 0x1588 the walk to unk580 counts as stalled within half of it */
+    float unk1588;                          /* 0x1588 */
     char unk158C[0x4];
     cVec unk1590;                           /* 0x1590 */
     cVec gotoPos;                           /* 0x15A0 goal of a goto, see cEma2_gotoSwitch */
@@ -367,7 +377,9 @@ typedef struct cEm00 {
     float unk170C;                          /* 0x170C scaled by 10.0 into unk1710 on a hard hit */
     int unk1710;                            /* 0x1710 cleared at the start of a step */
     float unk1714;                          /* 0x1714 */
-    int unk1718;                            /* 0x1718 */
+    /* 0x1718 counted down by speedRate while unk770 is positive; at 0 it restarts at 15 and
+     * sound 0x2A plays (0x20A1C8..0x20A1F8) */
+    float unk1718;
     float unk171C;                          /* 0x171C countdown by speedRate; func_00262AA8 refills it with 600 below level 3, else 300 */
     float unk1720;                          /* 0x1720 */
     float unk1724;                          /* 0x1724 countdown by speedRate */
@@ -391,18 +403,20 @@ typedef struct cEm00 {
     float unk1770;                          /* 0x1770 set to 15.0 by two of enemy 0x25B's attacks (func_0021A538) */
     char unk1774[0x2C];
     int unk17A0;                            /* 0x17A0 the object this enemy turns toward, cleared when its motion ends */
-    char unk17A4[4];
+    int hitPowerSum;                        /* 0x17A4 + each hit's power (0x20A5FC); 0 at 0x20AE74 */
     int unk17A8;                            /* 0x17A8 */
     int counterVital;                       /* 0x17AC hp a counter attack restores, capped at hpMax (func_0020A178 saves hp here before kind 0x54 zeroes it); 0 or less: no counter */
     unsigned char unk17B0;                  /* 0x17B0 15 when a hit lands, then counted down */
     unsigned char unk17B1;                  /* 0x17B1 index passed to func_002948C8 */
-    char unk17B2[0x6];
+    char unk17B2[0x2];
+    int hitPower;                           /* 0x17B4 the last hit's power (0x20A608) */
     unsigned char counterChance;            /* 0x17B8 on game level 2 and up; func_00253DE8: 1 counters half the time, 2 two times in three; func_0020DA18: 1 gives 1 in 6, 2 gives 1 in 4 */
     unsigned char counterReady;             /* 0x17B9 nonzero lets the enemy start a counter attack */
     char unk17BA[0x1];
     unsigned char unk17BB;                  /* 0x17BB */
     unsigned char unk17BC;                  /* 0x17BC 0, 1 or 2 by enemy number (func_002022D0): func_0020CAC8 starts phase 0x46 never, half the time, or always */
-    char unk17BD;
+    /* 0x17BD with counterVital set, 1 or 2 give the hit bonus from game level 3 or 2 (0x20A78C) */
+    unsigned char unk17BD;
     unsigned char unk17BE;                  /* 0x17BE */
     unsigned char unk17BF;                  /* 0x17BF counted up to 100 by func_0020D140, which acts once it passes a random limit and then sets it to 0..2 */
     unsigned char unk17C0;                  /* 0x17C0 */
@@ -411,7 +425,7 @@ typedef struct cEm00 {
     unsigned char unk17C3;                  /* 0x17C3 */
     int hitSeSlot;                          /* 0x17C4 sound-effect slot func_00208BE0 plays when a hit lands, -1 for none */
     short hitSeKey;                         /* 0x17C8 its key */
-    unsigned short unk17CA;                 /* 0x17CA 30 before a motion ends */
+    short unk17CA;                          /* 0x17CA 30 before a motion ends; read lh (0x20A324) */
     float unk17CC;                          /* 0x17CC set to 150.0 by func_0026F120, tested positive by func_0026F1D8 */
     int unk17D0;                            /* 0x17D0 random; its low 3 bits pick the frames periodic checks run on (D_007476B0 & 7 for func_00272588) */
     float unk17D4;                          /* 0x17D4 set to 6.0 with unk1865 = 2 when enemy 0x222's motion flag 2 fires */
@@ -419,7 +433,9 @@ typedef struct cEm00 {
     struct PEN_INFO *clothPen;              /* 0x1860 cloth pendulum records (func_00271410) */
     unsigned char unk1864;                  /* 0x1864 */
     unsigned char unk1865;                  /* 0x1865 */
-    char unk1866[0x1];
+    /* 0x1866 counted up as some attacks start (0025a920.c:26, 00259548.c:102); func_0020A178
+     * tests it against a game-level limit and clears it (0x20B4C4..0x20B6C4) */
+    unsigned char unk1866;
     unsigned char hitCount;                 /* 0x1867 the hits taken in a row, counted up to 4 */
     unsigned char unk1868;                  /* 0x1868 nonzero: fades out past 30 from the player */
     signed char unk1869;                    /* 0x1869 picks the start point of func_0026BBD0's throw, counted down to 0 there */
@@ -427,7 +443,11 @@ typedef struct cEm00 {
     unsigned char unk186B;                  /* 0x186B a scalar byte */
     signed char unk186C;                    /* 0x186C frames to the next sound 0x1E or 0x1F */
     char unk186D[0x3];
-    char unk1870[0xF4];
+    /* 0x1870 [1] when seqFlags bit 2 is set, else [0] (0x260B78) */
+    cEmAtkParam atk[2];
+    char unk1898[0xA8];
+    float unk1940;                          /* 0x1940 set to -0.05 when a hit lands (0x20A680) */
+    char unk1944[0x20];
     /* The companion objects func_002022D0 makes with CreateObj for five enemy
      * kinds and cEm00_Release releases with ReleaseObj; 0 for other enemies. */
     struct cObj *obj212;                    /* 0x1964 kind 0x212 (a cEm12), for enemy 0x211 */
@@ -438,15 +458,18 @@ typedef struct cEm00 {
     char unk1978[0x8];
 } cEm00;
 
-/* Starts the hit volume of the current attack; the kind word at 0x1870 picks the setup. */
+/* Starts the hit volume of the current attack; atk[].setup picks the setup. */
 void func_00260B30(cEm00 *self);
 /* 1, and sets unk1864, when one of the linked hit records' attackers is the player. */
 int CheckSlotsShort2FEAndSetByte1864_262A10(cEm00 *self);
-/* Fills both attack parameter sets (0x1870 and 0x1884) with the same values. */
-void StoreMotionParamsBoth_2609A8(cEm00 *self, int time, int kind, int dmgKind, int unk0C, short unk10);
-/* The first and the second half of StoreMotionParamsBoth_2609A8. */
-void StoreMotionParams_2609E0(cEm00 *self, int time, int kind, int dmgKind, int unk0C, short unk10);
-void Set_Fields_1884_1894_2609F8(cEm00 *self, int time, int kind, int dmgKind, int unk0C, short unk10);
+/* Fills both of atk[] with the same values. */
+void StoreMotionParamsBoth_2609A8(cEm00 *self, int power, int setup, int kind, int unk0C,
+                                  short unk10);
+/* The first and the second half of StoreMotionParamsBoth_2609A8: atk[0] and atk[1]. */
+void StoreMotionParams_2609E0(cEm00 *self, int power, int setup, int kind, int unk0C,
+                              short unk10);
+void Set_Fields_1884_1894_2609F8(cEm00 *self, int power, int setup, int kind, int unk0C,
+                                 short unk10);
 /* The next three take any enemy: callers pass cEm00s and their 0x740 and
  * 0x744 children, which for kind 0x264 are a cEm63 and a cEm66. */
 /* Starts the motion pair index of the enemy resource. */
@@ -539,6 +562,8 @@ static __inline__ void Em_endFlinchDown(cEm00 *self)
 }
 
 typedef char cEm00_size_check[(sizeof(cEm00) == 0x1980) ? 1 : -1];
+typedef char cEm00_chk_unk5E0[((int)&((cEm00 *)0)->unk5E0 == 0x5E0) ? 1 : -1];
+typedef char cEm00_chk_timerA[((int)&((cEm00 *)0)->timerA == 0x5F0) ? 1 : -1];
 typedef char cEm00_chk_give[((int)&((cEm00 *)0)->give == 0x670) ? 1 : -1];
 typedef char cEm00_chk_take[((int)&((cEm00 *)0)->take == 0x698) ? 1 : -1];
 typedef char cEm00_chk_sphereId[((int)&((cEm00 *)0)->sphereId == 0x69C) ? 1 : -1];
@@ -553,6 +578,18 @@ typedef char cEm00_chk_unk17C2[((int)&((cEm00 *)0)->unk17C2 == 0x17C2) ? 1 : -1]
 typedef char cEm00_chk_hitSeSlot[((int)&((cEm00 *)0)->hitSeSlot == 0x17C4) ? 1 : -1];
 typedef char cEm00_chk_clothPen[((int)&((cEm00 *)0)->clothPen == 0x1860) ? 1 : -1];
 typedef char cEm00_chk_unk1864[((int)&((cEm00 *)0)->unk1864 == 0x1864) ? 1 : -1];
+typedef char cEm00_chk_unk1718[((int)&((cEm00 *)0)->unk1718 == 0x1718) ? 1 : -1];
+typedef char cEm00_chk_hitPowerSum[((int)&((cEm00 *)0)->hitPowerSum == 0x17A4) ? 1 : -1];
+typedef char cEm00_chk_unk17A8[((int)&((cEm00 *)0)->unk17A8 == 0x17A8) ? 1 : -1];
+typedef char cEm00_chk_hitPower[((int)&((cEm00 *)0)->hitPower == 0x17B4) ? 1 : -1];
+typedef char cEm00_chk_counterChance[((int)&((cEm00 *)0)->counterChance == 0x17B8) ? 1 : -1];
+typedef char cEm00_chk_unk17BD[((int)&((cEm00 *)0)->unk17BD == 0x17BD) ? 1 : -1];
+typedef char cEm00_chk_unk17BE[((int)&((cEm00 *)0)->unk17BE == 0x17BE) ? 1 : -1];
+typedef char cEm00_chk_unk1866[((int)&((cEm00 *)0)->unk1866 == 0x1866) ? 1 : -1];
+typedef char cEm00_chk_hitCount[((int)&((cEm00 *)0)->hitCount == 0x1867) ? 1 : -1];
+typedef char cEm00_chk_atk[((int)&((cEm00 *)0)->atk == 0x1870) ? 1 : -1];
+typedef char cEm00_chk_unk1898[((int)&((cEm00 *)0)->unk1898 == 0x1898) ? 1 : -1];
+typedef char cEm00_chk_unk1940[((int)&((cEm00 *)0)->unk1940 == 0x1940) ? 1 : -1];
 
 /* Nonzero holds back the enemies' catch moves. */
 extern unsigned char D_005CB010;

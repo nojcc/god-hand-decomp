@@ -12,11 +12,12 @@
 #include "godhand/cVec.h"
 
 #ifdef NON_MATCHING
-/* The face a line check hit. */
-typedef struct LineHitFace {
-    char unk0[4];
-    int flags;                          /* 0x4 */
-} LineHitFace;
+/* The surface record ChkLine hands back through its seventh argument (cCollisionSolid.h:257);
+ * 0x4 holds the surface flags, as 0012c7d0.c's HitRec.surface reads them. */
+struct AK_HIT_INFO {
+    int unk0;
+    unsigned int surface;               /* 0x4 */
+};
 
 extern void cActionButton_set(cActionButton *self, int priority, int life, int a3, int a4, int a5,
                               int kind);
@@ -39,7 +40,7 @@ void SetActionJumpDown(void)
     cVec nrm;
     float m[16];
     cVec pos;
-    LineHitFace *face;
+    struct AK_HIT_INFO *face;
     float ang;
 
     if (pl->base.hp <= 0 || Obj0000_IsSet_Field_15F4_Bit_400000_10B698(pl)
@@ -58,10 +59,10 @@ void SetActionJumpDown(void)
     to.z = 1.0f;
     cVec_applyMatrix(&from, pl->base.mtx);
     cVec_applyMatrix(&to, pl->base.mtx);
-    if (ChkLine(&from, &to, &hit, (int)&nrm, 1, 0, &face, 1, 0, 0, 0, 0, 1) == 0) {
+    if (ChkLine(&from, &to, &hit, &nrm, 1, 0, &face, 1, 0, 0, 0, 0, 1) == 0) {
         return;
     }
-    if ((face->flags & 0x20) == 0) {
+    if ((face->surface & 0x20) == 0) {
         return;
     }
     cVec_zero(&pos);

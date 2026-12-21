@@ -1,7 +1,7 @@
-/* cygnus-2.96 */
+/* cygnus-2.96 matched TU. */
 #include "godhand/adxmThread.h"
 
-/* Raise the stop request of every ADX server thread. */
+/* Raise the stop request of every ADX server thread (sd 1 to each, 0x3257FC..0x325814). */
 __attribute__((section(".text.func_003257C8")))
 void func_003257C8(void)
 {

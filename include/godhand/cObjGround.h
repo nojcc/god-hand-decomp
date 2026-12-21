@@ -15,12 +15,9 @@
 #define GROUND_EST_MAGIC  0x545345      /* "EST": first word of a valid effect data block */
 #define GROUND_NONE       (-1)          /* cObjGround.gndKind/wallKind: no effect */
 
-/* The low bits of the ground word at 0x2DC. */
-typedef struct ObjFlags {
-    unsigned char b0 : 1;               /* on the ground */
-    unsigned char b1 : 1;
-    unsigned char b2 : 1;
-} ObjFlags;
+/* cObjGround.g bits. */
+#define GROUND_ON    0x1                /* byte[0]: on the ground (read with lbu, 0x2E6884) */
+#define GROUND_FADE  0x4                /* word: start the fade (set 0x2E66E0, cleared 0x2E6928) */
 
 /* The object a link at 0x120 points to. */
 typedef struct cObjLink {
@@ -78,7 +75,10 @@ typedef struct cObjGround {
     unsigned char wallNo;               /* 0x2D3 */
     unsigned int groundMode;            /* 0x2D4 */
     unsigned int wallMode;              /* 0x2D8 */
-    unsigned int ground; /* 0x2DC bit 0 on the ground (read as ObjFlags), bit 2 start the fade */
+    union {
+        unsigned int word;
+        unsigned char byte[4];
+    } g;                                /* 0x2DC GROUND_* */
     char unk2E0[0x2E4 - 0x2E0];
     unsigned char disabled;             /* 0x2E4 */
     unsigned char fadeInit;             /* 0x2E5 fade length, 0 for the default */
@@ -90,6 +90,8 @@ typedef struct cObjGround {
 #define COBJGROUND_OFS(f) ((int)&((cObjGround *)0)->f)
 typedef char cObjGround_chk_mot[COBJGROUND_OFS(mot) == 0x2B0 ? 1 : -1];
 typedef char cObjGround_chk_ofs[COBJGROUND_OFS(ofs) == 0x2C0 ? 1 : -1];
+typedef char cObjGround_chk_g[COBJGROUND_OFS(g) == 0x2DC ? 1 : -1];
+typedef char cObjGround_chk_disabled[COBJGROUND_OFS(disabled) == 0x2E4 ? 1 : -1];
 typedef char cObjGround_chk_f2E8[COBJGROUND_OFS(f2E8) == 0x2E8 ? 1 : -1];
 typedef char cObjGroundParam_chk_keep[((int)&((cObjGroundParam *)0)->keepAlpha) == 0x293 ? 1 : -1];
 

@@ -16,9 +16,18 @@ extern "C" {
 #include "godhand/angle.h"
 #include "godhand/objField.h"
 
+extern void MtxMultiply(void *dst, void *a, void *b);
+/* As their definitions take them (00137aa0.c:32, 00134880.c:127; MtxMulScaleVec as 001b4a18.c:12
+ * declares it): the matrix and vector addresses go in as ints. */
+extern void MtxMulTransVec(int a0, int a1, int a2);
+extern void MtxMulScaleVec(int a0, int a1, int a2);
+extern void MtxMulRotVec(int a0, int a1, int a2, int a3);
+extern void MtxInitRotQuaternion(float m[4][4], float q[4]);
+extern void Quaternion_SetRotationAxis(cVec *q, cVec *axis, float angle);
+extern cVec D_003BD8B0;         /* (0, 1, 0, 1): the Y axis */
+
 /* As its definition takes it (src/cod/00147c40.c). Not in objField.h: 30 units declare
  * it (void *, void *) themselves and include objField.h. */
-extern void CopyVec3ToField30_147C40(float *a0, float *a1);
 
 /* Build the part's world matrix: the parent's matrix times the local one, or, for flags
  * with 0x40000 set and 0x4 clear, the parent's matrix moved to the anchor, its scale
@@ -41,7 +50,7 @@ void func_001501D0(cParts *self, int flags)
         rot.y = self->rot.y + self->rotAdd.y;
         rot.z = self->rot.z + self->rotAdd.z;
         rot.w = 1.0f;
-        Adjust_theta_vec(&rot);
+        Adjust_theta_vec(&rot.x);
         CVEC_ZERO(inv);
         inv.x = 1.0f / parent->scaleCalc.x;
         inv.y = 1.0f / parent->scaleCalc.y;
@@ -52,10 +61,10 @@ void func_001501D0(cParts *self, int flags)
         self->scaleCalc.z = parent->scaleCalc.z * self->scale.z;
         self->scaleCalc.w = 1.0f;
         mtx = self->mtx;
-        MtxMulTransVec(mtx, parent->mtx, self->anchor);
-        MtxMulScaleVec(mtx, mtx, &inv);
-        MtxMulRotVec(mtx, mtx, &rot, 0);
-        MtxMulScaleVec(mtx, mtx, &self->scaleCalc);
+        MtxMulTransVec((int)mtx, (int)parent->mtx, (int)self->anchor);
+        MtxMulScaleVec((int)mtx, (int)mtx, (int)&inv);
+        MtxMulRotVec((int)mtx, (int)mtx, (int)&rot, 0);
+        MtxMulScaleVec((int)mtx, (int)mtx, (int)&self->scaleCalc);
     }
     if (self->partFlags & CPARTS_EXTRA_YAW) {
         cVec pos;

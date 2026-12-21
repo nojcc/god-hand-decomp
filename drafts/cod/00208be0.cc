@@ -309,7 +309,7 @@ void func_00208BE0(cEm00 *self)
         self->unk16EC--;
     if (self->hp <= 0)
         self->unk16EC = 0;
-    if ((short)self->unk17CA != 0)  /* (short): retail tests it signed, lh */
+    if (self->unk17CA != 0)
         self->unk17CA--;
     if (self->unk17CC > 0.0f) {
         self->unk17CC -= self->speedRate;

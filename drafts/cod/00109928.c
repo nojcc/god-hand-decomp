@@ -12,6 +12,7 @@
 #include "godhand/rand.h"
 #include "godhand/effectPos.h"
 #include "include_asm.h"
+#include "godhand/cDamageUnit.h"
 
 extern char D_0041B940[]; /* "cEm00" */
 

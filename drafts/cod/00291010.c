@@ -29,8 +29,8 @@ extern long func_001B79E0(cOmBase *self);
  * that can be picked up. kind 2 also checks the pitch, kinds 3 and 4 skip the
  * heading test, and kinds 0 and 2 need a clear line from pos. */
 __attribute__((section(".text.func_00291010")))
-cGameObj *func_00291010(cEmManage *self, cVec *pos, cGameObj *skip, int kind, int flag,
-                        float rotY, float range, float angle)
+void *func_00291010(cEmManage *self, cVec *pos, float rotY, float range, float angle,
+                    struct cObj *skip, int kind, int flag)
 {
     cVec from;
     cVec to;

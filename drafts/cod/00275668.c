@@ -54,11 +54,11 @@ void func_00275668(cEm00 *self)
     body = (cEm00 *)cOmBase_childAt((cOmBase *)self, frame, 0);
     if (body == 0)
         return;
-    rate *= self->unk114;
-    max *= self->unk114;
+    rate *= self->scale.y;
+    max *= self->scale.y;
     CVEC_SET_UNIT(self->unk480, &self->unk480);
     sink = 0.0f;
-    if (self->unk480.y != 0.0f && self->vital > 0) {
+    if (self->unk480.y != 0.0f && self->hp > 0) {
         sink = (1.0f - self->unk480.y) * rate;
         if (max < sink)
             sink = max;
@@ -68,10 +68,10 @@ void func_00275668(cEm00 *self)
             sink = 0.0f;
     }
     keep = 1.0f - self->speedRate * 0.15f;
-    self->unk1758 = self->unk1758 * keep + sink * (1.0f - keep);
-    if (self->unk1758 < 0.0f)
-        self->unk1758 = 0.0f;
-    body->anchor->y -= self->unk1758;
+    self->sinkDepth = self->sinkDepth * keep + sink * (1.0f - keep);
+    if (self->sinkDepth < 0.0f)
+        self->sinkDepth = 0.0f;
+    body->anchor->y -= self->sinkDepth;
 }
 #else
 INCLUDE_ASM("asm/nonmatching", func_00275668);

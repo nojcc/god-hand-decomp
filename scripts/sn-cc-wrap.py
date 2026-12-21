@@ -276,6 +276,16 @@ def _compare_branch_slot(lines, i):
     return None
 
 
+def _next_real_index(lines, i):
+    """Index of the first instruction after *i*, skipping what
+    :func:`_compare_branch_slot` skips (blanks, directives, comments, labels)."""
+    for j in range(i + 1, len(lines)):
+        s = lines[j].strip()
+        if s and not s.startswith((".", "#")) and not s.endswith(":"):
+            return j
+    return i + 1
+
+
 def _libm_compare_slot_is_empty(lines, i) -> bool:
     """True if the `bc1*` consuming this compare gets an EMPTY delay slot.
 
@@ -817,9 +827,12 @@ def _insert_ee_fp_hazard_nops(text: str, rules=None) -> str:
             # returns "full" only when a `bc1*` follows IMMEDIATELY (any real
             # instruction in between, an already-materialised nop included,
             # gives None), so this cannot double-insert and is idempotent.
+            # The pad goes just before the branch, after any label between:
+            # retail's other path into that label gets the pad too
+            # (func_00231300, 0x2315CC branches to the nop at 0x2315E8).
             if (want_cmppad and _HAZARD_FP_CMP_RE.match(line)
                     and _compare_branch_slot(lines, i) == "full"):
-                insert_after[i] += 1
+                insert_before[_next_real_index(lines, i)] += 1
             # `fpfence`: no pad, fence only.  The `if reorder:` gate makes this
             # idempotent -- a second pass sees the line inside the fence.
             if (want_fpfence and not fence_site[i]

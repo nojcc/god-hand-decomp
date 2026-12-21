@@ -70,7 +70,7 @@ void func_00145810(cIDBaseScreen *self)
         else
             self->tbl[i][1]->colorBase.word =
                 (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x808080;
-        self->tbl[i][4]->seed = self->item2[n];
+        self->tbl[i][4]->number = self->item2[n];
         scrolling = 0;
         if (self->unk2A4 > 1.0f)
             scrolling = 1;
@@ -112,7 +112,7 @@ void func_00145810(cIDBaseScreen *self)
                 n = self->cur;
                 for (i = 0; i < SCR_ROW_NUM; i++) {
                     if (i == 1)
-                        self->tbl[1][0]->colorBase.word = self->tbl[1][0]->src->colorBase.word;
+                        self->tbl[1][0]->colorBase.word = self->tbl[1][0]->src->colorBase;
                     else
                         self->tbl[i][0]->colorBase.word = 0x50808080;
                     self->tbl[i][0]->posX = self->rowX[i];
@@ -126,7 +126,7 @@ void func_00145810(cIDBaseScreen *self)
                     else
                         self->tbl[i][1]->colorBase.word =
                             (self->tbl[i][1]->colorBase.word & 0xFF000000) | 0x808080;
-                    self->tbl[i][4]->seed = self->item2[n];
+                    self->tbl[i][4]->number = self->item2[n];
                     self->tbl[i][1]->f70[0] = D_0041E840[0][0];
                     self->tbl[i][1]->f70[1] = D_0041E840[0][1];
                     self->tbl[i][1]->f70[2] = D_0041E840[0][2];

@@ -13,6 +13,17 @@
 #include "godhand/cCoreSave.h"
 #include "godhand/cSnd.h"
 
+#define DOGRACE_BET_STEP 500     /* gold per bet step (0x1F4 at 0x1EA5BC..0x1EA648) */
+
+extern void cOm71_SetMotionWait(void *a0);
+extern void cCoreSave_payGoldOnPress(DogRace *self);
+extern void cSnd_BattleBgmAllPause(cSnd *self, float time);
+extern void func_001ECBF0(void *a0);
+extern void func_001ECC48(char *self);
+struct IdPosScreen;
+/* Defined on 00139910.c's IdPosScreen view (a CustomIDWork at 0x60, as DogRaceResult has). */
+extern void CustomID_placeByIndexB(struct IdPosScreen *self, unsigned short idx);
+
 /* The GameWork a GameSys sits in (D_00747A2C gives D_007474A0); retail forms it
  * this way. Kept here, not in gameWork.h: it is a container cast (not an upcast),
  * so it needs an answer before it can go into a header. */
@@ -96,11 +107,11 @@ void func_001EA1F8(DogRace *self)
                     }
                 }
             }
-            CustomID_placeByIndexB(&self->result, self->sel);
+            CustomID_placeByIndexB((struct IdPosScreen *)&self->result, self->sel);
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_MOVE, -1, -1, 0, 0);
         } else {
             if (gw->trg & MENU_KEY_OK) {
-                func_001ED178(&self->result, 1);
+                func_001ED178((char *)&self->result, 1);
                 cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_OK, -1, -1, 0, 0);
                 self->phase += 2;
             } else if (gw->trg & MENU_KEY_BACK) {
@@ -149,7 +160,7 @@ void func_001EA1F8(DogRace *self)
             CustomID_setArrowDisp(&self->result, 0);
             func_001ED490(&self->result, cCoreSave_getGold(&D_00569B70));
             cSnd_SeCall_2CB8A0(&D_005FEE00, 0, MENU_SE_BACK, -1, -1, 0, 0);
-            func_001ED178(&self->result, 0);
+            func_001ED178((char *)&self->result, 0);
             self->phase -= 2;
         }
         break;
@@ -162,7 +173,7 @@ void func_001EA1F8(DogRace *self)
         break;
     }
     func_001ECBF0(&self->result);
-    func_001ECC48(&self->result);
+    func_001ECC48((char *)&self->result);
 }
 #else
 INCLUDE_ASM("asm/nonmatching", func_001EA1F8);

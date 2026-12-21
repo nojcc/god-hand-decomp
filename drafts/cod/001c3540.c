@@ -3,6 +3,7 @@
 #include "godhand/cOmBase.h"
 #include "godhand/cOmHitVolumeSetup.h"
 #include "godhand/cModel.h"
+#include "godhand/cModelFn.h"
 #include "godhand/vecInline.h"
 #include "godhand/vu0.h"
 #include "godhand/cVec.h"
@@ -47,7 +48,7 @@ void func_001C3540(cOmShatter *self)
     SetField380Bit2000ForTag_1B7300(self, 0, 0);
     SetField380Bit2000ForTag_1B7300(self, 0x40, 0);
     self->base.objFlags |= CMODEL_F_HIDDEN;
-    for (i = 1; i < self->pieceNum && i < self->base.childNum; i++) {
+    for (i = 1; i < self->pieceNum && i < self->base.partNum; i++) {
         ((cParts *)cOmBase_childAtIdx(&self->base, frame, i))->partFlags &= ~CPARTS_NO_LOCAL;
         ((cParts *)cOmBase_childAtIdx(&self->base, frame, i))->partFlags &= ~CPARTS_NO_PARENT;
     }
@@ -56,7 +57,7 @@ void func_001C3540(cOmShatter *self)
     vec4_set_point(&vel.x, 0.0f, 0.0f, 0.0f);
     CVEC_MUL_SCALAR(pos, 0.01f);
     pos.y += 0.099999994f;
-    for (no = 0; no < self->pieceNum && no < self->base.childNum; no++) {
+    for (no = 0; no < self->pieceNum && no < self->base.partNum; no++) {
         func_001C3090(self, no, &pos, &vel);
     }
 }

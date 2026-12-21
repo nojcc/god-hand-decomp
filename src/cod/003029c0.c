@@ -5,6 +5,7 @@
 #include "godhand/objField.h"
 #include "godhand/vu0.h"
 #include "godhand/espSys.h"
+#include "godhand/espSpawn.h"
 #include "godhand/gameWork.h"
 
 typedef struct espEmitVt {
@@ -73,7 +74,7 @@ void func_003029C0(espEmitter *self)
         func_00302918((int *)self);
     }
     if ((float)self->delay <= self->time) {
-        unsigned long alone = self->rec->flags0;
+        unsigned long alone = self->rec->u.flagByte[0];
 
         if (alone >> 7) {
             ((espEmitVt *)self->base.vt)->upd2((char *)self + ((espEmitVt *)self->base.vt)->upd2Delta);

@@ -1,19 +1,18 @@
-/* sn-2.95.3-136 */
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cScrSpriteDraw.h"
 #include "godhand/capVu0.h"
 #include "godhand/drawPrim.h"
-#include "include_asm.h"
 
 #define SCR_LINE_DEPTH  65535.0f       /* vertex depth of the outline */
 
-/* Outline of a w x h rectangle rotated by angle, anchored at (x, y) by mode
- * (0 centre, 1 top left, 2 top right, 3 bottom left, 4 bottom right), scaled
- * by scale about the screen's vertical centre line and drawn as a closed line
- * strip in the packed colour. The closing vertex is copied before the scale,
- * as retail does.
- * Same length as retail; only the setup of the closing copy differs: retail
- * loads the counter before the source pointer, ours after. */
-#ifdef NON_MATCHING
+/* Outline of a w x h rectangle rotated by angle (capVu0Cos, capVu0Sin at 0x2C68AC, 0x2C68B8):
+ * - mode picks the anchor through jump table D_0044C320 (0x2C68C4..0x2C68F0): 0 centres it
+ *   on (x, y) + shift (sizes halved, 0x2C68F8); 1 to 4 anchor it at one corner; a mode of 5
+ *   or more leaves v unset (0x2C68D4). Every vertex has depth 65535 and w 1 (0x2C6900).
+ * - v[4] is a copy of v[0] that closes the strip (0x2C6B34..0x2C6B6C).
+ * - Each x is scaled by scale about half of D_003C1184 (0x2C6B78..0x2C6B88).
+ * - The four channels of color are scaled (func_0031ED08 at 0x2C6BF8..0x2C6CCC) and packed
+ *   for Draw_Line_sc (0x2C6CF4). */
 __attribute__((section(".text.cScrSpriteDraw_drawRectLine")))
 void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, unsigned int color, unsigned int mode,
                                  float x, float y, float w, float h, float angle, float scale)
@@ -129,11 +128,13 @@ void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, unsigned int color, unsig
         break;
     }
     dst = v[4];
+    n = 3;
     src = v[0];
-    n = 4;
-    while (n--) {
-        *dst++ = *src++;
-    }
+    do {
+        *dst = *src;
+        src++;
+        dst++;
+    } while (--n != -1);
     for (i = 0; i < 4; i++) {
         v[i][0] = v[i][0] * scale + D_003C1184 * (1.0f - scale) * 0.5f;
     }
@@ -143,6 +144,3 @@ void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, unsigned int color, unsig
     r = SCR_CHAN(color, 0, self->redScale);
     Draw_Line_sc(v, 4, (a << 24) | (b << 16) | (g << 8) | r, 1);
 }
-#else
-INCLUDE_ASM("asm/nonmatching", cScrSpriteDraw_drawRectLine);
-#endif

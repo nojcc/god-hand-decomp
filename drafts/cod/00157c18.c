@@ -10,6 +10,9 @@
 #include "godhand/cModel.h"
 #include "godhand/gameWork.h"
 #include "godhand/cVec.h"
+#include "godhand/angle.h"
+
+extern void VecRotVec(float *out, float *in, float *rot, int order);
 
 #define MOTION_F_HOLD      0x01         /* the frame doesn't advance */
 #define MOTION_F_REVERSE   0x04
@@ -28,7 +31,7 @@ typedef struct cMtbHead {
 extern char D_0041EE40[];               /* "mtb3" */
 
 int func_003A50B4(const void *a, const void *b, int n);
-void Motion_seq_ctr(cObjBase *self, char *seq);
+void Motion_seq_ctr(cObjBase *self, struct SEQ_DATA_HEADER_1 *seq);
 void func_00158328(cObjBase *self);
 void func_00150778(float *d, float *a, float *b);
 void func_00150738(float *d, float *a, float *b);
@@ -65,7 +68,7 @@ int moveMotion(cObjBase *self)
     step = self->motionStep * self->motionRate * rate;
 
     if ((self->motionFlags & MOTION_F_NULLMOVE) && self->blendLeft > 0.0f) {
-        child = cObjBase_childAt(self, frame, 0);
+        child = cGameObj_childAt((cGameObj *)self, frame, 0);
         if (child != 0)
             func_00150778(&child->anchor->x, &child->anchor->x, &self->unk310.x);
         self->unk310.x = 0.0f;
@@ -82,7 +85,7 @@ int moveMotion(cObjBase *self)
     func_00158328(self);
     self->blend = blend;
     if (self->motionFlags & MOTION_F_NULLMOVE) {
-        child = cObjBase_childAt(self, frame, 0);
+        child = cGameObj_childAt((cGameObj *)self, frame, 0);
         if (child != 0)
             func_00150738(&child->anchor->x, &child->anchor->x, &self->unk310.x);
         self->unk310.x = 0.0f;
@@ -94,21 +97,21 @@ int moveMotion(cObjBase *self)
     rot.y = -rot.y;
     CVEC_SET_SUB(self->nullSpeed, &self->unk310, &self->unk320);
     CVEC_ASSIGN(self->unk320, &self->unk310);
-    VecRotVec(&self->nullSpeed.x, &self->nullSpeed.x, &rot, 0);
-    ret_.x = self->quat[0] - self->unk350.x;
-    ret_.y = self->quat[1] - self->unk350.y;
-    ret_.z = self->quat[2] - self->unk350.z;
-    ret_.w = self->quat[3] - self->unk350.w;
+    VecRotVec(&self->nullSpeed.x, &self->nullSpeed.x, &rot.x, 0);
+    ret_.x = self->quat[0] - self->prevQuat.x;
+    ret_.y = self->quat[1] - self->prevQuat.y;
+    ret_.z = self->quat[2] - self->prevQuat.z;
+    ret_.w = self->quat[3] - self->prevQuat.w;
     self->nullRotSpeed.x = ret_.x;
     self->nullRotSpeed.y = ret_.y;
     self->nullRotSpeed.z = ret_.z;
-    Adjust_theta_vec(&self->nullRotSpeed);
-    self->unk350.x = self->quat[0];
-    self->unk350.y = self->quat[1];
-    self->unk350.z = self->quat[2];
-    self->unk350.w = self->quat[3];
-    CVEC_SET_SUB(self->unk390, &self->unk370, &self->unk380);
-    CVEC_ASSIGN(self->unk380, &self->unk370);
+    Adjust_theta_vec(&self->nullRotSpeed.x);
+    self->prevQuat.x = self->quat[0];
+    self->prevQuat.y = self->quat[1];
+    self->prevQuat.z = self->quat[2];
+    self->prevQuat.w = self->quat[3];
+    CVEC_SET_SUB(self->motScaleSpeed, &self->motScale, &self->prevMotScale);
+    CVEC_ASSIGN(self->prevMotScale, &self->motScale);
 
     if (!(self->motionFlags & MOTION_F_HOLD)) {
         self->motionFrame += step;
@@ -128,9 +131,9 @@ int moveMotion(cObjBase *self)
             self->unk320.x = 0.0f;
             self->unk320.y = 0.0f;
             self->unk320.z = 0.0f;
-            self->unk350.x = 0.0f;
-            self->unk350.y = 0.0f;
-            self->unk350.z = 0.0f;
+            self->prevQuat.x = 0.0f;
+            self->prevQuat.y = 0.0f;
+            self->prevQuat.z = 0.0f;
             self->motionFrame = (float)(mtb->frameNum - 1) - self->motionRate * rate;
         }
     } else {
@@ -146,12 +149,12 @@ int moveMotion(cObjBase *self)
             if (t < blend)
                 blend = t;
             self->motionFrame = blend;
-            self->unk350.z = 0.0f;
+            self->prevQuat.z = 0.0f;
             self->unk320.x = 0.0f;
             self->unk320.y = 0.0f;
             self->unk320.z = 0.0f;
-            self->unk350.x = 0.0f;
-            self->unk350.y = 0.0f;
+            self->prevQuat.x = 0.0f;
+            self->prevQuat.y = 0.0f;
         } else {
             self->motionFrame = n - 1.0f;
         }

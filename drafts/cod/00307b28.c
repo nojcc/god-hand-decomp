@@ -10,8 +10,8 @@
  * Last, each group object with scrFlags bit 4 whose box func_001F92C0 finds on a segment gets
  * it (0x308994). func_0030EEE8 calls it (0x30F01C). Still differs from retail in register
  * choice (retail keeps 0xF0 in s7 and 0xE0 in fp, 0x307BA4..0x307BAC), the two spill slots at
- * 0x170 and 0x17C, the stores of seg[0].y and .z through s6 (0x307C14, 0x307C1C) and the first
- * sqrt, which retail computes straight into f20 (0x307C94..0x307CB0). */
+ * 0x170 and 0x17C, and the first sqrt, which retail computes straight into f20
+ * (0x307C94..0x307CB0). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -79,6 +79,20 @@ typedef struct HideFrame {
     } u;
 } HideFrame;
 
+/* d = *s; (operator= with this bound first, then the argument, xyz only: retail compares
+ * &seg[0] in s6 with pl->pos and stores .y and .z through s6, 0x307C00..0x307C1C) */
+#define CVEC_ASSIGN_PP(d, s)                                    \
+    {                                                           \
+        cVec *d_ = &(d);                                        \
+        cVec *s_ = (s);                                         \
+                                                                \
+        if (d_ != s_) {                                         \
+            d_->x = s_->x;                                      \
+            d_->y = s_->y;                                      \
+            d_->z = s_->z;                                      \
+        }                                                       \
+    }
+
 /* Whether o's actor id is in one of the four ranges retail tests at 0x3086B0..0x308758. */
 #define HIDE_GROUPS(o)                                                                         \
     ((cGameObj_idInRange(o, 0x100, 0x1FF) & 0xFF) || (cGameObj_idInRange(o, 0x200, 0x300) & 0xFF) \
@@ -120,7 +134,7 @@ void func_00307B28(int *list)
         p++;
     } while (c != -1);
     if (cCamManager_isCk_CamClass(&D_00463050, 1)) {
-        CVEC_ASSIGN(f.seg[0], pl->pos);
+        CVEC_ASSIGN_PP(f.seg[0], pl->pos);
         f.seg[0].y += 1.2f;
         CVEC_COPY(f.u.v.at, &D_00463050.player.base.eye);
         f.u.v.at.y += 0.2f;

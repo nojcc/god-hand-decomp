@@ -1,44 +1,11 @@
-/* sn-2.95.3-136: func_002E6868, object ground-mode step, then sync the node position and scale. */
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cObjSimple.h"
 #include "godhand/cNode.h"
+#include "godhand/cObjGround.h"
 
 #define GROUND_FADE_DEFAULT  0x1E       /* fade length when fadeInit is 0 */
 #define LINK_SCALES          2          /* link flags bit: the link's factor scales the fade */
 #define MOT_HIDDEN           2          /* motion objFlags bit set when it is not synced */
-
-/* The low bits of the ground word at 0x2DC. */
-typedef struct ObjFlags {
-    unsigned char b0 : 1;               /* on the ground */
-    unsigned char b1 : 1;
-    unsigned char b2 : 1;
-} ObjFlags;
-
-/* The object a link at 0x120 points to. */
-typedef struct cObjLink {
-    char unk00[8];
-    float factor;                       /* 0x08 */
-    cObjSimple *owner;                  /* 0x0C */
-    int flags;                          /* 0x10 LINK_* */
-} cObjLink;
-
-/* The object this steps: its ground mode, a fade counter and the motion node it syncs. */
-typedef struct cObjGround {
-    char unk000[0x120];
-    cObjLink *link;                     /* 0x120 0 when none */
-    char unk124[0x188 - 0x124];
-    float color[4];                     /* 0x188 copied to the motion node's tint */
-    char unk198[0x24C - 0x198];
-    unsigned char fadeLen;              /* 0x24C */
-    unsigned char fadePos;              /* 0x24D */
-    char unk24E[0x2B0 - 0x24E];
-    cObjSimple *mot;                    /* 0x2B0 motion node, 0 when none */
-    char unk2B4[0x2D4 - 0x2B4];
-    unsigned int groundMode;            /* 0x2D4 */
-    char unk2D8[4];
-    unsigned int ground;                /* 0x2DC bit 0 on the ground (read as ObjFlags), bit 2 start the fade */
-    char unk2E0[0x2E5 - 0x2E0];
-    unsigned char fadeInit;             /* 0x2E5 fade length, 0 for the default */
-} cObjGround;
 
 extern void func_002FBED0(void *self);
 extern void *StoreVecFromFieldB0_2B6160(void *dst, void *self);
@@ -53,7 +20,7 @@ extern int func_002FB060(char *self);
 
 static inline int notGround(cObjGround *self)
 {
-    return !((ObjFlags *)&self->ground)->b0;
+    return !(self->g.byte[0] & GROUND_ON);
 }
 
 static inline int linkOn(cObjGround *self)
@@ -70,6 +37,13 @@ static inline int linkOn(cObjGround *self)
     return 0;
 }
 
+/* The ground effect object's step. Off the ground it runs its ground mode: 0 follows the ground,
+ * 1 drop-tests, 2 calls func_002E7098, any other updates the object and returns (0x2E68BC..
+ * 0x2E68EC). On the ground, a pending GROUND_FADE starts the fade at fadeInit frames, or
+ * GROUND_FADE_DEFAULT for 0 (0x2E68FC..0x2E692C). Then, with a motion node that
+ * func_002FB060 accepts, it copies the position, scale, rotation and colour to it and scales
+ * its alpha by the fade left and by a LINK_SCALES link's factor (0x2E6950..0x2E6AC8); otherwise
+ * it sets MOT_HIDDEN on the motion node. */
 __attribute__((section(".text.func_002E6868")))
 void func_002E6868(cObjGround *self)
 {
@@ -95,12 +69,12 @@ void func_002E6868(cObjGround *self)
             UpdateObjByIndexedOp_2FBE50(self);
             return;
         }
-    } else if (self->ground & 4) {
+    } else if (self->g.word & GROUND_FADE) {
         if (self->fadeInit)
             self->fadeLen = self->fadeInit;
         else
             self->fadeLen = GROUND_FADE_DEFAULT;
-        self->ground &= ~4;
+        self->g.word &= ~GROUND_FADE;
     }
     if (self->mot && func_002FB060((char *)self)) {
         o = self->mot;

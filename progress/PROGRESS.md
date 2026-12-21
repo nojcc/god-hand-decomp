@@ -941,3 +941,33 @@ Six NON_MATCHING drafts for the NM closer: func_00253048 6 words differ (of 872)
 
 ### Batch 300 (1 KB+ list: func_001311A0)
 func_001311A0 is an SN C++ NON_MATCHING draft (785 for 795 instructions); C's frame is 0x230 against retail's 0x180. cGrid.h names radius, unk104, bodies, and cCollisionScrollSolid's ids and idNum, with offset checks. Both hashes retail; session_check 20 pass, 7 skip; dual_compiler_regress not run alone for this batch. Stopped here; next: func_001CBA28.
+
+### Batch 301 (func_001311A0 -Wall; 1 KB+ list: func_001CBA28)
+func_001CBA28 matched as plain SN C (src/cod/001cba28.c, fp_hazard_rules fdiv, three extern_jtbl tables); count_diff: matches retail. drafts/cod/001311a0.cc compiles clean with -Wall -Werror. Both hashes retail; session_check 19 pass, 7 skip; changed_checks 1 unit, rc 0.
+
+### Batch 302 (1 KB+ list: func_0023FA88, func_00240548; two NM closer candidates)
+func_0023FA88 and func_00240548 matched as SN C++ units (src/cod/0023fa88.cc, src/cod/00240548.cc, -f=-fno-exceptions, extern_jtbl tables); count_diff: both match retail. Their self-checked copies of ret use an always-true `if (r != 0)` that cc1 removes, listed as steering with the clean forms' figures (8 of 688 and 12 of 662 words differ). Both hashes retail; session_check 19 pass, 7 skip; changed_checks 2 units, rc 0. NM closer candidates: func_002E4280 (755 for 763), func_00136A88 (759 for 761). func_0012FC20 waits on #201.
+
+### Batch 303 (1 KB+ list: func_001CA5C8)
+func_001CA5C8 (the thrown weapon's flight out and back) matched as an SN C++ unit (src/cod/001ca5c8.cc, -f=-fno-exceptions, fdiv, extern_jtbl D_0042A280 D_0042A2A0); count_diff: matches retail. cOmWeapon.h names 0x680 throwerDist, with an offset check. Steering with figures in batch_log.md: two frame-only `spare` locals (7 and 41 words), the two-arm give switches (646 for 665), a unit-local cVec_lengthSq inline (72 words). -Wall: two "unused variable" warnings, both from the spare locals. Both hashes retail; session_check 19 pass, 7 skip; changed_checks 68 units, rc 0.
+
+### Batch 304 (1 KB+ list: func_002F8570)
+func_002F8570, the esp36 update, is an SN C++ NON_MATCHING draft for the NM closer (628 for 624 instructions): four divides retail leaves bare, three compare pads across a label, and the loop's registers. New include/godhand/esp36.h for its record. cObjBase_KageDraw is a NON_MATCHING SN C++ draft, not close (596 for 606 instructions, frame as retail). Next: func_00107360.
+
+### Batch 305 (func_0020A178's cEm00.h fields)
+cEm00.h splits 0x1718, 0x17A4 (hitPowerSum), 0x17B4 (hitPower), 0x17BD, 0x1866 and 0x1940 out of padding and types 0x17CA short, each with an offset check; func_0020A178's draft reads fields instead of EM00_* offsets and loads hitFlags through a long (lwu). Draft still 2646 for 2644 instructions. Both hashes retail; changed_checks 378 units, rc 0. Next: func_00260B30.
+
+### Batch 306 (func_00260B30)
+cEm00.h names the two attack settings at 0x1870 as `cEmAtkParam atk[2]` (setup, power, kind, unk0C, unk10, from what func_00260B30 does with each), with offset checks; the three store helpers in 00138528.c use the fields and still match. func_00260B30 is a NON_MATCHING draft (1762 for 1800 instructions), blocked on tooling: mixed div.s pads and cvt.w.s. Both hashes retail; session_check 19 pass; changed_checks 378 units, rc 0. Next: func_00218C48.
+
+### Batch 307 (cEm00 0x5E0 as a cVec)
+cEm00.h's 0x5E0..0x5EF is one `cVec unk5E0` (offset checks on it and timerA); func_00114AC0 takes `pl00 *` (pl00.h gains `cVec unk1590`, checks on it and unk15B0); 00252070.c reads the field instead of a raw offset. All three still match. func_00218C48's draft uses the field: 1391 for 1395 instructions. Both hashes retail; session_check 19 pass; changed_checks 475 units, rc 0.
+
+### Batch 308 (func_00231300)
+func_00231300 matches (new unit, cmppad): sn-cc-wrap.py's cmppad now pads just before the bc1*, after any label, as retail does (tooling PR candidate, issue first). func_0026A638's draft compiles and is 123 for 127; func_0024BB68 reached its cap; func_002C5EA8 waits on cvt.w.s, func_001321D8 on #201, func_0025FE30 on the short-loop pad. Both hashes retail; session_check 19 pass; changed_checks rc 0.
+
+### Batch 309 (cSndSeVoice_Setup, cScrSpriteDraw_drawRectLine)
+cSndSeVoice_Setup and cScrSpriteDraw_drawRectLine match (new units; drawRectLine with fp_hazard_rules mtc1 and one jump table); func_002CBD10 takes `cSnd *` with its prototype in cSnd.h. espSpawn gains espNo, radius and speedScale, espEmitter.rec points to it, and func_00304F80 is typed on them; cObjGround's ground word is a word/byte union with GROUND_ON and GROUND_FADE, and 002e6868.c uses the header. All still match. Correction: the cvt.w.s "blocker" was a disassembly label; func_00260B30's conversions already match. Both hashes retail; session_check 19 pass; changed_checks 441 units, rc 0.
+
+### Batch 310 (func_002FD078 on espSpawnNode)
+func_002FD078 is typed on espSpawnNode (key, keyPrev, time and their offset checks in espSpawn.h); espSys.h drops the six espScale* types for ESP_ANIM_KEYSCALE. Still matches. Permuters for func_0026A638, func_00218C48 and func_001646C0 stopped, best outputs saved under progress/nm_work/s1221m/. Stopped here at Jon's request. Both hashes retail; session_check 19 pass; changed_checks 27 units, rc 0.

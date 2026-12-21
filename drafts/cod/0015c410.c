@@ -14,6 +14,12 @@
 extern int D_003C1180;                  /* screen width */
 extern int D_00586B80;                  /* screen top in GS coordinates */
 
+/* x, y, z, w in 12.4 fixed point, as sceVu0FTOI4Vector writes them. */
+typedef int sceVu0IVECTOR[4] __attribute__((aligned(16)));
+
+extern void sceVu0FTOI4Vector(void *a0, void *a1);
+extern void sceVu0RotTransPers(void *a0, void *a1, void *a2, int a3);
+
 /* One A+D entry of a GIF packet: register data, then the register. */
 typedef struct GsAd {
     unsigned long data;

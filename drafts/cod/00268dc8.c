@@ -9,6 +9,7 @@
  * s1 and the pose in s0 (swapped here); the %hi parts of D_00445230/38 are
  * held in saved registers here and reloaded in retail. */
 
+extern void cModel_setTextureExchange(void *model, int set, int rec, int flag);
 extern char D_00445208[];
 extern char D_00445210[];
 extern char D_00445218[];
@@ -109,11 +110,10 @@ void func_00268DC8(cEm00 *self)
     case 0x256:
         if (self->emFlags2 & EM_FLAGS2_TEX_SWAP) {
             self->texFlags |= CMODEL_TEX_EXCHANGE;
-            cModel_setTextureExchange((cModel *)self, (void *)self->texSet,
-                                      (cTexTable *)EM_RES_REC(EM_RES(self), 0x84), 0);
+            cModel_setTextureExchange(self, self->texSet, EM_RES_REC(EM_RES(self), 0x84), 0);
             if (!(self->emFlags2 & EM_FLAGS2_SWAP_FX)) {
                 self->emFlags2 |= EM_FLAGS2_SWAP_FX;
-                SetEffect(0xAE, 1, self, &param, 1, -1);
+                SetEffect(0xAE, 1, (cObj *)self, &param, 1, EFFECT_FOLLOW_OWNER);
             }
         } else {
             self->texFlags &= ~CMODEL_TEX_EXCHANGE;
@@ -126,11 +126,10 @@ void func_00268DC8(cEm00 *self)
     case 0x27E:
         if (self->emFlags2 & EM_FLAGS2_TEX_SWAP) {
             self->texFlags |= CMODEL_TEX_EXCHANGE;
-            cModel_setTextureExchange((cModel *)self, (void *)self->texSet,
-                                      (cTexTable *)EM_RES_REC(EM_RES(self), 0x90), 0);
+            cModel_setTextureExchange(self, self->texSet, EM_RES_REC(EM_RES(self), 0x90), 0);
             if (!(self->emFlags2 & EM_FLAGS2_SWAP_FX)) {
                 self->emFlags2 |= EM_FLAGS2_SWAP_FX;
-                SetEffect(0, 0x72, self, &param, 1, -1);
+                SetEffect(0, 0x72, (cObj *)self, &param, 1, EFFECT_FOLLOW_OWNER);
             }
         } else {
             self->texFlags &= ~CMODEL_TEX_EXCHANGE;

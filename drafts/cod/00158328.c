@@ -15,6 +15,7 @@
 #include "godhand/cObjBase.h"
 #include "godhand/cModel.h"
 #include "godhand/motion.h"
+#include "godhand/angle.h"
 
 /* The table's handlers read the frame in $f12 (func_00158CD0). */
 typedef float (*MotionParamTimeFn)(MotionData *mot, MotionParam *prm, float t);
@@ -56,6 +57,7 @@ static __inline__ struct cOmBase *cObjBase_childAtIdx(struct cObjBase *b, int *f
 /* Evaluates the playing motion at the current frame: the root's translation,
  * rotation and scale, then the position, rotation and scale channels of each
  * part (mirrored when motion flag 2 is set). */
+__attribute__((section(".text.func_00158328")))
 void func_00158328(cObjBase *self)
 {
     int frame[3];
@@ -115,7 +117,7 @@ void func_00158328(cObjBase *self)
         v = 0.0f;
     }
     self->quat[2] = v;
-    Adjust_theta_vec((cVec *)self->quat);
+    Adjust_theta_vec(self->quat);
     if (mirror) {
         self->quat[1] = -self->quat[1];
         self->quat[2] = -self->quat[2];
@@ -126,19 +128,19 @@ void func_00158328(cObjBase *self)
     } else {
         v = 1.0f;
     }
-    self->unk370.x = v;
+    self->motScale.x = v;
     if (prm->kind == -1 && prm->sub == MOTION_CH_SCALE_Y) {
         v = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
     } else {
         v = 1.0f;
     }
-    self->unk370.y = v;
+    self->motScale.y = v;
     if (prm->kind == -1 && prm->sub == MOTION_CH_SCALE_Z) {
         v = ((MotionParamTimeFn)D_003BD910[prm->func])((MotionData *)mot, prm++, t);
     } else {
         v = 1.0f;
     }
-    self->unk370.z = v;
+    self->motScale.z = v;
 
     n = self->partNum;
     for (i = 0; i < n; i++) {

@@ -36,7 +36,7 @@ static inline unsigned char isSuspended(cGameObj *obj)
 
 static inline cVec *centerOf(cGameObj *obj)
 {
-    return cGameObj_vt(obj)->getCenter((char *)obj + cGameObj_vt(obj)->getCenterDelta);
+    return cGameObj_vt(obj)->getHitCheckPos((char *)obj + cGameObj_vt(obj)->getHitCheckPosDelta);
 }
 
 static inline void cDamageTake_setKind(cDamageTake *take, int kind)

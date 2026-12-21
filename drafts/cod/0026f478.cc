@@ -29,7 +29,7 @@ extern "C" {
 #include "godhand/fpu.h"
 #include "godhand/vu0.h"
 
-/* The sway state in cEm00's per-enemy area (unk1870, cEm00.h:430). */
+/* The sway state after cEm00's atk[] (unk1898, cEm00.h:448); this view starts at atk. */
 typedef struct cEmSwayWork {
     char unk1870[0x18A0 - 0x1870];
     cVec swayPos[8];                    /* 0x18A0 */
@@ -37,8 +37,8 @@ typedef struct cEmSwayWork {
     float swayBias;                     /* 0x1940 */
 } cEmSwayWork;
 
-/* (cEmSwayWork *): unk1870 is untyped; retail reads it at these offsets (0x26F5D0). */
-#define SWAY(e) ((cEmSwayWork *)(e)->unk1870)
+/* (cEmSwayWork *): unk1898 is untyped; retail reads it at these offsets (0x26F5D0). */
+#define SWAY(e) ((cEmSwayWork *)(e)->atk)
 
 void func_00270160(cEm00 *self, unsigned int no, float a, float b);
 

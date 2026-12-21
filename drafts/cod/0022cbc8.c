@@ -23,11 +23,12 @@
  *   step 15 25 frames.
  * - Step 16 (0x22D880) starts motion 0x1AE8; step 17 (0x22D8B8) ends the attack.
  * - seqFlags bit 0x20 turns its collision off (0x22D8F4).
+ * The unk590 copies use cVec_copy3: retail loads x and y, stores them, then loads and stores
+ * z (0x22D0AC..0x22D0BC, 0x22D5F4..0x22D608), which CVEC_ASSIGN_ARG doesn't give.
  * What differs from retail: the two mask constants load as dli instead of lui/ori
- * (0x22CC3C, 0x22CC44); the unk590 copies at 0x22D0B0 and 0x22D5FC load z one slot early;
- * Turn_dest's arguments are scheduled differently (0x22D4F4); &m is kept in a register across
- * the level switch (0x22D514..0x22D558); and step 15's two update calls swap their delay
- * slots (0x22D778). */
+ * (0x22CC3C, 0x22CC44); Turn_dest's arguments are scheduled differently (0x22D4F4); &m is
+ * kept in a register across the level switch (0x22D514..0x22D558); and step 15's two update
+ * calls swap their delay slots (0x22D778). */
 #include "include_asm.h"
 #include "godhand/cCollisionSolid.h"
 #include "godhand/cGameObj.h"
@@ -180,7 +181,7 @@ void func_0022CBC8(cEm00 *self)
             }
             CVEC_FROM_RET(v);
             CVEC_SUB(&v, self->pos);
-            CVEC_ASSIGN_ARG(self->unk590, ret_);
+            cVec_copy3(&self->unk590, &ret_);
             self->unk590.y = 0.0f;
             self->rot.y = Adjust_theta(self->rot.y);
         }
@@ -318,7 +319,7 @@ void func_0022CBC8(cEm00 *self)
             sceVu0ApplyMatrix(t_, m, t_);
             CVEC_COPY(ret_, t_);
         }
-        CVEC_ASSIGN_ARG(self->unk590, ret_);
+        cVec_copy3(&self->unk590, &ret_);
         self->step++;
     case 13:
         if (self->seqFlags & 0x10) {

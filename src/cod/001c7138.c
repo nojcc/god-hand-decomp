@@ -1,16 +1,10 @@
-/* sn-2.95.3-136 */
-/* NON_MATCHING func_001C7138: matches retail with &sum bound in cVec_sumOf and read through
- * the binding at the copy out of it (EM_VEC_SUB binds the address of its temporary the same
- * way); without it, 19 words differ. Needs the cOmSub.h vectors at 0x70..0xE0
- * (progress/nm_work/s1213/1c7138/header_changes.md) to compile. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cOmSub.h"
 #include "godhand/vu0.h"
 
-/* *out = a + b in x, y and z, through two quadword temporaries. s_ is bound to &sum before
- * the first copy so that &sum is computed at the top of each sum, as in retail (0x1C714C). */
+/* *out = a + b in x, y and z, through a sum and a result temporary (sp+0x10 and sp+0 in
+ * retail). s_ holds &sum for the copy out of it (retail keeps it in $a3, 0x1C714C, and reads
+ * the sum through it at 0x1C7170 and 0x1C71B8); reading &sum by name, 19 words differ (of 117). */
 static __inline__ void cVec_sumOf(cVec *a, cVec *b, cVec *out)
 {
     cVec ret;
@@ -23,9 +17,10 @@ static __inline__ void cVec_sumOf(cVec *a, cVec *b, cVec *out)
     cVec_copy3(out, &ret);
 }
 
-/* Set the walk's end points. Reversed: the goal is base plus travel and the start is the base;
- * otherwise the goal is the base and the start is base plus travel. Position and rotation
- * alike. */
+/* Sets the walk's end points from the base and the travel. When reverse is COMSUB_REVERSED
+ * (0x1C7138..0x1C7140) the goal is base plus travel (0x1C7184, 0x1C71CC) and the start is
+ * the base (0x1C71EC, 0x1C7210); otherwise (0x1C7228) the goal is the base and the start is
+ * base plus travel. Position and rotation alike. */
 __attribute__((section(".text.func_001C7138")))
 void func_001C7138(cOmSub *self)
 {
@@ -41,6 +36,3 @@ void func_001C7138(cOmSub *self)
         cVec_sumOf(&self->baseRot, &self->moveRot, &self->startRot);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_001C7138);
-#endif

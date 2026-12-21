@@ -6,6 +6,8 @@
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
+#include "godhand/cScenario.h"
+#include "godhand/padWork.h"
 
 typedef struct ActBtnEnt {
     unsigned int flags;                 /* 0x00 */
@@ -58,34 +60,32 @@ typedef struct ActBtnSceObj {
 
 extern unsigned int D_00747A80[];     /* D_007474A0 + 0x5E0: flags5E0, flags5D8 at [-2] */
 #define ACTBTN_GW ((ActBtnGameWork *)((char *)D_00747A80 - 0x5E0))
-extern int D_005E8140;
 extern unsigned char D_005FEA60[];
-extern void *D_003C2F84;
 extern void Obj0000_Clear_Byte_D_003BD6E8_1380_94_Bit0_1F75B0(void);
 extern void func_001F75D0(struct ActBtnMgr *mgr);
 extern void func_001F7680(struct ActBtnMgr *mgr, ActBtnEnt *ent);
 extern int func_001F6FA8(ActBtnEnt *ent);
 extern int func_001F7050(ActBtnEnt *ent);
 extern void func_0031B410(void *a0, void *a1);
-extern int cScenario_taskExec_2C38D8(void *self, void *entry, void *arg, int slot);
 extern int cSceAtManager_SetDisableById(void *mgr, int id);
 
 extern int AnimNode_stepPlayback(ActBtnEnt *ent);
 
+__attribute__((section(".text.func_001F7360")))
 void func_001F7360(ActBtnMgr *mgr)
 {
     ActBtnEnt *ent;
     ActBtnSceObj *obj;
 
     if (D_00747A80[0] & 0x100000) {
-        Obj0000_Clear_Byte_D_003BD6E8_1380_94_Bit0_1F75B0(mgr);
+        Obj0000_Clear_Byte_D_003BD6E8_1380_94_Bit0_1F75B0();
         func_001F75D0(mgr);
         return;
     }
     if (D_00747A80[-2] & 0x400000) {
         return;
     }
-    Obj0000_Clear_Byte_D_003BD6E8_1380_94_Bit0_1F75B0(mgr);
+    Obj0000_Clear_Byte_D_003BD6E8_1380_94_Bit0_1F75B0();
     for (ent = (ActBtnEnt *)mgr->head; ent != 0; ent = ent->next) {
         if (ent->unk0C != 1 || ent->life == 0x31 || !func_001F7050(ent)) {
             continue;
@@ -100,7 +100,7 @@ void func_001F7360(ActBtnMgr *mgr)
         case 1:
             func_001F7680(mgr, ent);
             if (func_001F6FA8(ent) == 1 && ent->func != 0) {
-                func_0031B410(&D_005E8140, ACTBTN_GW->unk178);
+                func_0031B410(D_005E8140, ACTBTN_GW->unk178);
                 ACTBTN_GW->unk008 = 0;
                 cScenario_taskExec_2C38D8(D_003C2F84, ent->func, ent->arg, -1);
             }
@@ -108,7 +108,7 @@ void func_001F7360(ActBtnMgr *mgr)
         case 2:
             func_001F7680(mgr, ent);
             if (func_001F6FA8(ent) == 1 && ent->func != 0) {
-                func_0031B410(&D_005E8140, ACTBTN_GW->unk178);
+                func_0031B410(D_005E8140, ACTBTN_GW->unk178);
                 ACTBTN_GW->unk008 = 0;
                 obj = ent->arg;
                 obj->flags50 |= 0x2000000;

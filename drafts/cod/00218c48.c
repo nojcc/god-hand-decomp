@@ -1,7 +1,7 @@
 /* sn-2.95.3-136. NON_MATCHING func_00218C48, an enemy's knock-back slide (phase 0x13).
- * Needs fp_hazard_rules "sqrt,fdivdep". Still differs from retail: step 4 loads pos before
- * taking &posB for the subtraction, and the end-of-slide arms for hitKinds 8, 10, 11 and 13
- * share their tails differently (case 8 runs into case 13's stores). */
+ * Needs fp_hazard_rules "sqrt,fdivdep". Still differs from retail in register choice only:
+ * step 2 loads pos into v1 and forms &tmp_ in v0 (0x2194F0..0x219528), where this swaps
+ * them, and step 5 forms &tmp_ in a0 (0x219814, 0x219838), where this uses v1. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -36,8 +36,31 @@ extern int irand(void);
 #define SLIDE_FADE      0.2f            /* tint.w per frame while fading back in */
 #define SLIDE_TORCH     0x3B7           /* actorId of the held torch */
 
-/* 0x5E0 is a vector here: step 2 copies the slide target into it. */
-#define EM00_VEC5E0(self) ((cVec *)&(self)->unk5E0)
+/* d = *s; (operator= with this bound, then s, copied through both: retail forms &posB and
+ * &unk16A0 first and stores y and z through them, 0x2194C4..0x219508). Goes into cVec.h
+ * if this matches. */
+#define CVEC_ASSIGN_PP(d, s)                                    \
+    {                                                           \
+        cVec *d_ = &(d);                                        \
+        cVec *s_ = (s);                                         \
+                                                                \
+        if (d_ != s_) {                                         \
+            d_->x = s_->x;                                      \
+            d_->y = s_->y;                                      \
+            d_->z = s_->z;                                      \
+        }                                                       \
+    }
+/* a - b; (CVEC_SUB with b bound first: retail loads pos before forming &posB, 0x219660).
+ * Goes into cVec.h if this matches. */
+#define CVEC_SUB_BA(a, b)                                       \
+    {                                                           \
+        cVec *b_ = (b);                                         \
+        cVec *a_ = (a);                                         \
+                                                                \
+        VU0_ZERO_VSUB_XYZ_MEM(&tmp_, 0, a_, b_);                \
+        VU0_LQC2(4, &tmp_, 0);                                  \
+        VU0_SQC2_MEM(4, &ret_, 0);                              \
+    }
 
 /* The slide's motion pair for the enemy number: emNo picks the pack slots, and
  * hitKind 14 takes the third slot of the pair as the second motion. */
@@ -456,8 +479,8 @@ void func_00218C48(cEm00 *self)
             if (d < 0.0f)
                 d = -d;
             if (d > 1.57079637f) {
-                self->stepArg = 1;
                 self->phase = 8;
+                self->stepArg = 1;
                 self->emFlags2 |= 1;
                 self->mode = 0;
                 self->step = 0;
@@ -477,9 +500,9 @@ void func_00218C48(cEm00 *self)
         cObjBase_addNullSpeed((cObjBase *)self, 1.0f);
         break;
     case 2:
-        CVEC_ASSIGN(self->posB, &self->unk16A0);
-        CVEC_ASSIGN(*EM00_VEC5E0(self), &self->unk16A0);
-        CVEC_SUB(&self->posB, self->pos);
+        CVEC_ASSIGN_PP(self->posB, &self->unk16A0);
+        CVEC_ASSIGN_PP(self->unk5E0, &self->unk16A0);
+        CVEC_SUB_BA(&self->posB, self->pos);
         cVec_copy3(&self->home, &ret_);
         self->tint.w = 1.0f;
         self->objFlags &= ~GAMEOBJ_OBJ_SEE_THROUGH;
@@ -506,7 +529,7 @@ void func_00218C48(cEm00 *self)
             /* (cObj *): the enemy is the sound's object; it starts with cObj. */
             cSnd_SeCall_2CBA48(&D_005FEE00, 1, GetSeqSEBase(self) + 0x21, (cObj *)self,
                                0, 0, 0, 0);
-            CVEC_SUB(&self->posB, self->pos);
+            CVEC_SUB_BA(&self->posB, self->pos);
             cVec_copy3(&self->home, &ret_);
             self->home.y = 0.0f;
             len = sqrtf(capVu0LengthSq(&self->home));
@@ -776,10 +799,7 @@ void func_00218C48(cEm00 *self)
             break;
         case 8:
             if (end == 1) {
-                self->stepArg = 0;
-                self->phase = 0x73;
-                self->step = 0;
-                self->mode = 0;
+                cEm00_setState(self, 0, 0x73, 0);
                 break;
             }
             self->emFlags2 |= 1;
@@ -797,10 +817,7 @@ void func_00218C48(cEm00 *self)
             return;
         case 9:
             if (self->emNo == 0x20A || self->emNo == 0x245) {
-                self->stepArg = 2;
-                self->phase = 0x66;
-                self->step = 0;
-                self->mode = 0;
+                cEm00_setState(self, 0, 0x66, 2);
                 break;
             }
             {
@@ -828,19 +845,13 @@ void func_00218C48(cEm00 *self)
             case 0x270: case 0x271: case 0x272: case 0x273: case 0x274:
                 self->emFlags &= ~0x20000000;
                 self->unk1650 = 4;
-                self->phase = 1;
-                self->stepArg = 0;
-                self->step = 0;
-                self->mode = 0;
+                cEm00_setState(self, 0, 1, 0);
                 break;
             }
             break;
         case 11:
-            self->phase = 0x14;
             self->emFlags &= ~0x20000000;
-            self->stepArg = 0;
-            self->step = 0;
-            self->mode = 0;
+            cEm00_setState(self, 0, 0x14, 0);
             break;
         case 13:
             if (end == 1) {
@@ -848,10 +859,7 @@ void func_00218C48(cEm00 *self)
 
                 if (bb != 0 && self->unk6EC != 0 && cOmbb_ckFire(bb) == 0
                     && self->unk6EC->base.actorId == SLIDE_TORCH) {
-                    self->stepArg = 0;
-                    self->phase = 0x85;
-                    self->step = 0;
-                    self->mode = 0;
+                    cEm00_setState(self, 0, 0x85, 0);
                     break;
                 }
             }
@@ -863,10 +871,7 @@ void func_00218C48(cEm00 *self)
                 func_002705D8(self);
                 return;
             }
-            self->stepArg = 1;
-            self->phase = 0x71;
-            self->step = 0;
-            self->mode = 0;
+            cEm00_setState(self, 0, 0x71, 1);
             break;
         }
         return;

@@ -4,6 +4,7 @@
  * the last switch) as separate blocks; here they are merged into one, and the
  * hit pointer and flag word get an extra register copy in retail. */
 #include "include_asm.h"
+#include "godhand/cDamageUnit.h"
 
 #ifdef NON_MATCHING
 #include "godhand/cEm00.h"

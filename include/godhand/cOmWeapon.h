@@ -47,7 +47,11 @@ typedef struct cOmWeapon {
     float fallVel;                          /* 0x674 vertical speed while dropping; func_001C9AF0 uses it as a frame countdown */
     /* func_001CCA08 adds it to pos.y (0x1CCAD0), then to spin (0x1CCCD4) */
     float speed;                            /* 0x678 */
-    char unk67C[0xC];
+    char unk67C[0x4];
+    /* the XZ distance from the thrower (0x1CA8EC); func_001CA5C8 keeps the weapon that far out
+     * toward the player (0x1CAA24) */
+    float throwerDist;                      /* 0x680 */
+    char unk684[0x4];
     unsigned char waterHit;                 /* 0x688 set once LineObj_checkWaterHit finds water */
     char unk689[0x7];
     int target;                             /* 0x690 object the weapon was thrown at */
@@ -79,6 +83,7 @@ void cOmWeapon_setThrowPL(cOmWeapon *self, const cVec *v);
 
 typedef char cOmWeapon_size_check[(sizeof(cOmWeapon) == 0x790) ? 1 : -1];
 typedef char cOmWeapon_chk_speed[(int)&((cOmWeapon *)0)->speed == 0x678 ? 1 : -1];
+typedef char cOmWeapon_chk_throwerDist[(int)&((cOmWeapon *)0)->throwerDist == 0x680 ? 1 : -1];
 typedef char cOmWeapon_chk_waterHit[(int)&((cOmWeapon *)0)->waterHit == 0x688 ? 1 : -1];
 typedef char cOmWeapon_chk_orbit[(int)&((cOmWeapon *)0)->orbit == 0x6A0 ? 1 : -1];
 typedef char cOmWeapon_chk_piece[(int)&((cOmWeapon *)0)->piece == 0x6B0 ? 1 : -1];

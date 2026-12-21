@@ -234,6 +234,9 @@ int cSndSeVoice_ckHitSet(cSnd *self, float *pos);
 /* Clear hit (0x24), hitSet (0x20) and the word at 0x28. Retail stores 0x28,
  * 0x24, 0x20; SN rotates the source order into that. */
 void func_002CB070(cSnd *self);
+/* 1 when a recent call has id and code (and key, unless it is 0); 0 at the (n + 1)-th
+ * of them with a code in lo..hi, or after all 16 (002cbd10.c). */
+int func_002CBD10(cSnd *self, short id, short code, int key, short lo, short hi, int n);
 
 /* The game's one sound manager. */
 extern cSnd D_005FEE00;

@@ -82,7 +82,9 @@ typedef struct pl00 {
     cGameObj *sub6A8;                   /* 0x6A8 */
     char unk6AC[0x1588 - 0x6AC];
     float unk1588;                      /* 0x1588 */
-    char unk158C[0x15B0 - 0x158C];
+    char unk158C[0x1590 - 0x158C];
+    cVec unk1590;                       /* 0x1590 the position at the walk's last check (0x114BEC) */
+    char unk15A0[0x15B0 - 0x15A0];
     /* func_001191A0, the struggle while caught, uses the next three: unk15B0 counts frames since
      * the last press, stepCount is the pace (0 to 4), and unk15B8 counts frames until the pace
      * drops one level (10 after a press, then 5 per drop). */
@@ -146,6 +148,8 @@ typedef char pl00_chk_630[((int)&((pl00 *)0)->unk630 == 0x630) ? 1 : -1];
 typedef char pl00_chk_67C[((int)&((pl00 *)0)->unk67C == 0x67C) ? 1 : -1];
 typedef char pl00_chk_690[((int)&((pl00 *)0)->unk690 == 0x690) ? 1 : -1];
 typedef char pl00_chk_15D0[((int)&((pl00 *)0)->unk15D0 == 0x15D0) ? 1 : -1];
+typedef char pl00_chk_1590[((int)&((pl00 *)0)->unk1590 == 0x1590) ? 1 : -1];
+typedef char pl00_chk_15B0[((int)&((pl00 *)0)->unk15B0 == 0x15B0) ? 1 : -1];
 typedef char pl00_chk_15F0[((int)&((pl00 *)0)->unk15F0 == 0x15F0) ? 1 : -1];
 typedef char pl00_chk_15F8[((int)&((pl00 *)0)->unk15F8 == 0x15F8) ? 1 : -1];
 typedef char pl00_chk_15FC[((int)&((pl00 *)0)->unk15FC == 0x15FC) ? 1 : -1];

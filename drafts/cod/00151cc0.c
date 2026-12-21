@@ -7,6 +7,8 @@
 #include "godhand/texWork.h"
 #include "godhand/gameWork.h"
 
+extern unsigned int D_007476B0;
+
 /* Load the one picture of a TIM2 file into the texture bank: record its
  * TEX0 (image at *pa, CLUT at *pb), queue the image and CLUT uploads, and
  * advance *pa and *pb past them. The CLUT is 8x2 only for a 16-colour

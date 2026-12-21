@@ -4,12 +4,10 @@
  * D_00431B10 D_00431CD0 (all 18 tables come out in retail's order and range).
  * Still differs: retail saves one more s-register (0xE0 frame): it keeps the 1 of the 0x17BD
  * counter bonus's case compare in s0, sets the bonus from it before cCoreSave_getGameLevel and
- * clears it after with movn, where this gives slt. take->hitFlags loads lw, retail lwu. 0x17CA
- * reads lh in retail (cEm00.h types it unsigned short). Several setState store orders and
+ * clears it after with movn, where this gives slt. Several setState store orders and
  * cross-jumped tails (the death blocks, hp = 0, 0x17C8, the 1/0x16 tails of kinds 0x20/0x21).
  * Retail has identical arms (kind 0x19/0x1A flinch, and case 0xD of the last emNo switch),
- * written here as a switch with two equal bodies. The EM00_* macros stand for cEm00.h fields
- * still in padding (0x1718 is a float here; cEm00.h types it int). */
+ * written here as a switch with two equal bodies. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -27,19 +25,6 @@
 #include "godhand/sceVu0.h"
 #include "godhand/vu0.h"
 #include "godhand/effectPos.h"
-
-/* Fields cEm00.h still covers with padding, or types otherwise (0x1718). */
-#define EM00_1718(self) (*(float *)((char *)(self) + 0x1718))
-#define EM00_173C(self) (*(float *)((char *)(self) + 0x173C))
-#define EM00_1754(self) (*(float *)((char *)(self) + 0x1754))
-#define EM00_17A4(self) (*(int *)((char *)(self) + 0x17A4))
-#define EM00_17B4(self) (*(int *)((char *)(self) + 0x17B4))
-#define EM00_17BD(self) (*(unsigned char *)((char *)(self) + 0x17BD))
-#define EM00_1866(self) (*(unsigned char *)((char *)(self) + 0x1866))
-
-/* A float past the end of cEm00, in the derived enemy's record. */
-#define EM00_F1940(self) (*(float *)((char *)(self) + 0x1940))
-
 
 /* Mode and phase bytes (0x2F4, 0x2F5) read as one test of the state dword. */
 #define EM_MODE_PHASE_IS(self, m, p) \
@@ -138,6 +123,7 @@ int func_0020A178(cEm00 *self)
     cEm00 *atk;
     int power;
     int big;
+    long flags;
     float heat;
     int bonus;
     int strong;
@@ -146,9 +132,9 @@ int func_0020A178(cEm00 *self)
 
     pl = Getplayer();
     if (self->unk770 > 0.0f && self->hp > 0) {
-        EM00_1718(self) -= self->speedRate;
-        if (EM00_1718(self) <= 0.0f) {
-            EM00_1718(self) = 15.0f;
+        self->unk1718 -= self->speedRate;
+        if (self->unk1718 <= 0.0f) {
+            self->unk1718 = 15.0f;
             cSnd_SeCall_2CBA48(&D_005FEE00, 1, 0x2A, (struct cObj *)self, 0, 0, 0, 0);
         }
         self->unk770 -= self->speedRate;
@@ -170,7 +156,9 @@ int func_0020A178(cEm00 *self)
     if (self->take == 0) {
         return 0;
     }
-    if ((self->take->hitFlags & 1) == 0) {
+    /* long: retail loads hitFlags lwu (0x20A2E8), as 00285c58.c:36 does */
+    flags = self->take->hitFlags;
+    if ((flags & 1) == 0) {
         return 0;
     }
     if (self->hitFlash > 0.0f) {
@@ -266,9 +254,9 @@ int func_0020A178(cEm00 *self)
         break;
     }
     CEM00_VCALL(self, hit, power, atk, 0, big);
-    EM00_17A4(self) += power;
+    self->hitPowerSum += power;
     self->unk17A8 += power;
-    EM00_17B4(self) = power;
+    self->hitPower = power;
     if (self->emNo == 0x218 && D_00747A50 == 1 && self->hp <= 0) {
         self->hp = 1;
     }
@@ -280,7 +268,7 @@ int func_0020A178(cEm00 *self)
         self->unk17CC = 0;
         self->unk17A8 = 0;
     }
-    EM00_F1940(self) = -0.05f;
+    self->unk1940 = -0.05f;
     switch (self->emNo) {
     case 0x20A: case 0x20B: case 0x20C: case 0x20D: case 0x20E: case 0x218:
     case 0x245: case 0x246: case 0x247: case 0x24F: case 0x250: case 0x251:
@@ -306,7 +294,7 @@ int func_0020A178(cEm00 *self)
             break;
         default:
         bonus = 0;
-        switch (EM00_17BD(self)) {
+        switch (self->unk17BD) {
         case 0:
             break;
         case 1:
@@ -495,7 +483,7 @@ int func_0020A178(cEm00 *self)
         return 1;
     } else if (cDamageTake_getKind(self->take) == 0x2C || cDamageTake_getKind(self->take) == 0x24) {
         self->hitFlash = 3.0f;
-        EM00_17A4(self) = 0;
+        self->hitPowerSum = 0;
         switch (self->emNo) {
         case 0x20F: case 0x210: case 0x211: case 0x226:
         case 0x270: case 0x271: case 0x272: case 0x273: case 0x274:
@@ -533,12 +521,12 @@ int func_0020A178(cEm00 *self)
                 self->emFlags2 |= 0x4000;
                 return 1;
             }
-            if (EM00_173C(self) > 0.0f) {
+            if (self->unk173C > 0.0f) {
                 if (func_0020CAC8(self, 1)) {
                     return 0;
                 }
                 if (cCoreSave_getGameLevel(&D_00569B70) >= 3 && fRand0_1() <= 0.5f) {
-                    EM00_173C(self) = 0.0f;
+                    self->unk173C = 0.0f;
                 }
                 cEm00_setVital(self, self->counterVital);
                 func_00274238(self, 1);
@@ -628,12 +616,12 @@ int func_0020A178(cEm00 *self)
         }
         switch (self->emNo) {
         case 0x211: case 0x270: case 0x271: case 0x272: case 0x273: case 0x274:
-            if (lim < EM00_1866(self) && (irand() & 1)) {
+            if (lim < self->unk1866 && (irand() & 1)) {
                 self->mode = 1;
                 self->phase = 0x16;
                 self->step = 4;
                 self->stepArg = 0;
-                EM00_1866(self) = 0;
+                self->unk1866 = 0;
                 return 0;
             }
             break;
@@ -642,7 +630,7 @@ int func_0020A178(cEm00 *self)
         return 1;
     }
     if ((self->seqFlags & 8) ||
-        (cDamageTake_getKind(self->take) == 0x2B && EM00_1754(self) > 0.0f)) {
+        (cDamageTake_getKind(self->take) == 0x2B && self->unk1754 > 0.0f)) {
         counter = 0;
         switch (cCoreSave_getGameLevel(&D_00569B70)) {
         default:
@@ -669,7 +657,7 @@ int func_0020A178(cEm00 *self)
         }
         if (cDamageTake_getKind(self->take) == 0x2B) {
             self->unk5B4 = 0;
-            if (EM00_1866(self) >= lim) {
+            if (self->unk1866 >= lim) {
                 counter = irand() & 1;
             }
         } else {
@@ -696,7 +684,7 @@ int func_0020A178(cEm00 *self)
             counter = 0;
         }
         if (counter && self->counterVital > 0 && !func_0026F1D8(self)) {
-            EM00_1866(self) = 0;
+            self->unk1866 = 0;
             cEm00_setVital(self, self->counterVital);
             self->hitFlash = 5.0f;
             self->hitSeSlot = -1;

@@ -16,7 +16,7 @@ typedef struct {
 
 extern char *Getplayer(void);
 extern void func_002C1D68(char *self, AreaVol *vol, char *prm);
-extern float func_002C31D0(char *self);
+extern float func_002C31D0(float ang);
 extern int cArea_HitCheck_1F83E8(AreaVol *vol, void *area);
 
 __attribute__((section(".text.func_002C1AE0")))
@@ -49,10 +49,10 @@ int func_002C1AE0(char *self, char *prm, void *areaA, void *areaB)
             yaw = *(float *)(part + 0x104);
         }
         if (!(*(unsigned char *)(prm + 0x34) & 0x10))
-            ang = func_002C31D0(self, ang + yaw);
+            ang = func_002C31D0(ang + yaw);
         if (*(unsigned char *)(prm + 0x34) & 0x20)
             ang =
-                func_002C31D0(self, ang + (float)(*(signed char *)(prm + 0x47) * 2) * 0.017453292f);
+                func_002C31D0(ang + (float)(*(signed char *)(prm + 0x47) * 2) * 0.017453292f);
     }
     if (*(unsigned char *)(prm + 0x38))
         hit = cArea_HitCheck_1F83E8(&vol, areaA);

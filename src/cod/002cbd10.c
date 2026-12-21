@@ -1,27 +1,23 @@
-typedef struct {
-    short id; /* 0x00 */
-    short code; /* 0x02 */
-    int key; /* 0x04 */
-} HistEnt;
-typedef struct {
-    char pad0[0x160];
-    HistEnt ent[16]; /* 0x160 */
-    int cur; /* 0x1E0 */
-} History;
+/* sn-2.95.3-136 matched TU. */
+#include "godhand/cSnd.h"
 
+/* Walks recent[] from recentPos down (0x2CBD20, 0x2CBDB4), wrapping below 0 (0x2CBD4C).
+ * An entry counts only if key is 0 or its tick is key (0x2CBD48, 0x2CBD5C) and its a is id
+ * (0x2CBD70). Returns 1 when its b is code (0x2CBD84); returns 0 at the (n + 1)-th such
+ * entry with b in lo..hi (0x2CBDA4), or after 16 entries (0x2CBDAC). */
 __attribute__((section(".text.func_002CBD10")))
-int func_002CBD10(History *h, short id, short code, int key, short lo, short hi, int n)
+int func_002CBD10(cSnd *self, short id, short code, int key, short lo, short hi, int n)
 {
-    int idx = h->cur;
+    int idx = self->recentPos;
     int i = 0;
     short v;
 
     do {
         if (idx <= -1)
             idx += 16;
-        if (key == 0 || key == h->ent[idx].key) {
-            if (id == h->ent[idx].id) {
-                v = h->ent[idx].code;
+        if (key == 0 || key == self->recent[idx].tick) {
+            if (id == self->recent[idx].a) {
+                v = self->recent[idx].b;
                 if (code == v)
                     return 1;
                 if (v >= lo && hi >= v && --n == -1)
@@ -29,6 +25,7 @@ int func_002CBD10(History *h, short id, short code, int key, short lo, short hi,
             }
         }
         i++;
-    } while (idx--, i < 16);
+        idx--;
+    } while (i < 16);
     return 0;
 }

@@ -1,5 +1,6 @@
 /* sn-2.95.3-136 */
 #include "include_asm.h"
+#include "godhand/cDamageUnit.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cModel.h"
 #include "godhand/cSnd.h"
@@ -47,7 +48,7 @@ void func_001B5B30(cOmTwin *self)
             self->base.stepArg = 0;
             return;
         }
-        cSnd_SeCall_2CBA48(&D_005FEE00, 2, 0x8C, self, 0, 0, 0, 0);
+        cSnd_SeCall_2CBA48(&D_005FEE00, 2, 0x8C, (struct cObj *)&self->base, 0, 0, 0, 0);
     }
     CVEC_ZERO(pos);
     switch (self->base.phase) {
@@ -59,7 +60,7 @@ void func_001B5B30(cOmTwin *self)
                 cOmBase *p;
 
                 CVEC_INIT_XYZ(at, self->base.mtx[12], self->base.mtx[13], self->base.mtx[14]);
-                CVEC_INIT_ADD(ret_, &offL, &at);
+                CVEC_ADD(&offL, &at);
                 CVEC_FROM_RET(pos);
                 pos.z += 0.5f;
                 p = self->part[0];
@@ -71,7 +72,7 @@ void func_001B5B30(cOmTwin *self)
                 cOmBase *p;
 
                 CVEC_INIT_XYZ(at, self->base.mtx[12], self->base.mtx[13], self->base.mtx[14]);
-                CVEC_INIT_ADD(ret_, &offR, &at);
+                CVEC_ADD(&offR, &at);
                 CVEC_FROM_RET(pos);
                 pos.z += 0.5f;
                 p = self->part[1];

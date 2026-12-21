@@ -1,7 +1,7 @@
 /* NON_MATCHING cSnd_BgmControl: per-frame BGM node update.
- * Everything matches except one nop: retail's assembler short-loop-padded the call-free found-loop
- * (beqz / addiu / lw / nop / bnel) even though its body holds the exit beqz; ee-as only pads
- * single-block loops, and no C form changes that instruction sequence. */
+ * The fade test as one || condition is 104 instructions against retail's 96. Retail also pads the
+ * call-free found-loop with a nop (beqz / addiu / lw / nop / bnel) that ee-as only adds to
+ * single-block loops. */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
@@ -10,6 +10,9 @@
 extern unsigned int D_00747A84;
 extern int func_00373A78(cSndBgmNode *node);
 extern void func_002D0EA0(cSnd *self);
+extern void cSndBgmNode_StepState(cSndBgmNode *node);
+extern void cSnd_BgmEventStop(cSnd *self, int keep);
+extern void cSndBgmNode_FadeOut(cSndBgmNode *node, float time);
 
 __attribute__((section(".text.cSnd_BgmControl")))
 void cSnd_BgmControl(cSnd *self)
@@ -32,12 +35,9 @@ void cSnd_BgmControl(cSnd *self)
             cSnd_BgmEventStop(self, 0);
     }
 
-    if (D_00747A84 & 0x20000000)
-        goto fade;
-    if (D_00747A84 & 0x80000) {
-fade:
+    if ((D_00747A84 & 0x20000000) || (D_00747A84 & 0x80000)) {
         for (node = self->bgmHead; node != 0; node = node->next) {
-            if (node->state2 != 2 && node->base.started60 && func_00373A78(node) == 0)
+            if (node->state2 != 2 && node->started60 && func_00373A78(node) == 0)
                 cSndBgmNode_FadeOut(node, 30.0f);
         }
         self->f128 = -2;

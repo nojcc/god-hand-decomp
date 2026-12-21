@@ -1,11 +1,12 @@
-/* func_001573C8: 13 differing insns, bz/dz FP registers swapped (f7/f8).
-* RoundFloat: retail keeps the truncated int in an FPR (cvt.w.s ->
- * cvt.s.w, twice); ours goes trunc.w.s/mfc1/mtc1. */
+/* NON_MATCHING RoundFloat (sn-2.95.3-136, as sn): retail keeps the truncated int in an FPU
+ * register (cvt.w.s then cvt.s.w, at 0x1574AC and 0x1574B8); (float)(int)x goes through a GPR
+ * (trunc.w.s, mfc1, mtc1). */
 #include "include_asm.h"
 
 #ifdef NON_MATCHING
 
-/* 1 when pt lies inside the quad a-b-c-d on the XZ plane. */
+/* x rounded to the nearest multiple of scale, halves rounding up. */
+__attribute__((section(".text.RoundFloat")))
 float RoundFloat(float x, float scale)
 {
     float frac;

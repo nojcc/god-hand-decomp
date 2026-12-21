@@ -73,10 +73,12 @@ extern int SphereSquare(cVec *center, float radius, cVec *a, cVec *b, cVec *c, c
         c->z = v.z; \
     }
 
-/* hitFaces is a void * (cGrid.h); 0012ed60.cc:76 stores a void * argument in it. */
+/* hitFaces is a void * (cGrid.h); 0012ed60.cc:76 stores a void * argument in it.
+ * (unsigned int) on room: retail compares it with hitCount by sltu (0x131790), and cGrid.h
+ * declares room int. */
 #define LOG_HIT(face) \
     { \
-        if (self->hitFaces != 0 && self->hitCount < self->room) { \
+        if (self->hitFaces != 0 && self->hitCount < (unsigned int)self->room) { \
             ((cCollFace **)self->hitFaces)[self->hitCount] = face; \
             self->hitCount++; \
         } \

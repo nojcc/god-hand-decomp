@@ -7,11 +7,9 @@
 #include "include_asm.h"
 #include "godhand/cIDBase.h"
 
-/* NON_MATCHING: retail keeps &D_00569B70 in one register for all three calls
- * in the stage loop; here the event-flag call rebuilds it from the high half
- * kept since the start, which renumbers the stage loop's registers. Retail
- * also pads only the first div.s (after the branch join) and leaves the
- * second bare. Builds with the SN assembler and the fdiv pad. */
+/* NON_MATCHING: 543 instructions against retail's 531. Retail keeps
+ * &D_00569B70 in one register for all three calls in the stage loop, and
+ * pads only the first div.s (after the branch join). */
 #ifdef NON_MATCHING
 
 #define STATUS_OPTION_NUM  5            /* option entries ent[0..4] */
@@ -20,6 +18,12 @@
 #define STATUS_MSG_STAGE   0x2005       /* message of stage n is this + n */
 
 extern short D_003BD9D8[];              /* cursor y of each option */
+extern cWorldTime D_0061A990;           /* the game clock */
+extern void cWorldTime_getGlobalHMS(cWorldTime *self, unsigned int *h, unsigned int *m,
+                                    unsigned int *s);
+extern void func_001661A0(char *self);
+extern void cWorldTime_getStageHMS(cWorldTime *self, unsigned int *h, unsigned int *m,
+                                   unsigned int *s);
 
 /* The glow follows the picture's fade: alpha of ent[23], scaled to 64,
  * on top of the glow's own alpha. */
@@ -28,7 +32,7 @@ static __inline__ void cSubScrMenu_setGlow(cSubScrMenu *self)
     cIDBaseEnt *glow = self->ent[29];
 
     glow->colorBase.c[3] = (int)((float)self->ent[23]->colorBase.c[3] * 0.0078125f * 64.0f
-                                 + (float)glow->src->colorBase.c[3]);
+                                 + (float)(glow->src->colorBase >> 24));
 }
 
 /* Each frame of the status screen: cursor, gold, play time, reels, kill
@@ -50,16 +54,16 @@ void func_00165638(cSubScrMenu *self)
         self->ent[i]->flags |= IDENT_FLAG_NO_DRAW;
     }
     self->ent[self->obj.state]->flags &= ~IDENT_FLAG_NO_DRAW;
-    self->ent[6]->seed = cCoreSave_getGold(&D_00569B70);
+    self->ent[6]->number = cCoreSave_getGold(&D_00569B70);
     self->ent[16]->msg = self->obj.state + STATUS_MSG_OPTION;
     self->ent[17]->msg = self->obj.state + STATUS_MSG_OPTION;
-    cWorldTime_getGlobalHMS(&D_0061A990, (unsigned int *)&self->ent[13]->seed,
-                            (unsigned int *)&self->ent[14]->seed,
-                            (unsigned int *)&self->ent[15]->seed);
-    if (self->ent[13]->seed > 100) {
-        self->ent[13]->seed = 99;
-        self->ent[14]->seed = 59;
-        self->ent[15]->seed = 59;
+    cWorldTime_getGlobalHMS(&D_0061A990, &self->ent[13]->number,
+                            &self->ent[14]->number,
+                            &self->ent[15]->number);
+    if (self->ent[13]->number > 100) {
+        self->ent[13]->number = 99;
+        self->ent[14]->number = 59;
+        self->ent[15]->number = 59;
     }
 
     reels = 0;
@@ -68,34 +72,34 @@ void func_00165638(cSubScrMenu *self)
             reels++;
         }
     }
-    self->ent[11]->seed = reels - 2;
-    self->ent[12]->seed = 0x1D;
-    self->ent[25]->seed = cCoreSave_getKillEmNum(&D_00569B70, 1);
-    self->ent[26]->seed = cCoreSave_getKillEmNum(&D_00569B70, 2);
-    self->ent[27]->seed = cCoreSave_getKillEmNum(&D_00569B70, 3);
-    self->ent[28]->seed = cCoreSave_getKillEmNum(&D_00569B70, 5);
+    self->ent[11]->number = reels - 2;
+    self->ent[12]->number = 0x1D;
+    self->ent[25]->number = cCoreSave_getKillEmNum(&D_00569B70, 1);
+    self->ent[26]->number = cCoreSave_getKillEmNum(&D_00569B70, 2);
+    self->ent[27]->number = cCoreSave_getKillEmNum(&D_00569B70, 3);
+    self->ent[28]->number = cCoreSave_getKillEmNum(&D_00569B70, 5);
     kills = cCoreSave_getKillEmNum(&D_00569B70, 1) + cCoreSave_getKillEmNum(&D_00569B70, 2)
           + cCoreSave_getKillEmNum(&D_00569B70, 3) + cCoreSave_getKillEmNum(&D_00569B70, 5);
-    self->ent[7]->seed = func_0031ED08(((float)cCoreSave_getKillEmNum(&D_00569B70, 1)
+    self->ent[7]->number = func_0031ED08(((float)cCoreSave_getKillEmNum(&D_00569B70, 1)
                                          + (float)cCoreSave_getKillEmNum(&D_00569B70, 2) * 2.0f
                                          + (float)cCoreSave_getKillEmNum(&D_00569B70, 3) * 3.0f
                                          + (float)cCoreSave_getKillEmNum(&D_00569B70, 5) * 5.0f)
                                         / (float)kills * 10.0f);
-    self->ent[9]->seed = D_005FEC58.limit;
-    self->ent[10]->seed = 0x72;
+    self->ent[9]->number = D_005FEC58.limit;
+    self->ent[10]->number = 0x72;
     self->stageNum = 0;
     cWorldTime_getStageHMS(&D_0061A990, &h, &m, &s);
 
     self->ent[21]->flags &= ~IDENT_FLAG_NO_DRAW;
     self->ent[30]->flags |= IDENT_FLAG_NO_DRAW;
-    for (stageIdx = 0; stageIdx < SUBSCR_MENU_STAGE_NUM; stageIdx++) {
+    for (stageIdx = 0; stageIdx < SUBSCR_MENU_PHOTO_NUM; stageIdx++) {
         unsigned short stage = D_0041F718[stageIdx].stage;
 
         if (cCoreSave_ckClearStage(&D_00569B70, (unsigned short)(stage - 1)) == 0 && stage != 1) {
             continue;
         }
         if (cCoreSave_ckClearStage(&D_00569B70, D_0041F718[stageIdx].stage) == 0 &&
-            m < D_0041F718[stageIdx].limit && h == 0) {
+            m < D_0041F718[stageIdx].minutes && h == 0) {
             continue;
         }
         self->stageNum++;
@@ -183,10 +187,10 @@ void func_00165638(cSubScrMenu *self)
     if (--self->wait < 0) {
         self->wait = 0;
     }
-    self->ent[19]->seed = self->stageSel;
+    self->ent[19]->number = self->stageSel;
     self->ent[22]->msg = self->stageSel + STATUS_MSG_STAGE;
     self->ent[20]->rotSpeed = (float)self->stageSel / ((float)self->stageNum + 1.0f) * 6.2870002f;
-    func_001661A0(self);
+    func_001661A0((char *)self);
     cIDBase_move(&self->obj.base);
 }
 #else

@@ -1,13 +1,13 @@
-/* offset it by a scaled global (0x2FA350).
-* Both: retail converts with cvt.w.s kept in an FPR; every compiler here emits
- * trunc.w.s for an (int) cast, so 29 insns differ (same as RoundFloat). */
+/* NON_MATCHING func_002FA350 and func_002FA3E0 (sn-2.95.3-136, as sn, fp_hazard_rules fdiv):
+ * each scales *p by 100, rounds it up to an int and offsets it by a scaled global (0x2FA350).
+ * Retail stores the product, reloads *p (0x2FA37C) and converts in place (cvt.w.s $f0, $f0 at
+ * 0x2FA368); cc1 keeps the product in a register and converts into a second one. */
 #include "include_asm.h"
+#include "godhand/globals.h"
 
 #ifdef NON_MATCHING
 
-extern float D_00741DC0;
-extern float D_00747A14;
-
+__attribute__((section(".text.func_002FA350")))
 void func_002FA350(float *p)
 {
     int i;
@@ -20,6 +20,7 @@ void func_002FA350(float *p)
     *p = (float)(i + (int)(D_00741DC0 * D_00747A14 * 100.0f)) / 100.0f;
 }
 
+__attribute__((section(".text.func_002FA3E0")))
 void func_002FA3E0(float *p)
 {
     int i;

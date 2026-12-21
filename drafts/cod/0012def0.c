@@ -9,6 +9,8 @@
 #include "godhand/cVec.h"
 #include "godhand/drawPrim.h"
 
+extern int D_0041D640[6][4];    /* the four corners of each box face */
+
 /* Debug draw of a box body, face by face as the quad body's draw does it:
  * each face's outline, and with fill set the face filled too. The colour comes
  * from the face's kind (mode 0), its colour class (mode 1) or whether its

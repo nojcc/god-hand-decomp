@@ -82,10 +82,10 @@ int func_002E64B0(cObjGround *self, char *set)
     }
     if (self->alpha <= 0 && self->param->keepAlpha == 0) {
         self->alpha = 0xFF;
-        self->ground |= 4;
+        self->g.word |= GROUND_FADE;
     }
     if (self->fadeInit) {
-        self->ground |= 4;
+        self->g.word |= GROUND_FADE;
     }
     if (func_002E63C0((char *)self) == 0) {
         return 0;

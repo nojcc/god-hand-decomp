@@ -3,6 +3,7 @@
 #include "godhand/mtx.h"
 #include "godhand/player.h"
 #include "godhand/cModel.h"
+#include "godhand/cModelFn.h"
 #include "godhand/cCamManager.h"
 
 typedef struct cVecQ {
@@ -24,6 +25,9 @@ static inline void cVecQ_init(cVecQ *v)
     v->w = 1.0f;
 }
 
+extern void MtxInitTransVec(float *m, float *trans);
+extern void MtxMulRotVec(float *dst, float *src, cVec *rot, int order);
+
 __attribute__((section(".text.func_0031C5C0")))
 void func_0031C5C0(void)
 {
@@ -42,7 +46,7 @@ void func_0031C5C0(void)
     if (angle < -3.1415927f && angle > 3.1415927f) {
         angle = 0.0f;
     }
-    if (D_007474A0.stage != GAMEWORK_STAGE_NOPLAYER) {
+    if (D_007474A0.room != GAMEWORK_ROOM_NOPLAYER) {
         to = pos;
         to.y -= 5.0f;
         if (ChkLine(&pos, &to, &to, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1) != 0) {
@@ -52,21 +56,21 @@ void func_0031C5C0(void)
     pl->pos->x = pos.x;
     pl->pos->y = pos.y;
     pl->pos->z = pos.z;
-    pl->rot[1] = angle;
-    pl->rot[0] = 0.0f;
-    pl->rot[2] = 0.0f;
+    pl->rot.y = angle;
+    pl->rot.x = 0.0f;
+    pl->rot.z = 0.0f;
     pl->posA.x = pos.x;
     pl->posA.y = pos.y;
     pl->posA.z = pos.z;
     pl->mtx[12] = pos.x;
     pl->mtx[13] = pos.y;
     pl->mtx[14] = pos.z;
-    ((cVec *)pl->unk000)[3].x = pos.x;
-    ((cVec *)pl->unk000)[3].y = pos.y;
-    ((cVec *)pl->unk000)[3].z = pos.z;
-    MtxInitTransVec(pl->mtx, pl->pos);
-    MtxMulRotVec(pl->mtx, pl->mtx, &pl->rot, *((unsigned char *)pl + 0x140));
-    cModel_calcParts(pl);
+    pl->mtxLocal[12] = pos.x;
+    pl->mtxLocal[13] = pos.y;
+    pl->mtxLocal[14] = pos.z;
+    MtxInitTransVec(pl->mtx, &pl->pos->x);
+    MtxMulRotVec(pl->mtx, pl->mtx, &pl->rot, pl->rotOrder);
+    cModel_calcParts((cModel *)pl);
     cPlCamera_SetNormalZoomOutMode(&D_00463050, 0, 0);
 }
 #else

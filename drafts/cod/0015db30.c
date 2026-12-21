@@ -1,7 +1,6 @@
-/* sn-2.95.3-136 */
-/* NON_MATCHING func_0015DB30: same length and frame; retail runs the vertex loop as a
- * count-down from 2 and orders the packet stores differently, which moves
- * 64 instructions. */
+/* NON_MATCHING func_0015DB30 (sn-2.95.3-136, as sn): same length and frame; retail runs the vertex
+ * loop as a count-down from 2 and orders the packet stores differently, which moves 64
+ * instructions. */
 #include "include_asm.h"
 #include "godhand/cScrSpriteDraw.h"
 #include "godhand/drawQueue.h"
@@ -9,6 +8,11 @@
 
 extern int D_003C1180;                  /* screen width */
 extern int D_00586B80;                  /* screen top in GS coordinates */
+
+/* x, y, z, w in 12.4 fixed point, as sceVu0FTOI4Vector writes them. */
+typedef int sceVu0IVECTOR[4] __attribute__((aligned(16)));
+
+extern void sceVu0FTOI4Vector(void *a0, void *a1);
 
 /* One A+D entry of a GIF packet: register data, then the register. */
 typedef struct GsAd {

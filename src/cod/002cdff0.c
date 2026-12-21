@@ -1,11 +1,9 @@
-/* sn-2.95.3-136 */
-#include "include_asm.h"
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cSnd.h"
+#include "godhand/rand.h"
+#include "godhand/seqNode.h"
 
 /* One sound-effect table entry as SdeIssTblGet copies it out. */
-
-#ifdef NON_MATCHING
-
 typedef struct cSndSeParam {
     short bank;                 /* 0x00 */
     short idx;                  /* 0x02 */
@@ -25,28 +23,39 @@ typedef struct cSndSeParam {
 extern int D_00747A84;
 
 extern int cSnd_SeCheckParam(void *self, short a, short b, int c);
-extern unsigned int irand(void);
-extern int func_002CBD10(cSnd *self, short id, short code, int key, short lo, short hi, int n);
 extern cSndSeVoice *func_002CBF78(cSnd *self, cSndSeVoice *skip, short a, short b, int mode,
                                   int maxPri);
 extern float capVu0LengthAB(void *a0, void *a1);
-extern int SdeSystemOutModeGet(void);
 extern int SdeSndIdNew(void);
+extern void cSnd_SeRecentPush(cSnd *self, int a, int b, int tick);
+extern void cSndSeVoice_Unlink(cSndSeVoice *voice);
+extern void cSndSeVoice_Link(cSndSeVoice *voice);
 
-/* Starts a voice: looks up its sound-effect entry, picks a variant, drops it
- * when too many of the same play or a closer one wins, sets the output kind
- * and flags, then takes a driver handle and links it. Returns the handle, or 0. */
+/* Starts voice v on sound key0/key1 and returns its driver handle, or 0:
+ * - key0 0 with key1 in the shared ranges moves to bank 3, key1 - 200 (0x2CE040..0x2CE09C).
+ * - The entry is read by cSnd_SeCheckParam (0x2CE0BC); none gives 0. With randRange, a
+ *   variant is picked by irand() and read again (0x2CE0DC, 0x2CE110).
+ * - With limit and randRange, key1 steps through the variants until func_002CBD10 doesn't
+ *   return 1 (0x2CE184); that one goes to cSnd_SeRecentPush (0x2CE134).
+ * - With maxPri, the voice func_002CBF78 returns (0x2CE1D8) wins if its flags bit 0 is set
+ *   or, at the same delay, if it is nearer the listener (capVu0LengthAB 0x2CE214,
+ *   0x2CE224); otherwise it is unlinked (0x2CE23C). A win gives 0.
+ * - kind from outMode: flags bit 0x20000 picks 3 or 0 (0x2CE268); otherwise by
+ *   SdeSystemOutModeGet() (0x2CE288).
+ * - Voice flag 4 from the entry's flags bit 0x80 (0x2CE2E8), flag 8 from D_00747A84 bit 6
+ *   (0x2CE304); optFlags gains bit 0 when bit 1 or 2 is set (0x2CE350, 0x2CE368).
+ * - Then the handle from SdeSndIdNew (0x2CE370) and cSndSeVoice_Link (0x2CE37C). */
 __attribute__((section(".text.cSndSeVoice_Setup")))
 int cSndSeVoice_Setup(cSndSeVoice *v, short key0, short key1, int flags, int delay)
 {
     cSndSeParam p;
     short base;
-    int range;
+    /* The variant n, then the n flag: as two locals, 13 words differ (of 243). */
+    int n;
     int limit;
     int i;
     int hi;
     cSndSeVoice *other;
-    int found;
     float far;
     int opt;
     int state;
@@ -59,53 +68,59 @@ int cSndSeVoice_Setup(cSndSeVoice *v, short key0, short key1, int flags, int del
             key1 -= 200;
         }
     }
+    /* (int): the definition takes the entry's address as an int (002cf218.c:16) */
     if (cSnd_SeCheckParam(v, key0, key1, (int)&p) == -1) {
         v->handle = 0;
         return 0;
     }
-    range = p.randRange;
+    n = p.randRange;
     base = key1;
     limit = p.limit;
-    if (range != 0) {
-        key1 += irand() % (range + 1);
+    if (n != 0) {
+        /* unsigned: retail divides with divu (0x2CE0EC) */
+        key1 += (unsigned int)irand() % (n + 1);
         if (cSnd_SeCheckParam(v, key0, key1, (int)&p) == -1) {
             v->handle = 0;
             return 0;
         }
     }
     if (limit != 0) {
-        i = 0;
-        if (range != 0) {
-        hi = base + range;
-        do {
-            if (func_002CBD10(&D_005FEE00, key0, key1, (int)v->obj, base, hi, limit) != 1) {
-                cSnd_SeRecentPush(&D_005FEE00, key0, key1, (int)v->obj);
-                break;
-            }
-            i++;
-            key1++;
-            if (hi < key1) {
-                key1 = base;
-            }
-        } while (i < range);
+        /* The fence puts base, i and hi in retail's $s5, $s0 and $s2; with a plain i = 0,
+         * 9 words differ (of 243) at 0x2CE0D0 and 0x2CE150..0x2CE1B0. */
+        do { i = 0; } while (0);
+        if (n != 0) {
+            hi = base + n;
+            do {
+                /* (int): both take the object as an int key (002cbd10.c:9, 002cbdc0.c:10) */
+                if (func_002CBD10(&D_005FEE00, key0, key1, (int)v->obj, base, hi, limit) != 1) {
+                    cSnd_SeRecentPush(&D_005FEE00, key0, key1, (int)v->obj);
+                    break;
+                }
+                i++;
+                key1++;
+                if (hi < key1) {
+                    key1 = base;
+                }
+            } while (i < n);
         }
     }
     if (p.maxPri != 0) {
+        /* unsigned char: retail loads maxPri with lbu (0x2CE1C0) */
         other = func_002CBF78(&D_005FEE00, v, key0, key1, 2, (unsigned char)p.maxPri);
-        found = 0;
+        n = 0;
         if (other != 0) {
             if (other->flags & 1) {
-                found = 1;
+                n = 1;
             } else if (other->delay == v->delay) {
                 far = capVu0LengthAB(&D_005FEE00.listenPos, other->pos);
                 if (capVu0LengthAB(&D_005FEE00.listenPos, v->pos) < far) {
                     cSndSeVoice_Unlink(other);
                 } else {
-                    found = 1;
+                    n = 1;
                 }
             }
         }
-        if (found == 1) {
+        if (n == 1) {
             v->handle = 0;
             return 0;
         }
@@ -117,6 +132,7 @@ int cSndSeVoice_Setup(cSndSeVoice *v, short key0, short key1, int flags, int del
             v->kind = 0;
         }
     } else if (SdeSystemOutModeGet() != 0) {
+        /* signed char: retail sign-extends outMode for the switch (0x2CE29C, 0x2CE2C4) */
         switch ((signed char)p.outMode) {
         case 0:
         case 1:
@@ -155,6 +171,3 @@ int cSndSeVoice_Setup(cSndSeVoice *v, short key0, short key1, int flags, int del
     cSndSeVoice_Link(v);
     return v->handle;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", cSndSeVoice_Setup);
-#endif

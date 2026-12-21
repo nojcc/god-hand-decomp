@@ -59,7 +59,7 @@ int func_0032FC38(AixDmx *d)
     for (i = 0; i < n; i++) {
         sj->vt->getChunk(sj, 1, 0x7FFFFFFF, &ck);
         for (pos = 0; pos < ck.len; pos++) {
-            if (func_0032FA68((unsigned char *)ck.ptr + pos)) {
+            if (func_0032FA68((unsigned char *)ck.data + pos)) {
                 break;
             }
         }
@@ -70,14 +70,14 @@ int func_0032FC38(AixDmx *d)
             sj->vt->getChunk(sj, 1, 0x7FFFFFFF, &ck);
         }
         if ((unsigned int)ck.len < 16 ||
-            func_0032F988((unsigned char *)ck.ptr, ck.len, &hdr) == 0) {
+            func_0032F988((unsigned char *)ck.data, ck.len, &hdr) == 0) {
         unget:
             sj->vt->ungetChunk(sj, 1, &ck);
             return ret;
         }
         if (hdr.f0 == 0x41495845) {
             for (pos = 8; pos < ck.len; pos++) {
-                if (func_0032FA68((unsigned char *)ck.ptr + pos)) {
+                if (func_0032FA68((unsigned char *)ck.data + pos)) {
                     break;
                 }
             }
@@ -119,7 +119,7 @@ int func_0032FC38(AixDmx *d)
         }
         for (off = 0; off < hdr.fA; off += dst.len) {
             out[idx]->vt->getChunk(out[idx], 0, rest.len - off, &dst);
-            func_003A5148(dst.ptr, rest.ptr + off, dst.len);
+            func_003A5148(dst.data, rest.data + off, dst.len);
             out[idx]->vt->putChunk(out[idx], 1, &dst);
         }
         sj->vt->putChunk(sj, 0, &rest);
