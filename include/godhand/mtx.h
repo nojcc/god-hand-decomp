@@ -14,11 +14,6 @@ void MtxInitRotY(float *mtx, float angle);
  * MtxInitRotVec__FR7cMatrixRC4cVecUc. */
 void MtxInitRotVec(float *mtx, const cVec *rot, unsigned char order);
 
-/* mtx = the identity (0x147744..0x147760) turned about each axis by rot's x, y and z (rot.y
- * goes to sceVu0RotMatrixY at 0x147798), in one of six orders picked by order (sltiu 6 at
- * 0x147764). */
-void MtxInitRotVec(void *mtx, float *rot, unsigned char order);
-
 /* dst = the inverse of src. */
 void MtxInverse(float *dst, float *src);
 

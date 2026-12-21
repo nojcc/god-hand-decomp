@@ -16,7 +16,6 @@
 extern int func_002EBD10(void *a0, int a1, int n);
 extern float func_0031D108(unsigned int *seed);
 extern void *StoreVecFromFieldB0_2B6160(void *a0, void *a1);
-extern void CopyVec3ToField30_147C40(float *a0, float *a1);
 
 #define GS_REG_RGBAQ 1
 #define GS_REG_ST    2

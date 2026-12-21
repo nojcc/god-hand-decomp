@@ -8,7 +8,6 @@ extern int ClearField5B4IfFlagUnset_1B76B0(void *a0);
 extern void func_001B76D8(void *a0);
 extern int GetField_54_173900(void *a0);
 extern float cEmManage_GetSpeedRate(void *a0);
-extern void CopyVec3ToField30_147C40(void *a0, void *a1);
 extern void MtxMulScaleVec(void *a0, void *a1, void *a2);
 extern int MtxCopy();
 #include "godhand/objField.h"

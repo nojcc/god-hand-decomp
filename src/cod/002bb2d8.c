@@ -16,7 +16,6 @@ typedef struct XformNode {
 } XformNode;
 
 extern float capVu0LengthSq(float *v);
-extern void CopyVec3ToField30_147C40(void *m, float *v);
 
 __attribute__((section(".text.func_002BB2D8")))
 void func_002BB2D8(XformNode *n)
