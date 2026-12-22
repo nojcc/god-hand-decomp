@@ -19,7 +19,8 @@
         VU0_SQC2_MEM(4, &ret_, 0);                              \
     }
 
-/* v[k] *= *s, xyz (operator*= by a vector; retail loads v[k] at its offset from v). */
+/* v[k] *= *s, xyz (operator*= by a vector; retail loads v[k] at its offset from v: loaded from
+ * &(v)[k], 14 words differ (of 253)). */
 #define QUAD_SCALE(v, k, s)                                     \
     {                                                           \
         VU0_LQC2(4, v, (k) * 16);                               \
@@ -70,7 +71,7 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     int i;
 
     /* retail zeroes the corners in a counted loop (0x15C9C8..0x15C9D8); CVEC_ZERO on each
-     * corner: 247 for 253 instructions */
+     * corner: 247 for 253 instructions; for (i = 0; i < 4; i++): 251 for 253 */
     v = q;
     i = 3;
     do {
@@ -82,7 +83,8 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     rv.z = angle;
     {
         /* retail stores w through &rv, the pointer it passes on (0x15CA04); rv.w = 1.0f: 252 for
-         * 253 instructions */
+         * 253 instructions; CVEC_INIT_XYZ(rv, 0.0f, 0.0f, angle) for all four stores: 45 words
+         * differ (of 253) */
         cVec *p = &rv;
 
         p->w = 1.0f;
@@ -118,7 +120,8 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     ret_.y = D_00586B88;
     {
         /* retail stores z and w through &ret_ (0x15CB7C, 0x15CB80); ret_.z and ret_.w directly:
-         * 17 words differ (of 253) */
+         * 17 words differ (of 253); CVEC_INIT_XYZ(ret_, ..., 1.0f) for all four: 13 words differ
+         * (of 253) */
         cVec *p = &ret_;
 
         p->z = 1.0f;
@@ -132,7 +135,8 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     tmp_.y = y;
     tmp_.z = 0.0f;
     {
-        /* retail stores w through &tmp_ (0x15CBD0); tmp_.w directly: 2 words differ (of 253) */
+        /* retail stores w through &tmp_ (0x15CBD0); tmp_.w directly: 2 words differ (of 253);
+         * CVEC_INIT_XYZ(tmp_, x, y, 0.0f) for all four: 3 words differ (of 253) */
         cVec *p = &tmp_;
 
         p->w = 1.0f;

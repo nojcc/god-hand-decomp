@@ -108,7 +108,8 @@ void cScrSpriteDraw_drawTexCentered(cScrSpriteDraw *self, unsigned int tex,
 void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, float x, float y, float w, float h,
                                  float angle, unsigned int color, float scale, int mode);
 /* Texture tex on a w x h quad rotated by angle and anchored at (x, y) by mode (0 centres it,
- * 1 to 4 put v[0], v[1], v[2] or v[3] there), scaled by scale and tinted by color (002c5ea8.c). */
+ * 1 to 4 put v[0], v[1], v[2] or v[3] there, any other leaves them unset), scaled by scale and
+ * tinted by color (002c5ea8.c). */
 void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned int mode,
                    float x, float y, float w, float h, float angle,
                    float u0, float v0, float u1, float v1, float scale);

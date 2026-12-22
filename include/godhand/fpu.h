@@ -1,4 +1,5 @@
-/* include/godhand/fpu.h - single FPU instructions that have to stay where retail has them. */
+/* include/godhand/fpu.h - single FPU instructions that have to stay where retail has them, and
+ * fpu_truncNonNeg, built from two of them. */
 #ifndef GODHAND_FPU_H
 #define GODHAND_FPU_H
 
@@ -19,7 +20,7 @@
 
 /* f truncated to an integer, 0 when f is negative. Retail converts in place, then moves the bits
  * out (cvt.w.s $f1, $f1 at 0x2D8094 in func_002D8070, then mfc1). Each caller's comment gives
- * its figure with this written out at the call. */
+ * its figure with another form at the call. */
 static __inline__ unsigned int fpu_truncNonNeg(float f)
 {
     unsigned int r;

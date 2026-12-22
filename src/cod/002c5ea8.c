@@ -10,8 +10,7 @@
  * - mode picks the anchor through jump table D_0044C300: 0 centres the quad on (x, y), 1 to 4
  *   put v[0], v[1], v[2] or v[3] there. The test is unsigned (sltiu at 0x2C5F48), so any other
  *   mode, negative ones too, leaves v unset.
- * - Each colour channel is scaled and truncated in place, 0 when negative (fpu_truncNonNeg; written
- *   out at each call on one float temporary, 28 words differ (of 426)). */
+ * - Each colour channel is scaled and truncated in place, 0 when negative. */
 __attribute__((section(".text.func_002C5EA8")))
 void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned int mode,
                    float x, float y, float w, float h, float angle,
@@ -138,11 +137,13 @@ void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned
     for (i = 0; i < 4; i++) {
         v[i].x = v[i].x * scale + D_003C1184 * (1.0f - scale) * 0.5f;
     }
-    cfg.mode = 1;
+    cfg.mode = SCR_TEX_RECT;
     cfg.u0 = u0;
     cfg.v0 = v0;
     cfg.u1 = u1;
     cfg.v1 = v1;
+    /* fpu_truncNonNeg written out at each call, on one float temporary: 28 words differ (of 426);
+     * as f < 0.0f ? 0 : (int)f, 489 for 426 instructions. */
     a = fpu_truncNonNeg((color >> 24 & 0xFF) * self->alphaScale);
     b = fpu_truncNonNeg((color >> 16 & 0xFF) * self->blueScale);
     g = fpu_truncNonNeg((color >> 8 & 0xFF) * self->greenScale);

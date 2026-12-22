@@ -12,12 +12,14 @@ void func_002D8070(cWorldLight *self, cVec *fog, unsigned long *fogcol, float de
     float range;
     float level;
 
-    /* fpu_truncNonNeg written out at each call, on one float temporary: 65 for 75 instructions */
+    /* fpu_truncNonNeg written out at each call, on one float temporary: 65 for 75 instructions;
+     * as f < 0.0f ? 0 : (int)f, 62 for 75. */
     r = fpu_truncNonNeg(self->fogColor[0]);
     g = fpu_truncNonNeg(self->fogColor[1]);
     b = fpu_truncNonNeg(self->fogColor[2]);
     /* (unsigned long): *fogcol is a 64-bit word (sd), and retail zero-extends each channel to 64
-     * bits before the shifts (0x2D80EC to 0x2D8108); without the casts, 72 for 75 instructions. */
+     * bits before the shifts (0x2D80EC to 0x2D8108); without the casts, 72 for 75 instructions;
+     * with r, g and b declared unsigned long instead, 77 for 75. */
     *fogcol = (unsigned long)r | ((unsigned long)g << 8) | ((unsigned long)b << 16);
     if (depth > 0.0f) {
         range = self->fogFar - self->fogNear;

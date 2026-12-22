@@ -18,8 +18,7 @@ int func_002BC0F8(void *a0, void *a1, float r0, float len0, void *b0, void *b1, 
     cVec q0;
     cVec q1;
     cVec dir;
-    cVec ret;
-    cVec tmp;
+    CVEC_TEMPS;
     float rA;
     float lenA;
     float rB;
@@ -63,6 +62,8 @@ int func_002BC0F8(void *a0, void *a1, float r0, float len0, void *b0, void *b1, 
         q = lenA / rA;
     } while (0);
     steps = 0;
+    /* !(q < 0.0f), as retail tests it (c.lt.s at 0x2BC2BC, bc1t at 0x2BC2C4); q >= 0.0f: 2 words
+     * differ (of 222) */
     if (!(q < 0.0f)) {
         /* Retail converts in place (cvt.w.s $f1, $f1 at 0x2BC2CC). steps = (int)q converts into
          * $f0: 2 words differ (of 222); steps = fpu_truncNonNeg(q): 224 for 222 instructions. */
@@ -71,22 +72,22 @@ int func_002BC0F8(void *a0, void *a1, float r0, float len0, void *b0, void *b1, 
     }
     step = lenA / (steps + 1);
     CVEC_ZERO(dir);
-    /* Retail sets s3 to &tmp (0x2BC324) and loads through it (0x2BC33C, 0x2BC3C0): with &tmp in
-     * place of tp, 8 words differ (of 222). CVEC_SET_SUB and CVEC_FROM_RET for these lines, as
+    /* Retail sets s3 to &tmp_ (0x2BC324) and loads through it (0x2BC33C, 0x2BC3C0): with &tmp_
+     * in place of tp, 8 words differ (of 222). CVEC_SET_SUB and CVEC_FROM_RET for these lines, as
      * func_002BC950 has them: 229 for 222 instructions. */
-    tp = &tmp;
-    VU0_ZERO_VSUB_XYZ_MEM(&tmp, 0, &p1, &p0);
+    tp = &tmp_;
+    VU0_ZERO_VSUB_XYZ_MEM(&tmp_, 0, &p1, &p0);
     VU0_LQC2(4, tp, 0);
-    VU0_SQC2_MEM(4, &ret, 0);
-    dir.x = ret.x;
-    dir.y = ret.y;
-    dir.z = ret.z;
-    cVec_unitOf(&tmp, &dir);
+    VU0_SQC2_MEM(4, &ret_, 0);
+    dir.x = ret_.x;
+    dir.y = ret_.y;
+    dir.z = ret_.z;
+    cVec_unitOf(&tmp_, &dir);
     VU0_LQC2(4, tp, 0);
-    VU0_SQC2_MEM(4, &ret, 0);
-    dir.x = ret.x;
-    dir.y = ret.y;
-    dir.z = ret.z;
+    VU0_SQC2_MEM(4, &ret_, 0);
+    dir.x = ret_.x;
+    dir.y = ret_.y;
+    dir.z = ret_.z;
     CVEC_MUL_SCALAR(dir, step);
     for (i = 0; i < steps; i++) {
         CVEC_ADD_TO(p0, &dir);

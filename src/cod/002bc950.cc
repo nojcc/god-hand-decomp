@@ -9,16 +9,11 @@ extern "C" {
 #include "godhand/cCollisionSolid.h"
 
 /* Stepped box test: returns 1 when a, b or one of the points between them, spaced at most r
- * apart, passes func_002BB868 with box and r (0x2BC98C, 0x2BC9A0, 0x2BCB38), 0 otherwise. The two
- * blocks give p the return slot's place at sp + 0x10 (0x2BCB10); with p and ret_ declared at
- * the top, 141 for 140 instructions. The step count is fpu_truncNonNeg's: retail converts in
- * place (cvt.w.s $f1, $f1 at 0x2BC9D4); steps = (int)q converts into $f0: 2 words differ
- * (of 140). */
+ * apart, passes func_002BB868 with box and r (0x2BC98C, 0x2BC9A0, 0x2BCB38), 0 otherwise. */
 __attribute__((section(".text.func_002BC950")))
 int func_002BC950(cVec *a, cVec *b, float r, float len, cVec *box)
 {
     cVec dir;
-    float q;
     float step;
     unsigned int steps;
     unsigned int i;
@@ -29,10 +24,13 @@ int func_002BC950(cVec *a, cVec *b, float r, float len, cVec *box)
     if (func_002BB868(b, r, box) == 1) {
         return 1;
     }
-    q = len / r;
-    steps = fpu_truncNonNeg(q);
+    /* Retail converts in place (cvt.w.s $f1, $f1 at 0x2BC9D4); steps = (int)(len / r), 0 when
+     * negative, converts into $f0: 2 words differ (of 140). */
+    steps = fpu_truncNonNeg(len / r);
     step = len / (steps + 1);
     CVEC_ZERO(dir);
+    /* This block and the next give p the return slot's place at sp + 0x10 (0x2BCB10); with p,
+     * ret_ and tmp_ declared at the top and no blocks, 141 for 140 instructions. */
     {
         CVEC_TEMPS;
 
