@@ -6380,3 +6380,18 @@ Figures from `bash progress/nm_work/s1219c/cd.sh FILE FUNC COMPILER` (count_diff
 - Matched this run: cEmSetParam_updateSetDataPos (src/cod/00295380.c), func_001C7138
   (src/cod/001c7138.c), func_003257C8 (src/cod/003257c8.c), all through nm_handoff.py --apply
   with the hash gate (progress/nm_work/s1221/handoff_0819.log, rc=0).
+
+## 22 Dec: the five held handoffs registered (by Jon's session, not the closer)
+- progress/nm_work/s1221/held_handoffs/ handed off through nm_handoff.py --apply with the hash
+  gate (progress/nm_work/s1221/handoff_verify_1222.log, handoff_apply_1222.log, both rc=0):
+  src/cod/002bc0f8.c, 002bc950.cc, 002c5ea8.c, 002d8070.c, 002d81a0.c. symbol_addrs lines added
+  by hand after --apply for func_002BC0F8, func_002BC950, func_002D8070, func_002D81A0.
+- Changed after the handoff, for the "after #204 to #209" rules: fpu.h's fpu_truncNonNeg (shared
+  by 002C5EA8, 002D8070, 002D81A0, 002BC950); one func_002BB868 prototype in cCollisionSolid.h
+  (pt, margin, box; with margin last, 4 words differ (of 140) in func_002BC950), used by
+  001212d0.c, and func_002BC950's prototype used by 002bc6c8.c and 002bd078.c; prototypes for
+  func_002D8070/func_002D81A0 (cWorldLight.h) and func_002C5EA8 (cScrSpriteDraw.h); redundant
+  (float) casts dropped (all four functions still match); figures in comments for every steering
+  form. drafts/cod/002bd4b0.c now uses the header's func_002BB868.
+- All five go to PRs (pr-worldlight-fog, pr-capsule-step, pr-box-step, pr-scr-texquad, stacked
+  in that order), with func_0015C928 (pr-drawprim-quad); their files are off limits (work order).

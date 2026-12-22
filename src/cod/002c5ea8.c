@@ -1,26 +1,17 @@
-/* sn-2.95.3-136. Differs from retail in the four colour-channel conversions:
- * retail converts each clamped channel in place (cvt.w.s $f0,$f0); ours
- * converts into $f1. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cScrSpriteDraw.h"
 #include "godhand/capVu0.h"
 #include "godhand/drawPrim.h"
+#include "godhand/fpu.h"
 
-/* A scaled channel back to a byte; negative values clamp to 0. */
-static __inline__ unsigned int scrChanToByte(float f)
-{
-    if (f < 0.0f) {
-        return 0;
-    }
-    return (int)f;
-}
-
-/* Draw texture tex as a w x h quad rotated by angle and anchored at (x, y)
- * by mode (0 centre, 1 top left, 2 top right, 3 bottom left, 4 bottom
- * right), scaled by scale about the screen's vertical centre line and tinted
- * by the packed colour. Nothing is drawn without a texture. */
+/* Texture tex on a w x h quad rotated by angle (capVu0Cos, capVu0Sin), scaled by scale about the
+ * screen's vertical centre line and tinted by the packed colour; nothing is drawn without a
+ * texture (0x2C5F18).
+ * - mode picks the anchor through jump table D_0044C300: 0 centres the quad on (x, y), 1 to 4
+ *   put v[0], v[1], v[2] or v[3] there. The test is unsigned (sltiu at 0x2C5F48), so any other
+ *   mode, negative ones too, leaves v unset.
+ * - Each colour channel is scaled and truncated in place, 0 when negative (fpu_truncNonNeg; written
+ *   out at each call on one float temporary, 28 words differ (of 426)). */
 __attribute__((section(".text.func_002C5EA8")))
 void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned int mode,
                    float x, float y, float w, float h, float angle,
@@ -46,6 +37,8 @@ void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned
     ws = -hw * s;
     hs = hh * s;
     hc = hh * c;
+    /* The arms are in retail's block order, 3 before 2: in ascending order, 72 words differ
+     * (of 426). */
     switch (mode) {
     case 0:
         wc *= 0.5f;
@@ -54,91 +47,91 @@ void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned
         hc *= 0.5f;
         v[0].x = x - wc + hs;
         v[0].y = y + ws - hc;
-        v[0].z = (float)self->clip;
+        v[0].z = self->clip;
         v[0].w = 1.0f;
         v[1].x = x + wc + hs;
         v[1].y = y - ws - hc;
-        v[1].z = (float)self->clip;
+        v[1].z = self->clip;
         v[1].w = 1.0f;
         v[2].x = x - wc - hs;
         v[2].y = y + ws + hc;
-        v[2].z = (float)self->clip;
+        v[2].z = self->clip;
         v[2].w = 1.0f;
         v[3].x = x + wc - hs;
         v[3].y = y - ws + hc;
-        v[3].z = (float)self->clip;
+        v[3].z = self->clip;
         v[3].w = 1.0f;
         break;
     case 1:
         v[0].x = x;
         v[0].y = y;
-        v[0].z = (float)self->clip;
+        v[0].z = self->clip;
         v[0].w = 1.0f;
         v[1].x = x + wc;
         v[1].y = y - ws;
-        v[1].z = (float)self->clip;
+        v[1].z = self->clip;
         v[1].w = 1.0f;
         v[2].x = x - hs;
         v[2].y = y + hc;
-        v[2].z = (float)self->clip;
+        v[2].z = self->clip;
         v[2].w = 1.0f;
         v[3].x = x + wc - hs;
         v[3].y = y - ws + hc;
-        v[3].z = (float)self->clip;
+        v[3].z = self->clip;
         v[3].w = 1.0f;
         break;
     case 3:
         v[0].x = x + hs;
         v[0].y = y - hc;
-        v[0].z = (float)self->clip;
+        v[0].z = self->clip;
         v[0].w = 1.0f;
         v[1].x = x + wc + hs;
         v[1].y = y - ws - hc;
-        v[1].z = (float)self->clip;
+        v[1].z = self->clip;
         v[1].w = 1.0f;
         v[2].x = x;
         v[2].y = y;
-        v[2].z = (float)self->clip;
+        v[2].z = self->clip;
         v[2].w = 1.0f;
         v[3].x = x + wc;
         v[3].y = y - ws;
-        v[3].z = (float)self->clip;
+        v[3].z = self->clip;
         v[3].w = 1.0f;
         break;
     case 2:
         v[0].x = x - wc;
         v[0].y = y + ws;
-        v[0].z = (float)self->clip;
+        v[0].z = self->clip;
         v[0].w = 1.0f;
         v[1].x = x;
         v[1].y = y;
-        v[1].z = (float)self->clip;
+        v[1].z = self->clip;
         v[1].w = 1.0f;
         v[2].x = x - wc - hs;
         v[2].y = y + ws + hc;
-        v[2].z = (float)self->clip;
+        v[2].z = self->clip;
         v[2].w = 1.0f;
         v[3].x = x - hs;
         v[3].y = y + hc;
-        v[3].z = (float)self->clip;
+        v[3].z = self->clip;
         v[3].w = 1.0f;
         break;
     case 4:
         v[0].x = x - wc + hs;
         v[0].y = y + ws - hc;
-        v[0].z = (float)self->clip;
+        v[0].z = self->clip;
         v[0].w = 1.0f;
         v[1].x = x + hs;
         v[1].y = y - hc;
-        v[1].z = (float)self->clip;
+        v[1].z = self->clip;
         v[1].w = 1.0f;
         v[2].x = x - wc;
         v[2].y = y + ws;
-        v[2].z = (float)self->clip;
+        v[2].z = self->clip;
         v[2].w = 1.0f;
         v[3].x = x;
         v[3].y = y;
-        v[3].z = (float)self->clip;
+        v[3].z = self->clip;
         v[3].w = 1.0f;
         break;
     }
@@ -150,14 +143,12 @@ void func_002C5EA8(cScrSpriteDraw *self, void *tex, unsigned int color, unsigned
     cfg.v0 = v0;
     cfg.u1 = u1;
     cfg.v1 = v1;
-    a = scrChanToByte((float)(color >> 24 & 0xFF) * self->alphaScale);
-    b = scrChanToByte((float)(color >> 16 & 0xFF) * self->blueScale);
-    g = scrChanToByte((float)(color >> 8 & 0xFF) * self->greenScale);
-    r = scrChanToByte((float)(color & 0xFF) * self->redScale);
+    a = fpu_truncNonNeg((color >> 24 & 0xFF) * self->alphaScale);
+    b = fpu_truncNonNeg((color >> 16 & 0xFF) * self->blueScale);
+    g = fpu_truncNonNeg((color >> 8 & 0xFF) * self->greenScale);
+    r = fpu_truncNonNeg((color & 0xFF) * self->redScale);
     pkt = Gp_draw_polyFT4(v, (a << 24) | (b << 16) | (g << 8) | r, 1, tex, D_003C11B0, 0x1CF0, &cfg,
                           self->colorNo, self->fontNo);
+    /* (char *), (long *): the tag word at byte 0x1A0 of the packet, as 002c5548.c:145 writes it */
     if (pkt != 0) *(long *)((char *)pkt + 0x1A0) = SCR_PKT_TAG;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_002C5EA8);
-#endif

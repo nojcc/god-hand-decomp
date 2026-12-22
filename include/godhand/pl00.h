@@ -84,7 +84,8 @@ typedef struct pl00 {
     char unk6AC[0x1588 - 0x6AC];
     float unk1588;                      /* 0x1588 */
     char unk158C[0x1590 - 0x158C];
-    cVec unk1590;                       /* 0x1590 the position at the walk's last check (0x114BEC) */
+    cVec unk1590;                       /* 0x1590 the position at the walk's last check
+                                           (0x114BEC) */
     char unk15A0[0x15B0 - 0x15A0];
     /* func_001191A0, the struggle while caught, uses the next three: unk15B0 counts frames since
      * the last press, stepCount is the pace (0 to 4), and unk15B8 counts frames until the pace

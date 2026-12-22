@@ -8,7 +8,8 @@
 #include "godhand/globals.h"
 
 /* ret_ = m * d, xyz (CVEC_SET_APPLY's body without its pointers or its operator=: bound
- * pointers make a copy of &tmp_ per corner, which retail doesn't have). */
+ * pointers make a copy of &tmp_ per corner, which retail doesn't have). CVEC_SET_APPLY on each
+ * corner instead: 260 for 253 instructions. */
 #define QUAD_APPLY(d, m)                                        \
     {                                                           \
         VU0_LQC2(4, &(d), 0);                                   \
@@ -27,7 +28,8 @@
         VU0_SQC2_MEM(4, &(v)[k], 0);                            \
     }
 
-/* r = a + *b, xyz, built in the temporary t (operator+ with its own return slot r). */
+/* r = a + *b, xyz, built in the temporary t (operator+ with its own return slot r). Not CVEC_ADD:
+ * its temporary is tmp_, which holds the offset here. */
 #define QUAD_ADD(r, t, a, b)                                    \
     {                                                           \
         VU0_LQC2(4, &(a), 0);                                   \
@@ -37,7 +39,8 @@
         VU0_SQC2_MEM(4, &(r), 0);                               \
     }
 
-/* d = s, xyz, for the corners retail copies without operator='s self-check. */
+/* d = s, xyz, for the corners retail copies without operator='s self-check. CVEC_FROM_RET for
+ * q[1] to q[3], or CVEC_ASSIGN_VEC from sum: 256 for 253 instructions either way. */
 #define COPY_XYZ(d, s)                                          \
     {                                                           \
         (d).x = (s).x;                                          \
@@ -59,12 +62,15 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     cVec rv;
     float m[16] __attribute__((aligned(16)));
     CVEC_TEMPS;
-    /* operator+'s return slot and temporary: retail puts them after ret_ and tmp_ (0xB0, 0xC0) */
+    /* operator+'s return slot and temporary: retail puts them after ret_ and tmp_ (0xB0, 0xC0);
+     * declared before CVEC_TEMPS, 57 words differ (of 253) */
     cVec sum;
     cVec work;
     cVec *v;
     int i;
 
+    /* retail zeroes the corners in a counted loop (0x15C9C8..0x15C9D8); CVEC_ZERO on each
+     * corner: 247 for 253 instructions */
     v = q;
     i = 3;
     do {
@@ -75,12 +81,13 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     rv.y = 0.0f;
     rv.z = angle;
     {
-        /* retail stores w through &rv, the pointer it passes on (0x15CA04) */
+        /* retail stores w through &rv, the pointer it passes on (0x15CA04); rv.w = 1.0f: 252 for
+         * 253 instructions */
         cVec *p = &rv;
 
         p->w = 1.0f;
     }
-    MtxInitRotVec(m, &rv.x, 0);
+    MtxInitRotVec(m, &rv, 0);
     q[0].x = -hw;
     q[0].y = -hh;
     q[0].z = z;
@@ -106,11 +113,12 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     QUAD_APPLY(q[3], m);
     COPY_XYZ(q[3], ret_);
     /* the scale is built in ret_'s slot and the offset in tmp_'s, as retail's frame has them
-     * (0x15CB78, 0x15CBC4); the int width converts to float for the division */
-    ret_.x = (float)D_003C1180 / 640.0f / 0.93333334f;
+     * (0x15CB78, 0x15CBC4) */
+    ret_.x = D_003C1180 / 640.0f / 0.93333334f;
     ret_.y = D_00586B88;
     {
-        /* retail stores z and w through &ret_ (0x15CB7C, 0x15CB80) */
+        /* retail stores z and w through &ret_ (0x15CB7C, 0x15CB80); ret_.z and ret_.w directly:
+         * 17 words differ (of 253) */
         cVec *p = &ret_;
 
         p->z = 1.0f;
@@ -124,7 +132,7 @@ void func_0015C928(int color, void *ctx, int a5, int a6, unsigned int flags,
     tmp_.y = y;
     tmp_.z = 0.0f;
     {
-        /* retail stores w through &tmp_ (0x15CBD0) */
+        /* retail stores w through &tmp_ (0x15CBD0); tmp_.w directly: 2 words differ (of 253) */
         cVec *p = &tmp_;
 
         p->w = 1.0f;

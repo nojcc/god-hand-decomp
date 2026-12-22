@@ -403,7 +403,8 @@ typedef struct cEm00 {
     float unk1770;                          /* 0x1770 set to 15.0 by two of enemy 0x25B's attacks (func_0021A538) */
     char unk1774[0x2C];
     int unk17A0;                            /* 0x17A0 the object this enemy turns toward, cleared when its motion ends */
-    int hitPowerSum;                        /* 0x17A4 + each hit's power (0x20A5FC); 0 at 0x20AE74 */
+    int hitPowerSum;                        /* 0x17A4 + each hit's power (0x20A5FC); 0 at
+                                               0x20AE74 */
     int unk17A8;                            /* 0x17A8 */
     int counterVital;                       /* 0x17AC hp a counter attack restores, capped at hpMax (func_0020A178 saves hp here before kind 0x54 zeroes it); 0 or less: no counter */
     unsigned char unk17B0;                  /* 0x17B0 15 when a hit lands, then counted down */

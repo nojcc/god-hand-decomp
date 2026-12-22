@@ -79,7 +79,8 @@ static __inline__ NodeLightVec cModelNode_uv(cModelNode *node)
     return v;
 }
 
-/* The parameter types carry the alignment: through a cast the copy is ldl/ldr, retail ld (0x154948). */
+/* The parameter types carry the alignment: through a cast the copy is ldl/ldr, retail ld
+ * (0x154948). */
 static __inline__ void NodeLight_setDir(NodeLightVec3A *d, const NodeLightVec *s)
 {
     __builtin_memcpy(d, s, sizeof(*d));

@@ -224,12 +224,19 @@ void func_00135348(cVec *out, cVec *center, cVec *a, cVec *b, cVec *c);
  * hit, copies the closest point on the triangle into hit if hit is non-null. */
 int SphereTriangle(cVec *center, float radius, cVec *a, cVec *b, cVec *c, cVec *hit);
 /* 1 when the capsule a0..a1 (radius r0, length len0) and the capsule b0..b1
- * (radius r1, length len1) touch, else 0 (assembly; the parameters as its
- * callers pass them). */
+ * (radius r1, length len1) touch, else 0 (002bc0f8.c; void *: 002bbdb8.c:135 and
+ * 002bc470.c:94 pass byte frames and float pointers). */
 int func_002BC0F8(void *a0, void *a1, float r0, float len0, void *b0, void *b1, float r1, float len1);
 /* func_002BC0F8 for two capsules that run from the origins of mtxA and mtxB
  * along their local y axes, highA and highB long, with radii rA and rB. */
 int func_002BCF28(void *mtxA, float rA, float highA, void *mtxB, float rB, float highB);
+/* Tests pt against the eight points at box (the loop at 001212d0.c:270 builds them) with
+ * margin (assembly); func_002BC950 counts a result of 1 as a hit (0x2BC994, 0x2BC9A8). With
+ * margin last, func_002BC950 sets $a1 before $f12: 4 words differ (of 140; 0x2BC99C, 0x2BCB34). */
+int func_002BB868(cVec *pt, float margin, cVec *box);
+/* 1 when a, b or a point between them, at most r apart, passes func_002BB868 with box and r,
+ * else 0 (002bc950.cc). */
+int func_002BC950(cVec *a, cVec *b, float r, float len, cVec *box);
 /* Nonzero when sphere a of unit ua touches sphere b of unit ub in the ground
  * plane, pushing ua's owner out by a share of the depth (ub's share at equal
  * priority, all of it below ub's, none above) unless ua's priority is 0. */

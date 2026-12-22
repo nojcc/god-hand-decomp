@@ -84,7 +84,8 @@ static __inline__ void quat_premul(cVec *d, cVec *a)
  * x half-extent (func_002ADF50, 0x1A8DD4); other ids and farther objects push nothing. The grid
  * then steps by 1/30 s (0x1A8E08), and when D_003BDC00 is set it is cleared and func_001A9210
  * runs (0x1A8E10..0x1A8E28). Each of a chain's five parts is turned from (0, -1, 0) to the
- * direction between its two nodes, relative to its parent (0x1A8E48..0x1A9100); a zero-length segment leaves the direction zero (0x1A8F74).
+ * direction between its two nodes, relative to its parent (0x1A8E48..0x1A9100); a zero-length
+ * segment leaves the direction zero (0x1A8F74).
  * Last, each chain's sixth part is reset to its anchor (0x1A9138..0x1A91B0). */
 __attribute__((section(".text.func_001A8B38")))
 void func_001A8B38(cOmBase *self)

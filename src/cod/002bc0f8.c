@@ -1,18 +1,16 @@
-/* sn-2.95.3-136, fp_hazard_rules fdiv,mtc1,fpfence */
-/* Stepped capsule test: returns 1 when a line from the radius-ordered pair comes within the summed
- * radius of the other segment (LengthPositionToGivenLine at 0x2BC268, 0x2BC290, 0x2BC41C),
- * 0 otherwise. The frame, the copies, the radius sum (0x2BC270, 0x2BC280) and the stepping
- * loop match. Retail converts the step count in place (cvt.w.s $f1, $f1 at 0x2BC2CC); this
- * build writes f0. */
-#include "include_asm.h"
-
-#ifdef NON_MATCHING
+/* sn-2.95.3-136 matched TU. */
 #include "godhand/cVec.h"
 #include "godhand/sceVu0.h"
 #include "godhand/lineGeom.h"
+#include "godhand/fpu.h"
+#include "godhand/cCollisionSolid.h"
 
+/* Stepped capsule test. The capsule with the larger radius gives p0, p1, rA and lenA, the other
+ * q0, q1 and rB. Returns 1 when p0, p1 or one of the steps points between them, lenA / (steps + 1)
+ * apart, is within rA + rB of the segment q0-q1 (LengthPositionToGivenLine at 0x2BC268, 0x2BC290,
+ * 0x2BC41C), else 0; steps is lenA / rA truncated, 0 when negative. */
 __attribute__((section(".text.func_002BC0F8")))
-int func_002BC0F8(cVec *a0, cVec *a1, float r0, float len0, cVec *b0, cVec *b1, float r1,
+int func_002BC0F8(void *a0, void *a1, float r0, float len0, void *b0, void *b1, float r1,
                   float len1)
 {
     cVec p0;
@@ -36,8 +34,8 @@ int func_002BC0F8(cVec *a0, cVec *a1, float r0, float len0, cVec *b0, cVec *b1, 
     CVEC_ZERO(q0);
     CVEC_ZERO(q1);
     /* One pass, as WEIGHT6 in 002f5020.cc: the loop depth on these references puts rA in f21 and
-     * lenA in f22, as retail does (div.s $f1, $f22, $f21 at 0x2BC2B0). Without it: 9 differing
-     * insns, rA and lenA swapped. */
+     * lenA in f22, as retail does (div.s $f1, $f22, $f21 at 0x2BC2B0). Without it, rA and lenA
+     * swap: 7 words differ (of 222). */
     do {
         if (r1 < r0) {
             CVEC_ASSIGN(p0, a0);
@@ -66,11 +64,16 @@ int func_002BC0F8(cVec *a0, cVec *a1, float r0, float len0, cVec *b0, cVec *b1, 
     } while (0);
     steps = 0;
     if (!(q < 0.0f)) {
-        steps = (int)q;
+        /* Retail converts in place (cvt.w.s $f1, $f1 at 0x2BC2CC). steps = (int)q converts into
+         * $f0: 2 words differ (of 222); steps = fpu_truncNonNeg(q): 224 for 222 instructions. */
+        FPU_CVT_W_S(q, q);
+        FPU_MFC1(steps, q);
     }
-    step = lenA / (float)(steps + 1);
+    step = lenA / (steps + 1);
     CVEC_ZERO(dir);
-    /* Retail sets s3 to &tmp (0x2BC324) and loads through it (0x2BC33C, 0x2BC3C0). */
+    /* Retail sets s3 to &tmp (0x2BC324) and loads through it (0x2BC33C, 0x2BC3C0): with &tmp in
+     * place of tp, 8 words differ (of 222). CVEC_SET_SUB and CVEC_FROM_RET for these lines, as
+     * func_002BC950 has them: 229 for 222 instructions. */
     tp = &tmp;
     VU0_ZERO_VSUB_XYZ_MEM(&tmp, 0, &p1, &p0);
     VU0_LQC2(4, tp, 0);
@@ -93,6 +96,3 @@ int func_002BC0F8(cVec *a0, cVec *a1, float r0, float len0, cVec *b0, cVec *b1, 
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatching", func_002BC0F8);
-#endif

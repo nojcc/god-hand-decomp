@@ -3,7 +3,7 @@
 #include "godhand/sceVu0.h"
 #include "godhand/cVec.h"
 
-int func_002BB868(cVec *pt, cVec *box, float margin);
+#include "godhand/cCollisionSolid.h"
 
 /* Whether two boxes overlap: transforms the eight corners of each by its
  * matrix, then reports 1 when a corner of either lies in the other.
@@ -39,12 +39,12 @@ int func_002BD4B0(void *mtxA, cVec *cornersA, void *mtxB, cVec *cornersB)
         CVEC_SET_APPLY(b[i], mtxB, &cornersB[i]);
     }
     for (i = 0; i < 8; i++) {
-        if (func_002BB868(&a[i], b, 0.0f) == 1) {
+        if (func_002BB868(&a[i], 0.0f, b) == 1) {
             return 1;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (func_002BB868(&b[i], a, 0.0f) == 1) {
+        if (func_002BB868(&b[i], 0.0f, a) == 1) {
             return 1;
         }
     }
