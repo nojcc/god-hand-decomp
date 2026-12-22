@@ -1,6 +1,4 @@
 /* sn-2.95.3-136 matched TU. */
-extern "C" {
-
 #include "godhand/pl00.h"
 #include "godhand/cOmBase.h"
 #include "godhand/cOmThrow.h"
@@ -9,9 +7,9 @@ extern "C" {
 #include "godhand/cVec.h"
 #include "godhand/vu0.h"
 
-
 /* The held object's position, through its getPos method. */
-#define LOCKON_POS(self) \
+#define HELD_POS(self) \
+    /* getPos takes the object, offset by getPosDelta (as 0010f720.c:53-55) */ \
     cGameObj_vt((self)->held)->getPos((char *)(self)->held + cGameObj_vt((self)->held)->getPosDelta)
 
 /* The player throws sub6A0, from 1.6 above the player. When it holds an object whose
@@ -20,8 +18,8 @@ extern "C" {
  * no part; the direction is scaled to 0.7. Holding nothing, it throws along its own
  * matrix at (0, 0.01, 0.7). Then puts sub6A0 at the start point and clears it. Does
  * nothing when sub6A0 is 0. */
-__attribute__((section(".text.pl00_throwObj")))
-void pl00_throwObj(pl00 *self)
+__attribute__((section(".text.func_0012B618")))
+void func_0012B618(pl00 *self)
 {
     cVec dir;
     cVec from;
@@ -39,15 +37,15 @@ void pl00_throwObj(pl00 *self)
 
         VU0_SQC2_VF0_MEM(&aim, 0);
         if (!(cGameObj_idInRange(self->held, 0x200, 0x300) & 0xFF)) {
-            p = LOCKON_POS(self);
+            p = HELD_POS(self);
             aim.x = p->x;
             aim.y = p->y;
             aim.z = p->z;
             aim.y += 1.0f;
         } else {
-            /* C++ block scoping shares 0x30($sp) between childAt's dead count and
-             * ret below: compiled as C, 31 words differ. frame[1] in place of frame[4]
-             * gives 193 for 195 instructions. */
+            /* cGameObj_childAt (cGameObj.h:201) written out: retail stores the part count to
+             * frame[0] (0x12B6E4) and never reads it. The helper itself gives 31 words differ
+             * (of 195); frame[1] in place of frame[4] gives 193 for 195 instructions. */
             int frame[4];
             cGameObj *held;
             cOmBase *body;
@@ -62,7 +60,7 @@ void pl00_throwObj(pl00 *self)
                 CVEC_ASSIGN(aim, body->pos);
                 aim.y += 0.5f;
             } else {
-                p = LOCKON_POS(self);
+                p = HELD_POS(self);
                 aim.x = p->x;
                 aim.y = p->y;
                 aim.z = p->z;
@@ -71,7 +69,7 @@ void pl00_throwObj(pl00 *self)
         }
         /* dir = aim - from, then dir = unit(dir), then dir *= 0.7: each result
          * goes through its return slot. Without t, 7 words differ; without r, 8;
-         * without u, or with u bound after cVec_unitOf, 193 for 195 instructions.
+         * without u, 193 for 195 instructions.
          * Without the first self-check 194 for 195, without the second 191. */
         {
             cVec ret;
@@ -110,6 +108,4 @@ void pl00_throwObj(pl00 *self)
     CVEC_PUT(self->sub6A0->base.pos, from);
     CVEC_PUT(&self->sub6A0->base.posA, from);
     self->sub6A0 = 0;
-}
-
 }

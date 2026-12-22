@@ -1,7 +1,8 @@
 /* sn-2.95.3-136 matched TU. */
-/* C++ for the frame: steps 1, 3 and 5 build their vectors in slots that start at 0x80 and
- * overlap the entry's partNum copy (step 1: 0x90 and 0xA0, 0x1CA754..0x1CA7C0; step 3: 0x80
- * and 0x90, 0x1CA95C..0x1CAA64; step 5: 0x80..0xC0, 0x1CAD40..0x1CADA4). */
+/* SN C++: compiled as plain C, 113 of retail's 665 words differ. C++ gives the frame: steps 1, 3
+ * and 5 build their vectors in slots that start at 0x80 and overlap the entry's partNum copy
+ * (step 1: spare at 0x80, vectors at 0x90 and 0xA0, 0x1CA724..0x1CA790; step 3: 0x80 and 0x90,
+ * 0x1CA95C..0x1CAA64; step 5: 0x80..0xC0, 0x1CAD40..0x1CADA4). */
 extern "C" {
 
 #include "godhand/cOmWeapon.h"
@@ -113,7 +114,8 @@ void func_001CA5C8(cOmWeapon *self)
         func_001FD988((cDamageUnit *)self->give, 1);
         self->give->kind = 0x3E;
         /* both arms store 20 (0x1CA7CC), but retail keeps the tests for 0x36C and 0x370
-         * (0x1CA7B4..0x1CA7C4); with one arm they fold away */
+         * (0x1CA7B4..0x1CA7C4); with one arm they fold away. case 0x367 gives retail's
+         * slti 0x36D (0x1CA7BC): 659 for 665 instructions without the three labels */
         switch (self->base.actorId) {
         case 0x36C:
         case 0x370:

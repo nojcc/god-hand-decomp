@@ -14,21 +14,20 @@
 #include "godhand/pl00.h"
 #include "godhand/sceVu0.h"
 
-extern void cOmWeapon_setFall(cOmWeapon *self);
-
 /* A weapon flying along vel.
  * Step 0: fallVel 10 (0 for kind 0x3AF). Kinds 0x36D, 0x377, 0x378, 0x3AA and 0x3AB pitch along
- * vel, fly 1.5 times faster and set stepArg (0x1CBB90); 0x37C pitches the same way, sets stepArg
- * and starts effect 0x68 (0x1CBC3C); the rest face along vel with stepArg 0 (0x1CBB70). Then
- * life 90 and step 1.
- * Step 1: a sound by kind every 4 frames, every 9999 with stepArg set (0x1CBC8C); part 0 spins
- * about x, or about z for the pitched kinds with stepArg set; the weapon moves by vel * rate.
+ * vel, fly 1.5 times faster, set stepArg and set fallVel 999 (0x1CBB90, 0x1CBBE8); 0x37C
+ * pitches the same way, sets stepArg and fallVel 999 and starts effect 0x68 (0x1CBC30,
+ * 0x1CBC3C); the rest face along vel with stepArg 0 (0x1CBB70). Then life 90 and step 1.
+ * Step 1: a sound by kind every fifth call, every 10,000th with stepArg set (0x1CBC6C..
+ * 0x1CBC94); part 0 spins about x, or about z for the pitched kinds with stepArg set; the weapon
+ * moves by vel * rate.
  * - A hit on the move (ChkLine, 0x1CBED0) puts it 0.8 back from the hit along -vel (0x1CBFB0).
- *   A line from 0.5 under it to 0.5 over it (0x1CC0A8) that hits sets landed and puts y 0.5
- *   under the hit; a line the other way (0x1CC158) that hits keeps y at least 0.3 over it. Then
- *   a hit sound by kind and cOmWeapon_setFall (0x1CC24C), with fallSpeed -0.013 when landed
- *   (0x1CC26C). Kind 0x37C instead plays sound 2, goes to step 2 and starts effect 0x12
- *   (0x1CC370).
+ *   A line up from 0.5 under it to 0.5 over it (0x1CC0A8) that hits sets overhead and puts y
+ *   0.5 under the hit; a line down (0x1CC158) that hits keeps y at least 0.3 over it. Then a
+ *   hit sound by kind and cOmWeapon_setFall (0x1CC24C), whose upward fallSpeed 0.065 becomes
+ *   -0.013 when overhead is set (0x1CC26C). Kind 0x37C instead plays sound 2, goes to step 2
+ *   and starts effect 0x12 (0x1CC370).
  * - No hit: the water check (0x1CC270); fallVel counts down by rate, and once it is spent vel.y
  *   drops by rate * 0.013 (0x1CC2A0).
  *   Once the hit volume has struck something (give->attacker, 0x1CC2C0), kinds 0x363 and 0x3B7
@@ -50,15 +49,11 @@ void func_001CBA28(cOmWeapon *self)
     cVec back;
     CVEC_TEMPS;
     cOmBase *part;
-    int cnt;
 
     CVEC_ZERO(to);
     CVEC_COPY(from, self->base.pos);
     CVEC_ZERO(hit);
-    if ((frame[0] = cnt = self->base.partNum) != 0)
-        part = self->base.children[0];
-    else
-        part = 0;
+    part = cOmBase_childAt(&self->base, frame, 0);
     CVEC_ZERO(back);
     switch (self->base.step) {
     case 0:
@@ -94,6 +89,7 @@ void func_001CBA28(cOmWeapon *self)
                 self->base.rot.z = 0.0f;
                 self->base.stepArg = 1;
                 self->fallVel = 999.0f;
+                /* (cObj *): the weapon starts with cObj's fields (cOmBase.h:37, cObjBase.h:104) */
                 SetEffect(0, 0x68, (cObj *)self, 0, 8, EFFECT_FOLLOW_OWNER);
                 break;
             }
@@ -172,7 +168,7 @@ void func_001CBA28(cOmWeapon *self)
         CVEC_ADD_TO(*self->base.pos, &ret_);
         cVec_copy3(&to, self->base.pos);
         if (ChkLine(&from, &to, &hit, 0, 7, 0x534, 0, 0, 0, 0, 0, 0, 1) != 0) {
-            int landed = 0;
+            int overhead = 0;
 
             {
                 /* loaded before the copy (0x1CBEE0); the literal in the macro is 5 words off */
@@ -199,7 +195,7 @@ void func_001CBA28(cOmWeapon *self)
             from.y -= 0.5f;
             to.y += 0.5f;
             if (ChkLine(&from, &to, &hit, 0, 7, 0x534, 0, 0, 0, 0, 0, 0, 1) != 0) {
-                landed = 1;
+                overhead = 1;
                 self->base.pos->y = hit.y - 0.5f;
             }
             cVec_copy3(&to, self->base.pos);
@@ -250,7 +246,7 @@ void func_001CBA28(cOmWeapon *self)
                 return;
             }
             cOmWeapon_setFall(self);
-            if (landed)
+            if (overhead)
                 self->fallSpeed = -0.013f;
             return;
         }
@@ -271,6 +267,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             return;
         }
+        /* (cDamageUnit *): the give starts with cDamageUnit's fields (cDamageGive.h:20) */
         func_001FD988((cDamageUnit *)self->give, 0);
         self->give->kind = 0x33;
         cDamageUnit_SetDamageCollRadius((cDamageUnit *)self->give, self->giveNode, 0.8f);
@@ -286,7 +283,7 @@ void func_001CBA28(cOmWeapon *self)
         switch (self->base.actorId) {
         case 0x361:     /* no code of its own; the label gives retail's table base (0x1CC3D8) */
         default:
-            self->give->power = (int)(pl->unk600 * 70.0f);
+            self->give->power = pl->unk600 * 70.0f;
             /* here, in each case below and in step 3: one load of give for both stores (0x1CC54C,
              * 0x1CC550); through self->give each time gives 786 for 783 instructions */
             {
@@ -299,7 +296,7 @@ void func_001CBA28(cOmWeapon *self)
         case 0x37B:
         case 0x390:
         case 0x3A9:
-            self->give->power = (int)(pl->unk600 * 53.0f);
+            self->give->power = pl->unk600 * 53.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x112;
@@ -307,7 +304,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x3A8:
-            self->give->power = (int)(pl->unk600 * 105.0f);
+            self->give->power = pl->unk600 * 105.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x112;
@@ -317,7 +314,7 @@ void func_001CBA28(cOmWeapon *self)
         case 0x3AD:
         case 0x3AE:
         case 0x3B4:
-            self->give->power = (int)(pl->unk600 * 105.0f);
+            self->give->power = pl->unk600 * 105.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x112;
@@ -326,7 +323,7 @@ void func_001CBA28(cOmWeapon *self)
             break;
         case 0x3AA:
         case 0x3AB:
-            self->give->power = (int)(pl->unk600 * 70.0f);
+            self->give->power = pl->unk600 * 70.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0xF0;
@@ -334,7 +331,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x36D:
-            self->give->power = (int)(pl->unk600 * 175.0f);
+            self->give->power = pl->unk600 * 175.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0xF0;
@@ -344,7 +341,7 @@ void func_001CBA28(cOmWeapon *self)
         case 0x375:
         case 0x377:
         case 0x378:
-            self->give->power = (int)(pl->unk600 * 175.0f);
+            self->give->power = pl->unk600 * 175.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0xF0;
@@ -352,7 +349,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x363:
-            self->give->power = (int)(pl->unk600 * 88.0f);
+            self->give->power = pl->unk600 * 88.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x11D;
@@ -360,7 +357,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x3B7:
-            self->give->power = (int)(pl->unk600 * 70.0f);
+            self->give->power = pl->unk600 * 70.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x11D;
@@ -368,7 +365,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x380:
-            self->give->power = (int)(pl->unk600 * 14.0f);
+            self->give->power = pl->unk600 * 14.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x11D;
@@ -376,7 +373,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x368:
-            self->give->power = (int)(pl->unk600 * 105.0f);
+            self->give->power = pl->unk600 * 105.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x111;
@@ -385,7 +382,7 @@ void func_001CBA28(cOmWeapon *self)
             break;
         case 0x379:
             self->give->kind = 0x35;
-            self->give->power = (int)(pl->unk600 * 105.0f);
+            self->give->power = pl->unk600 * 105.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x12B;
@@ -402,7 +399,7 @@ void func_001CBA28(cOmWeapon *self)
             }
             break;
         case 0x37C:
-            self->give->power = (int)(pl->unk600 * 500.0f);
+            self->give->power = pl->unk600 * 500.0f;
             {
                 cDamageGive *give = self->give;
                 give->unk44 = 0x123;
@@ -434,7 +431,7 @@ void func_001CBA28(cOmWeapon *self)
             give->unk44 = 0;
         }
         cDamageGive_SetDmgGiveHitVec(self->give, &self->vel);
-        self->give->power = (int)(pl->unk600 * 80.0f);
+        self->give->power = pl->unk600 * 80.0f;
         {
             cDamageGive *give = self->give;
             give->unk44 = 0x123;

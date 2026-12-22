@@ -181,6 +181,8 @@ asm/data/cod/31B580.rodata.s 001CB090
 asm/data/cod/31B580.rodata.s 001C92CC
 asm/data/cod/31B580.rodata.s 001C9B7C
 asm/data/cod/31B580.rodata.s 001C9CFC
+asm/data/cod/31B580.rodata.s 001CA668
+asm/data/cod/31B580.rodata.s 001CAADC
 asm/data/cod/31B580.rodata.s 002388E0
 asm/data/cod/31B580.rodata.s 00238944
 asm/data/cod/31B580.rodata.s 0023C674
@@ -568,6 +570,9 @@ asm/data/cod/31B580.rodata.s 001D4290
 asm/data/cod/31B580.rodata.s 00162DF0
 asm/data/cod/31B580.rodata.s 00162F4C
 asm/data/cod/31B580.rodata.s 001CB460
+asm/data/cod/31B580.rodata.s 001CBCC4
+asm/data/cod/31B580.rodata.s 001CC1C0
+asm/data/cod/31B580.rodata.s 001CC400
 asm/data/cod/31B580.rodata.s 001D9D64
 asm/data/cod/31B580.rodata.s 001E4E64
 asm/data/cod/31B580.rodata.s 001F3978
@@ -682,6 +687,7 @@ asm/data/cod/31B580.rodata.s 0037E3CC
 asm/data/cod/31B580.rodata.s 003A7FA8
 asm/data/cod/31B580.rodata.s 00294770
 asm/data/cod/31B580.rodata.s 002C5624
+asm/data/cod/31B580.rodata.s 002C68F8
 asm/data/cod/31B580.rodata.s 002DE974
 asm/data/cod/31B580.rodata.s 002DE954
 asm/data/cod/31B580.rodata.s 002DE8D4
@@ -806,9 +812,6 @@ asm/data/cod/31B580.rodata.s 00234E24
 asm/data/cod/31B580.rodata.s 002355F8
 asm/data/cod/31B580.rodata.s 002358D4
 asm/data/cod/31B580.rodata.s 0030D41C
-asm/data/cod/31B580.rodata.s 001CBCC4
-asm/data/cod/31B580.rodata.s 001CC1C0
-asm/data/cod/31B580.rodata.s 001CC400
 asm/data/cod/31B580.rodata.s 0023FB20
 asm/data/cod/31B580.rodata.s 0023FBA8
 asm/data/cod/31B580.rodata.s 0023FCA4
@@ -816,8 +819,6 @@ asm/data/cod/31B580.rodata.s 002400B8
 asm/data/cod/31B580.rodata.s 002405CC
 asm/data/cod/31B580.rodata.s 00240654
 asm/data/cod/31B580.rodata.s 002409BC
-asm/data/cod/31B580.rodata.s 001CA668
-asm/data/cod/31B580.rodata.s 001CAADC
 asm/data/cod/31B580.rodata.s 00231348
 asm/data/cod/31B580.rodata.s 00231390
 asm/data/cod/31B580.rodata.s 00231474
@@ -825,4 +826,3 @@ asm/data/cod/31B580.rodata.s 002315D4
 asm/data/cod/31B580.rodata.s 002316D8
 asm/data/cod/31B580.rodata.s 0023187C
 asm/data/cod/31B580.rodata.s 00231A20
-asm/data/cod/31B580.rodata.s 002C68F8

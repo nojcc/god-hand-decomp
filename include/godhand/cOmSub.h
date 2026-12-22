@@ -31,12 +31,12 @@ typedef struct cOmSub {
     char unk2C[0x70 - 0x2C];
     cVec basePos;                       /* 0x70 the entry's position (initMove1_pos, 0x1C6910) */
     cVec baseRot;                       /* 0x80 the entry's rotation (initMove1_pos, 0x1C6938) */
-    cVec movePos;                       /* 0x90 travel added to basePos (0x1C7148) */
-    cVec moveRot;                       /* 0xA0 travel added to baseRot (0x1C7194) */
-    cVec startPos;                      /* 0xB0 the walk's start (0x1C71EC, 0x1C72B0) */
-    cVec startRot;                      /* 0xC0 (0x1C7210, 0x1C72F4) */
-    cVec goalPos;                       /* 0xD0 the walk's goal (0x1C7184, 0x1C723C) */
-    cVec goalRot;                       /* 0xE0 (0x1C71CC, 0x1C7264) */
+    cVec movePos;                       /* 0x90 travel added to basePos (0x1C7164) */
+    cVec moveRot;                       /* 0xA0 travel added to baseRot (0x1C71AC) */
+    cVec endPos;                        /* 0xB0 the walk's end (cOmSub_setEndPos, 0x1C77D8) */
+    cVec endRot;                        /* 0xC0 (0x1C7210, 0x1C72F4) */
+    cVec startPos;                      /* 0xD0 the walk's start (0x1C7184, 0x1C723C) */
+    cVec startRot;                      /* 0xE0 (0x1C71CC, 0x1C7264) */
     char unkF0[0x130 - 0xF0];
     float curA;                         /* 0x130 current pair */
     float curB;                         /* 0x134 */
@@ -44,8 +44,13 @@ typedef struct cOmSub {
     float endB;                         /* 0x13C */
 } cOmSub;
 
+/* Set the walk's start and end from the base and the travel, in the direction reverse
+ * picks (001c7138.c). */
+void func_001C7138(cOmSub *self);
+
+typedef char cOmSub_size_check[sizeof(cOmSub) == 0x140 ? 1 : -1];
 typedef char cOmSub_basePos_check[(int)&((cOmSub *)0)->basePos == 0x70 ? 1 : -1];
-typedef char cOmSub_goalRot_check[(int)&((cOmSub *)0)->goalRot == 0xE0 ? 1 : -1];
+typedef char cOmSub_startRot_check[(int)&((cOmSub *)0)->startRot == 0xE0 ? 1 : -1];
 typedef char cOmSub_curA_check[(int)&((cOmSub *)0)->curA == 0x130 ? 1 : -1];
 
 #endif

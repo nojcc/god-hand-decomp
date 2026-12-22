@@ -7,15 +7,18 @@
 
 /* Outline of a w x h rectangle rotated by angle (capVu0Cos, capVu0Sin at 0x2C68AC, 0x2C68B8):
  * - mode picks the anchor through jump table D_0044C320 (0x2C68C4..0x2C68F0): 0 centres it
- *   on (x, y) + shift (sizes halved, 0x2C68F8); 1 to 4 anchor it at one corner; a mode of 5
- *   or more leaves v unset (0x2C68D4). Every vertex has depth 65535 and w 1 (0x2C6900).
- * - v[4] is a copy of v[0] that closes the strip (0x2C6B34..0x2C6B6C).
- * - Each x is scaled by scale about half of D_003C1184 (0x2C6B78..0x2C6B88).
+ *   on (x, y) + shift (sizes halved, 0x2C68F8); 1 to 4 put v[0], v[1], v[3] or v[2] there
+ *   (0x2C6998, 0x2C6A58, 0x2C69F8, 0x2C6AC8). The test is unsigned, so any other mode,
+ *   negative ones too, leaves v unset (0x2C68C4). Every vertex has depth 65535 and w 1.
+ * - v[4], a copy of v[0] taken before the scaling, closes the strip (0x2C6B34..0x2C6B6C).
+ * - The x of v[0] to v[3], not v[4], is scaled by scale about half of D_003C1184
+ *   (0x2C6B78..0x2C6BB8), so with a scale other than 1 the last segment ends at v[0]'s
+ *   unscaled x.
  * - The four channels of color are scaled (func_0031ED08 at 0x2C6BF8..0x2C6CCC) and packed
  *   for Draw_Line_sc (0x2C6CF4). */
 __attribute__((section(".text.cScrSpriteDraw_drawRectLine")))
-void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, unsigned int color, unsigned int mode,
-                                 float x, float y, float w, float h, float angle, float scale)
+void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, float x, float y, float w, float h,
+                                 float angle, unsigned int color, float scale, int mode)
 {
     float v[5][4];
     float px = x + self->shiftX;
@@ -31,6 +34,8 @@ void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, unsigned int color, unsig
     int n;
     int i;
 
+    /* The arms are in retail's block order (3 before 2), and each fills v[3] before v[2]:
+     * in ascending order 36 words differ, with v[2] first the body is 8 instructions short. */
     switch (mode) {
     case 0:
         wc *= 0.5f;
@@ -127,6 +132,7 @@ void cScrSpriteDraw_drawRectLine(cScrSpriteDraw *self, unsigned int color, unsig
         v[2][3] = 1.0f;
         break;
     }
+    /* A word loop counting down to -1: a for loop over the floats is 2 instructions short. */
     dst = v[4];
     n = 3;
     src = v[0];

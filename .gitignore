@@ -821,6 +821,7 @@
 !src/cod/00325468.c
 !src/cod/00325578.c
 !src/cod/00325638.c
+!src/cod/003257c8.c
 !src/cod/003260.c
 !src/cod/003264c8.c
 !src/cod/003270.c
@@ -3408,6 +3409,7 @@
 !src/cod/00185bd0.c
 !src/cod/00150138.c
 !src/cod/002c6550.c
+!src/cod/002c6840.c
 !src/cod/001ecaf0.c
 !src/cod/00252070.c
 !src/cod/00253de8.c
@@ -3570,6 +3572,7 @@
 !src/cod/00143b70.c
 !src/cod/001365b8.c
 !src/cod/001c6c30.c
+!src/cod/001c7138.c
 !src/cod/002a71f0.c
 !src/cod/001482c0.c
 !src/cod/001169d8.c
@@ -3579,6 +3582,7 @@
 !src/cod/002b2c98.c
 !src/cod/0013de90.c
 !src/cod/0012b5c0.c
+!src/cod/0012b618.c
 !src/cod/00171a08.c
 !src/cod/00159fc8.c
 !src/cod/001aa478.c
@@ -4503,6 +4507,7 @@
 !src/cod/00288da8.c
 !src/cod/0028ac58.c
 !src/cod/00294f70.c
+!src/cod/00295380.c
 !src/cod/00298d78.c
 !src/cod/002998a0.c
 !src/cod/0029fde0.c
@@ -4795,7 +4800,6 @@
 !src/cod/00100530.c
 !src/cod/002a0940.c
 !src/cod/0029f7d8.c
-!src/cod/0012b618.cc
 # NON_MATCHING drafts, work-only tooling and progress notes (fork only)
 !progress/nm_solved/
 !drafts/
@@ -4880,14 +4884,8 @@
 !scripts/sa_try.py
 !src/cod/002a67d0.c
 !src/cod/002e64b0.c
-!src/cod/001eb7b8.cc
 !src/cod/0011e1e0.c
 !src/cod/0011e748.c
-!src/cod/0012ed60.cc
 !src/cod/0023fa88.cc
 !src/cod/00240548.cc
-!src/cod/00295380.c
-!src/cod/001c7138.c
-!src/cod/002c6840.c
 !src/cod/002cdff0.c
-!src/cod/003257c8.c
