@@ -30,15 +30,6 @@ static __inline__ void DogRaceDog_setFlag4(DogRaceDog *d)
     }
 }
 
-static __inline__ unsigned char DogRace_wait(DogRace *self)
-{
-    if (self->timer != 0) {
-        self->timer--;
-        return 0;
-    }
-    return 1;
-}
-
 /* The result step: show the picked dog winning or losing, play the result music, count the payout into the gold total, then fade back to the menu. */
 __attribute__((section(".text.func_001EB030")))
 void func_001EB030(DogRace *self)
