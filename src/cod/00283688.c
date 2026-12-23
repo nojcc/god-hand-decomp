@@ -119,7 +119,7 @@ void cEmLinked_followLink(cEmLinked *self)
                         p->mtx[14] += fr.d[2];
                         p = p->next;
                     }
-                    func_00107C68(self, self->work, (char *)self + 0x5B0);
+                    func_00107C68(self, &self->cloth, (char *)self + 0x5B0);
                 }
             }
         }
