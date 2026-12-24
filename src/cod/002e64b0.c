@@ -2,6 +2,7 @@
 #include "godhand/cObjGround.h"
 #include "godhand/cModel.h"
 #include "godhand/cNodeFn.h"
+#include "godhand/espSpawn.h"
 #include "godhand/espSys.h"
 #include "godhand/vecInline.h"
 #include "godhand/vu0.h"
@@ -20,16 +21,17 @@ extern char D_0044E518[];
 /* Set up the ground effect object from its parameter block: check the
  * ground and wall effect numbers against the EST data, create the model and
  * place it at the object. Returns 0 when a setting is invalid, when
- * func_002E63C0 fails, or when the object has no motion. */
+ * func_002E63C0 fails, or when the object has no motion. req is the request at
+ * the emitter's 0x1A0, as func_003041B8 passes it (0x304778). */
 __attribute__((section(".text.func_002E64B0")))
-int func_002E64B0(cObjGround *self, char *set)
+int func_002E64B0(cObjGround *self, espSpawnReq *req)
 {
     int *est;
     cObjSimple *mot;
     cObjSimpleVec3 v;
     cObjSimpleVec3 rot;
 
-    self->f2E8 = *(float *)(set + 0x40);
+    self->f2E8 = req->scale;
     self->modelNo = self->param->modelNo;
     self->groundMode = self->param->groundMode;
     self->wallMode = self->param->wallMode;
